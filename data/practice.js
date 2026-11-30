@@ -29,7 +29,9 @@ const PRACTICE = [
       "w1-sat-8",
       "w3-thu-6",
       "w3-thu-7",
-      "w3-sat-10"
+      "w3-sat-10",
+      "w1-thu-5",
+      "w3-sat-15"
     ],
     "links": [
       "c40"
@@ -134,6 +136,139 @@ const PRACTICE = [
       "solution": {
         "name": "account.go",
         "code": "// Package account is the reference solution for practice task W1-2.\npackage account\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\n// ErrInsufficientFunds is a sentinel: callers check the condition with errors.Is.\nvar ErrInsufficientFunds = errors.New(\"insufficient funds\")\n\n// Account balance is in minor units. Methods change the account, so they use a pointer receiver.\ntype Account struct {\n\tID      string\n\tbalance int64\n}\n\nfunc (a *Account) Balance() int64 { return a.balance }\n\n// Deposit adds amount; it must be positive.\nfunc (a *Account) Deposit(amount int64) error {\n\tif amount <= 0 {\n\t\treturn fmt.Errorf(\"deposit %d to %s: amount must be positive\", amount, a.ID)\n\t}\n\ta.balance += amount\n\treturn nil\n}\n\n// Withdraw takes amount if the balance allows it. The error wraps\n// ErrInsufficientFunds with %w, so errors.Is still finds it.\nfunc (a *Account) Withdraw(amount int64) error {\n\tif amount <= 0 {\n\t\treturn fmt.Errorf(\"withdraw %d from %s: amount must be positive\", amount, a.ID)\n\t}\n\tif amount > a.balance {\n\t\treturn fmt.Errorf(\"withdraw %d from %s (balance %d): %w\", amount, a.ID, a.balance, ErrInsufficientFunds)\n\t}\n\ta.balance -= amount\n\treturn nil\n}\n\n// Transfer moves amount between accounts and adds a second level of context.\nfunc Transfer(from, to *Account, amount int64) error {\n\tif err := from.Withdraw(amount); err != nil {\n\t\treturn fmt.Errorf(\"transfer %s→%s: %w\", from.ID, to.ID, err)\n\t}\n\tif err := to.Deposit(amount); err != nil {\n\t\tfrom.balance += amount // undo; a real ledger would use a transaction\n\t\treturn fmt.Errorf(\"transfer %s→%s: %w\", from.ID, to.ID, err)\n\t}\n\treturn nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-paysort",
+    "code": "W1-4",
+    "week": 1,
+    "title": "Сортировка платежей: Cmp и sort.Interface",
+    "titleEN": "Sorting payments with sort.Interface",
+    "goalRU": "Сравнивать суммы так, чтобы разные валюты давали ошибку, а не ответ, и сортировать платежи через sort.Interface: сначала валюта, потом сумма, равные — в исходном порядке.",
+    "contractRU": [
+      "Money{Minor int64, Currency string}, как в W1-1; Payment{ID string, Amount Money}.",
+      "Cmp(o) возвращает −1, 0 или +1, как strings.Compare: 1.00 EUR против 2.50 EUR — −1, −0.05 EUR против 0.00 EUR — −1.",
+      "Разные валюты не сравниваются: 0 и ошибка, которая оборачивает ErrCurrencyMismatch через %w и называет обе валюты.",
+      "ByAmount []Payment реализует sort.Interface — Len, Less, Swap: сначала код валюты по алфавиту, потом сумма по возрастанию.",
+      "Sort(ps) сортирует ps на месте; платежи с одной валютой и суммой остаются в исходном порядке."
+    ],
+    "contractEN": [
+      "Money{Minor int64, Currency string}, as in W1-1; Payment{ID string, Amount Money}.",
+      "Cmp(o) returns −1, 0 or +1, like strings.Compare: 1.00 EUR against 2.50 EUR is −1, −0.05 EUR against 0.00 EUR is −1.",
+      "Different currencies are not comparable: 0 and an error that wraps ErrCurrencyMismatch with %w and names both currencies.",
+      "ByAmount []Payment implements sort.Interface — Len, Less, Swap: currency code alphabetically first, then the amount ascending.",
+      "Sort(ps) sorts ps in place; payments with the same currency and amount keep their input order."
+    ],
+    "planTasks": [
+      "w1-thu-5"
+    ],
+    "links": [
+      "c34",
+      "c39"
+    ],
+    "hints": [
+      "Cmp: сначала сравни валюты, потом суммы; switch без выражения читается лучше цепочки if.",
+      "Less не может вернуть ошибку, поэтому валюты он сравнивает как строки: \"BHD\" < \"EUR\" < \"USD\"; суммы — только при равной валюте.",
+      "sort.Sort не обещает сохранить порядок равных элементов — для этого есть sort.Stable."
+    ],
+    "talkEN": "Cmp returns minus one, zero or one, like strings.Compare, but amounts in different currencies are not comparable, so it returns an error that wraps ErrCurrencyMismatch instead of a misleading answer. ByAmount is a named slice type that implements sort.Interface: Len, Less and Swap. Less orders by currency code and then by amount, because Less cannot return an error. Value receivers are enough: a copy of a slice shares the backing array, so Swap changes the caller's elements. I sort with sort.Stable, because equal payments must keep their input order.",
+    "pitfalls": [
+      "Cmp сравнивает суммы в разных валютах → 1.00 EUR «меньше» 101 JPY (100 < 101 минорных единиц), хотя евро дороже в разы, — ответ ничего не значит.",
+      "Less с <= вместо < → нарушен контракт sort.Interface: равные элементы «меньше» друг друга.",
+      "sort.Sort вместо sort.Stable → на 60 платежах равные суммы меняются местами.",
+      "Less только по сумме → валюты перемешаны."
+    ],
+    "followUps": [
+      "После недели 4: то же через slices.SortStableFunc и cmp.Compare — что короче и что проверяет компилятор?",
+      "Как упорядочить платежи в разных валютах по сумме: нужен курс — где ему место?",
+      "Почему у ByAmount методы на значении, а у Account из W1-2 — на указателе?"
+    ],
+    "fixture": "docs/verification/fixtures/practice/paysort",
+    "files": {
+      "starter": {
+        "name": "paysort.go",
+        "code": "// Package paysort: practice task W1-4. Replace each TODO with your solution.\npackage paysort\n\nimport \"errors\"\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\n// ErrCurrencyMismatch is wrapped by Cmp when the currencies differ.\nvar ErrCurrencyMismatch = errors.New(\"currency mismatch\")\n\n// Cmp returns -1, 0 or +1 as m is less than, equal to or greater than o. Amounts in\n// different currencies are not comparable: 0 and an error that wraps ErrCurrencyMismatch.\nfunc (m Money) Cmp(o Money) (int, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Payment is one payment of a batch.\ntype Payment struct {\n\tID     string\n\tAmount Money\n}\n\n// ByAmount orders payments by currency code, then by amount, smallest first.\n// TODO: implement sort.Interface — Len, Less and Swap. Why can Swap have a value receiver\n// and still change the caller's slice?\ntype ByAmount []Payment\n\n// Sort orders ps in place with ByAmount; equal payments keep their input order.\nfunc Sort(ps []Payment) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "paysort_test.go",
+        "code": "package paysort\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"sort\"\n\t\"strings\"\n\t\"testing\"\n)\n\n// ByAmount must implement sort.Interface.\nvar _ sort.Interface = ByAmount(nil)\n\nfunc TestCmp(t *testing.T) {\n\ttests := []struct {\n\t\tname string\n\t\ta, b Money\n\t\twant int\n\t}{\n\t\t{\"less\", Money{100, \"EUR\"}, Money{250, \"EUR\"}, -1},\n\t\t{\"greater\", Money{250, \"EUR\"}, Money{100, \"EUR\"}, 1},\n\t\t{\"equal\", Money{100, \"EUR\"}, Money{100, \"EUR\"}, 0},\n\t\t{\"negative below zero\", Money{-5, \"EUR\"}, Money{0, \"EUR\"}, -1},\n\t}\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tgot, err := tt.a.Cmp(tt.b)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatalf(\"%+v.Cmp(%+v) error: %v\", tt.a, tt.b, err)\n\t\t\t}\n\t\t\tif got != tt.want {\n\t\t\t\tt.Errorf(\"%+v.Cmp(%+v) = %d, want %d\", tt.a, tt.b, got, tt.want)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestCmpCurrencyMismatch(t *testing.T) {\n\tgot, err := Money{100, \"EUR\"}.Cmp(Money{100, \"USD\"})\n\tif !errors.Is(err, ErrCurrencyMismatch) {\n\t\tt.Fatalf(\"Cmp of EUR and USD error = %v, want one that wraps ErrCurrencyMismatch\", err)\n\t}\n\tif err == ErrCurrencyMismatch {\n\t\tt.Fatal(\"the error has no context: wrap ErrCurrencyMismatch with %w and name both currencies\")\n\t}\n\tif !strings.Contains(err.Error(), \"EUR\") || !strings.Contains(err.Error(), \"USD\") {\n\t\tt.Errorf(\"error %q does not name both currencies\", err)\n\t}\n\tif got != 0 {\n\t\tt.Errorf(\"Cmp of EUR and USD = %d, want 0 together with the error\", got)\n\t}\n}\n\nfunc ids(ps []Payment) string {\n\tout := make([]string, len(ps))\n\tfor i, p := range ps {\n\t\tout[i] = p.ID\n\t}\n\treturn strings.Join(out, \" \")\n}\n\nfunc TestSortByCurrencyThenAmount(t *testing.T) {\n\tps := []Payment{\n\t\t{\"a\", Money{500, \"USD\"}},\n\t\t{\"b\", Money{100, \"EUR\"}},\n\t\t{\"c\", Money{-50, \"EUR\"}},\n\t\t{\"d\", Money{100, \"USD\"}},\n\t\t{\"e\", Money{1, \"BHD\"}},\n\t}\n\tSort(ps)\n\tif got, want := ids(ps), \"e c b d a\"; got != want {\n\t\tt.Errorf(\"after Sort the order is %q, want %q: currency code first, then the amount\", got, want)\n\t}\n}\n\nfunc TestSortIsStable(t *testing.T) {\n\t// 60 payments, three amounts: within an amount the IDs must stay in input order.\n\tvar ps []Payment\n\tfor i := range 60 {\n\t\tps = append(ps, Payment{ID: fmt.Sprintf(\"p%02d\", i), Amount: Money{int64(i % 3), \"EUR\"}})\n\t}\n\tSort(ps)\n\tfor i := 1; i < len(ps); i++ {\n\t\ta, b := ps[i-1], ps[i]\n\t\tif a.Amount.Minor > b.Amount.Minor {\n\t\t\tt.Fatalf(\"not sorted at %d: %+v before %+v\", i, a, b)\n\t\t}\n\t\tif a.Amount.Minor == b.Amount.Minor && a.ID > b.ID {\n\t\t\tt.Fatalf(\"equal amounts changed their order: %s before %s — sort.Sort is not stable, see sort.Stable\", a.ID, b.ID)\n\t\t}\n\t}\n}\n\nfunc TestEmptyAndSingle(t *testing.T) {\n\tSort(nil)\n\tone := []Payment{{\"x\", Money{1, \"EUR\"}}}\n\tSort(one)\n\tif ids(one) != \"x\" {\n\t\tt.Errorf(\"Sort of one payment gave %q\", ids(one))\n\t}\n}"
+      },
+      "solution": {
+        "name": "paysort.go",
+        "code": "// Package paysort is the reference solution for practice task W1-4.\npackage paysort\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"sort\"\n)\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\n// ErrCurrencyMismatch is wrapped by Cmp when the currencies differ.\nvar ErrCurrencyMismatch = errors.New(\"currency mismatch\")\n\n// Cmp returns -1, 0 or +1 as m is less than, equal to or greater than o. Amounts in\n// different currencies are not comparable: 0 and an error that wraps ErrCurrencyMismatch.\nfunc (m Money) Cmp(o Money) (int, error) {\n\tif m.Currency != o.Currency {\n\t\treturn 0, fmt.Errorf(\"compare %s with %s: %w\", m.Currency, o.Currency, ErrCurrencyMismatch)\n\t}\n\tswitch {\n\tcase m.Minor < o.Minor:\n\t\treturn -1, nil\n\tcase m.Minor > o.Minor:\n\t\treturn 1, nil\n\t}\n\treturn 0, nil\n}\n\n// Payment is one payment of a batch.\ntype Payment struct {\n\tID     string\n\tAmount Money\n}\n\n// ByAmount orders payments by currency code, then by amount, smallest first; it implements sort.Interface.\n// Value receivers are enough: a copy of a slice shares the backing array, so Swap changes the caller's elements.\ntype ByAmount []Payment\n\nfunc (p ByAmount) Len() int { return len(p) }\n\nfunc (p ByAmount) Less(i, j int) bool {\n\ta, b := p[i].Amount, p[j].Amount\n\tif a.Currency != b.Currency {\n\t\treturn a.Currency < b.Currency\n\t}\n\treturn a.Minor < b.Minor\n}\n\nfunc (p ByAmount) Swap(i, j int) { p[i], p[j] = p[j], p[i] }\n\n// Sort orders ps in place with ByAmount; equal payments keep their input order.\nfunc Sort(ps []Payment) {\n\tsort.Stable(ByAmount(ps))\n}"
+      }
+    }
+  },
+  {
+    "id": "p-moneyjson",
+    "code": "W1-5",
+    "week": 1,
+    "title": "Money в JSON: MarshalJSON и UnmarshalJSON",
+    "titleEN": "Money as JSON",
+    "goalRU": "Научить Money писать и читать JSON вида {\"minor\":1250,\"currency\":\"EUR\"} через интерфейсы json.Marshaler и json.Unmarshaler, выбрать ресивер каждого метода по правилу W1-3 и добиться одинакового поведения в обоих JSON-API Go 1.27 — encoding/json и encoding/json/v2.",
+    "contractRU": [
+      "MarshalJSON пишет {\"minor\":1250,\"currency\":\"EUR\"} — и для Money, и для *Money, и для поля структуры, переданной по значению.",
+      "UnmarshalJSON читает ту же форму, порядок полей любой; для []Money работает поэлементно.",
+      "Пропавшее поле minor — ошибка, а явный 0 — нормальная сумма; minor строкой или дробью — ошибка.",
+      "currency — ровно три заглавные латинские буквы, иначе ошибка.",
+      "Любая ошибка, которую возвращает UnmarshalJSON, оборачивает ErrBadMoney через %w, и после неё значение не меняется; null — тоже ошибка. Синтаксически битый JSON json.Unmarshal отклоняет раньше, до вызова метода, — *json.SyntaxError.",
+      "Нужен Go 1.27: тесты гоняют каждый случай и через encoding/json, и через encoding/json/v2 — Money должна вести себя одинаково. Методы пишешь на encoding/json, v2 находит и вызывает их сам. JSON подробно — в неделе 7; здесь хватит json.Marshal, json.Unmarshal и тегов полей json:\"minor\".",
+      "Важно — чем v2 отличается от encoding/json: повтор имени в объекте — v1 берёт последнее значение, v2 отказывает ещё до вызова метода; неверный UTF-8 — v1 заменяет на U+FFFD, v2 отказывает; nil-срез — v1 пишет null, v2 — []; имена полей v2 по умолчанию сравнивает с учётом регистра; ошибку метода v2 оборачивает в *json.SemanticError; MarshalJSON на указателе v2 вызывает всегда, а encoding/json — только у адресуемого значения. Первые два и nil-срез показывает отдельный тест TestV2IsStricter."
+    ],
+    "contractEN": [
+      "MarshalJSON writes {\"minor\":1250,\"currency\":\"EUR\"} — for Money, for *Money and for a field of a struct passed by value.",
+      "UnmarshalJSON reads the same shape in any field order; for []Money it works element by element.",
+      "A missing minor field is an error, while an explicit 0 is a valid amount; minor as a string or a fraction is an error.",
+      "currency is exactly three capital Latin letters, otherwise an error.",
+      "Every error UnmarshalJSON returns wraps ErrBadMoney with %w, and after it the value is unchanged; null is an error too. Syntactically broken JSON is rejected by json.Unmarshal earlier, before the method is called — *json.SyntaxError.",
+      "Go 1.27 is required: the tests run every case through both encoding/json and encoding/json/v2, and Money must behave the same. You write the methods with encoding/json; v2 finds and calls them itself. JSON in depth comes in week 7; json.Marshal, json.Unmarshal and field tags like json:\"minor\" are enough here.",
+      "Important — how v2 differs from encoding/json: a repeated name in an object — v1 takes the last value, v2 rejects it before the method is called; invalid UTF-8 — v1 replaces it with U+FFFD, v2 rejects it; a nil slice — v1 writes null, v2 writes []; v2 matches field names case-sensitively by default; v2 wraps the method's error in *json.SemanticError; v2 always calls a pointer-receiver MarshalJSON, while encoding/json calls it only for an addressable value. A separate test, TestV2IsStricter, shows the first two and the nil slice."
+    ],
+    "planTasks": [
+      "w1-sat-12"
+    ],
+    "links": [
+      "c34",
+      "q28",
+      "c33"
+    ],
+    "hints": [
+      "Вспомогательная структура с тегами json:\"minor\" и json:\"currency\" — пусть её кодирует и разбирает сам encoding/json.",
+      "Как отличить «поля нет» от «поле равно 0»? Поле-указатель *int64: если minor не пришло, указатель остаётся nil.",
+      "Ресивер: json.Marshal(Money{…}) получает значение, которое нельзя адресовать, — метод на указателе encoding/json не вызовет (новый encoding/json/v2 вызывает его всегда, но мы пишем на encoding/json). UnmarshalJSON должен изменить значение вызывающего — ему нужен указатель.",
+      "Разбирай во вспомогательную переменную и присваивай *m только после всех проверок.",
+      "Ошибку сравнивай через errors.Is, а не ==: encoding/json/v2 оборачивает ошибку метода в *json.SemanticError."
+    ],
+    "talkEN": "MarshalJSON gets a value receiver: then it is in the method set of both Money and *Money, so json.Marshal uses it even for a Money passed by value or kept in a field of a struct passed by value, which is not addressable. UnmarshalJSON gets a pointer receiver, because it must change the caller's value; with a value receiver it would fill a copy. I decode into a helper struct whose minor field is a pointer, so a missing field stays nil and differs from an explicit zero. I check the currency and assign to the receiver only after every check, so a failed decode leaves the value unchanged, and the error wraps ErrBadMoney. The tests run through both encoding/json and encoding/json/v2. The new API is stricter about the JSON text: it rejects repeated names and invalid UTF-8 before my method runs, and it wraps my error, so callers check it with errors.Is. It also calls a pointer-receiver MarshalJSON even for values that are not addressable, so a receiver mistake only shows up in encoding/json, and I choose the receivers for that one.",
+    "pitfalls": [
+      "MarshalJSON на указателе → json.Marshal(Money{…}) и поле структуры, переданной по значению, печатаются как {\"Minor\":1250,\"Currency\":\"EUR\"} — метод не вызван.",
+      "UnmarshalJSON на значении → заполняется копия, у вызывающего — прежняя Money, и ошибки нет.",
+      "Minor int64 вместо *int64 → пропавшее поле молча превращается в 0.",
+      "Запись в поля *m по ходу разбора (например, w.Minor = &m.Minor) → после ошибки значение уже наполовину изменено.",
+      "json.Unmarshal(b, m) внутри UnmarshalJSON → метод вызывает сам себя: бесконечная рекурсия и stack overflow; поэтому — вспомогательный тип без методов.",
+      "Сравнение err == ErrBadMoney → в encoding/json/v2 ошибка обёрнута в *json.SemanticError, и сравнение ложно.",
+      "Проверка только в encoding/json/v2 → MarshalJSON на указателе там работает, и ошибка ресивера проявится у клиентов на encoding/json."
+    ],
+    "followUps": [
+      "Сервис переходит с encoding/json на v2: что изменится для клиентов — nil-срезы, регистр имён, повторы, неверный UTF-8 — и как выкатить это без сюрпризов?",
+      "Многие платёжные API пишут сумму строкой «12.50» — что для этого понадобится из недели 3 (ParseMoney)?",
+      "Проверять валюту по справочнику ISO 4217 или по форме — что выбрать и где хранить справочник?",
+      "Какие ещё интерфейсы стандартной библиотеки Money стоит реализовать: fmt.Stringer уже есть, а encoding.TextMarshaler?"
+    ],
+    "fixture": "docs/verification/fixtures/practice/moneyjson",
+    "files": {
+      "starter": {
+        "name": "moneyjson.go",
+        "code": "// Package moneyjson: practice task W1-5. Add the two methods described below.\npackage moneyjson\n\nimport \"errors\"\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\n// ErrBadMoney is wrapped by UnmarshalJSON when the JSON is not a valid amount.\nvar ErrBadMoney = errors.New(\"bad money\")\n\n// TODO: implement json.Marshaler and json.Unmarshaler for Money.\n//\n// MarshalJSON writes {\"minor\":1250,\"currency\":\"EUR\"}.\n// UnmarshalJSON reads the same shape. It rejects a missing \"minor\" (an explicit 0 is fine), a non-integer\n// \"minor\", a \"currency\" that is not three capital letters and null, with an error that wraps ErrBadMoney;\n// on any error the value stays unchanged.\n//\n// Pick the receiver of each method (value or pointer) and be ready to explain the choice — see W1-3.\n//\n// The tests run every case through both encoding/json and encoding/json/v2 (Go 1.27): Money must behave the\n// same in both. Write the methods with encoding/json; v2 finds and calls them too."
+      },
+      "tests": {
+        "name": "moneyjson_test.go",
+        "code": "package moneyjson\n\nimport (\n\t\"encoding/json\"\n\tjsonv2 \"encoding/json/v2\"\n\t\"errors\"\n\t\"testing\"\n)\n\n// Go 1.27 has two JSON APIs: the classic encoding/json and encoding/json/v2.\n// Money must behave the same in both; TestV2IsStricter shows where v2 differs on purpose.\nvar apis = []struct {\n\tname      string\n\tmarshal   func(any) ([]byte, error)\n\tunmarshal func([]byte, any) error\n}{\n\t{\"encoding/json\", json.Marshal, json.Unmarshal},\n\t{\"encoding/json/v2\", func(v any) ([]byte, error) { return jsonv2.Marshal(v) }, func(b []byte, v any) error { return jsonv2.Unmarshal(b, v) }},\n}\n\nfunc TestMarshal(t *testing.T) {\n\ttests := []struct {\n\t\tname string\n\t\tin   any\n\t\twant string\n\t}{\n\t\t{\"value\", Money{1250, \"EUR\"}, `{\"minor\":1250,\"currency\":\"EUR\"}`},\n\t\t{\"pointer\", &Money{-5, \"USD\"}, `{\"minor\":-5,\"currency\":\"USD\"}`},\n\t\t{\"zero amount\", Money{0, \"JPY\"}, `{\"minor\":0,\"currency\":\"JPY\"}`},\n\t\t// A struct passed by value: its field is not addressable, so encoding/json calls only a value-receiver MarshalJSON.\n\t\t{\"field of a struct passed by value\", struct{ Price Money }{Money{1250, \"EUR\"}}, `{\"Price\":{\"minor\":1250,\"currency\":\"EUR\"}}`},\n\t}\n\tfor _, api := range apis {\n\t\tfor _, tt := range tests {\n\t\t\tt.Run(api.name+\"/\"+tt.name, func(t *testing.T) {\n\t\t\t\tgot, err := api.marshal(tt.in)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Fatalf(\"Marshal(%#v) error: %v\", tt.in, err)\n\t\t\t\t}\n\t\t\t\tif string(got) != tt.want {\n\t\t\t\t\tt.Errorf(\"Marshal(%#v) = %s, want %s\", tt.in, got, tt.want)\n\t\t\t\t}\n\t\t\t})\n\t\t}\n\t}\n}\n\nfunc TestUnmarshal(t *testing.T) {\n\tfor _, api := range apis {\n\t\tt.Run(api.name, func(t *testing.T) {\n\t\t\tvar got Money\n\t\t\tif err := api.unmarshal([]byte(`{\"minor\":1250,\"currency\":\"EUR\"}`), &got); err != nil {\n\t\t\t\tt.Fatalf(\"Unmarshal error: %v\", err)\n\t\t\t}\n\t\t\tif want := (Money{1250, \"EUR\"}); got != want {\n\t\t\t\tt.Fatalf(\"Unmarshal = %+v, want %+v: does UnmarshalJSON change a copy?\", got, want)\n\t\t\t}\n\t\t\tvar list []Money\n\t\t\tif err := api.unmarshal([]byte(`[{\"minor\":5,\"currency\":\"USD\"},{\"currency\":\"BHD\",\"minor\":0}]`), &list); err != nil {\n\t\t\t\tt.Fatalf(\"Unmarshal of a list: %v\", err)\n\t\t\t}\n\t\t\tif len(list) != 2 || list[0] != (Money{5, \"USD\"}) || list[1] != (Money{0, \"BHD\"}) {\n\t\t\t\tt.Fatalf(\"Unmarshal of a list = %+v\", list)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestRoundTrip(t *testing.T) {\n\tfor _, api := range apis {\n\t\tfor _, m := range []Money{{1250, \"EUR\"}, {-5, \"USD\"}, {0, \"JPY\"}, {9007199254740993, \"EUR\"}} {\n\t\t\tb, err := api.marshal(m)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tvar back Money\n\t\t\tif err := api.unmarshal(b, &back); err != nil {\n\t\t\t\tt.Fatalf(\"%s: Unmarshal(%s): %v\", api.name, b, err)\n\t\t\t}\n\t\t\tif back != m {\n\t\t\t\tt.Errorf(\"%s: round trip of %+v gave %+v\", api.name, m, back)\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc TestUnmarshalRejects(t *testing.T) {\n\ttests := []struct{ name, in string }{\n\t\t{\"minor is missing\", `{\"currency\":\"EUR\"}`},\n\t\t{\"minor is a string\", `{\"minor\":\"1250\",\"currency\":\"EUR\"}`},\n\t\t{\"minor is a fraction\", `{\"minor\":12.5,\"currency\":\"EUR\"}`},\n\t\t{\"currency is missing\", `{\"minor\":1250}`},\n\t\t{\"currency in lower case\", `{\"minor\":1250,\"currency\":\"eur\"}`},\n\t\t{\"currency too long\", `{\"minor\":1250,\"currency\":\"EURO\"}`},\n\t\t{\"not an object\", `\"12.50 EUR\"`},\n\t\t{\"null\", `null`},\n\t}\n\tfor _, api := range apis {\n\t\tfor _, tt := range tests {\n\t\t\tt.Run(api.name+\"/\"+tt.name, func(t *testing.T) {\n\t\t\t\tm := Money{7, \"GBP\"}\n\t\t\t\terr := api.unmarshal([]byte(tt.in), &m)\n\t\t\t\t// encoding/json returns the method's error as is; v2 wraps it in *json.SemanticError,\n\t\t\t\t// so only errors.Is finds ErrBadMoney in both.\n\t\t\t\tif !errors.Is(err, ErrBadMoney) {\n\t\t\t\t\tt.Fatalf(\"Unmarshal(%s) error = %v, want one that wraps ErrBadMoney\", tt.in, err)\n\t\t\t\t}\n\t\t\t\tif m != (Money{7, \"GBP\"}) {\n\t\t\t\t\tt.Errorf(\"after a failed Unmarshal(%s) the value changed to %+v\", tt.in, m)\n\t\t\t\t}\n\t\t\t})\n\t\t}\n\t}\n}\n\n// TestV2IsStricter documents differences of the two APIs that do not depend on your methods:\n// v2 checks the JSON text itself before UnmarshalJSON is called.\nfunc TestV2IsStricter(t *testing.T) {\n\tdup := []byte(`{\"minor\":1,\"minor\":2,\"currency\":\"EUR\"}`)\n\tvar a, b Money\n\tif err := json.Unmarshal(dup, &a); err != nil || a.Minor != 2 {\n\t\tt.Errorf(\"encoding/json, a repeated name: %+v, %v; the last value wins\", a, err)\n\t}\n\tif err := jsonv2.Unmarshal(dup, &b); err == nil || errors.Is(err, ErrBadMoney) {\n\t\tt.Errorf(\"encoding/json/v2, a repeated name: %v; v2 rejects it before the method runs\", err)\n\t}\n\tv1, _ := json.Marshal([]Money(nil))\n\tv2, _ := jsonv2.Marshal([]Money(nil))\n\tif string(v1) != \"null\" || string(v2) != \"[]\" {\n\t\tt.Errorf(\"a nil slice: encoding/json %s, v2 %s; want null and []\", v1, v2)\n\t}\n}"
+      },
+      "solution": {
+        "name": "moneyjson.go",
+        "code": "// Package moneyjson is the reference solution for practice task W1-5.\npackage moneyjson\n\nimport (\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n)\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\n// ErrBadMoney is wrapped by UnmarshalJSON when the JSON is not a valid amount.\nvar ErrBadMoney = errors.New(\"bad money\")\n\n// wire is the JSON shape {\"minor\":1250,\"currency\":\"EUR\"}. Minor is a pointer,\n// so a missing field (nil) differs from an explicit 0.\ntype wire struct {\n\tMinor    *int64 `json:\"minor\"`\n\tCurrency string `json:\"currency\"`\n}\n\n// MarshalJSON has a value receiver: it is in the method set of both Money and\n// *Money, so it also works for a Money passed by value or kept in a struct field.\nfunc (m Money) MarshalJSON() ([]byte, error) {\n\treturn json.Marshal(wire{Minor: &m.Minor, Currency: m.Currency})\n}\n\n// UnmarshalJSON has a pointer receiver: it must change the caller's value.\n// On any error m stays unchanged.\nfunc (m *Money) UnmarshalJSON(b []byte) error {\n\tvar w wire\n\tif err := json.Unmarshal(b, &w); err != nil {\n\t\treturn fmt.Errorf(\"money %s: %w: %v\", b, ErrBadMoney, err)\n\t}\n\tif w.Minor == nil {\n\t\treturn fmt.Errorf(\"money %s: minor is missing: %w\", b, ErrBadMoney)\n\t}\n\tif !isCode(w.Currency) {\n\t\treturn fmt.Errorf(\"money %s: currency %q is not three capital letters: %w\", b, w.Currency, ErrBadMoney)\n\t}\n\t*m = Money{Minor: *w.Minor, Currency: w.Currency}\n\treturn nil\n}\n\nfunc isCode(s string) bool {\n\tif len(s) != 3 {\n\t\treturn false\n\t}\n\tfor i := range len(s) {\n\t\tif s[i] < 'A' || s[i] > 'Z' {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}"
       }
     }
   },
@@ -260,6 +395,67 @@ const PRACTICE = [
       "solution": {
         "name": "deferpanic.go",
         "code": "// Package deferpanic is the reference solution for practice tasks W2-2 and W2-3.\npackage deferpanic\n\nimport \"fmt\"\n\n// DeferOrder records the order in which three deferred calls run.\n// Deferred calls run last-in, first-out, so the result is [3 2 1].\nfunc DeferOrder() (order []int) {\n\tfor i := 1; i <= 3; i++ {\n\t\tdefer func() { order = append(order, i) }() // Go 1.22+: each iteration has its own i\n\t}\n\treturn nil\n}\n\n// SafeDiv returns a / b, turning a panic into an error. The deferred function\n// can set err because err is a named result.\nfunc SafeDiv(a, b int) (q int, err error) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\terr = fmt.Errorf(\"safediv %d/%d: %v\", a, b, r)\n\t\t}\n\t}()\n\treturn divide(a, b), nil\n}\n\n// divide panics on b == 0: the runtime raises \"integer divide by zero\".\nfunc divide(a, b int) int { return a / b }"
+      }
+    }
+  },
+  {
+    "id": "p-paybatch",
+    "code": "W2-4",
+    "week": 2,
+    "title": "Пакет платежей: все ошибки сразу через errors.Join",
+    "titleEN": "A payment batch with errors.Join",
+    "goalRU": "Проверить пакет платежей целиком и вернуть все проблемы одной ошибкой: каждую — с контекстом через %w, вместе — через errors.Join, чтобы вызывающий нашёл любую через errors.Is.",
+    "contractRU": [
+      "Validate(batch, currency) проверяет каждый платёж: пустой или повторный ID, сумма 0 или меньше, другая валюта.",
+      "Одна ошибка на проблему, в порядке пакета, внутри платежа — в порядке проверок; текст начинается с «payment <ID>: », платёж без ID называется по индексу в пакете с нуля: пятый платёж — «payment #4: ».",
+      "Все ошибки — одной через errors.Join; у неё есть метод Unwrap() []error, тест по нему считает проблемы.",
+      "Каждая оборачивает свой sentinel через %w — ErrEmptyID, ErrDuplicateID, ErrNonPositive, ErrCurrencyMismatch, и errors.Is находит любую.",
+      "Пакет без проблем, в том числе пустой, — ровно nil."
+    ],
+    "contractEN": [
+      "Validate(batch, currency) checks every payment: an empty or repeated ID, an amount of 0 or less, another currency.",
+      "One error per problem, in batch order, and within a payment in the order of the checks; each starts with \"payment <ID>: \", and a payment without an ID is named by its zero-based index in the batch: the fifth payment is \"payment #4: \".",
+      "All errors become one with errors.Join; it has the method Unwrap() []error, and the test counts the problems with it.",
+      "Each wraps its sentinel with %w — ErrEmptyID, ErrDuplicateID, ErrNonPositive, ErrCurrencyMismatch — so errors.Is finds any of them.",
+      "A batch without problems, including an empty one, gives exactly nil."
+    ],
+    "planTasks": [
+      "w2-thu-6"
+    ],
+    "links": [
+      "c39",
+      "c33"
+    ],
+    "hints": [
+      "Собирай ошибки в []error и в конце верни errors.Join(errs...): для пустого среза он сам вернёт nil.",
+      "Повторы ID — через map[string]bool: первая встреча — не ошибка, вторая — ошибка.",
+      "Не возвращай свой тип ошибки nil-указателем через error: интерфейс с nil-указателем внутри — не nil (typed nil, неделя 1)."
+    ],
+    "talkEN": "Validate checks the whole batch and reports every problem, because a client fixing a file wants all errors at once, not one per attempt. Each problem is its own error that wraps a sentinel with %w and names the payment, and errors.Join puts them together. errors.Is walks the joined errors, so the caller can still ask whether there is a currency mismatch anywhere, and Unwrap, which returns a slice of errors, gives the list. A valid batch returns a plain nil: errors.Join of an empty list is nil, so there is no typed-nil trap.",
+    "pitfalls": [
+      "Возврат на первой ошибке → клиент правит файл пять раз вместо одного.",
+      "%v вместо %w → текст есть, а errors.Is уже ничего не находит.",
+      "Склейка текстов через strings.Join → одна ошибка без цепочки, sentinels потеряны.",
+      "Свой тип ошибки, возвращённый nil-указателем, → у вызывающего err != nil на правильном пакете."
+    ],
+    "followUps": [
+      "Как вернуть ещё и индекс платежа так, чтобы вызывающий достал его через errors.As?",
+      "Когда fail-fast всё-таки правильнее, чем «все ошибки сразу»?",
+      "Что изменится, если проверок станет двадцать: таблица правил вместо цепочки if?"
+    ],
+    "fixture": "docs/verification/fixtures/practice/paybatch",
+    "files": {
+      "starter": {
+        "name": "paybatch.go",
+        "code": "// Package paybatch: practice task W2-4. Replace the TODO with your solution.\npackage paybatch\n\nimport \"errors\"\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\n// Payment is one payment of a batch.\ntype Payment struct {\n\tID     string\n\tAmount Money\n}\n\n// Problems a payment can have. Each is a sentinel: the caller checks it with errors.Is.\nvar (\n\tErrEmptyID          = errors.New(\"empty payment ID\")\n\tErrDuplicateID      = errors.New(\"duplicate payment ID\")\n\tErrNonPositive      = errors.New(\"amount must be positive\")\n\tErrCurrencyMismatch = errors.New(\"currency mismatch\")\n)\n\n// Validate checks every payment against the batch currency and reports all problems at once:\n// one wrapped error per problem, in batch order, joined with errors.Join. A valid batch gives nil.\n// Each problem starts with \"payment <ID>: \"; a payment without an ID is named by its zero-based\n// index in the batch: the fifth payment is \"payment #4: \".\n// The checks per payment, in this order: empty or duplicate ID, amount ≤ 0, another currency.\nfunc Validate(batch []Payment, currency string) error {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "paybatch_test.go",
+        "code": "package paybatch\n\nimport (\n\t\"errors\"\n\t\"strings\"\n\t\"testing\"\n)\n\n// problems returns the errors joined by errors.Join: such an error has the method Unwrap() []error.\nfunc problems(err error) []error {\n\tif err == nil {\n\t\treturn nil\n\t}\n\tif j, ok := err.(interface{ Unwrap() []error }); ok {\n\t\treturn j.Unwrap()\n\t}\n\treturn []error{err}\n}\n\nfunc TestValidBatch(t *testing.T) {\n\tbatch := []Payment{{\"a\", Money{100, \"EUR\"}}, {\"b\", Money{1, \"EUR\"}}}\n\tif err := Validate(batch, \"EUR\"); err != nil {\n\t\tt.Fatalf(\"Validate of a valid batch = %v (%T), want nil\", err, err)\n\t}\n\tif err := Validate(nil, \"EUR\"); err != nil {\n\t\tt.Fatalf(\"Validate of an empty batch = %v, want nil\", err)\n\t}\n}\n\nfunc TestAllProblemsAtOnce(t *testing.T) {\n\tbatch := []Payment{\n\t\t{\"a\", Money{100, \"EUR\"}},\n\t\t{\"b\", Money{0, \"EUR\"}},\n\t\t{\"c\", Money{250, \"USD\"}},\n\t\t{\"a\", Money{50, \"EUR\"}},\n\t\t{\"\", Money{-5, \"GBP\"}},\n\t}\n\terr := Validate(batch, \"EUR\")\n\tgot := problems(err)\n\twant := []struct {\n\t\tsentinel error\n\t\tprefix   string\n\t}{\n\t\t{ErrNonPositive, \"payment b: \"},\n\t\t{ErrCurrencyMismatch, \"payment c: \"},\n\t\t{ErrDuplicateID, \"payment a: \"},\n\t\t{ErrEmptyID, \"payment #4: \"},\n\t\t{ErrNonPositive, \"payment #4: \"},\n\t\t{ErrCurrencyMismatch, \"payment #4: \"},\n\t}\n\tif len(got) != len(want) {\n\t\tt.Fatalf(\"Validate reported %d problems, want %d — one error per problem, all of them, not only the first:\\n%v\", len(got), len(want), err)\n\t}\n\tfor i, w := range want {\n\t\tif !errors.Is(got[i], w.sentinel) {\n\t\t\tt.Errorf(\"problem %d = %q, want one that wraps %q\", i, got[i], w.sentinel)\n\t\t}\n\t\tif !strings.HasPrefix(got[i].Error(), w.prefix) {\n\t\t\tt.Errorf(\"problem %d = %q, want it to start with %q\", i, got[i], w.prefix)\n\t\t}\n\t}\n}\n\nfunc TestCallerFindsEachKind(t *testing.T) {\n\terr := Validate([]Payment{{\"x\", Money{-1, \"USD\"}}}, \"EUR\")\n\tfor _, s := range []error{ErrNonPositive, ErrCurrencyMismatch} {\n\t\tif !errors.Is(err, s) {\n\t\t\tt.Errorf(\"errors.Is(err, %q) = false for %v\", s, err)\n\t\t}\n\t}\n\tfor _, s := range []error{ErrEmptyID, ErrDuplicateID} {\n\t\tif errors.Is(err, s) {\n\t\t\tt.Errorf(\"errors.Is(err, %q) = true, but the batch has no such problem\", s)\n\t\t}\n\t}\n\tif !strings.Contains(err.Error(), \"\\n\") {\n\t\tt.Errorf(\"two problems should print on two lines, got %q\", err)\n\t}\n}"
+      },
+      "solution": {
+        "name": "paybatch.go",
+        "code": "// Package paybatch is the reference solution for practice task W2-4.\npackage paybatch\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\n// Payment is one payment of a batch.\ntype Payment struct {\n\tID     string\n\tAmount Money\n}\n\n// Problems a payment can have. Each is a sentinel: the caller checks it with errors.Is.\nvar (\n\tErrEmptyID          = errors.New(\"empty payment ID\")\n\tErrDuplicateID      = errors.New(\"duplicate payment ID\")\n\tErrNonPositive      = errors.New(\"amount must be positive\")\n\tErrCurrencyMismatch = errors.New(\"currency mismatch\")\n)\n\n// Validate checks every payment against the batch currency and reports all problems at once:\n// one wrapped error per problem, in batch order, joined with errors.Join. A valid batch gives nil.\nfunc Validate(batch []Payment, currency string) error {\n\tvar errs []error\n\tseen := make(map[string]bool, len(batch))\n\tfor i, p := range batch {\n\t\tname := p.ID\n\t\tif name == \"\" {\n\t\t\tname = fmt.Sprintf(\"#%d\", i)\n\t\t\terrs = append(errs, fmt.Errorf(\"payment %s: %w\", name, ErrEmptyID))\n\t\t} else if seen[p.ID] {\n\t\t\terrs = append(errs, fmt.Errorf(\"payment %s: %w\", name, ErrDuplicateID))\n\t\t}\n\t\tseen[p.ID] = true\n\t\tif p.Amount.Minor <= 0 {\n\t\t\terrs = append(errs, fmt.Errorf(\"payment %s: amount %d: %w\", name, p.Amount.Minor, ErrNonPositive))\n\t\t}\n\t\tif p.Amount.Currency != currency {\n\t\t\terrs = append(errs, fmt.Errorf(\"payment %s: %s in a %s batch: %w\", name, p.Amount.Currency, currency, ErrCurrencyMismatch))\n\t\t}\n\t}\n\treturn errors.Join(errs...)\n}"
       }
     }
   },
@@ -441,6 +637,68 @@ const PRACTICE = [
       "solution": {
         "name": "allocate.go",
         "code": "// Package allocate is the reference solution for practice task W3-3.\npackage allocate\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\n// ErrBadParts is wrapped by Allocate when n is not positive.\nvar ErrBadParts = errors.New(\"number of parts must be positive\")\n\n// Allocate splits m into n parts that add up to m exactly. Parts differ by at most one minor unit, and the first\n// parts get the extra units: 10.00 EUR into 3 → 3.34, 3.33, 3.33. A negative amount splits the same way with its sign.\nfunc (m Money) Allocate(n int) ([]Money, error) {\n\tif n <= 0 {\n\t\treturn nil, fmt.Errorf(\"allocate %d %s into %d parts: %w\", m.Minor, m.Currency, n, ErrBadParts)\n\t}\n\tq, r := m.Minor/int64(n), m.Minor%int64(n) // Go truncates toward zero: r has the sign of m.Minor\n\textra := int64(1)\n\tif r < 0 {\n\t\textra, r = -1, -r\n\t}\n\tparts := make([]Money, n)\n\tfor i := range parts {\n\t\tparts[i] = Money{Minor: q, Currency: m.Currency}\n\t\tif int64(i) < r {\n\t\t\tparts[i].Minor += extra\n\t\t}\n\t}\n\treturn parts, nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-overflow",
+    "code": "W3-4",
+    "week": 3,
+    "title": "Money.Add и Mul без переполнения",
+    "titleEN": "Money.Add and Mul without overflow",
+    "goalRU": "Складывать и умножать суммы в int64 так, чтобы переполнение давало ошибку ErrOverflow, а не тихо перевёрнутое число: проверка — до операции, умножение — через полный 128-битный результат.",
+    "contractRU": [
+      "Money{Minor int64, Currency string}, как в W1-1; допустимые суммы — от −math.MaxInt64 до math.MaxInt64: у math.MinInt64 нет положительной пары, поэтому результат, равный ему, — тоже переполнение. Операнды считаются допустимыми и не проверяются.",
+      "Add(o) складывает суммы одной валюты; разные валюты — нулевая Money и ошибка с ErrCurrencyMismatch, а не ErrOverflow.",
+      "Результат вне диапазона — нулевая Money и ошибка, которая оборачивает ErrOverflow через %w и называет операнды.",
+      "Mul(k) умножает на целое k; знак — по правилам умножения, 0 на что угодно — 0.",
+      "Проверка по знаку результата не годится: 2^62 × 4 после переполнения даёт 0, а 5 × (2^62 + 1) — положительное число."
+    ],
+    "contractEN": [
+      "Money{Minor int64, Currency string}, as in W1-1; valid amounts run from −math.MaxInt64 to math.MaxInt64: math.MinInt64 has no positive counterpart, so a result equal to it is an overflow too. The operands are assumed valid and are not checked.",
+      "Add(o) adds amounts of one currency; different currencies give the zero Money and an error with ErrCurrencyMismatch, not ErrOverflow.",
+      "A result out of range gives the zero Money and an error that wraps ErrOverflow with %w and names the operands.",
+      "Mul(k) multiplies by an integer k; the sign follows the rules of multiplication, and 0 times anything is 0.",
+      "Checking the sign of the result is not enough: after overflow 2^62 × 4 is 0, and 5 × (2^62 + 1) is positive."
+    ],
+    "planTasks": [
+      "w3-sat-15"
+    ],
+    "links": [
+      "q56",
+      "q57",
+      "c39"
+    ],
+    "hints": [
+      "Сложение проверь до операции: при b > 0 переполнение, если a > MaxInt64 − b; при b < 0 — если a < −MaxInt64 − b. Эти выражения сами не переполняются.",
+      "Умножение: перемножь модули через bits.Mul64 — старшее слово hi ≠ 0 или младшее lo > MaxInt64 означает переполнение; знак поставь потом.",
+      "Модуль math.MinInt64 как uint64 — это 1<<63: uint64(-x) даёт его верно, хотя −x в int64 переполняется."
+    ],
+    "talkEN": "Signed overflow in Go is not an error: the result silently wraps around, so I check before the operation. For Add, with b positive the sum overflows when a is greater than MaxInt64 minus b, and with b negative when a is less than minus MaxInt64 minus b; neither expression can overflow itself. For Mul I multiply the magnitudes with bits.Mul64, which returns the full 128-bit product: a non-zero high word or a low word above MaxInt64 is an overflow. Checking the sign of the result is not enough, because a wrapped product can be zero or positive. I keep amounts symmetric and treat MinInt64 as out of range, as in W1-1.",
+    "pitfalls": [
+      "Проверка после операции по знаку → 2^62 × 4 = 0 и 5 × (2^62 + 1) > 0 проходят как верные.",
+      "Проверка r/a == k → не видит math.MinInt64: −2^62 × 2 даёт ровно его.",
+      "Граница math.MinInt64 вместо −math.MaxInt64 → результат, который нельзя напечатать (W1-1) и у которого нет модуля в int64.",
+      "Ошибка без %w → errors.Is(err, ErrOverflow) ложно."
+    ],
+    "followUps": [
+      "Как проверить умножение без math/bits — делением, и где там ловушка с −1 и math.MinInt64?",
+      "Почему бы не хранить все деньги в math/big — сколько это стоит?",
+      "Как сделать Allocate из W3-3 с весами 70/30 без переполнения — bits.Mul64 и bits.Div64."
+    ],
+    "fixture": "docs/verification/fixtures/practice/overflow",
+    "files": {
+      "starter": {
+        "name": "overflow.go",
+        "code": "// Package overflow: practice task W3-4. Replace each TODO with your solution.\npackage overflow\n\nimport \"errors\"\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1. Amounts live in\n// [-math.MaxInt64, math.MaxInt64]: math.MinInt64 has no positive counterpart (W1-1), so a result\n// equal to it is an overflow too. The operands are assumed valid and are not checked.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\nvar (\n\tErrOverflow         = errors.New(\"amount out of range\")\n\tErrCurrencyMismatch = errors.New(\"currency mismatch\")\n)\n\n// Add returns m + o. Different currencies — an error that wraps ErrCurrencyMismatch; a result out of\n// range — an error that wraps ErrOverflow. On any error the result is the zero Money.\nfunc (m Money) Add(o Money) (Money, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Mul returns m * k in the same currency; a result out of range — an error that wraps ErrOverflow\n// and the zero Money.\nfunc (m Money) Mul(k int64) (Money, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "overflow_test.go",
+        "code": "package overflow\n\nimport (\n\t\"errors\"\n\t\"math\"\n\t\"testing\"\n)\n\nfunc TestAdd(t *testing.T) {\n\ttests := []struct {\n\t\tname string\n\t\ta, b int64\n\t\twant int64\n\t}{\n\t\t{\"plain\", 1250, 250, 1500},\n\t\t{\"negative\", -1250, 250, -1000},\n\t\t{\"up to the maximum\", math.MaxInt64 - 1, 1, math.MaxInt64},\n\t\t{\"down to the minimum\", -math.MaxInt64 + 1, -1, -math.MaxInt64},\n\t\t{\"large opposite signs\", math.MaxInt64, -math.MaxInt64, 0},\n\t}\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tgot, err := Money{tt.a, \"EUR\"}.Add(Money{tt.b, \"EUR\"})\n\t\t\tif err != nil {\n\t\t\t\tt.Fatalf(\"%d + %d: unexpected error %v\", tt.a, tt.b, err)\n\t\t\t}\n\t\t\tif got != (Money{tt.want, \"EUR\"}) {\n\t\t\t\tt.Errorf(\"%d + %d = %+v, want %d EUR\", tt.a, tt.b, got, tt.want)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestAddOverflow(t *testing.T) {\n\ttests := []struct {\n\t\tname string\n\t\ta, b int64\n\t}{\n\t\t{\"past the maximum\", math.MaxInt64, 1},\n\t\t{\"two large positives\", math.MaxInt64 / 2, math.MaxInt64/2 + 2},\n\t\t{\"past the minimum\", -math.MaxInt64, -2},\n\t\t// -MaxInt64 - 1 is math.MinInt64: it fits in int64 but has no positive counterpart, so it is out of range.\n\t\t{\"exactly math.MinInt64\", -math.MaxInt64, -1},\n\t}\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tgot, err := Money{tt.a, \"EUR\"}.Add(Money{tt.b, \"EUR\"})\n\t\t\tif !errors.Is(err, ErrOverflow) {\n\t\t\t\tt.Fatalf(\"%d + %d = %+v, %v; want an error that wraps ErrOverflow\", tt.a, tt.b, got, err)\n\t\t\t}\n\t\t\tif err == ErrOverflow {\n\t\t\t\tt.Fatal(\"the error has no context: wrap ErrOverflow with %w and name the operands\")\n\t\t\t}\n\t\t\tif got != (Money{}) {\n\t\t\t\tt.Errorf(\"on overflow Add returned %+v, want the zero Money\", got)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestAddCurrencyMismatch(t *testing.T) {\n\tgot, err := Money{100, \"EUR\"}.Add(Money{100, \"USD\"})\n\tif !errors.Is(err, ErrCurrencyMismatch) || errors.Is(err, ErrOverflow) {\n\t\tt.Fatalf(\"EUR + USD error = %v, want ErrCurrencyMismatch and not ErrOverflow\", err)\n\t}\n\tif got != (Money{}) {\n\t\tt.Errorf(\"EUR + USD returned %+v, want the zero Money together with the error\", got)\n\t}\n}\n\nfunc TestMul(t *testing.T) {\n\ttests := []struct {\n\t\tname string\n\t\ta, k int64\n\t\twant int64\n\t}{\n\t\t{\"plain\", 1250, 3, 3750},\n\t\t{\"negative amount\", -1250, 3, -3750},\n\t\t{\"negative factor\", 1250, -2, -2500},\n\t\t{\"both negative\", -1250, -2, 2500},\n\t\t{\"zero by the most negative factor\", 0, math.MinInt64, 0},\n\t\t{\"maximum by one\", math.MaxInt64, 1, math.MaxInt64},\n\t\t{\"maximum by minus one\", math.MaxInt64, -1, -math.MaxInt64},\n\t\t{\"minimum by minus one\", -math.MaxInt64, -1, math.MaxInt64},\n\t}\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tgot, err := Money{tt.a, \"JPY\"}.Mul(tt.k)\n\t\t\tif err != nil {\n\t\t\t\tt.Fatalf(\"%d * %d: unexpected error %v\", tt.a, tt.k, err)\n\t\t\t}\n\t\t\tif got != (Money{tt.want, \"JPY\"}) {\n\t\t\t\tt.Errorf(\"%d * %d = %+v, want %d JPY\", tt.a, tt.k, got, tt.want)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestMulOverflow(t *testing.T) {\n\ttests := []struct {\n\t\tname string\n\t\ta, k int64\n\t}{\n\t\t{\"wraps to negative\", 1 << 62, 2},\n\t\t// The wrapped product is 0 or positive here, so checking the sign of a*k is not enough.\n\t\t{\"wraps to zero\", 1 << 62, 4},\n\t\t{\"wraps to zero, both 2^32\", 1 << 32, 1 << 32},\n\t\t{\"wraps to positive\", 5, 1<<62 + 1},\n\t\t{\"just past the maximum\", 3037000500, 3037000500},\n\t\t// math.MinInt64 is out of range (see Money): r/a == k does not notice it.\n\t\t{\"exactly math.MinInt64\", -(1 << 62), 2},\n\t\t{\"one by the most negative factor\", 1, math.MinInt64},\n\t}\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tgot, err := Money{tt.a, \"EUR\"}.Mul(tt.k)\n\t\t\tif !errors.Is(err, ErrOverflow) {\n\t\t\t\tt.Fatalf(\"%d * %d = %+v, %v; want an error that wraps ErrOverflow\", tt.a, tt.k, got, err)\n\t\t\t}\n\t\t\tif err == ErrOverflow {\n\t\t\t\tt.Fatal(\"the error has no context: wrap ErrOverflow with %w and name the operands\")\n\t\t\t}\n\t\t\tif got != (Money{}) {\n\t\t\t\tt.Errorf(\"on overflow Mul returned %+v, want the zero Money\", got)\n\t\t\t}\n\t\t})\n\t}\n}"
+      },
+      "solution": {
+        "name": "overflow.go",
+        "code": "// Package overflow is the reference solution for practice task W3-4.\npackage overflow\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"math\"\n\t\"math/bits\"\n)\n\n// Money is an amount in minor units plus an ISO currency code, as in W1-1. Amounts live in\n// [-math.MaxInt64, math.MaxInt64]: math.MinInt64 has no positive counterpart (W1-1), so a result\n// equal to it is an overflow too. The operands are assumed valid and are not checked.\ntype Money struct {\n\tMinor    int64\n\tCurrency string\n}\n\nvar (\n\tErrOverflow         = errors.New(\"amount out of range\")\n\tErrCurrencyMismatch = errors.New(\"currency mismatch\")\n)\n\n// Add returns m + o. The check runs before the addition: a+b itself would wrap around silently.\nfunc (m Money) Add(o Money) (Money, error) {\n\tif m.Currency != o.Currency {\n\t\treturn Money{}, fmt.Errorf(\"add %s to %s: %w\", o.Currency, m.Currency, ErrCurrencyMismatch)\n\t}\n\ta, b := m.Minor, o.Minor\n\tif (b > 0 && a > math.MaxInt64-b) || (b < 0 && a < -math.MaxInt64-b) {\n\t\treturn Money{}, fmt.Errorf(\"add %d to %d: %w\", b, a, ErrOverflow)\n\t}\n\treturn Money{Minor: a + b, Currency: m.Currency}, nil\n}\n\n// Mul returns m * k. bits.Mul64 gives the full 128-bit product of the magnitudes,\n// so an overflow cannot hide behind a wrapped result that happens to look plausible.\nfunc (m Money) Mul(k int64) (Money, error) {\n\thi, lo := bits.Mul64(magnitude(m.Minor), magnitude(k))\n\tif hi != 0 || lo > math.MaxInt64 {\n\t\treturn Money{}, fmt.Errorf(\"multiply %d by %d: %w\", m.Minor, k, ErrOverflow)\n\t}\n\tr := int64(lo)\n\tif (m.Minor < 0) != (k < 0) {\n\t\tr = -r\n\t}\n\treturn Money{Minor: r, Currency: m.Currency}, nil\n}\n\n// magnitude is |x| as uint64; for math.MinInt64 it is 1<<63, which int64 cannot hold.\nfunc magnitude(x int64) uint64 {\n\tif x < 0 {\n\t\treturn uint64(-x)\n\t}\n\treturn uint64(x)\n}"
       }
     }
   },

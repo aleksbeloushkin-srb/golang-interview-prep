@@ -114,7 +114,7 @@ const shots = process.argv[2];
     // Практикум: оглавление, новые задачи, «Вариация».
     await p.goto(`${base}#/practice`); await p.waitForSelector("#practice-title");
     const idx = await p.evaluate(() => ({ track: !!document.querySelector('#view-practice a.btn[href="#/practice/track-channels"]'), weeks: [...document.querySelectorAll(".practice-week h3")].map(h => h.textContent).join(), tasks: document.querySelectorAll(".practice-index-item").length }));
-    ok(`${w}: practice index: track button, 29 tasks, week 11`, idx.track && idx.tasks === 29 && /Неделя 11/.test(idx.weeks), JSON.stringify(idx));
+    ok(`${w}: practice index: track button, 33 tasks, week 11`, idx.track && idx.tasks === 33 && /Неделя 11/.test(idx.weeks), JSON.stringify(idx));
     for (const [id, code] of [["p-timeout", "W7-3"], ["p-fanout", "W8-4"], ["p-tee", "W11-1"]]) {
       await p.goto(`${base}#/practice/${id}`); await p.waitForSelector("#practice-title");
       const task = await p.evaluate(() => ({ title: document.getElementById("practice-title").textContent, variation: [...document.querySelectorAll(".track-variation a")].map(a => a.getAttribute("href")), plan: [...document.querySelectorAll(".practice-section a")].some(a => /^#\/plan\//.test(a.getAttribute("href"))) }));

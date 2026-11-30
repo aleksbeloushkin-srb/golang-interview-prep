@@ -6,7 +6,7 @@
 // Пометка optional: true — глубокий runtime, полезен, но не нужен для прохождения EU-интервью.
 
 const PLAN = {
-  revision: "2026-11-22",
+  revision: "2026-11-30",
   defaultStart: "2026-11-09",
   hoursPerWeek: 10,
   target: "Senior Backend Engineer (Go) · EU-компании с офисом в Сербии или remote CET",
@@ -56,7 +56,7 @@ const PLAN = {
       id: "w1",
       title: "Идиомы Go I: типы, методы, интерфейсы",
       goal: "Писать простой Go без подглядывания и объяснять по-английски, чем Go отличается от Kotlin в типах, методах и интерфейсах.",
-      done: "Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1 и W1-2 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок.",
+      done: "Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1, W1-2, W1-4 и W1-5 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
@@ -80,12 +80,14 @@ const PLAN = {
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w1-wed-3", text: "W1-2 Account (Deposit/Withdraw на pointer receiver, sentinel ErrInsufficientFunds, %w, errors.Is). Проговор", links: ["p-account", "c39", "q29"], talk: "w1-2" }
+            { id: "w1-wed-3", text: "W1-2 Account (Deposit/Withdraw на pointer receiver, sentinel ErrInsufficientFunds, %w, errors.Is). Проговор", links: ["p-account", "c39", "q29"], talk: "w1-2" },
+            { id: "w1-thu-5", text: "W1-4 Сортировка платежей (≈25 мин): Money.Cmp с ошибкой при разной валюте и sort.Interface — Len, Less, Swap; равные платежи остаются в исходном порядке. Проговор", links: ["p-paysort", "p-money", "c34"], talk: "money-sort" }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
             { id: "w1-sat-1", text: "W1-3 Method sets: почему значение T не реализует интерфейс с pointer-методом", links: ["c34", "q28"], talk: "w1-3" },
+            { id: "w1-sat-12", text: "W1-5 Money в JSON (≈35 мин) — сразу после W1-3: MarshalJSON и UnmarshalJSON, ресивер каждого — по правилу method sets; пропавшее поле — не 0; одинаково в encoding/json и encoding/json/v2, отличия v2 — назвать. Проговор", links: ["p-moneyjson", "c34", "q28"], talk: "money-json" },
             { id: "w1-sat-11", text: "Тесты в Go (≈40 мин): справка «Тесты в Go», разделы 1–3 — table-driven тест на двух образцах, подтесты и -run, хелпер; затем тренировка «сломай и поймай» на своём W1-2: два мутанта тесты ловят, третий нет — допиши TestWithdraw таблицей. Разделы 4–5 (методы testing.T; Example, Benchmark, Fuzz) — по желанию", links: ["g-go-testing", "g-go-testing-drill", "p-account", "c44"] },
             { id: "w1-sat-8", text: "Повторение — вариация Money (≈30 мин): Add(other Money) (Money, error) — при разных валютах ошибка, а не сложение; тест на обе ветки рядом с тестами W1-1", links: ["p-money", "g-go-testing-table"] },
             { id: "w1-sat-9", text: "Вариация typed nil (≈15 мин): своя ошибка *NotFoundError с методом Error на указателе; функция объявляет var e *NotFoundError и возвращает её как error — до запуска сказать, что даст err == nil, затем исправить возврат", links: ["c33", "q2"] },
@@ -116,7 +118,7 @@ const PLAN = {
       id: "w2",
       title: "Идиомы Go I: ошибки, defer и panic, повторение",
       goal: "Объяснять по-английски ошибки как значения (sentinel и typed, %w, Is и As), defer, panic и recover и проверить неделю 1 на изменённых условиях.",
-      done: "W2-1…W2-3 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан.",
+      done: "W2-1…W2-4 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
@@ -141,7 +143,8 @@ const PLAN = {
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w2-thu-1", text: "Map по спецификации: порядок обхода не задан, запись в nil map — panic, адрес элемента взять нельзя, ключ должен быть сравнимым; map не потокобезопасна. Отдельно: после delete map не уменьшает свою таблицу, но удалённые значения сама больше не удерживает", links: ["c32", "c40", "q33"], refs: [{ t: "Spec: Map types", u: "https://go.dev/ref/spec#Map_types" }, { t: "Go maps in action", u: "https://go.dev/blog/maps" }] }
+            { id: "w2-thu-1", text: "Map по спецификации: порядок обхода не задан, запись в nil map — panic, адрес элемента взять нельзя, ключ должен быть сравнимым; map не потокобезопасна. Отдельно: после delete map не уменьшает свою таблицу, но удалённые значения сама больше не удерживает", links: ["c32", "c40", "q33"], refs: [{ t: "Spec: Map types", u: "https://go.dev/ref/spec#Map_types" }, { t: "Go maps in action", u: "https://go.dev/blog/maps" }] },
+            { id: "w2-thu-6", text: "W2-4 Пакет платежей (≈25 мин): проверить все платежи и вернуть все проблемы одной ошибкой через errors.Join; errors.Is находит любую. Проговор", links: ["p-paybatch", "c39"], talk: "money-batch" }
           ]
         },
         {
@@ -177,7 +180,7 @@ const PLAN = {
       id: "w3",
       title: "Биты и закрепление недель 1–2",
       goal: "Читать и менять биты без подсказки — операторы, сдвиги, маски, с результатом в битах до запуска — и закрепить недели 1–2 на Money, Account и двух разборах.",
-      done: "W3-1…W3-3 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок.",
+      done: "W3-1…W3-4 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
@@ -212,6 +215,7 @@ const PLAN = {
             { id: "w3-sat-8", text: "Разбор 1 (≈45 мин): чужой код с шестью ошибками недель 1–2 — причины назвать до ответа, исправить, тесты зелёные", links: ["g-week3-review-1"] },
             { id: "w3-sat-9", text: "Разбор 2 (≈30 мин): эталон W1-2 и альтернативы — по каждому решению «так, потому что… — иначе, если…»", links: ["g-week3-review-2", "p-account"] },
             { id: "w3-sat-10", text: "Базовая задача (≈40 мин): ParseMoney(\"12.50 EUR\") → Money; ошибка-тип *ParseError с полями Input и Reason, вызывающий достаёт её через errors.As; table-driven тест: целые, центы, JPY без дробной части, отрицательные, мусор", links: ["p-money", "c33", "g-go-testing-table"] },
+            { id: "w3-sat-15", text: "W3-4 Money.Add и Mul без переполнения (≈30 мин): ErrOverflow у границы int64 — проверка до операции, умножение через bits.Mul64; продолжение вариации Add недели 1. Проговор", links: ["p-overflow", "p-money", "g-go-bits-types", "g-go-bits-mathbits"], talk: "money-overflow" },
             { id: "w3-sat-11", text: "LeetCode 338. Counting Bits + проговор: dp[i] = dp[i>>1] + i&1 — почему так", lc: 338, talk: "lc338" },
             { id: "w3-sat-12", text: "Дополнительно: LeetCode 371. Sum of Two Integers — сложение через XOR и перенос", lc: 371, optional: true },
             { id: "w3-sat-13", text: "Карточка c73 — «Коротко по-английски» вслух; quiz q58 — поле из знакового байта по маске и без", links: ["c73", "q58"] },
@@ -1158,6 +1162,38 @@ const PLAN = {
       edge: "Fewer cents than parts gives zeros at the end; negative amounts; math.MaxInt64; n of zero or below returns an error that wraps ErrBadParts.",
       followUp: "How do you split by ratios like 70/30? — Each share is the amount times its weight divided by the total, in integers — with a 128-bit product, bits.Mul64, when amounts are large; the leftover units go out one by one so the sum stays exact."
     },
+    "money-sort": {
+      title: "W1-4. Sorting payments",
+      clarify: "Can a batch mix currencies? Must equal payments keep their input order?",
+      approach: "Cmp checks the currencies first and returns an error that wraps ErrCurrencyMismatch for different ones, then compares minor units. ByAmount implements sort.Interface: Less orders by currency code and then by amount, because Less cannot report an error. Sort calls sort.Stable, so equal payments keep their order.",
+      complexity: "sort.Stable makes O(n log n) calls to Less and O(n log² n) calls to Swap; it works in place, with no extra buffer, only an O(log n) recursion stack.",
+      edge: "An empty batch and a single payment; negative amounts; equal amounts in different currencies; Cmp of EUR and USD returns 0 together with an error.",
+      followUp: "How would you write it once you know generics? — slices.SortStableFunc with a function that compares the currency and then the amount with cmp.Compare; no named slice type is needed."
+    },
+    "money-json": {
+      title: "W1-5. Money as JSON",
+      clarify: "Is the amount an integer of minor units or a decimal string? Is a missing amount an error or zero?",
+      approach: "MarshalJSON has a value receiver, so it is in the method set of both Money and *Money and works for values that are not addressable. UnmarshalJSON has a pointer receiver because it changes the caller. I decode into a helper struct with a *int64 field to tell a missing amount from zero, validate, and assign to the receiver only at the end. The same methods serve both encoding/json and encoding/json/v2.",
+      complexity: "O(size of the JSON) time and memory.",
+      edge: "An explicit zero is valid; a missing amount, a fraction, an amount in quotes, a lower-case currency and null are errors; after an error the value is unchanged. In v2 a repeated name and invalid UTF-8 fail before my method runs, and my error arrives wrapped in a SemanticError.",
+      followUp: "Why does json.Marshal skip a pointer-receiver MarshalJSON for a Money passed by value? — The value inside the interface is not addressable, and the method set of Money does not include pointer methods, so encoding/json does not call it. The newer encoding/json/v2 calls such a method anyway; encoding/json keeps the old rule for compatibility."
+    },
+    "money-batch": {
+      title: "W2-4. Payment batch",
+      clarify: "Should validation stop at the first problem or report all of them? How do I name a payment without an ID?",
+      approach: "I check every payment and collect one error per problem; each wraps its sentinel with %w and names the payment. errors.Join combines them, errors.Is still finds any sentinel in the tree, and a valid batch returns nil, because Join of nothing is nil.",
+      complexity: "O(n) time; O(n) memory for the seen IDs and the errors.",
+      edge: "An empty batch; a duplicate ID; a payment without an ID, named by its zero-based index; one payment with several problems.",
+      followUp: "How does a caller list the problems? — The joined error has Unwrap() []error, which gives the list; errors.As finds only the first match, so to read, say, a payment index from an error type, call errors.As on each element."
+    },
+    "money-overflow": {
+      title: "W3-4. Add and Mul without overflow",
+      clarify: "Is math.MinInt64 a valid amount? Should mixed currencies be an overflow or a different error?",
+      approach: "I check before the operation, because signed integer overflow in Go silently wraps around. For Add I compare a with MaxInt64 minus b, or with minus MaxInt64 minus b, depending on the sign of b. For Mul I multiply the magnitudes with bits.Mul64 and reject a non-zero high word or a low word above MaxInt64, then apply the sign.",
+      complexity: "O(1).",
+      edge: "MaxInt64 plus one; minus MaxInt64 minus one, which is exactly MinInt64; 2 to the 62 times 4, which wraps to zero; zero times MinInt64, which is fine.",
+      followUp: "How would you check Mul without math/bits? — Multiply and divide back: if a is not zero and the product divided by a is not k, it overflowed. MinInt64 needs its own check: minus one times MinInt64 wraps to MinInt64 itself."
+    },
     "w4-1": {
       title: "W4-1. Remove",
       approach: "The order-preserving version is append(s[:i], s[i+1:]...). The catch is that it writes into the same backing array, so the caller's original slice changes too. The fast version swaps in the last element: O(1), but it loses the order.",
@@ -1280,7 +1316,9 @@ const PLAN = {
     "w1-wed-1": { accept: "Без подсказки: type switch по ошибке и Stringer на своём типе; для обёрнутых ошибок — errors.As, а не type switch." },
     "w1-wed-2": { accept: "c33 и c34: ответ вслух по-английски до раскрытия, затем сверка; практика карточек выполнена. q2 (nil-указатель внутри error) и q28 (T и *T: какое присваивание интерфейсу скомпилируется) — ответ до вариантов." },
     "w1-wed-3": { accept: "Тесты W1-2 зелёные: успешный перевод, нехватка средств через две обёртки, после ошибки балансы прежние. Без подсказки: почему ресивер — указатель и почему err == ErrInsufficientFunds перестаёт работать после %w, а errors.Is — нет; проговор W1-2 — вслух по шагам. Изменённое условие — в среду недели 2: ErrAccountClosed." },
+    "w1-thu-5": { accept: "Тесты W1-4 на сервере зелёные, включая стабильность на 60 платежах; без подсказки: почему Swap с ресивером-значением меняет срез вызывающего и почему Less сравнивает сначала валюты, а не возвращает ошибку." },
     "w1-sat-1": { accept: "Без подсказки: почему var _ Notifier = Service{} не компилируется, а &Service{} — да; правило по спецификации и его мотивация." },
+    "w1-sat-12": { accept: "Тесты W1-5 на сервере зелёные в обоих API; до запуска сказано, что с MarshalJSON на указателе encoding/json напечатает {\"Minor\":…,\"Currency\":…}, а encoding/json/v2 — нет, и это объяснено правилом W1-3; «поля нет» отличено от «поле равно 0» через *int64; без подсказки названы три отличия v2." },
     "w1-sat-11": { accept: "Мутанты 1 и 2 объяснены своими словами: какой тест упал и почему; TestWithdraw — таблица с t.Run, падает на мутанте 3 и проходит на верном решении под -race. По-английски одной фразой: что такое table-driven тест." },
     "w1-sat-8": { accept: "Add складывает суммы одной валюты, а при разных валютах возвращает ошибку и нулевую Money без сложения; table-driven тест на обе ветки и на отрицательную сумму проходит под -race. По-английски одной фразой: почему ошибка, а не молчаливое сложение." },
     "w1-sat-9": { accept: "До запуска сказано, что err == nil даёт false, и объяснено по-английски через «динамический тип и значение»: в интерфейсе тип *NotFoundError и nil-указатель. После исправления — return nil литералом — err == nil даёт true." },
@@ -1296,6 +1334,7 @@ const PLAN = {
     "w2-wed-3": { accept: "До запуска сказано, что для корректного пользователя err != nil и почему: в интерфейсе тип *ValidationError и nil-указатель; TestValid это ловит. Исправление — return nil литералом, тесты W2-1 снова зелёные." },
     "w2-wed-4": { accept: "До запуска предсказано: аргумент defer вычисляется в момент defer, замыкание читает переменную при выходе, вызовы идут в обратном порядке; отложенное замыкание меняет именованный результат после return, а безымянный — нет. Предсказание совпало с запуском." },
     "w2-thu-1": { accept: "Без подсказки: правила map из спецификации и отличие «таблица не уменьшается» от «удалённые значения map не удерживает»; до запуска сказано, что вернёт чтение из nil map и что сделает запись в неё; q33 — до вариантов." },
+    "w2-thu-6": { accept: "Тесты W2-4 на сервере зелёные: шесть проблем пакета — шесть ошибок в порядке пакета, errors.Is находит каждую, правильный пакет даёт ровно nil. По-английски одной фразой: зачем все ошибки сразу, а не первая." },
     "w2-sat-1": { accept: "Таблица своими словами; к каждой строке — пример кода, который ведёт себя иначе, чем в Kotlin. c40 и c65 — ответ до раскрытия; q33 (ключ map), q34 и q52 (встраивание) — до вариантов." },
     "w2-sat-3": { accept: "LC 1 решена заново без подсказки и проговорена за 5 минут без текста; follow-up про отсортированный массив — два указателя — объяснён; запись сделана." },
     "w2-sat-4": { accept: "Все вопросы обоих блоков, кроме Tell me about yourself (это отдельная задача), — ответ по-английски без подсказки, до минуты на вопрос; ошибочные отмечены для повтора." },
@@ -1316,6 +1355,7 @@ const PLAN = {
     "w3-sat-8": { accept: "Шесть причин названы до ответа; после шести правок go test ./week3/review зелёный; седьмое замечание — float64 для денег — названо." },
     "w3-sat-9": { accept: "По каждой из семи строк — своя фраза «так, потому что… — иначе, если…»; одна проговорена по-английски." },
     "w3-sat-10": { accept: "ParseMoney разбирает «12.50 EUR», «5 JPY», «-0.05 EUR»; на «12.5.0 EUR», «12.50», «abc EUR», а также «12.5 EUR» и «12.505 EUR» (цифр после точки столько, сколько у валюты, — W1-1) возвращает *ParseError, который достаёт errors.As; table-driven тест проходит под -race." },
+    "w3-sat-15": { accept: "Тесты W3-4 на сервере зелёные, включая 2^62 × 4 и ровно math.MinInt64; до запуска названо, что дадут эти операции над int64 без проверки: 0 и math.MinInt64. По-английски одной фразой: почему проверка по знаку результата не годится." },
     "w3-sat-11": { accept: "dp[i] = dp[i>>1] + (i & 1) объяснено: сдвиг убирает младший бит, i&1 — это он сам; O(n)." },
     "w3-sat-13": { accept: "c73 — короткий ответ вслух за минуту; q58 — до вариантов." },
     "w3-sat-14": { accept: "Все вопросы обоих блоков — ответ по-английски без подсказки, до минуты на вопрос; ошибочные отмечены для повтора." },

@@ -1,0 +1,37 @@
+// Package paysort: practice task W1-4. Replace each TODO with your solution.
+package paysort
+
+import "errors"
+
+// Money is an amount in minor units plus an ISO currency code, as in W1-1.
+type Money struct {
+	Minor    int64
+	Currency string
+}
+
+// ErrCurrencyMismatch is wrapped by Cmp when the currencies differ.
+var ErrCurrencyMismatch = errors.New("currency mismatch")
+
+// Cmp returns -1, 0 or +1 as m is less than, equal to or greater than o. Amounts in
+// different currencies are not comparable: 0 and an error that wraps ErrCurrencyMismatch.
+func (m Money) Cmp(o Money) (int, error) {
+	// TODO
+	panic("TODO")
+}
+
+// Payment is one payment of a batch.
+type Payment struct {
+	ID     string
+	Amount Money
+}
+
+// ByAmount orders payments by currency code, then by amount, smallest first.
+// TODO: implement sort.Interface — Len, Less and Swap. Why can Swap have a value receiver
+// and still change the caller's slice?
+type ByAmount []Payment
+
+// Sort orders ps in place with ByAmount; equal payments keep their input order.
+func Sort(ps []Payment) {
+	// TODO
+	panic("TODO")
+}
