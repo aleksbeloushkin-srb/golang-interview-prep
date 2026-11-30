@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
-import { loadContent, validateContent, changedContent, loadPlan, validatePlan, planTaskIds, removedPlanTasks, liquidHazards, loadPractice, validatePractice, validateAudio, loadGuides, validateGuides, loadTracks, validateTracks } from './check-content.mjs';
+import { loadContent, validateContent, changedContent, loadPlan, validatePlan, planTaskIds, removedPlanTasks, liquidHazards, loadPractice, validatePractice, validateAudio, speakableTexts, loadGuides, validateGuides, loadTracks, validateTracks } from './check-content.mjs';
 import { toSpeech, textHash } from './speech-text.mjs';
 
 const current = loadContent(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
@@ -261,6 +261,14 @@ test('speech text reads Go code the way people say it', () => {
   assert.equal(toSpeech('like Kotlin’s T?: any pointer'), "like Kotlin's nullable T: any pointer");
   assert.equal(toSpeech('First sentence. Second one.'), 'First sentence. Second one.');
   assert.equal(toSpeech('an element of map[K]Counter or map[string]*Counter'), 'an element of map of K to Counter or map of string to pointer to Counter');
+  assert.equal(toSpeech('O(n) time, O(1) memory; Len is O(number of words).'), 'O of n time, O of 1 memory; Len is O of number of words.');
+  assert.equal(toSpeech('up to 2^31 − 1'), 'up to 2^31 minus 1');
+});
+
+test('speakable texts include trainer steps, follow-up and quiz answers', () => {
+  const plan = { talkSteps: [{ id: 'clarify' }, { id: 'edge' }], talks: { t1: { clarify: 'C', edge: ' ', followUp: 'F' } } };
+  const texts = speakableTexts({ cards: [], quiz: [{ id: 'q1', speechEN: 'Q' }, { id: 'q2' }] }, plan, []);
+  assert.deepEqual(texts, { 'talk:t1:clarify': 'C', 'talk:t1:followUp': 'F', 'quiz:q1': 'Q' });
 });
 
 test('audio manifest: files must exist, stale entries are counted, unknown keys rejected', () => {

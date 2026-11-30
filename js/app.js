@@ -999,6 +999,7 @@ function initQuiz() {
         <strong id="${q.id}-title-res"></strong>
         <p style="margin-top:8px; font-size:0.92rem;"><strong>🇷🇺 Почему так:</strong> <span id="${q.id}-exp-ru"></span></p>
         <p style="margin-top:8px; font-size:0.92rem; color:#cbd5e1;"><strong>🇬🇧 How to answer in English:</strong> <span id="${q.id}-exp-en" lang="en"></span></p>
+        <div id="${q.id}-exp-tts" class="quiz-tts"></div>
         ${q.correctedCode ? `<details class="translated-answer"><summary>Исправленный пример</summary><pre class="code-block">${escapeHtml(q.correctedCode)}</pre></details>` : ""}
         ${referencesHtml(q)}
         ${(q.cardIds || []).length ? `<nav class="related-links" aria-label="Разобрать тему">${q.cardIds.map(id => `<a href="#/cards/${escapeHtml(id)}">Карточка ${escapeHtml(id.toUpperCase())} →</a>`).join("")}</nav>` : ""}
@@ -1078,6 +1079,10 @@ function checkQuizAnswer(qId, selectedIdx, correctIdx) {
 
   expRu.textContent = q.explanationRU;
   expEn.textContent = q.speechEN;
+  // Запись ответа (v99) — только в разборе, то есть после ответа; нет записи — нет и кнопки.
+  const tts = document.getElementById(`${qId}-exp-tts`);
+  const node = tts && typeof ttsControlsNode === "function" ? ttsControlsNode(`quiz:${q.id}`, q.speechEN) : null;
+  if (tts) tts.replaceChildren(...(node ? [node] : []));
 }
 
 /* --- HASH ROUTER (НАВИГАЦИЯ И ПРЯМЫЕ ССЫЛКИ) --- */

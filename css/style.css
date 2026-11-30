@@ -784,6 +784,11 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 .talk-result-said::marker { color: var(--green); }
 .talk-result-partial::marker { color: var(--amber); }
 .talk-weak { overflow-wrap: anywhere; }
+.talk-model-tts { margin: 6px 0 0; }
+.talk-follow-up { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.talk-follow-up h4 { margin: 0 0 4px; }
+.quiz-tts:empty { display: none; }
+.quiz-tts { margin-top: 6px; }
 .plan-model summary { font-size: 0.9rem; }
 .plan-model p { margin: 6px 0; overflow-wrap: anywhere; }
 

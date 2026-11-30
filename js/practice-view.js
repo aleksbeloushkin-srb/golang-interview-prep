@@ -193,8 +193,23 @@ function practiceRenderResult(box, res) {
 let practiceCheckRefresh = null;
 document.addEventListener("auth-changed", () => practiceCheckRefresh && practiceCheckRefresh());
 
-// Раннер после простоя просыпается (холодный старт) и первый запрос получает 503: один повтор через 20 секунд.
+// Раннер после простоя просыпается (холодный старт) и первый запрос получает 503: повтор через 20 секунд.
 const PRACTICE_WAKE_RETRY_MS = 20000;
+// 502 и 504 — ответ шлюза (v99). При 504 шлюз перестал ждать через 30 с, а проверка могла ещё идти: раннер
+// работает до 29 с после холодного старта. Повтор — через 30 с, когда она точно закончилась, и при 504
+// кнопка ждёт вместе с ним, чтобы не запустить вторую проверку поверх первой.
+const PRACTICE_GATEWAY_RETRY_MS = 30000;
+// Автоматический повтор — один на нажатие, что бы ни ответил сервер в первый раз.
+const PRACTICE_RETRY = {
+  503: { ms: PRACTICE_WAKE_RETRY_MS, lock: false, text: sec => `Сервер проверки просыпается, повторяю через ${sec} с.` },
+  502: { ms: PRACTICE_GATEWAY_RETRY_MS, lock: false, text: sec => `Сервер проверки ответил 502 — сбой на его стороне. Код сохранён, повторю один раз через ${sec} с.` },
+  504: { ms: PRACTICE_GATEWAY_RETRY_MS, lock: true, text: sec => `Сервер не дождался конца проверки (504), она может ещё идти. Чтобы не запускать вторую, повторю один раз через ${sec} с; код сохранён.` }
+};
+const PRACTICE_RETRY_FAILED = {
+  503: "сервер проверки так и не проснулся; подожди минуту и нажми «Проверить на сервере» ещё раз",
+  502: "сервер проверки ответил 502 и после повтора; подожди пару минут и нажми «Проверить на сервере» ещё раз — код сохранён",
+  504: "сервер не дождался конца проверки (504) и после повтора; если решение может работать долго — бесконечный цикл, горутина без остановки, — исправь его, иначе подожди минуту и нажми «Проверить на сервере» ещё раз"
+};
 
 // «Проверить на сервере»: код уходит в раннер (go test -race в AWS), ответ — по тестам.
 function practiceServerCheck(task) {
@@ -208,25 +223,29 @@ function practiceServerCheck(task) {
   const label = () => (typeof authIsSignedIn === "function" && authIsSignedIn() ? "Проверить на сервере" : "Войти и проверить");
   button.textContent = label();
   practiceCheckRefresh = () => (button.textContent = label());
-  // Одна проверка; afterWake — уже повтор после 503, второго автоматического не будет. Пока ждём повтора,
-  // кнопка доступна: нажатие проверяет сразу и отменяет отложенный повтор.
-  let wakeTimer = null;
-  const check = async afterWake => {
-    clearTimeout(wakeTimer);
-    wakeTimer = null;
+  // Одна проверка; retried — уже автоматический повтор, второго не будет. Пока ждём повтора после 503 или 502,
+  // кнопка доступна: нажатие проверяет сразу и отменяет отложенный повтор. После 504 кнопка ждёт вместе с повтором.
+  let retryTimer = null;
+  let retryLock = false;
+  const check = async retried => {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+    retryLock = false;
     if (!button.isConnected) return; // страницу задачи уже закрыли
     button.disabled = true;
     delete status.dataset.solvedPending;
     status.textContent = "Проверяю: go test -race на сервере, обычно 3–10 секунд…";
     try {
       const resp = await apiFetch("/runs", { method: "POST", body: JSON.stringify({ taskId: task.id, code: area.value }) });
-      if (resp.status === 503 && !afterWake) {
-        status.textContent = `Сервер проверки просыпается, повторяю через ${PRACTICE_WAKE_RETRY_MS / 1000} с.`;
-        wakeTimer = setTimeout(() => check(true), PRACTICE_WAKE_RETRY_MS);
+      const retry = PRACTICE_RETRY[resp.status];
+      if (retry && !retried) {
+        status.textContent = retry.text(retry.ms / 1000);
+        retryLock = retry.lock;
+        retryTimer = setTimeout(() => check(true), retry.ms);
         return;
       }
       if (resp.status === 429) throw new Error("слишком часто, подожди несколько секунд");
-      if (resp.status === 503) throw new Error("сервер проверки так и не проснулся; подожди минуту и нажми «Проверить на сервере» ещё раз");
+      if (PRACTICE_RETRY_FAILED[resp.status]) throw new Error(PRACTICE_RETRY_FAILED[resp.status]);
       if (resp.status >= 500) throw new Error(`сервер ответил ${resp.status}; если это первая проверка за долгое время, повтори — раннер просыпается`);
       const body = await resp.json();
       if (!resp.ok) throw new Error(body.error || `ошибка ${resp.status}`);
@@ -242,7 +261,7 @@ function practiceServerCheck(task) {
       status.textContent = e instanceof AuthRequiredError ? "Сессия истекла — нажми «Войти и проверить»." : `Не получилось проверить: ${e.message}.`;
       button.textContent = label();
     } finally {
-      button.disabled = false;
+      button.disabled = retryLock;
     }
   };
   button.addEventListener("click", () => {

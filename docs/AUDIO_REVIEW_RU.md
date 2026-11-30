@@ -1,6 +1,6 @@
 # Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из `data/audio.js` (158 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
+Сгенерировано из `data/audio.js` (200 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -97,6 +97,26 @@
 | [practice:p-deferpanic:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-deferpanic) | Heart | 30.4 | «same goroutine», 3, 2, 1 |  |  |  |  |  |  |
 | [practice:p-money:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money) | Michael | 38.8 | 12.50 EUR, −0.05 EUR |  |  |  |  |  |  |
 | [practice:p-money:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money) | Heart | 39.4 | 12.50 EUR, −0.05 EUR |  |  |  |  |  |  |
+| [quiz:q58](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q58) | Michael | 13.2 | `0x0F`, minus seventy-four |  |  |  |  |  |  |
+| [quiz:q58](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q58) | Heart | 13.5 | `0x0F`, minus seventy-four |  |  |  |  |  |  |
+| [talk:lc136:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 10.4 | `a ^ a`, `a ^ 0` |  |  |  |  |  |  |
+| [talk:lc136:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 10.5 | `a ^ a`, `a ^ 0` |  |  |  |  |  |  |
+| [talk:lc191:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Michael | 18.6 | `x&(x-1)`, OnesCount32 |  |  |  |  |  |  |
+| [talk:lc191:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Heart | 19.6 | `x&(x-1)`, OnesCount32 |  |  |  |  |  |  |
+| [talk:lc191:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Michael | 12.8 | `2^31 − 1`, `0xFFFFFFFF` |  |  |  |  |  |  |
+| [talk:lc191:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Heart | 12.8 | `2^31 − 1`, `0xFFFFFFFF` |  |  |  |  |  |  |
+| [talk:lc338:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 14.3 | `dp[i>>1] + (i&1)` |  |  |  |  |  |  |
+| [talk:lc338:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 14.4 | `dp[i>>1] + (i&1)` |  |  |  |  |  |  |
+| [talk:lc338:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 9.6 | `dp[i&(i-1)] + 1` |  |  |  |  |  |  |
+| [talk:lc338:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 10.0 | `dp[i&(i-1)] + 1` |  |  |  |  |  |  |
+| [talk:w3-1:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Michael | 19.5 | `1 << iota`, `p&q == q`, AND NOT, XOR |  |  |  |  |  |  |
+| [talk:w3-1:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Heart | 20.1 | `1 << iota`, `p&q == q`, AND NOT, XOR |  |  |  |  |  |  |
+| [talk:w3-1:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Michael | 12.8 | 0755, chmod |  |  |  |  |  |  |
+| [talk:w3-1:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Heart | 12.6 | 0755, chmod |  |  |  |  |  |  |
+| [talk:w3-2:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 23.9 | `i >> 6`, `i & 63`, `w &= w - 1` |  |  |  |  |  |  |
+| [talk:w3-2:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 24.9 | `i >> 6`, `i & 63`, `w &= w - 1` |  |  |  |  |  |  |
+| [talk:w3-3:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Michael | 17.9 | `|r|` |  |  |  |  |  |  |
+| [talk:w3-3:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Heart | 18.2 | `|r|` |  |  |  |  |  |  |
 | [card:c1:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c1) | Michael | 21.4 |  |  |  |  |  |  |  |
 | [card:c1:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c1) | Heart | 22.1 |  |  |  |  |  |  |  |
 | [card:c1:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c1) | Michael | 36.7 |  |  |  |  |  |  |  |
@@ -315,6 +335,14 @@
 | [practice:p-fanin:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin) | Heart | 29.4 |  |  |  |  |  |  |  |
 | [practice:p-generics:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics) | Michael | 39.4 |  |  |  |  |  |  |  |
 | [practice:p-generics:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics) | Heart | 40.3 |  |  |  |  |  |  |  |
+| [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Michael | 75.9 |  |  |  |  |  |  |  |
+| [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Heart | 79.2 |  |  |  |  |  |  |  |
+| [practice:p-overflow:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow) | Michael | 49.9 |  |  |  |  |  |  |  |
+| [practice:p-overflow:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow) | Heart | 50.9 |  |  |  |  |  |  |  |
+| [practice:p-paybatch:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch) | Michael | 37.9 |  |  |  |  |  |  |  |
+| [practice:p-paybatch:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch) | Heart | 39.0 |  |  |  |  |  |  |  |
+| [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Michael | 40.6 |  |  |  |  |  |  |  |
+| [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Heart | 41.6 |  |  |  |  |  |  |  |
 | [practice:p-perm:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-perm) | Michael | 38.1 |  |  |  |  |  |  |  |
 | [practice:p-perm:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-perm) | Heart | 38.4 |  |  |  |  |  |  |  |
 | [practice:p-pipeline:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline) | Michael | 43.9 |  |  |  |  |  |  |  |
@@ -329,6 +357,62 @@
 | [practice:p-validation:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-validation) | Heart | 30.2 |  |  |  |  |  |  |  |
 | [practice:p-workerpool:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool) | Michael | 42.0 |  |  |  |  |  |  |  |
 | [practice:p-workerpool:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool) | Heart | 43.5 |  |  |  |  |  |  |  |
+| [quiz:q56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q56) | Michael | 16.3 |  |  |  |  |  |  |  |
+| [quiz:q56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q56) | Heart | 17.2 |  |  |  |  |  |  |  |
+| [quiz:q57](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q57) | Michael | 11.8 |  |  |  |  |  |  |  |
+| [quiz:q57](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q57) | Heart | 12.1 |  |  |  |  |  |  |  |
+| [talk:lc136:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 5.4 |  |  |  |  |  |  |  |
+| [talk:lc136:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 5.4 |  |  |  |  |  |  |  |
+| [talk:lc136:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 2.4 |  |  |  |  |  |  |  |
+| [talk:lc136:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 2.5 |  |  |  |  |  |  |  |
+| [talk:lc136:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 5.1 |  |  |  |  |  |  |  |
+| [talk:lc136:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 5.3 |  |  |  |  |  |  |  |
+| [talk:lc136:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 9.4 |  |  |  |  |  |  |  |
+| [talk:lc136:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 9.8 |  |  |  |  |  |  |  |
+| [talk:lc191:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Michael | 10.6 |  |  |  |  |  |  |  |
+| [talk:lc191:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Heart | 10.8 |  |  |  |  |  |  |  |
+| [talk:lc191:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Michael | 6.7 |  |  |  |  |  |  |  |
+| [talk:lc191:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Heart | 6.4 |  |  |  |  |  |  |  |
+| [talk:lc191:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Michael | 9.2 |  |  |  |  |  |  |  |
+| [talk:lc191:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/mon) | Heart | 9.2 |  |  |  |  |  |  |  |
+| [talk:lc338:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 4.7 |  |  |  |  |  |  |  |
+| [talk:lc338:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 4.8 |  |  |  |  |  |  |  |
+| [talk:lc338:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 3.5 |  |  |  |  |  |  |  |
+| [talk:lc338:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 3.4 |  |  |  |  |  |  |  |
+| [talk:lc338:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 6.4 |  |  |  |  |  |  |  |
+| [talk:lc338:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 6.6 |  |  |  |  |  |  |  |
+| [talk:money-overflow:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 27.1 |  |  |  |  |  |  |  |
+| [talk:money-overflow:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 27.1 |  |  |  |  |  |  |  |
+| [talk:money-overflow:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 7.7 |  |  |  |  |  |  |  |
+| [talk:money-overflow:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 7.4 |  |  |  |  |  |  |  |
+| [talk:money-overflow:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 1.1 |  |  |  |  |  |  |  |
+| [talk:money-overflow:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 1.0 |  |  |  |  |  |  |  |
+| [talk:money-overflow:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 15.8 |  |  |  |  |  |  |  |
+| [talk:money-overflow:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 16.7 |  |  |  |  |  |  |  |
+| [talk:money-overflow:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 19.3 |  |  |  |  |  |  |  |
+| [talk:money-overflow:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 19.8 |  |  |  |  |  |  |  |
+| [talk:w3-1:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Michael | 8.5 |  |  |  |  |  |  |  |
+| [talk:w3-1:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Heart | 8.8 |  |  |  |  |  |  |  |
+| [talk:w3-1:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Michael | 9.9 |  |  |  |  |  |  |  |
+| [talk:w3-1:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Heart | 10.0 |  |  |  |  |  |  |  |
+| [talk:w3-1:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Michael | 12.6 |  |  |  |  |  |  |  |
+| [talk:w3-1:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Heart | 13.0 |  |  |  |  |  |  |  |
+| [talk:w3-2:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 6.3 |  |  |  |  |  |  |  |
+| [talk:w3-2:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 6.3 |  |  |  |  |  |  |  |
+| [talk:w3-2:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 16.5 |  |  |  |  |  |  |  |
+| [talk:w3-2:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 17.1 |  |  |  |  |  |  |  |
+| [talk:w3-2:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 13.4 |  |  |  |  |  |  |  |
+| [talk:w3-2:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 13.8 |  |  |  |  |  |  |  |
+| [talk:w3-2:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 11.4 |  |  |  |  |  |  |  |
+| [talk:w3-2:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 11.5 |  |  |  |  |  |  |  |
+| [talk:w3-3:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Michael | 5.6 |  |  |  |  |  |  |  |
+| [talk:w3-3:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Heart | 5.6 |  |  |  |  |  |  |  |
+| [talk:w3-3:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Michael | 2.6 |  |  |  |  |  |  |  |
+| [talk:w3-3:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Heart | 2.7 |  |  |  |  |  |  |  |
+| [talk:w3-3:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Michael | 11.9 |  |  |  |  |  |  |  |
+| [talk:w3-3:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Heart | 12.0 |  |  |  |  |  |  |  |
+| [talk:w3-3:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Michael | 19.7 |  |  |  |  |  |  |  |
+| [talk:w3-3:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/thu) | Heart | 20.2 |  |  |  |  |  |  |  |
 
 ## Что читает синтезатор
 
@@ -501,6 +585,46 @@
 **practice:p-money:talk** (хеш текста `b61d10ca`)
 
 > I store money as an int sixty-four number of minor units plus a currency code, so twelve euros fifty is one thousand two hundred fifty. Integers keep sums exact, while float sixty-four cannot represent most decimal fractions. String formats the absolute value as whole units and zero-padded minor units, then puts the sign in front, so minus five cents prints as minus zero point zero five E-U-R. The number of decimals belongs to the currency: yen has none and the Bahraini dinar has three, so I look it up instead of hard-coding a hundred.
+
+**quiz:q58** (хеш текста `7b8e19b2`)
+
+> A signed right shift drags copies of the sign bit in from the left, so minus seventy-four shifted by four is minus five; masking with hex zero F keeps only the field, which is eleven.
+
+**talk:lc136:approach** (хеш текста `279242cc`)
+
+> I x-or all the numbers: a x-or a is zero, a x-or zero is a, and the order does not matter, so the pairs cancel and the single number remains.
+
+**talk:lc191:approach** (хеш текста `1458afa5`)
+
+> x and x minus one clears the lowest set bit, so I count how many times I can do it before x becomes zero — one step per set bit. In production Go I would call bits dot Ones Count32, which the compiler turns into a machine instruction where the C-P-U has one.
+
+**talk:lc191:edge** (хеш текста `f48639c8`)
+
+> n equals 1 gives 1 and two to the thirty-first minus one gives 31; for a general uint32, 0 gives 0 and the all-ones value, hex eight F, gives 32.
+
+**talk:lc338:approach** (хеш текста `c54d1a11`)
+
+> i shifted right by one drops the lowest bit and i and one is that bit, so d-p of i equals d-p of i shifted right by one, plus i and one, computed from small numbers to large ones.
+
+**talk:lc338:followUp** (хеш текста `19442cd0`)
+
+> Another recurrence? — d-p of i equals d-p of i and i minus one, plus one: clearing the lowest set bit removes exactly one.
+
+**talk:w3-1:approach** (хеш текста `711d28d3`)
+
+> Each right is one bit, declared as one shifted left by iota, and a set of rights is a bitwise or. Has checks that p and q equals q, so every right of q must be there. Remove uses and-not, Toggle uses x-or, and String and Parse walk one fixed order: r, w, x.
+
+**talk:w3-1:followUp** (хеш текста `c970487b`)
+
+> How would you print zero seven five five like chmod? — Three groups of three bits: owner shifted by six, group by three, other as is, each printed as one octal digit.
+
+**talk:w3-2:approach** (хеш текста `66a49d92`)
+
+> Number i lives in word i shifted right by six, at bit i and sixty-three. Add grows the slice and sets the bit with or, Remove clears it with and-not, Has tests it and returns false beyond the slice. Len sums Ones Count64, and Elems takes Trailing Zeros64 and clears the lowest bit with w and-equals w minus one.
+
+**talk:w3-3:approach** (хеш текста `2c747377`)
+
+> I split in integer minor units: q and r from division and remainder. Go truncates toward zero, so r has the sign of the amount. Every part gets q, and the first parts, as many as r without its sign, get one more unit with the sign of the amount.
 
 **card:c1:jvm** (хеш текста `d222847e`)
 
@@ -938,6 +1062,22 @@
 
 > The task compares generic helpers with an interface. Map, Filter, Reduce and Max are the same algorithm for many types, so type parameters fit: the compiler checks the types and the caller gets its own type back, for example Max of Celsius values returns a Celsius. Set needs a comparable constraint because its elements are map keys. Best is the interface version: the slice holds different types, and each type decides what its score is, chosen at run time. Same algorithm over types means generics; different behaviour behind one method means an interface.
 
+**practice:p-moneyjson:talk** (хеш текста `fa458b90`)
+
+> Marshal JSON gets a value receiver: then it is in the method set of both Money and pointer to Money, so json dot Marshal uses it even for a Money passed by value or kept in a field of a struct passed by value, which is not addressable. Unmarshal JSON gets a pointer receiver, because it must change the caller's value; with a value receiver it would fill a copy. I decode into a helper struct whose minor field is a pointer, so a missing field stays nil and differs from an explicit zero. I check the currency and assign to the receiver only after every check, so a failed decode leaves the value unchanged, and the error wraps Err Bad Money. The tests run through both encoding/json and encoding/json/v2. The new A-P-I is stricter about the Jason text: it rejects repeated names and invalid U-T-F-8 before my method runs, and it wraps my error, so callers check it with errors dot Is. It also calls a pointer-receiver Marshal JSON even for values that are not addressable, so a receiver mistake only shows up in encoding/json, and I choose the receivers for that one.
+
+**practice:p-overflow:talk** (хеш текста `75806869`)
+
+> Signed overflow in Go is not an error: the result silently wraps around, so I check before the operation. For Add, with b positive the sum overflows when a is greater than Max Int64 minus b, and with b negative when a is less than minus Max Int64 minus b; neither expression can overflow itself. For Mul I multiply the magnitudes with bits dot Mul64, which returns the full 128-bit product: a non-zero high word or a low word above Max Int64 is an overflow. Checking the sign of the result is not enough, because a wrapped product can be zero or positive. I keep amounts symmetric and treat Min Int64 as out of range, as in W1-1.
+
+**practice:p-paybatch:talk** (хеш текста `92802401`)
+
+> Validate checks the whole batch and reports every problem, because a client fixing a file wants all errors at once, not one per attempt. Each problem is its own error that wraps a sentinel with percent w and names the payment, and errors dot Join puts them together. errors dot Is walks the joined errors, so the caller can still ask whether there is a currency mismatch anywhere, and Unwrap, which returns a slice of errors, gives the list. A valid batch returns a plain nil: errors dot Join of an empty list is nil, so there is no typed-nil trap.
+
+**practice:p-paysort:talk** (хеш текста `92abda29`)
+
+> Cmp returns minus one, zero or one, like strings dot Compare, but amounts in different currencies are not comparable, so it returns an error that wraps Err Currency Mismatch instead of a misleading answer. By Amount is a named slice type that implements sort dot Interface: Len, Less and Swap. Less orders by currency code and then by amount, because Less cannot return an error. Value receivers are enough: a copy of a slice shares the backing array, so Swap changes the caller's elements. I sort with sort dot Stable, because equal payments must keep their input order.
+
 **practice:p-perm:talk** (хеш текста `fab2f15f`)
 
 > Rights are bits in one byte, as in chmod: read is 4, write is 2, execute is 1, and one shifted left by iota gives these values without typing them. A set of rights is a bitwise or. Has checks that p and q equals q, so every right of q must be present, not just one. Remove uses and-not, which clears those bits and keeps the rest; x-or would add a right that was missing. String walks a fixed order, r, w, x, and Parse reads the same three positions back and wraps Err Bad Perm with the input when a character is wrong.
@@ -965,4 +1105,116 @@
 **practice:p-workerpool:talk** (хеш текста `5de6c05b`)
 
 > A worker pool runs jobs with bounded concurrency and must stop cleanly on cancellation. I start a fixed number of workers, so the bound holds by construction. Each worker receives jobs and sends results inside a select with ctx dot Done, so it never blocks forever on a channel; fn itself must respect ctx. The caller owns the jobs channel and closes it. Several workers send on results, so none may close it: one extra goroutine waits on a Wait Group for all workers, then closes results. Backpressure comes for free: with an unbuffered results channel, a slow consumer makes the workers wait.
+
+**quiz:q56** (хеш текста `b42845c2`)
+
+> Arithmetic on a uint8 wraps around modulo two hundred fifty-six, so two hundred plus one hundred is forty-four. Go does not panic on overflow and does not stop at two hundred fifty-five; only constants are checked at compile time.
+
+**quiz:q57** (хеш текста `8e89c715`)
+
+> A right shift of a signed number copies the sign bit and rounds down, so minus seven shifted by one is minus four, while division truncates toward zero and gives minus three.
+
+**talk:lc136:clarify** (хеш текста `e37376ca`)
+
+> Does every other number appear exactly twice? Must the extra memory be O of 1?
+
+**talk:lc136:complexity** (хеш текста `66301736`)
+
+> O of n time, O of 1 memory.
+
+**talk:lc136:edge** (хеш текста `85705d6c`)
+
+> One element; negative numbers work the same way, because x-or works on bits.
+
+**talk:lc136:followUp** (хеш текста `f98ec93d`)
+
+> L-C 268 Missing Number? — X-or the indices zero through n with the values; everything pairs up except the missing number.
+
+**talk:lc191:clarify** (хеш текста `8c6fb054`)
+
+> Is n a positive int up to two to the thirty-first minus one, as in the current problem, or any uint32? Is the function called many times?
+
+**talk:lc191:complexity** (хеш текста `f41f31aa`)
+
+> O of k for k set bits, at most 32; bits dot Ones Count32 is O of 1.
+
+**talk:lc191:followUp** (хеш текста `2882f397`)
+
+> What if it is called millions of times? — bits dot Ones Count32, or a 256-entry table indexed by each byte.
+
+**talk:lc338:clarify** (хеш текста `e65a7ba9`)
+
+> Return the count for every i from 0 to n — can I do it in one pass?
+
+**talk:lc338:complexity** (хеш текста `c5869ce4`)
+
+> O of n time and O of n memory for the answer.
+
+**talk:lc338:edge** (хеш текста `1e9eae13`)
+
+> n equals zero gives a list with one zero; every power of two has exactly one set bit.
+
+**talk:money-overflow:approach** (хеш текста `ae145384`)
+
+> I check before the operation, because signed integer overflow in Go silently wraps around. For Add I compare a with Max Int64 minus b, or with minus Max Int64 minus b, depending on the sign of b. For Mul I multiply the magnitudes with bits dot Mul64 and reject a non-zero high word or a low word above Max Int64, then apply the sign.
+
+**talk:money-overflow:clarify** (хеш текста `41d34b57`)
+
+> Is math dot Min Int64 a valid amount? Should mixed currencies be an overflow or a different error?
+
+**talk:money-overflow:complexity** (хеш текста `aaaf97aa`)
+
+> O of 1.
+
+**talk:money-overflow:edge** (хеш текста `4ec19ecb`)
+
+> Max Int64 plus one; minus Max Int64 minus one, which is exactly Min Int64; 2 to the 62 times 4, which wraps to zero; zero times Min Int64, which is fine.
+
+**talk:money-overflow:followUp** (хеш текста `f345f2d6`)
+
+> How would you check Mul without the math bits package? — Multiply and divide back: if a is not zero and the product divided by a is not k, it overflowed. Min Int64 needs its own check: minus one times Min Int64 wraps to Min Int64 itself.
+
+**talk:w3-1:clarify** (хеш текста `6af105f6`)
+
+> Are the values fixed as in chmod — read 4, write 2, execute 1? Should String ignore bits beyond the three rights?
+
+**talk:w3-1:complexity** (хеш текста `d2af189a`)
+
+> Has, Add, Remove and Toggle are O of 1, one bitwise instruction each; String and Parse handle three characters, also constant time.
+
+**talk:w3-1:edge** (хеш текста `35a11a14`)
+
+> Has of zero is true; removing an absent right keeps it absent; Parse rejects a wrong length, a letter in the wrong position and any other character, and wraps Err Bad Perm with the input.
+
+**talk:w3-2:clarify** (хеш текста `1cbd4429`)
+
+> Are the numbers non-negative and is the upper bound unknown? Must the zero value be usable?
+
+**talk:w3-2:complexity** (хеш текста `48b5a142`)
+
+> Has and Remove are O of 1; Add is O of 1 when the word exists and otherwise grows the slice to i over sixty-four words; Len, Union and Elems are O of number of words; memory is one bit per number up to the largest one.
+
+**talk:w3-2:edge** (хеш текста `959baaf1`)
+
+> Numbers 63, 64 and 127 on word boundaries; Has far beyond the slice; removing an absent number; Union with a longer set; a negative number panics in Add.
+
+**talk:w3-2:followUp** (хеш текста `8a75c687`)
+
+> When is a map from int to an empty struct better? — When the numbers are sparse and large, like I-D's up to a billion: a bit set would need a bit for every possible number.
+
+**talk:w3-3:clarify** (хеш текста `3b431df1`)
+
+> Should the extra cents go to the first parts? What about a negative amount and n of zero?
+
+**talk:w3-3:complexity** (хеш текста `9f3db073`)
+
+> O of n time and memory for n parts.
+
+**talk:w3-3:edge** (хеш текста `8faad077`)
+
+> Fewer cents than parts gives zeros at the end; negative amounts; math dot Max Int64; n of zero or below returns an error that wraps Err Bad Parts.
+
+**talk:w3-3:followUp** (хеш текста `e014445a`)
+
+> How do you split by ratios like seventy to thirty? — Each share is the amount times its weight divided by the total, in integers — with a 128-bit product, bits dot Mul64, when amounts are large; the leftover units go out one by one so the sum stays exact.
 

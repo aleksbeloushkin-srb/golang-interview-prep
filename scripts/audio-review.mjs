@@ -53,13 +53,27 @@ const RISK = {
   'card:c55:jvm': 'jstack, «all goroutines are asleep - deadlock!», TryLock',
   'card:c56:short': '`c.L`, Wait/Signal/Broadcast',
   'card:c56:jvm': '`newCondition()`, signalAll, «spurious wakeups»',
-  'card:c15:short': 'hchan, confinement'
+  'card:c15:short': 'hchan, confinement',
+  // Тренажёр и quiz недели 3 (v99): операторы читаются словами через SPEECH_FIXES.
+  'talk:lc191:edge': '`2^31 − 1`, `0xFFFFFFFF`',
+  'talk:lc191:approach': '`x&(x-1)`, OnesCount32',
+  'talk:w3-1:approach': '`1 << iota`, `p&q == q`, AND NOT, XOR',
+  'talk:w3-1:followUp': '0755, chmod',
+  'talk:w3-2:approach': '`i >> 6`, `i & 63`, `w &= w - 1`',
+  'talk:lc136:approach': '`a ^ a`, `a ^ 0`',
+  'talk:w3-3:approach': '`|r|`',
+  'talk:lc338:approach': '`dp[i>>1] + (i&1)`',
+  'talk:lc338:followUp': '`dp[i&(i-1)] + 1`',
+  'quiz:q58': '`0x0F`, minus seventy-four'
 };
 const link = key => {
   const [kind, id] = key.split(':');
   if (kind === 'card') return `${SITE}#/cards/${id}`;
   if (kind === 'practice') return `${SITE}#/practice/${id}`;
-  const [w, d] = id.split('-');
+  if (kind === 'quiz') return `${SITE}#/quiz/${id}`;
+  // talk:<проговор>:<шаг> — день первой задачи плана с этим проговором.
+  const taskId = kind === 'talk' ? plan.weeks.flatMap(w => w.days.flatMap(d => d.tasks)).find(t => t.talk === id)?.id : id;
+  const [w, d] = (taskId || '').split('-');
   return `${SITE}#/plan/${w}/${d}`;
 };
 const dur = f => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', root + f], { encoding: 'utf8' })).toFixed(1);
