@@ -6,11 +6,12 @@ const { chromium } = require("playwright");
 const base = "http://127.0.0.1:8765/";
 const out = process.argv[2];
 
-// Days and task IDs by the layout approved on 11.11 (V91-TASK); v94 adds w1-sat-11 (tests) before w1-sat-8.
+// Days and task IDs by the layout approved on 11.11 (V91-TASK); v94 adds w1-sat-11 (tests) before w1-sat-8;
+// v98 adds W1-4 (w1-thu-5) after Account, W1-5 (w1-sat-12) right after W1-3 and W2-4 (w2-thu-6) after the map task.
 const LAYOUT = {
-  w1: [["Пн", ["w1-mon-1", "w1-mon-2", "w1-mon-3"]], ["Вт", ["w1-tue-1", "w1-tue-2", "w1-tue-3"]], ["Ср", ["w1-wed-1", "w1-wed-2"]], ["Чт", ["w1-wed-3"]],
-    ["Сб", ["w1-sat-1", "w1-sat-11", "w1-sat-8", "w1-sat-9", "w1-sat-4", "w1-sat-5", "w1-sat-10"]]],
-  w2: [["Пн", ["w2-mon-1", "w2-mon-2"]], ["Вт", ["w2-tue-1", "w2-tue-2", "w2-tue-3"]], ["Ср", ["w2-wed-1", "w2-wed-2", "w2-wed-3", "w2-wed-4"]], ["Чт", ["w2-thu-1"]],
+  w1: [["Пн", ["w1-mon-1", "w1-mon-2", "w1-mon-3"]], ["Вт", ["w1-tue-1", "w1-tue-2", "w1-tue-3"]], ["Ср", ["w1-wed-1", "w1-wed-2"]], ["Чт", ["w1-wed-3", "w1-thu-5"]],
+    ["Сб", ["w1-sat-1", "w1-sat-12", "w1-sat-11", "w1-sat-8", "w1-sat-9", "w1-sat-4", "w1-sat-5", "w1-sat-10"]]],
+  w2: [["Пн", ["w2-mon-1", "w2-mon-2"]], ["Вт", ["w2-tue-1", "w2-tue-2", "w2-tue-3"]], ["Ср", ["w2-wed-1", "w2-wed-2", "w2-wed-3", "w2-wed-4"]], ["Чт", ["w2-thu-1", "w2-thu-6"]],
     ["Сб", ["w2-sat-1", "w2-sat-2", "w2-sat-3", "w2-sat-4", "w2-sat-5"]]]
 };
 
@@ -51,7 +52,7 @@ const LAYOUT = {
     }), old);
     ok(`${w}: Mon, Tue and Account marks kept from the old record`, marks.checked.join() === old.join(), marks.checked.join());
     ok(`${w}: Account (w1-wed-3) sits on Thursday`, marks.accountDay === "plan-w1-thu", marks.accountDay);
-    ok(`${w}: week 1 chip counts 7 of 16`, marks.chip === "7/16", marks.chip);
+    ok(`${w}: week 1 chip counts 7 of 18`, marks.chip === "7/18", marks.chip);
 
     // A new mark on Monday survives a reload.
     await p.uncheck("#plan-task-w1-mon-1"); await p.check("#plan-task-w1-mon-1");
@@ -87,7 +88,7 @@ const LAYOUT = {
       thuModel: !!document.querySelector("li:has(#plan-task-w1-wed-3) .plan-model"),
       leetcode: [...document.querySelectorAll(".plan-block h3")].some(h => h.textContent === "LeetCode недели") && [...document.querySelectorAll(".plan-block li a")].filter(a => /leetcode\.com/.test(a.href)).map(a => a.textContent.split(".")[0]).join()
     }));
-    ok(`${w}: week 1 links Money and Account, not ValidationError or SafeDiv`, w1.practice.join() === "#/practice/p-money,#/practice/p-account", w1.practice.join());
+    ok(`${w}: week 1 links Money, Account and the v98 tasks, not ValidationError or SafeDiv`, w1.practice.join() === "#/practice/p-money,#/practice/p-account,#/practice/p-paysort,#/practice/p-moneyjson", w1.practice.join());
     ok(`${w}: week 1 links the go-prep and go-types guides`, ["#/practice/go-prep", "#/practice/go-types"].every(h => w1.guides.includes(h)), w1.guides.join());
     ok(`${w}: method sets is W1-3, self-check has a model answer, Account has none`, w1.method.startsWith("W1-3 Method sets") && w1.selfModel && !w1.thuModel, w1.method);
     ok(`${w}: LeetCode of week 1 — 1 and 49`, w1.leetcode === "1,49", w1.leetcode);
@@ -125,7 +126,7 @@ const LAYOUT = {
     ok(`${w}: W1-2 Account leads to Thursday of week 1`, await p.evaluate(() => [...document.querySelectorAll('#view-practice a[href^="#/plan/"]')].some(a => a.getAttribute("href") === "#/plan/w1/thu" && /W1 · Чт · w1-wed-3/.test(a.textContent))));
     await p.goto(`${base}#/practice/go-prep/layout`); await p.waitForSelector("#practice-title");
     const tree = await p.evaluate(() => [...document.querySelectorAll("#view-practice pre")].map(pre => pre.textContent).find(t => t.startsWith("go-prep/")) || "");
-    ok(`${w}: go-prep tree: week2 holds validation and deferpanic, week4 the assembler drill`, /week2\/\n│   ├── validation\/\s+← W2-1\n│   └── deferpanic\/\s+← W2-2, W2-3/.test(tree) && /week4\/\n│   ├── asm\//.test(tree) && /└── week11\//.test(tree), tree.split("\n").slice(5, 14).join(" | "));
+    ok(`${w}: go-prep tree: week2 holds validation, deferpanic and paybatch, week4 the assembler drill`, /week2\/\n│   ├── validation\/\s+← W2-1\n│   ├── deferpanic\/\s+← W2-2, W2-3\n│   └── paybatch\/\s+← W2-4/.test(tree) && /week4\/\n│   ├── asm\//.test(tree) && /└── week11\//.test(tree), tree.split("\n").slice(5, 14).join(" | "));
 
     // The track leads to the right days.
     await p.goto(`${base}#/practice/track-channels`); await p.waitForSelector("#practice-title");

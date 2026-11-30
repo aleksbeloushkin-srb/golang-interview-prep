@@ -21,7 +21,7 @@ const { chromium } = require("playwright");
       await page.check("#plan-task-w3-mon-4");
       await page.reload(); await page.waitForSelector("#plan-week-title");
       ok("checkbox persists after reload", await page.isChecked("#plan-task-w3-mon-4"));
-      ok("week chip counter", (await page.textContent('[data-plan-week="w3"] .plan-chip-count')) === "1/18");
+      ok("week chip counter", (await page.textContent('[data-plan-week="w3"] .plan-chip-count')) === "1/19"); // v98: W3-4 in week 3
       await page.click('[data-plan-week="w2"]'); await page.waitForTimeout(150);
       ok("navigate to week 2", (await page.textContent("#plan-week-title")).startsWith("Неделя 2."));
       ok("focus moved to heading", await page.evaluate(() => document.activeElement && document.activeElement.id === "plan-week-title"));

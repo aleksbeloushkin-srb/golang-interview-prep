@@ -1,0 +1,34 @@
+// Package paybatch: practice task W2-4. Replace the TODO with your solution.
+package paybatch
+
+import "errors"
+
+// Money is an amount in minor units plus an ISO currency code, as in W1-1.
+type Money struct {
+	Minor    int64
+	Currency string
+}
+
+// Payment is one payment of a batch.
+type Payment struct {
+	ID     string
+	Amount Money
+}
+
+// Problems a payment can have. Each is a sentinel: the caller checks it with errors.Is.
+var (
+	ErrEmptyID          = errors.New("empty payment ID")
+	ErrDuplicateID      = errors.New("duplicate payment ID")
+	ErrNonPositive      = errors.New("amount must be positive")
+	ErrCurrencyMismatch = errors.New("currency mismatch")
+)
+
+// Validate checks every payment against the batch currency and reports all problems at once:
+// one wrapped error per problem, in batch order, joined with errors.Join. A valid batch gives nil.
+// Each problem starts with "payment <ID>: "; a payment without an ID is named by its zero-based
+// index in the batch: the fifth payment is "payment #4: ".
+// The checks per payment, in this order: empty or duplicate ID, amount ≤ 0, another currency.
+func Validate(batch []Payment, currency string) error {
+	// TODO
+	panic("TODO")
+}

@@ -600,5 +600,7 @@ const GUIDE_LINKS = {
   "g-go-bits-tricks": { guide: "go-bits", section: "tricks", label: "Биты в Go: приёмы и math/bits" },
   "g-week3-reviews": { guide: "week3-reviews", section: null, label: "Разборы недели 3: чужой код и эталон W1-2" },
   "g-week3-review-1": { guide: "week3-reviews", section: "code", label: "Разбор 1: чужой код с шестью ошибками" },
-  "g-week3-review-2": { guide: "week3-reviews", section: "reference", label: "Разбор 2: эталон W1-2 и альтернативы" }
+  "g-week3-review-2": { guide: "week3-reviews", section: "reference", label: "Разбор 2: эталон W1-2 и альтернативы" },
+  "g-go-bits-types": { guide: "go-bits", section: "types", label: "Биты в Go: типы, переполнение и отрицательные числа" },
+  "g-go-bits-mathbits": { guide: "go-bits", section: "mathbits", label: "Биты в Go: пакет math/bits" }
 };

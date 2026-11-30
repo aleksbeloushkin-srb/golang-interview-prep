@@ -6,7 +6,7 @@
 [![Cards](https://img.shields.io/badge/cards-73-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
 [![Diagrams](https://img.shields.io/badge/diagrams-12-a855f7?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators)
 [![Quiz](https://img.shields.io/badge/quiz-58-f59e0b?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz)
-[![Practice](https://img.shields.io/badge/practice_tasks-29-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
+[![Practice](https://img.shields.io/badge/practice_tasks-33-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
 [![No build](https://img.shields.io/badge/build_step-none-22c55e?style=flat-square)](#локальный-запуск)
 
 Сайт для подготовки к собеседованиям на Go-бэкенд: рантайм, конкурентность, идиомы, устройство сервиса и задачи с тестами. Чистые HTML, CSS и JavaScript, без сборки и внешних зависимостей.
@@ -25,7 +25,7 @@
 | Карточки | `#/cards` | 73 вопроса в 10 модулях: ответ по памяти и очередь повторения |
 | Диаграммы | `#/simulators` | 12 пошаговых схем, 95 шагов |
 | Quiz | `#/quiz` | 58 ловушек в коде: что выведет, где ошибка, как исправить |
-| Практикум | `#/practice` | 29 задач с тестами, справки — «Свой репозиторий go-prep», «Типы Go: что сравнимо и что может быть ключом map», «Тесты в Go», «Биты в Go», «Разборы недели 3» — и трек «Каналы и context» |
+| Практикум | `#/practice` | 33 задачи с тестами, справки — «Свой репозиторий go-prep», «Типы Go: что сравнимо и что может быть ключом map», «Тесты в Go», «Биты в Go», «Разборы недели 3» — и трек «Каналы и context» |
 | База знаний | `#/wiki` | все темы карточек на одной странице и два эталонных проекта |
 | Шпаргалка | `#/cheatsheet` | 22 строки: как устроен механизм и какие цифры назвать |
 
@@ -67,7 +67,7 @@
 
 ### Практикум
 
-- 29 задач недель 1–8 и 11: деньги и ошибки, `defer`, флаги прав и битовое множество, раздел суммы без потери цента, generics, CSV-утилита, worker pool, pipeline, fan-in и fan-out, errgroup, token bucket, graceful shutdown, утечка горутин, escape analysis, pprof, HTTP API, обёртка с таймаутом, параллельные переводы, идемпотентность, outbox, tee и or-done.
+- 33 задачи недель 1–8 и 11: деньги и ошибки, сортировка платежей и Money в JSON в обоих API — `encoding/json` и `encoding/json/v2`, пакет платежей с `errors.Join`, арифметика денег без переполнения, `defer`, флаги прав и битовое множество, раздел суммы без потери цента, generics, CSV-утилита, worker pool, pipeline, fan-in и fan-out, errgroup, token bucket, graceful shutdown, утечка горутин, escape analysis, pprof, HTTP API, обёртка с таймаутом, параллельные переводы, идемпотентность, outbox, tee и or-done.
 - В задаче: контракт на английском и русском, заготовка, тесты для `go test -race`, подсказки по одной, эталон, объяснение на английском за минуту, частые ошибки и вариации; у 15 задач — ещё «3 проверки перед отправкой».
 - «Проверить на сервере» прогоняет вставленное решение теми же тестами с `-race` на Go 1.27.3, без доступа в сеть; нужен вход.
 - Эталоны и тесты лежат в `docs/verification/fixtures/practice/`; тесты проверены заведомо сломанными решениями.

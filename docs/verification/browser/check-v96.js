@@ -35,7 +35,7 @@ const base = "http://127.0.0.1:8765/";
     ok(`${w}: practice W3-1…W3-3 and the W1 tasks linked`, ["#/practice/p-perm", "#/practice/p-bitset", "#/practice/p-allocate", "#/practice/p-money", "#/practice/p-account"].every(h => week.practice.includes(h)), JSON.stringify(week.practice));
     ok(`${w}: guides linked`, ["#/practice/go-bits", "#/practice/go-bits/shifts", "#/practice/go-bits/masks", "#/practice/go-bits/tricks", "#/practice/week3-reviews/code", "#/practice/week3-reviews/reference"].every(h => week.guides.includes(h)), JSON.stringify(week.guides));
     ok(`${w}: three model answers, each with 🔊`, week.models === 3 && week.tts === 3, `${week.models}/${week.tts}`);
-    ok(`${w}: talk trainer at six tasks`, week.talks === 6, week.talks);
+    ok(`${w}: talk trainer at seven tasks (v98: W3-4)`, week.talks === 7, week.talks);
     ok(`${w}: no predict block in week 3`, week.predict === 0, week.predict);
     ok(`${w}: no horizontal overflow on week 3`, week.overflow <= 0, week.overflow);
 

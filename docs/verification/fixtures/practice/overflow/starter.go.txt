@@ -1,0 +1,31 @@
+// Package overflow: practice task W3-4. Replace each TODO with your solution.
+package overflow
+
+import "errors"
+
+// Money is an amount in minor units plus an ISO currency code, as in W1-1. Amounts live in
+// [-math.MaxInt64, math.MaxInt64]: math.MinInt64 has no positive counterpart (W1-1), so a result
+// equal to it is an overflow too. The operands are assumed valid and are not checked.
+type Money struct {
+	Minor    int64
+	Currency string
+}
+
+var (
+	ErrOverflow         = errors.New("amount out of range")
+	ErrCurrencyMismatch = errors.New("currency mismatch")
+)
+
+// Add returns m + o. Different currencies — an error that wraps ErrCurrencyMismatch; a result out of
+// range — an error that wraps ErrOverflow. On any error the result is the zero Money.
+func (m Money) Add(o Money) (Money, error) {
+	// TODO
+	panic("TODO")
+}
+
+// Mul returns m * k in the same currency; a result out of range — an error that wraps ErrOverflow
+// and the zero Money.
+func (m Money) Mul(k int64) (Money, error) {
+	// TODO
+	panic("TODO")
+}

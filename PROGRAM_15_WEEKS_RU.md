@@ -10,7 +10,7 @@
 
 «Готово, когда» — самостоятельная попытка до ответа и перенос на изменённое условие; у каты — критерий из трека; «На сайте пока нет» — упражнение, которое ещё предстоит добавить. Задачи LeetCode без своего критерия: Решено самостоятельно за 30 минут вслух по 4 шагам; названа сложность; подсказка открыта только после попытки; follow-up или изменённое условие объяснено словами.
 
-Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 15 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-11-22.
+Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 15 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-11-30.
 
 ## Фазы
 
@@ -24,9 +24,9 @@
 
 | Нед. | Даты | Тема | Готово, когда |
 | --- | --- | --- | --- |
-| 1 | 09.11–15.11 | Идиомы Go I: типы, методы, интерфейсы | Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1 и W1-2 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок. |
-| 2 | 16.11–22.11 | Идиомы Go I: ошибки, defer и panic, повторение | W2-1…W2-3 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан. |
-| 3 | 23.11–29.11 | Биты и закрепление недель 1–2 | W3-1…W3-3 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок. |
+| 1 | 09.11–15.11 | Идиомы Go I: типы, методы, интерфейсы | Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1, W1-2, W1-4 и W1-5 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок. |
+| 2 | 16.11–22.11 | Идиомы Go I: ошибки, defer и panic, повторение | W2-1…W2-4 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан. |
+| 3 | 23.11–29.11 | Биты и закрепление недель 1–2 | W3-1…W3-4 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок. |
 | 4 | 30.11–06.12 | Идиомы Go II: slice, map, строки, generics, тесты | 10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена. |
 | 5 | 07.12–13.12 | Конкурентность I: горутины, каналы, select, sync | W5-1…W5-5 работают под go test -race (в go-prep: ./week5/...); на каждый ответ «кто закрывает канал и как горутина завершится» есть одно предложение. |
 | 6 | 14.12–20.12 | Конкурентность II и минимум рантайма | 6 эталонных решений пишутся за 20–30 мин; найдена утечка горутины через pprof; пройдены контрольный квиз и виртуальный live coding («финальный босс» с тестом на утечки); go test -race ./week6/... в go-prep зелёный. |
@@ -53,7 +53,7 @@
 
 **Цель:** Писать простой Go без подглядывания и объяснять по-английски, чем Go отличается от Kotlin в типах, методах и интерфейсах.
 
-**Готово, когда:** Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1 и W1-2 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок.
+**Готово, когда:** Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1, W1-2, W1-4 и W1-5 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок.
 
 ### Пн · 90 мин
 
@@ -83,11 +83,15 @@
 
 - [ ] W1-2 Account (Deposit/Withdraw на pointer receiver, sentinel ErrInsufficientFunds, %w, errors.Is). Проговор — [W1-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-account), [C39](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c39), [Q29](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q29), проговор: «W1-2. Account»
   - Готово, когда: Тесты W1-2 зелёные: успешный перевод, нехватка средств через две обёртки, после ошибки балансы прежние. Без подсказки: почему ресивер — указатель и почему err == ErrInsufficientFunds перестаёт работать после %w, а errors.Is — нет; проговор W1-2 — вслух по шагам. Изменённое условие — в среду недели 2: ErrAccountClosed.
+- [ ] W1-4 Сортировка платежей (≈25 мин): Money.Cmp с ошибкой при разной валюте и sort.Interface — Len, Less, Swap; равные платежи остаются в исходном порядке. Проговор — [W1-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort), [W1-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money), [C34](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c34), проговор: «W1-4. Sorting payments»
+  - Готово, когда: Тесты W1-4 на сервере зелёные, включая стабильность на 60 платежах; без подсказки: почему Swap с ресивером-значением меняет срез вызывающего и почему Less сравнивает сначала валюты, а не возвращает ошибку.
 
 ### Сб · 240 мин
 
 - [ ] W1-3 Method sets: почему значение T не реализует интерфейс с pointer-методом — [C34](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c34), [Q28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q28), проговор: «W1-3. Method sets»
   - Готово, когда: Без подсказки: почему var _ Notifier = Service{} не компилируется, а &Service{} — да; правило по спецификации и его мотивация.
+- [ ] W1-5 Money в JSON (≈35 мин) — сразу после W1-3: MarshalJSON и UnmarshalJSON, ресивер каждого — по правилу method sets; пропавшее поле — не 0; одинаково в encoding/json и encoding/json/v2, отличия v2 — назвать. Проговор — [W1-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson), [C34](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c34), [Q28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q28), проговор: «W1-5. Money as JSON»
+  - Готово, когда: Тесты W1-5 на сервере зелёные в обоих API; до запуска сказано, что с MarshalJSON на указателе encoding/json напечатает {"Minor":…,"Currency":…}, а encoding/json/v2 — нет, и это объяснено правилом W1-3; «поля нет» отличено от «поле равно 0» через *int64; без подсказки названы три отличия v2.
 - [ ] Тесты в Go (≈40 мин): справка «Тесты в Go», разделы 1–3 — table-driven тест на двух образцах, подтесты и -run, хелпер; затем тренировка «сломай и поймай» на своём W1-2: два мутанта тесты ловят, третий нет — допиши TestWithdraw таблицей. Разделы 4–5 (методы testing.T; Example, Benchmark, Fuzz) — по желанию — [Справка: Тесты в Go: table-driven, подтесты, тренировка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-testing), [Справка: Тесты в Go: тренировка «сломай и поймай» на W1-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-testing/drill), [W1-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-account), [C44](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c44)
   - Готово, когда: Мутанты 1 и 2 объяснены своими словами: какой тест упал и почему; TestWithdraw — таблица с t.Run, падает на мутанте 3 и проходит на верном решении под -race. По-английски одной фразой: что такое table-driven тест.
 - [ ] Повторение — вариация Money (≈30 мин): Add(other Money) (Money, error) — при разных валютах ошибка, а не сложение; тест на обе ветки рядом с тестами W1-1 — [W1-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money), [Справка: Тесты в Go: table-driven тест — образец](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-testing/table)
@@ -130,6 +134,8 @@
 - [Q28 Pointer-метод, интерфейс и элемент map](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q28)
 - [Практикум W1-2 Account: pointer receiver и sentinel-ошибка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-account)
 - [Q29 %v вместо %w](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q29)
+- [Практикум W1-4 Сортировка платежей: Cmp и sort.Interface](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort)
+- [Практикум W1-5 Money в JSON: MarshalJSON и UnmarshalJSON](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson)
 - [Справка: Тесты в Go: table-driven, подтесты, тренировка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-testing)
 - [Справка: Тесты в Go: тренировка «сломай и поймай» на W1-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-testing/drill)
 - [C44 How do you write a table-driven test, and what do t.Run, t.Helper, t.Parallel and t.Cleanup change?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c44)
@@ -139,7 +145,7 @@
 
 **Цель:** Объяснять по-английски ошибки как значения (sentinel и typed, %w, Is и As), defer, panic и recover и проверить неделю 1 на изменённых условиях.
 
-**Готово, когда:** W2-1…W2-3 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан.
+**Готово, когда:** W2-1…W2-4 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан.
 
 ### Пн · 90 мин
 
@@ -170,6 +176,8 @@
 
 - [ ] Map по спецификации: порядок обхода не задан, запись в nil map — panic, адрес элемента взять нельзя, ключ должен быть сравнимым; map не потокобезопасна. Отдельно: после delete map не уменьшает свою таблицу, но удалённые значения сама больше не удерживает — [C32](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c32), [C40](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c40), [Q33](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q33), [Spec: Map types](https://go.dev/ref/spec#Map_types), [Go maps in action](https://go.dev/blog/maps)
   - Готово, когда: Без подсказки: правила map из спецификации и отличие «таблица не уменьшается» от «удалённые значения map не удерживает»; до запуска сказано, что вернёт чтение из nil map и что сделает запись в неё; q33 — до вариантов.
+- [ ] W2-4 Пакет платежей (≈25 мин): проверить все платежи и вернуть все проблемы одной ошибкой через errors.Join; errors.Is находит любую. Проговор — [W2-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch), [C39](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c39), проговор: «W2-4. Payment batch»
+  - Готово, когда: Тесты W2-4 на сервере зелёные: шесть проблем пакета — шесть ошибок в порядке пакета, errors.Is находит каждую, правильный пакет даёт ровно nil. По-английски одной фразой: зачем все ошибки сразу, а не первая.
 
 ### Сб · 240 мин
 
@@ -220,6 +228,7 @@
 - [C32 What do delete and clear release, and what can you rely on during map iteration?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c32)
 - [C40 What is the zero value of each kind of type, and which nil values are safe to use?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c40)
 - [Q33 Какой тип может быть ключом map](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q33)
+- [Практикум W2-4 Пакет платежей: все ошибки сразу через errors.Join](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch)
 - [C65 How does embedding differ from inheritance, and what trap does it set for a Java or Kotlin developer?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c65)
 - [Q34 Встраивание и неоднозначный метод](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q34)
 - [Q52 «Переопределённый» метод и встраивание](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q52)
@@ -228,7 +237,7 @@
 
 **Цель:** Читать и менять биты без подсказки — операторы, сдвиги, маски, с результатом в битах до запуска — и закрепить недели 1–2 на Money, Account и двух разборах.
 
-**Готово, когда:** W3-1…W3-3 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок.
+**Готово, когда:** W3-1…W3-4 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок.
 
 ### Пн · 90 мин
 
@@ -274,6 +283,8 @@
   - Готово, когда: По каждой из семи строк — своя фраза «так, потому что… — иначе, если…»; одна проговорена по-английски.
 - [ ] Базовая задача (≈40 мин): ParseMoney("12.50 EUR") → Money; ошибка-тип *ParseError с полями Input и Reason, вызывающий достаёт её через errors.As; table-driven тест: целые, центы, JPY без дробной части, отрицательные, мусор — [W1-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money), [C33](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c33), [Справка: Тесты в Go: table-driven тест — образец](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-testing/table)
   - Готово, когда: ParseMoney разбирает «12.50 EUR», «5 JPY», «-0.05 EUR»; на «12.5.0 EUR», «12.50», «abc EUR», а также «12.5 EUR» и «12.505 EUR» (цифр после точки столько, сколько у валюты, — W1-1) возвращает *ParseError, который достаёт errors.As; table-driven тест проходит под -race.
+- [ ] W3-4 Money.Add и Mul без переполнения (≈30 мин): ErrOverflow у границы int64 — проверка до операции, умножение через bits.Mul64; продолжение вариации Add недели 1. Проговор — [W3-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow), [W1-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money), [Справка: Биты в Go: типы, переполнение и отрицательные числа](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-bits/types), [Справка: Биты в Go: пакет math/bits](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-bits/mathbits), проговор: «W3-4. Add and Mul without overflow»
+  - Готово, когда: Тесты W3-4 на сервере зелёные, включая 2^62 × 4 и ровно math.MinInt64; до запуска названо, что дадут эти операции над int64 без проверки: 0 и math.MinInt64. По-английски одной фразой: почему проверка по знаку результата не годится.
 - [ ] LeetCode 338. Counting Bits + проговор: dp[i] = dp[i>>1] + i&1 — почему так — [LC 338. Counting Bits](https://leetcode.com/problems/counting-bits/), проговор: «LC 338. Counting Bits»
   - Готово, когда: dp[i] = dp[i>>1] + (i & 1) объяснено: сдвиг убирает младший бит, i&1 — это он сам; O(n).
 - [ ] Дополнительно: LeetCode 371. Sum of Two Integers — сложение через XOR и перенос *(по желанию)* — [LC 371. Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/)
@@ -318,6 +329,9 @@
 - [Справка: Разбор 1: чужой код с шестью ошибками](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/week3-reviews/code)
 - [Справка: Разбор 2: эталон W1-2 и альтернативы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/week3-reviews/reference)
 - [C33 What does an interface value contain, and why can a typed nil make an interface non-nil?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c33)
+- [Практикум W3-4 Money.Add и Mul без переполнения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow)
+- [Справка: Биты в Go: типы, переполнение и отрицательные числа](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-bits/types)
+- [Справка: Биты в Go: пакет math/bits](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-bits/mathbits)
 - [Q58 поле из знакового байта — по маске и без](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q58)
 
 ## Неделя 4. Идиомы Go II: slice, map, строки, generics, тесты (30.11–06.12)
@@ -1435,6 +1449,38 @@
 - **Complexity:** O(n) time and memory for n parts.
 - **Edge cases & tests:** Fewer cents than parts gives zeros at the end; negative amounts; math.MaxInt64; n of zero or below returns an error that wraps ErrBadParts.
 - **Follow-up:** How do you split by ratios like 70/30? — Each share is the amount times its weight divided by the total, in integers — with a 128-bit product, bits.Mul64, when amounts are large; the leftover units go out one by one so the sum stays exact.
+
+### W1-4. Sorting payments
+
+- **Clarify:** Can a batch mix currencies? Must equal payments keep their input order?
+- **Approach:** Cmp checks the currencies first and returns an error that wraps ErrCurrencyMismatch for different ones, then compares minor units. ByAmount implements sort.Interface: Less orders by currency code and then by amount, because Less cannot report an error. Sort calls sort.Stable, so equal payments keep their order.
+- **Complexity:** sort.Stable makes O(n log n) calls to Less and O(n log² n) calls to Swap; it works in place, with no extra buffer, only an O(log n) recursion stack.
+- **Edge cases & tests:** An empty batch and a single payment; negative amounts; equal amounts in different currencies; Cmp of EUR and USD returns 0 together with an error.
+- **Follow-up:** How would you write it once you know generics? — slices.SortStableFunc with a function that compares the currency and then the amount with cmp.Compare; no named slice type is needed.
+
+### W1-5. Money as JSON
+
+- **Clarify:** Is the amount an integer of minor units or a decimal string? Is a missing amount an error or zero?
+- **Approach:** MarshalJSON has a value receiver, so it is in the method set of both Money and *Money and works for values that are not addressable. UnmarshalJSON has a pointer receiver because it changes the caller. I decode into a helper struct with a *int64 field to tell a missing amount from zero, validate, and assign to the receiver only at the end. The same methods serve both encoding/json and encoding/json/v2.
+- **Complexity:** O(size of the JSON) time and memory.
+- **Edge cases & tests:** An explicit zero is valid; a missing amount, a fraction, an amount in quotes, a lower-case currency and null are errors; after an error the value is unchanged. In v2 a repeated name and invalid UTF-8 fail before my method runs, and my error arrives wrapped in a SemanticError.
+- **Follow-up:** Why does json.Marshal skip a pointer-receiver MarshalJSON for a Money passed by value? — The value inside the interface is not addressable, and the method set of Money does not include pointer methods, so encoding/json does not call it. The newer encoding/json/v2 calls such a method anyway; encoding/json keeps the old rule for compatibility.
+
+### W2-4. Payment batch
+
+- **Clarify:** Should validation stop at the first problem or report all of them? How do I name a payment without an ID?
+- **Approach:** I check every payment and collect one error per problem; each wraps its sentinel with %w and names the payment. errors.Join combines them, errors.Is still finds any sentinel in the tree, and a valid batch returns nil, because Join of nothing is nil.
+- **Complexity:** O(n) time; O(n) memory for the seen IDs and the errors.
+- **Edge cases & tests:** An empty batch; a duplicate ID; a payment without an ID, named by its zero-based index; one payment with several problems.
+- **Follow-up:** How does a caller list the problems? — The joined error has Unwrap() []error, which gives the list; errors.As finds only the first match, so to read, say, a payment index from an error type, call errors.As on each element.
+
+### W3-4. Add and Mul without overflow
+
+- **Clarify:** Is math.MinInt64 a valid amount? Should mixed currencies be an overflow or a different error?
+- **Approach:** I check before the operation, because signed integer overflow in Go silently wraps around. For Add I compare a with MaxInt64 minus b, or with minus MaxInt64 minus b, depending on the sign of b. For Mul I multiply the magnitudes with bits.Mul64 and reject a non-zero high word or a low word above MaxInt64, then apply the sign.
+- **Complexity:** O(1).
+- **Edge cases & tests:** MaxInt64 plus one; minus MaxInt64 minus one, which is exactly MinInt64; 2 to the 62 times 4, which wraps to zero; zero times MinInt64, which is fine.
+- **Follow-up:** How would you check Mul without math/bits? — Multiply and divide back: if a is not zero and the product divided by a is not k, it overflowed. MinInt64 needs its own check: minus one times MinInt64 wraps to MinInt64 itself.
 
 ### W4-1. Remove
 

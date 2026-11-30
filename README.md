@@ -6,7 +6,7 @@ English | [Русский](README.ru.md)
 [![Cards](https://img.shields.io/badge/cards-73-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
 [![Diagrams](https://img.shields.io/badge/diagrams-12-a855f7?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators)
 [![Quiz](https://img.shields.io/badge/quiz-58-f59e0b?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz)
-[![Practice](https://img.shields.io/badge/practice_tasks-29-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
+[![Practice](https://img.shields.io/badge/practice_tasks-33-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
 [![No build](https://img.shields.io/badge/build_step-none-22c55e?style=flat-square)](#run-locally)
 
 A study site for Go backend interviews: runtime internals, concurrency, idioms, service design and coding tasks with tests. Plain HTML, CSS and JavaScript, with no build step and no runtime dependencies.
@@ -25,7 +25,7 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 | Cards | `#/cards` | 73 questions in 10 modules, answered from memory, with a review schedule |
 | Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps |
 | Quiz | `#/quiz` | 58 code traps: what it prints, where the bug is, how to fix it |
-| Practice | `#/practice` | 29 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews — and the "Channels and context" track |
+| Practice | `#/practice` | 33 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews — and the "Channels and context" track |
 | Knowledge base | `#/wiki` | all card topics on one page and two reference projects |
 | Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming |
 
@@ -67,7 +67,7 @@ A snippet, four to six options, an explanation in Russian, an answer to say in E
 
 ### Practice
 
-- 29 tasks for weeks 1–8 and 11: money and errors, `defer`, permission flags and a bit set, splitting money without losing a cent, generics, a CSV tool, worker pool, pipeline, fan-in and fan-out, errgroup, token bucket, graceful shutdown, a goroutine leak, escape analysis, pprof, an HTTP API, a timeout wrapper, parallel transfers, idempotency, outbox, tee and or-done.
+- 33 tasks for weeks 1–8 and 11: money and errors, sorting payments and money as JSON in both `encoding/json` and `encoding/json/v2`, a payment batch with `errors.Join`, money arithmetic without overflow, `defer`, permission flags and a bit set, splitting money without losing a cent, generics, a CSV tool, worker pool, pipeline, fan-in and fan-out, errgroup, token bucket, graceful shutdown, a goroutine leak, escape analysis, pprof, an HTTP API, a timeout wrapper, parallel transfers, idempotency, outbox, tee and or-done.
 - Each has a contract in English and Russian, a starter, tests for `go test -race`, hints one at a time, a reference solution, a one-minute English explanation, common mistakes and variations; 15 also have "3 checks before you submit".
 - "Check on server" runs your pasted solution against the same tests with `-race` on Go 1.27.3, without network access; it needs sign-in.
 - Reference solutions and tests are in `docs/verification/fixtures/practice/`; the tests were checked against deliberately broken solutions.

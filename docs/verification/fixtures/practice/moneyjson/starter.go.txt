@@ -1,0 +1,25 @@
+// Package moneyjson: practice task W1-5. Add the two methods described below.
+package moneyjson
+
+import "errors"
+
+// Money is an amount in minor units plus an ISO currency code, as in W1-1.
+type Money struct {
+	Minor    int64
+	Currency string
+}
+
+// ErrBadMoney is wrapped by UnmarshalJSON when the JSON is not a valid amount.
+var ErrBadMoney = errors.New("bad money")
+
+// TODO: implement json.Marshaler and json.Unmarshaler for Money.
+//
+// MarshalJSON writes {"minor":1250,"currency":"EUR"}.
+// UnmarshalJSON reads the same shape. It rejects a missing "minor" (an explicit 0 is fine), a non-integer
+// "minor", a "currency" that is not three capital letters and null, with an error that wraps ErrBadMoney;
+// on any error the value stays unchanged.
+//
+// Pick the receiver of each method (value or pointer) and be ready to explain the choice — see W1-3.
+//
+// The tests run every case through both encoding/json and encoding/json/v2 (Go 1.27): Money must behave the
+// same in both. Write the methods with encoding/json; v2 finds and calls them too.
