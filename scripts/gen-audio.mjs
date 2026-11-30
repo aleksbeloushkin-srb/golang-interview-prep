@@ -3,6 +3,7 @@
 //   node scripts/gen-audio.mjs --week 1            # карточки, эталонные ответы плана и talk практикума недели 1
 //   node scripts/gen-audio.mjs --week 1 --dry-run  # только показать, что будет озвучено и как
 //   node scripts/gen-audio.mjs --cards c2,c7       # отдельные карточки: короткий ответ и сравнение с Java
+//   node scripts/gen-audio.mjs --talk-week 3       # эталоны шагов тренажёра проговора, follow-up и ответы quiz недели 3
 //   node scripts/gen-audio.mjs --prune             # удалить файлы, на которые манифест больше не ссылается
 //
 // Модель (kokoro-v1.0.onnx, voices-v1.0.bin) лежит в .tts/ — папка не в репозитории.
@@ -10,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { loadContent, loadPlan, loadPractice } from './check-content.mjs';
+import { loadContent, loadPlan, loadPractice, talkAudioSteps } from './check-content.mjs';
 import { textHash, toSpeech } from './speech-text.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -28,6 +29,9 @@ export const VOICES = {
 // Точечные правки произношения, когда общих правил не хватает: [было в тексте для речи, стало].
 // Каждая правка меняет только чтение, не смысл: сверяется с экранным текстом при ревью.
 const SPEECH_FIXES = {
+  'talk:money-overflow:followUp': [
+    ["How would you check Mul without math/bits?", "How would you check Mul without the math bits package?"]
+  ],
   'card:c73:short': [
     ["Go works on each bit position: & keeps common bits, | merges them, ^ keeps the differing ones, and &^, A-N-D N-O-T, clears the bits of the right operand.", "Go works on each bit position: and keeps common bits, or merges them, x-or keeps the differing ones, and the and-not operator clears the bits of the right operand."],
     ["A mask picks positions: x | 1<<k sets bit k, x &^, 1<<k, clears it, x&, 1<<k, not equal to 0 tests it.", "A mask picks positions: x or one shifted left by k sets bit k, x and-not that mask clears it, and x and the mask, not equal to zero, tests it."],
@@ -132,7 +136,37 @@ const SPEECH_FIXES = {
     ['so 12.50 euros is 1250', 'so twelve euros fifty is one thousand two hundred fifty'],
     ['prints as minus 0.05 euros', 'prints as minus zero point zero five E-U-R'],
     ['instead of hard-coding 100', 'instead of hard-coding a hundred']
-  ]
+  ],
+  // Тренажёр проговора и quiz недели 3 (v99): операторы и числа — словами.
+  'talk:lc191:clarify': [['up to 2^31 minus 1,', 'up to two to the thirty-first minus one,']],
+  'talk:lc191:approach': [['x &, x-1, clears the lowest set bit', 'x and x minus one clears the lowest set bit']],
+  'talk:lc191:edge': [
+    ['and 2^31 minus 1 gives 31', 'and two to the thirty-first minus one gives 31'],
+    ['and 0x FFFFFFFF gives 32', 'and the all-ones value, hex eight F, gives 32']
+  ],
+  'talk:w3-1:approach': [
+    ['declared with 1 << iota, and a set of rights is a bitwise O-R', 'declared as one shifted left by iota, and a set of rights is a bitwise or'],
+    ['Has checks p & q equals q', 'Has checks that p and q equals q'],
+    ['Remove uses A-N-D N-O-T, Toggle uses X-O-R', 'Remove uses and-not, Toggle uses x-or']
+  ],
+  'talk:w3-1:edge': [['Has, 0, is true', 'Has of zero is true']],
+  'talk:w3-1:followUp': [['print 0755 like chmod', 'print zero seven five five like chmod']],
+  'talk:w3-2:approach': [
+    ['lives in word i >> 6 at bit i & 63', 'lives in word i shifted right by six, at bit i and sixty-three'],
+    ['sets the bit with O-R, Remove clears it with A-N-D N-O-T', 'sets the bit with or, Remove clears it with and-not'],
+    ['clears the lowest bit with w &= w - 1', 'clears the lowest bit with w and-equals w minus one']
+  ],
+  'talk:w3-2:complexity': [['grows the slice to i/64 words', 'grows the slice to i over sixty-four words']],
+  'talk:w3-2:followUp': [['When is map of int to a struct literal better?', 'When is a map from int to an empty struct better?']],
+  'talk:lc136:approach': [['I X-O-R all the numbers: a ^ a is zero, a ^ 0 is a,', 'I x-or all the numbers: a x-or a is zero, a x-or zero is a,']],
+  'talk:lc136:edge': [['because X-O-R works on bits', 'because x-or works on bits']],
+  'talk:lc136:followUp': [['X-O-R the indices 0..n with the values', 'X-or the indices zero through n with the values']],
+  'talk:w3-3:approach': [['and the first |r| parts get one more unit', 'and the first parts, as many as r without its sign, get one more unit']],
+  'talk:w3-3:followUp': [['split by ratios like 70/30?', 'split by ratios like seventy to thirty?']],
+  'talk:lc338:approach': [['i >> 1 drops the lowest bit and i & 1 is that bit, so dp[i] equals dp[i >> 1] +, i & 1, computed', 'i shifted right by one drops the lowest bit and i and one is that bit, so d-p of i equals d-p of i shifted right by one, plus i and one, computed']],
+  'talk:lc338:edge': [['n equals 0 gives [0];', 'n equals zero gives a list with one zero;']],
+  'talk:lc338:followUp': [['dp[i] equals dp[i &, i-1,] + 1:', 'd-p of i equals d-p of i and i minus one, plus one:']],
+  'quiz:q58': [['masking with 0x0F keeps only the field', 'masking with hex zero F keeps only the field']]
 };
 
 export function speechFor(key, text) {
@@ -162,6 +196,25 @@ export function collectWeek(n, data, plan, practice) {
   for (const task of (practice || []).filter(t => t.week === n)) {
     if (task.talkEN) items.push({ key: `practice:${task.id}:talk`, text: task.talkEN });
   }
+  return items;
+}
+
+// Тренажёр проговора и quiz недели N (v99): эталон каждого шага и follow-up у проговоров с тренажёром
+// (не меньше трёх шагов, как в js/talk-trainer.js), ответ по-английски у quiz из задач недели.
+export function collectTalkWeek(n, data, plan) {
+  const week = plan.weeks[n - 1];
+  if (!week) throw Error(`no week ${n}`);
+  const tasks = week.days.flatMap(d => d.tasks);
+  const items = [];
+  const stepIds = (plan.talkSteps || []).map(step => step.id);
+  for (const key of new Set(tasks.map(t => t.talk).filter(Boolean))) {
+    const talk = plan.talks?.[key];
+    if (!talk) throw Error(`no talk ${key}`);
+    if (stepIds.filter(id => typeof talk[id] === 'string' && talk[id].trim()).length < 3) continue;
+    for (const step of talkAudioSteps(plan)) if (typeof talk[step] === 'string' && talk[step].trim()) items.push({ key: `talk:${key}:${step}`, text: talk[step] });
+  }
+  const quizIds = new Set(tasks.flatMap(t => [...(t.links || []), ...(t.refs || [])]).filter(id => typeof id === 'string' && /^q\d+$/.test(id)));
+  for (const q of data.quiz.filter(q => quizIds.has(q.id))) if (q.speechEN) items.push({ key: `quiz:${q.id}`, text: q.speechEN });
   return items;
 }
 
@@ -198,9 +251,11 @@ function writeManifest(manifest) {
 function main() {
   const args = process.argv.slice(2);
   const weeks = [];
+  const talkWeeks = [];
   const cardIds = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--week') weeks.push(Number(args[++i]));
+    else if (args[i] === '--talk-week') talkWeeks.push(Number(args[++i]));
     else if (args[i] === '--cards') cardIds.push(...args[++i].split(',').filter(Boolean));
   }
   const dry = args.includes('--dry-run');
@@ -211,7 +266,7 @@ function main() {
   const practice = loadPractice(read);
   const manifest = loadManifest();
   const seen = new Set();
-  const items = [...weeks.flatMap(n => collectWeek(n, data, plan, practice)), ...collectCards(cardIds, data)].filter(i => !seen.has(i.key) && seen.add(i.key));
+  const items = [...weeks.flatMap(n => collectWeek(n, data, plan, practice)), ...talkWeeks.flatMap(n => collectTalkWeek(n, data, plan)), ...collectCards(cardIds, data)].filter(i => !seen.has(i.key) && seen.add(i.key));
   const jobs = [];
   for (const item of items) {
     const speech = speechFor(item.key, item.text);

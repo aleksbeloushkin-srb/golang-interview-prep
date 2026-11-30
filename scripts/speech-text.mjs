@@ -77,6 +77,9 @@ export function toSpeech(text) {
   s = s.replace(/\b(\d+(?:\.\d+)?) ms\b/g, (m, n) => (n === "1" ? "one millisecond" : `${n} milliseconds`)); // «1 ms» читалось «one M-S»
   s = s.replace(/\bI\/O\b/g, "I-O"); // «I/O» синтезатор читал «I slash O»
   s = s.replace(/\s*→\s*/g, ", then "); // «gen → square» читалось «right arrow»
+  // Оценка сложности: O(n) говорят «O of n»; без правила скобки становились запятыми — «O, n,» (v99).
+  s = s.replace(/\bO\(([^()]+)\)/g, "O of $1");
+  s = s.replace(/\s*−\s*/g, " minus "); // типографский минус U+2212 в «2^31 − 1»
   s = s.replace(/\s:=\s/g, " colon-equals ");
   s = s.replace(/\s!=\s/g, " not equal to ");
   s = s.replace(/\s==\s/g, " equals ");

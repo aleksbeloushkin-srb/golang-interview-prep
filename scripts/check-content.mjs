@@ -424,7 +424,18 @@ export function speakableTexts(data, plan, practice) {
   }
   for (const [id, model] of Object.entries(plan?.modelAnswers || {})) if (model?.en) out[`plan:${id}`] = model.en;
   for (const task of practice || []) if (task.talkEN) out[`practice:${task.id}:talk`] = task.talkEN;
+  // Эталоны шагов тренажёра проговора и follow-up (v99): talk:<ключ проговора>:<шаг>.
+  for (const [key, talk] of Object.entries(plan?.talks || {})) {
+    for (const step of talkAudioSteps(plan)) if (typeof talk?.[step] === 'string' && talk[step].trim()) out[`talk:${key}:${step}`] = talk[step];
+  }
+  // Ответ quiz по-английски в разборе (v99).
+  for (const q of data.quiz || []) if (q.speechEN) out[`quiz:${q.id}`] = q.speechEN;
   return out;
+}
+
+// Шаги тренажёра (PLAN.talkSteps) и follow-up — в этом порядке их показывает тренажёр.
+export function talkAudioSteps(plan) {
+  return [...(plan?.talkSteps || []).map(step => step.id), 'followUp'];
 }
 
 export function changedContent(before, after) {

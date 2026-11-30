@@ -182,6 +182,7 @@ function talkDialog() {
   const dialog = planEl("dialog", { className: "more-sheet talk-sheet", "aria-labelledby": "talk-title" });
   dialog.addEventListener("close", () => {
     talkStopTimer();
+    talkStopAudio();
     if (talkState.opener && document.contains(talkState.opener)) talkState.opener.focus();
   });
   document.body.append(dialog);
@@ -198,6 +199,46 @@ function talkHead(talk) {
   ]);
 }
 
+/* --- Запись эталона (v99) --- */
+// Кнопка 🔊 видна только вместе с эталоном: эталон скрыт — кнопки нет и звук остановлен.
+function talkListenNode(key, text) {
+  const node = typeof ttsControlsNode === "function" ? ttsControlsNode(key, text) : null;
+  return node ? planEl("p", { className: "talk-model-tts hidden" }, [node]) : null;
+}
+
+// Остановить запись: key — только если играет (или не загрузилась) эта; без key — любую.
+function talkStopAudio(key) {
+  if (typeof ttsStop !== "function") return;
+  if (!key || ttsState.key === key || ttsState.errorKey === key) ttsStop();
+}
+
+// Follow-up после итога: вопрос виден, ответ и его запись — по кнопке.
+function talkFollowUpNode(key, text) {
+  const cut = text.indexOf("? — ");
+  const question = cut >= 0 ? text.slice(0, cut + 1) : "";
+  const answer = cut >= 0 ? text.slice(cut + 4) : text;
+  const audioKey = `talk:${key}:followUp`;
+  const model = planEl("p", { className: "talk-model hidden", lang: "en", id: "talk-follow-up", text: answer });
+  const listen = talkListenNode(audioKey, text);
+  const reveal = planEl("button", { type: "button", className: "btn btn-sm", "aria-expanded": "false", "aria-controls": "talk-follow-up", text: "Показать ответ" });
+  reveal.addEventListener("click", () => {
+    const open = model.classList.contains("hidden");
+    model.classList.toggle("hidden", !open);
+    if (listen) listen.classList.toggle("hidden", !open);
+    reveal.setAttribute("aria-expanded", String(open));
+    reveal.textContent = open ? "Скрыть ответ" : "Показать ответ";
+    if (!open) talkStopAudio(audioKey);
+  });
+  return planEl("div", { className: "talk-follow-up" }, [
+    planEl("h4", { lang: "en", text: "Follow-up" }),
+    planEl("p", { className: "muted-text", text: "Интервьюер может спросить дальше: ответь вслух, потом сверь." }),
+    question ? planEl("p", { lang: "en" }, [planEl("em", { text: question })]) : null,
+    planEl("div", { className: "btn-group" }, [reveal]),
+    model,
+    listen
+  ]);
+}
+
 function talkRenderStep() {
   const dialog = talkState.dialog;
   const talk = PLAN.talks[talkState.key];
@@ -207,10 +248,14 @@ function talkRenderStep() {
   talkState.revealed = false;
 
   const model = planEl("p", { className: "talk-model hidden", lang: "en", id: "talk-model", text: talk[step.id] });
+  const audioKey = `talk:${talkState.key}:${step.id}`;
+  const listen = talkListenNode(audioKey, talk[step.id]);
   const reveal = planEl("button", { type: "button", className: "btn btn-sm", "aria-expanded": "false", "aria-controls": "talk-model", text: "Показать эталон" });
   reveal.addEventListener("click", () => {
     talkState.revealed = !talkState.revealed;
     model.classList.toggle("hidden", !talkState.revealed);
+    if (listen) listen.classList.toggle("hidden", !talkState.revealed);
+    if (!talkState.revealed) talkStopAudio(audioKey);
     reveal.setAttribute("aria-expanded", String(talkState.revealed));
     reveal.textContent = talkState.revealed ? "Скрыть эталон" : "Показать эталон";
   });
@@ -235,6 +280,7 @@ function talkRenderStep() {
     planEl("p", { className: "talk-phrase" }, [planEl("span", { text: "Начни так: " }), planEl("em", { lang: "en", text: step.phrase })]),
     planEl("div", { className: "btn-group" }, [reveal, pause]),
     model,
+    listen,
     planEl("fieldset", { className: "talk-rates" }, [
       planEl("legend", { text: n < total ? "Как получилось? Ответ переведёт на следующий шаг" : "Как получилось? Ответ покажет итог" }),
       planEl("div", { className: "btn-group" }, rates)
@@ -247,6 +293,7 @@ function talkRenderStep() {
 }
 
 function talkRate(rateId) {
+  talkStopAudio(); // следующий шаг или итог: запись прошлого эталона не доигрывает
   const step = talkState.steps[talkState.index];
   const sec = Math.round(talkStepSec());
   talkState.results.push({ id: step.id, sec, rate: rateId });
@@ -299,6 +346,7 @@ function talkFinish() {
     planEl("ul", { className: "details-list talk-results" }, rows),
     planEl("p", { className: "talk-weak" }, [planEl("strong", { text: weak.length ? "Повторить: " : "Все шаги сказаны. " }),
       weak.length ? weak.join(", ") : "Следующий раз — без подсказки «Начни так»."]),
+    talk.followUp ? talkFollowUpNode(key, talk.followUp) : null,
     saveNote,
     history.length ? planEl("details", { className: "translated-answer" }, [
       planEl("summary", { text: "Прошлые попытки" }), planEl("ul", { className: "details-list" }, history)
