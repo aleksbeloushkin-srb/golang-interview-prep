@@ -11,6 +11,8 @@ const planState = {
   storageMessage: "",
   startNote: "",
   startNeedsSignIn: false,
+  pauseNote: "", // сообщение под кнопками паузы
+  pauseNeedsSignIn: false,
   datesOpen: false, // блок дат свёрнут: на первом экране — задача дня
   renderedDay: "",
   shown: null, // план на экране; false — открыт другой раздел, null — страница только открылась
@@ -53,7 +55,7 @@ function planAllTaskIds() {
 }
 
 function planLoad() {
-  const fallback = { schema: 1, start: PLAN.defaultStart, done: {} };
+  const fallback = { schema: 1, start: PLAN.defaultStart, done: {}, pauses: [] };
   try {
     const raw = localStorage.getItem(PLAN_STORAGE_KEY);
     if (!raw) return fallback;
@@ -66,7 +68,7 @@ function planLoad() {
         if (known.has(id) && value === true) done[id] = true;
       }
     }
-    return { schema: 1, start: planIsValidDate(parsed.start) ? planMondayOf(parsed.start) : PLAN.defaultStart, done };
+    return { schema: 1, start: planIsValidDate(parsed.start) ? planMondayOf(parsed.start) : PLAN.defaultStart, done, pauses: planNormalizePauses(parsed.pauses) };
   } catch {
     planState.storageMessage = "Не удалось прочитать отметки плана. Можно продолжать, но новые отметки могут не сохраниться.";
     return fallback;
@@ -86,7 +88,7 @@ function planChange(edit) {
 
 // Повтор записи несохранённого — по таймеру pending-store.js и когда другая вкладка изменила хранилище.
 function planRetry() {
-  const before = planState.saved.start;
+  const before = planCalendarKey(planState.saved);
   planState.saved = planStore.read();
   planStore.write(planState.saved);
   planState.storageMessage = planStore.pending ? PLAN_UNSAVED : "";
@@ -94,47 +96,44 @@ function planRetry() {
 }
 
 // Другая вкладка или синхронизация (auth.js) изменила отметки плана: обновить галочки и счётчики; при новой дате
-// старта — перерисовать. Синхронизация могла записать и несохранённые правки — тогда сообщение о них уходит.
+// старта или паузах — перерисовать. Синхронизация могла записать и несохранённые правки — тогда сообщение о них уходит.
 window.addEventListener("storage", e => {
   if (e.storageArea !== localStorage || (e.key !== PLAN_STORAGE_KEY && e.key !== null) || !planState.saved) return;
   if (planStore.pending) {
     planRetry();
     return;
   }
-  const before = planState.saved.start;
+  const before = planCalendarKey(planState.saved);
   if (planState.storageMessage === PLAN_UNSAVED) planState.storageMessage = "";
   planState.saved = planStore.read();
+  if (planCalendarKey(planState.saved) !== before) planState.pauseNote = ""; // сообщение о паузе устарело
   planShowSaved(before);
 });
 
-// Галочки, счётчики и сообщение — по planState.saved; дата старта изменилась — неделя перерисовывается.
-function planShowSaved(startBefore) {
+// Дата старта и паузы вместе: изменилось что-то из них — даты недель другие.
+function planCalendarKey(saved) {
+  return `${saved.start}|${(saved.pauses || []).join(",")}`;
+}
+
+// Галочки, счётчики и сообщение — по planState.saved; дата старта или паузы изменились — неделя перерисовывается.
+function planShowSaved(calendarBefore) {
   const view = document.getElementById("view-plan");
   if (!view || view.classList.contains("hidden")) return;
-  if (planState.saved.start !== startBefore) { planRerender(); return; }
+  if (planCalendarKey(planState.saved) !== calendarBefore) { planRerender(); return; }
   view.querySelectorAll('input[type="checkbox"][id^="plan-task-"]').forEach(box => {
     box.checked = Boolean(planState.saved.done[box.id.slice("plan-task-".length)]);
   });
   planUpdateCounters(PLAN.weeks.find(w => view.querySelector(`#plan-task-${CSS.escape(w.days[0].tasks[0].id)}`)));
 }
 
-// Номер текущей недели (1…14) и ключ дня; null, если программа ещё не началась.
+// Сегодня по календарю с паузами (plan-calendar.js): неделя N и день, пауза (до какого числа и какая неделя
+// следом), до старта или после конца программы.
 function planToday() {
-  const start = planParseDate(planState.saved.start);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const diffDays = Math.round((today - start) / 86400000);
-  if (diffDays < 0) return { before: true, daysLeft: -diffDays };
-  const weekNumber = Math.floor(diffDays / 7) + 1;
-  const dayKey = Object.keys(PLAN_DAY_OFFSETS).find(key => PLAN_DAY_OFFSETS[key] === diffDays % 7);
-  if (weekNumber > PLAN.weeks.length) return { after: true };
-  return { weekNumber, dayKey };
+  return planTodayInfo(planState.saved.start, planState.saved.pauses, PLAN.weeks.length, planToIsoDate(new Date()));
 }
 
 function planWeekDates(index) {
-  const start = planParseDate(planState.saved.start);
-  const from = new Date(start);
-  from.setDate(start.getDate() + index * 7);
+  const from = planParseDate(planWeekMonday(planState.saved.start, planState.saved.pauses, PLAN.weeks.length, index));
   const to = new Date(from);
   to.setDate(from.getDate() + 6);
   return { from, to };
@@ -459,6 +458,13 @@ function planReviewButton() {
 function planTodayBanner(today) {
   if (today.before) return planEl("p", { id: "plan-today", className: "plan-today", role: "status", text: `Программа начнётся через ${today.daysLeft} дн.` });
   if (today.after) return planEl("p", { id: "plan-today", className: "plan-today", role: "status", text: `${PLAN.weeks.length} недель позади. Дальше — журнал интервью и повторение слабых тем.` });
+  if (today.pause) {
+    const next = PLAN.weeks[today.nextWeek - 1];
+    return planEl("p", { id: "plan-today", className: "plan-today", role: "status" }, [
+      `Сейчас пауза: ${planWeekRange(today.pauseFrom, today.pauseTo)}. Неделя ${today.nextWeek} начнётся ${planFullDate(today.resumesOn)}. `,
+      planEl("a", { href: `#/plan/${next.id}`, text: `Открыть неделю ${today.nextWeek}\u00a0→` })
+    ]);
+  }
   const week = PLAN.weeks[today.weekNumber - 1];
   const day = week.days.find(d => PLAN_DAY_KEYS[d.label] === today.dayKey);
   if (!day) {
@@ -490,12 +496,96 @@ function planFullDate(iso) {
   return `${planFormatDate(planParseDate(iso))}.${iso.slice(0, 4)}`;
 }
 
+// «28.12–03.01» — календарные недели с понедельника monday до понедельника until (по умолчанию — одна неделя).
+function planWeekRange(monday, until) {
+  const sunday = planParseDate(until || planAddWeeks(monday, 1));
+  sunday.setDate(sunday.getDate() - 1);
+  return `${planFormatDate(planParseDate(monday))}–${planFormatDate(sunday)}`;
+}
+
+// Понедельник недели 1: позже понедельника старта, если тот стоит на паузе.
+function planFirstMonday(saved) {
+  return planWeekMonday(saved.start, saved.pauses, PLAN.weeks.length, 0);
+}
+
+// Неделя паузы: программа стоит, следующие недели сдвигаются на неделю, пройденные остаются на своих датах.
+// Отметки задач не меняются — они привязаны к задачам, а не к датам.
+// where: "row" — кнопки под «Сегодня», "dates" — список пауз в «Датах»; сообщение — там, где нажали.
+function planTogglePause(monday, add, where) {
+  const inDates = where === "dates";
+  const say = (text, needsSignIn) => {
+    if (inDates) {
+      planState.datesOpen = true;
+      planState.startNote = text;
+      planState.startNeedsSignIn = needsSignIn;
+    } else {
+      planState.pauseNote = text;
+      planState.pauseNeedsSignIn = needsSignIn;
+    }
+  };
+  if (!planCanEdit()) {
+    say("Без входа пауза не сохраняется: сайт открыт только для чтения. Войди, и пауза сохранится на всех устройствах.", true);
+  } else {
+    planState.saved = planStore.read();
+    if (add) {
+      planChange(saved => { saved.pauses = planWithPause(saved.pauses, monday); });
+      say(`Пауза ${planWeekRange(monday)}: следующие недели сдвинуты на неделю позже. Отметки задач не изменились.`, false);
+    } else {
+      planChange(saved => { saved.pauses = planWithoutPause(saved.pauses, monday); });
+      say(`Пауза ${planWeekRange(monday)} отменена: недели вернулись на прежние даты.`, false);
+    }
+  }
+  planRerender();
+  if (inDates) planFocusNote();
+  else planFocusPauseNote();
+}
+
+function planFocusPauseNote() {
+  const note = document.getElementById("plan-pause-note");
+  if (!note) return;
+  note.focus({ preventScroll: true });
+  note.scrollIntoView({ block: "nearest" });
+}
+
+// Кнопки под строкой «Сегодня»: пока идёт неделя программы — взять паузу на эту или следующую неделю;
+// во время паузы — отменить её. До старта и после конца программы пауза не нужна.
+function planPauseRow(today) {
+  if (today.before || today.after) return null;
+  const button = (text, title, onClick) => {
+    const node = planEl("button", { type: "button", className: "btn btn-sm", text, title });
+    node.addEventListener("click", onClick);
+    return node;
+  };
+  const note = planState.pauseNote ? planEl("div", { id: "plan-pause-note", className: "plan-start-note", role: "status", tabindex: "-1" }, [
+    planState.pauseNote,
+    planState.pauseNeedsSignIn && typeof authSignIn === "function" ? planSignInButton() : null
+  ]) : null;
+  let buttons;
+  if (today.pause) {
+    buttons = [button("Отменить паузу", `Неделя ${today.nextWeek} вернётся на ${planWeekRange(today.pauseFrom)}`, () => planTogglePause(today.pauseFrom, false, "row"))];
+  } else {
+    const thisMonday = planThisMonday();
+    const nextMonday = planAddWeeks(thisMonday, 1);
+    const nextPaused = planNormalizePauses(planState.saved.pauses).includes(nextMonday);
+    const isLast = today.weekNumber === PLAN.weeks.length;
+    // Когда неделя начнётся после этой паузы — с учётом пауз, которые уже стоят дальше.
+    const restart = planWeekMonday(planState.saved.start, planWithPause(planState.saved.pauses, thisMonday), PLAN.weeks.length, today.weekNumber - 1);
+    buttons = [
+      button("⏸ Неделя паузы — эта", `${planWeekRange(thisMonday)} — пауза; неделя ${today.weekNumber} начнётся заново ${planFullDate(restart)}`, () => planTogglePause(thisMonday, true, "row")),
+      isLast ? null : nextPaused
+        ? button("Отменить паузу со следующей недели", `${planWeekRange(nextMonday)} снова неделя ${today.weekNumber + 1}`, () => planTogglePause(nextMonday, false, "row"))
+        : button("⏸ Неделя паузы — следующая", `${planWeekRange(nextMonday)} — пауза; неделя ${today.weekNumber + 1} — на неделю позже`, () => planTogglePause(nextMonday, true, "row"))
+    ];
+  }
+  return planEl("div", { className: "plan-pause" }, [planEl("div", { className: "plan-pause-row" }, buttons), note]);
+}
+
 // Новый старт сохраняется, отметки задач не трогаются; в сообщении — прежняя дата, чтобы её можно было вернуть.
 function planCanEdit() {
   return typeof siteCanEdit !== "function" || siteCanEdit();
 }
 
-function planSetStart(iso, reason) {
+function planSetStart(iso, reason, unpause) {
   planState.datesOpen = true;
   if (!planCanEdit()) {
     // Подсказка у самого календаря: на телефоне уведомление наверху страницы не видно.
@@ -508,11 +598,22 @@ function planSetStart(iso, reason) {
   planState.startNeedsSignIn = false;
   planState.saved = planStore.read();
   const previous = planState.saved.start;
-  if (iso === previous) {
-    planState.startNote = `${reason} Дата старта уже ${planFullDate(iso)}.`;
+  const firstBefore = planFirstMonday(planState.saved);
+  // «Я начал на этой неделе», «Сейчас я на неделе N» и выбранная дата — про конкретную неделю: если она стояла
+  // на паузе, пауза снимается. Паузы раньше нового старта больше ничего не сдвигают — они отбрасываются.
+  const dropPause = Boolean(unpause) && planNormalizePauses(planState.saved.pauses).includes(unpause);
+  const kept = planWithoutPause(planPausesFrom(planState.saved.pauses, iso), dropPause ? unpause : "");
+  if (iso === previous && kept.join() === planNormalizePauses(planState.saved.pauses).join()) {
+    planState.startNote = `${reason} Неделя 1 уже с ${planFullDate(firstBefore)}.`;
   } else {
-    planChange(saved => { saved.start = iso; });
-    planState.startNote = `${reason} Неделя 1 теперь с ${planFullDate(iso)} (было ${planFullDate(previous)}). Отметки задач не изменились.`;
+    planChange(saved => {
+      saved.start = iso;
+      saved.pauses = kept;
+    });
+    const first = planFirstMonday(planState.saved);
+    planState.startNote = first === firstBefore
+      ? `${reason} ${dropPause ? `Пауза ${planWeekRange(unpause)} снята` : `Неделя 1 по-прежнему с ${planFullDate(first)}`}. Отметки задач не изменились.`
+      : `${reason} Неделя 1 теперь с ${planFullDate(first)} (было ${planFullDate(firstBefore)})${dropPause ? `, пауза ${planWeekRange(unpause)} снята` : ""}. Отметки задач не изменились.`;
   }
   planRerender();
   planFocusNote();
@@ -530,7 +631,9 @@ function planFocusNote() {
 function planCalendar(today) {
   const start = planState.saved.start;
   const weekNow = today.weekNumber || null;
-  const status = today.before ? `до старта ${today.daysLeft} дн.` : today.after ? `${PLAN.weeks.length} недель позади` : `сейчас неделя ${weekNow}`;
+  const status = today.before ? `до старта ${today.daysLeft} дн.` : today.after ? `${PLAN.weeks.length} недель позади`
+    : today.pause ? `сейчас пауза, дальше неделя ${today.nextWeek}` : `сейчас неделя ${weekNow}`;
+  const pauses = planActivePauses(start, planState.saved.pauses, PLAN.weeks.length);
 
   const button = (text, onClick, title) => {
     const node = planEl("button", { type: "button", className: "btn btn-sm", text, title });
@@ -545,7 +648,7 @@ function planCalendar(today) {
   select.addEventListener("change", () => {
     const n = Number(select.value);
     if (!n) return;
-    planSetStart(planAddWeeks(planThisMonday(), -(n - 1)), `Эта неделя — неделя ${n}.`);
+    planSetStart(planStartForCurrentWeek(planThisMonday(), planState.saved.pauses, n), `Эта неделя — неделя ${n}.`, planThisMonday());
   });
 
   const note = planState.startNote ? planEl("div", { id: "plan-start-note", className: "plan-start-note", role: "status", tabindex: "-1" }, [
@@ -559,19 +662,23 @@ function planCalendar(today) {
   const dates = planEl("details", { id: "plan-dates", className: "plan-calendar", open: planState.datesOpen ? "" : null }, [
     planEl("summary", { className: "plan-calendar-status" }, [
       planEl("strong", { text: "Даты: " }),
-      `неделя 1 с ${planFullDate(start)} · ${status}`,
+      `неделя 1 с ${planFullDate(planFirstMonday(planState.saved))} · ${status}${pauses.length ? ` · пауз: ${pauses.length}` : ""}`,
       planEl("span", { className: "plan-calendar-edit", text: " · изменить" })
     ]),
     readOnly,
     planEl("div", { className: "plan-settings-row" }, [
-      button("Я начал на этой неделе", () => planSetStart(planThisMonday(), "Старт — эта неделя."), "Неделя 1 = текущая неделя"),
+      button("Я начал на этой неделе", () => planSetStart(planThisMonday(), "Старт — эта неделя.", planThisMonday()), "Неделя 1 = текущая неделя"),
       button("← План на неделю раньше", () => planSetStart(planAddWeeks(start, -1), "План сдвинут на неделю раньше."), "Текущий номер недели увеличится на 1"),
-      button("План на неделю позже →", () => planSetStart(planAddWeeks(start, 1), "План сдвинут на неделю позже."), "Пауза: текущий номер недели уменьшится на 1"),
+      button("План на неделю позже →", () => planSetStart(planAddWeeks(start, 1), "План сдвинут на неделю позже."), "Весь план, вместе с пройденными неделями, — на неделю позже: текущий номер недели уменьшится на 1. Для перерыва — «⏸ Неделя паузы» под строкой «Сегодня»"),
       button(`Сбросить на ${planFormatDate(planParseDate(PLAN.defaultStart))}`, () => planSetStart(PLAN.defaultStart, "Дата старта сброшена."), `Вернуть исходную дату ${planFullDate(PLAN.defaultStart)}`)
     ]),
     planEl("div", { className: "plan-settings-row" }, [
       planEl("label", { for: "plan-current-week", text: "Сейчас я на неделе" }), select
     ]),
+    pauses.length ? planEl("div", { className: "plan-settings-row plan-pause-list" }, [
+      planEl("span", { text: "Недели паузы:" }),
+      ...pauses.map(monday => button(`${planWeekRange(monday)} · отменить`, () => planTogglePause(monday, false, "dates"), `Отменить паузу ${planWeekRange(monday)}`))
+    ]) : null,
     note
   ]);
   dates.addEventListener("toggle", () => { planState.datesOpen = dates.open; });
@@ -585,7 +692,7 @@ function planSignInButton() {
 }
 
 function planControls() {
-  const startInput = planEl("input", { type: "date", id: "plan-start", value: planState.saved.start });
+  const startInput = planEl("input", { type: "date", id: "plan-start", value: planFirstMonday(planState.saved) });
   startInput.addEventListener("change", () => {
     if (!planIsValidDate(startInput.value)) {
       planState.startNote = "Такой даты нет в календаре. Дата старта не изменена.";
@@ -593,7 +700,7 @@ function planControls() {
       return;
     }
     const monday = planMondayOf(startInput.value);
-    planSetStart(monday, monday === startInput.value ? "Дата старта выбрана." : "Неделя плана начинается в понедельник: дата перенесена на понедельник.");
+    planSetStart(monday, monday === startInput.value ? "Дата старта выбрана." : "Неделя плана начинается в понедельник: дата перенесена на понедельник.", monday);
   });
 
   const exportButton = planEl("button", { type: "button", className: "btn btn-sm", text: "Скачать отметки плана" });
@@ -632,13 +739,19 @@ function planControls() {
       Object.entries(parsed.done).forEach(([id, value]) => { if (known.has(id) && value === true) done[id] = true; });
       const skipped = Object.keys(parsed.done).length - Object.keys(done).length;
       const revisionNote = parsed.revision && parsed.revision !== PLAN.revision ? ` Файл от другой версии плана (${parsed.revision}).` : "";
-      const message = `Заменить отметки плана? Сейчас отмечено задач: ${Object.keys(planState.saved.done).length}, после импорта: ${Object.keys(done).length}.`
-        + (skipped ? ` Пропущено записей, которых нет в этой версии плана: ${skipped}.` : "") + revisionNote;
-      if (!window.confirm(message)) return;
       const start = planIsValidDate(parsed.start) ? planMondayOf(parsed.start) : planState.saved.start;
+      // Файлы до v100 без пауз: текущие паузы остаются.
+      const pauses = planPausesFrom(Array.isArray(parsed.pauses) ? parsed.pauses : planState.saved.pauses, start);
+      const firstAfter = planWeekMonday(start, pauses, PLAN.weeks.length, 0);
+      const calendarNote = firstAfter !== planFirstMonday(planState.saved) || pauses.join() !== planNormalizePauses(planState.saved.pauses).join()
+        ? ` Неделя 1 станет с ${planFullDate(firstAfter)}, недель паузы: ${pauses.length}.` : "";
+      const message = `Заменить отметки плана? Сейчас отмечено задач: ${Object.keys(planState.saved.done).length}, после импорта: ${Object.keys(done).length}.`
+        + (skipped ? ` Пропущено записей, которых нет в этой версии плана: ${skipped}.` : "") + calendarNote + revisionNote;
+      if (!window.confirm(message)) return;
       planChange(saved => {
         saved.start = start;
         saved.done = { ...done };
+        saved.pauses = pauses;
       });
       planRerender();
     } catch {
@@ -679,8 +792,9 @@ function renderPlan(weekId, dayKey) {
   if (!planState.saved) planState.saved = planLoad();
 
   const today = planToday();
-  planState.renderedDay = `${planState.saved.start}|${today.weekNumber || ""}|${today.dayKey || ""}`;
-  const currentId = today.weekNumber ? PLAN.weeks[today.weekNumber - 1].id : PLAN.weeks[0].id;
+  planState.renderedDay = planDayStamp(today);
+  // Во время паузы по умолчанию открыта неделя, которая начнётся после неё.
+  const currentId = today.weekNumber ? PLAN.weeks[today.weekNumber - 1].id : today.pause ? PLAN.weeks[today.nextWeek - 1].id : PLAN.weeks[0].id;
   const index = Math.max(0, PLAN.weeks.findIndex(w => w.id === (weekId || currentId)));
   const week = PLAN.weeks[index];
   const phase = PLAN.phases.find(p => p.weeks.includes(index + 1));
@@ -723,6 +837,7 @@ function renderPlan(weekId, dayKey) {
         planEl("div", { className: "progress-bar-wrap" }, planEl("div", { id: "plan-overall-fill", className: "progress-bar-fill" }))
       ]),
       planTodayBanner(today),
+      planPauseRow(today),
       typeof continueSession === "function" ? planReviewButton() : null,
       chips,
       planCalendar(today),
@@ -792,7 +907,9 @@ function handlePlanRoute() {
   planState.shown = true;
   const previousWeek = document.getElementById("plan-week-title");
   const switchingWeek = previousWeek && weekId && !previousWeek.textContent.startsWith(`Неделя ${PLAN.weeks.findIndex(w => w.id === weekId) + 1}.`);
-  planState.startNote = ""; // сообщение о смене даты показывается один раз, до перехода
+  planState.startNote = ""; // сообщения о смене даты и о паузе показываются один раз, до перехода
+  planState.pauseNote = "";
+  planState.pauseNeedsSignIn = false;
   renderPlan(weekId, dayKey);
   document.title = `План ${PLAN.weeks.length} недель — Go Interview Prep`;
   const day = dayKey && document.querySelector(`#view-plan .plan-day[id$="-${dayKey}"] > h3`);
@@ -802,12 +919,15 @@ function handlePlanRoute() {
   heading.focus({ preventScroll: Boolean(day) || !switchingWeek });
 }
 
+// Что показано как «сегодня»: дата старта, паузы, неделя, день или пауза.
+function planDayStamp(today) {
+  return `${planCalendarKey(planState.saved)}|${today.weekNumber || ""}|${today.dayKey || ""}|${today.pause ? today.pauseFrom : ""}`;
+}
+
 // Если вкладка была открыта через полночь, при возврате пересчитать «Сегодня» и подсветку дня.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || !planState.saved || !planRouteFromHash()) return;
-  const today = planToday();
-  const dayStamp = `${planState.saved.start}|${today.weekNumber || ""}|${today.dayKey || ""}`;
-  if (dayStamp !== planState.renderedDay) planRerender();
+  if (planDayStamp(planToday()) !== planState.renderedDay) planRerender();
 });
 
 window.addEventListener("hashchange", handlePlanRoute);
@@ -819,6 +939,10 @@ document.addEventListener("auth-changed", () => {
   if (planState.startNeedsSignIn) {
     planState.startNeedsSignIn = false;
     planState.startNote = "";
+  }
+  if (planState.pauseNeedsSignIn) {
+    planState.pauseNeedsSignIn = false;
+    planState.pauseNote = "";
   }
   planRerender();
 });

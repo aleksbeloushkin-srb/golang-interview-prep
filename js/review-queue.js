@@ -67,13 +67,14 @@ function reviewDueCards(attempts, today) {
     .map(x => x.card);
 }
 
-// Карточки текущей недели плана, которые ещё ни разу не проверялись. До старта программы — неделя 1.
+// Карточки текущей недели плана, которые ещё ни разу не проверялись. До старта программы — неделя 1;
+// во время паузы — неделя перед паузой: на отдыхе новый материал не подбрасываем.
 function reviewWeekCards(attempts) {
   if (typeof PLAN === "undefined" || typeof planToday !== "function") return [];
   if (!planState.saved) planState.saved = planLoad();
   const today = planToday();
   if (today.after) return [];
-  const week = PLAN.weeks[today.before ? 0 : today.weekNumber - 1];
+  const week = PLAN.weeks[today.before ? 0 : today.pause ? Math.max(today.nextWeek - 2, 0) : today.weekNumber - 1];
   const ids = [];
   week.days.forEach(day => day.tasks.forEach(task => (task.links || []).forEach(id => {
     if (/^c\d+$/.test(id) && !ids.includes(id)) ids.push(id);

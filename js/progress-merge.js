@@ -126,6 +126,13 @@ function mergeProgressSnapshots(local, server) {
       }
     } else if (key === "go_prep_plan_v1") {
       merged = { ...a, done: { ...(b.done || {}), ...(a.done || {}) } };
+      // Дата старта и недели паузы — пара: вместе они задают календарь. Старт берётся с этого устройства;
+      // при том же старте паузы объединяются, как отметки (снятая на одном устройстве вернётся), при другом —
+      // остаются паузы этого устройства, иначе выйдет календарь, которого не было ни на одном из них.
+      const list = x => (Array.isArray(x) ? x.filter(p => typeof p === "string") : []);
+      const pauses = a.start === b.start ? [...new Set([...list(a.pauses), ...list(b.pauses)])].sort() : list(a.pauses);
+      if (pauses.length) merged.pauses = pauses;
+      else delete merged.pauses;
     } else if (key === "go_prep_practice_v1") {
       merged = { ...b };
       for (const [id, v] of Object.entries(a)) {
