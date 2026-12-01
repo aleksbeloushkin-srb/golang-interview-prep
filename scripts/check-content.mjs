@@ -123,6 +123,7 @@ export function validateGuides(guides) {
       for (const step of section?.steps || []) require(['cmd', 'expect', 'q', 'a'].every(k => text(step?.[k])), `guide ${id}/${section?.id}: step needs cmd, expect, q, a`);
       for (const file of section?.files || []) require(text(file?.name) && text(file?.code), `guide ${id}/${section?.id}: file needs name and code`);
       for (const row of section?.rows || []) require(text(row?.cmd) && text(row?.what), `guide ${id}/${section?.id}: row needs cmd and what`);
+      for (const item of section?.qa || []) require(['q', 'ru', 'en'].every(k => text(item?.[k])), `guide ${id}/${section?.id}: qa needs q, ru and en`);
       for (const link of section?.links || []) require(text(link?.t) && /^https:\/\//.test(link?.u || ''), `guide ${id}/${section?.id}: link needs title and https URL`);
     }
   }

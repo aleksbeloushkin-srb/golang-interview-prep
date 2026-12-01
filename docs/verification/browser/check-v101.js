@@ -93,7 +93,7 @@ const KEY = "go_prep_plan_v1";
     }));
     ok("«⚙ План» summary: week 1 date and pause count; 44 px tall", d.summary === "⚙ План · неделя 1 с 07.12.2026 · пауз: 1" && d.summaryHeight >= 44, JSON.stringify([d.summary, d.summaryHeight]));
     ok("sections in order", d.sections.join("|") === "Сейчас я на неделе|Сдвинуть план|Дата старта|Недели паузы|Файл отметок", d.sections.join("|"));
-    ok("no system <select>; 15 week buttons, week 4 pressed, 44 px", d.select === 0 && d.picks.length === 15 && d.picks[3][1] === "true" && d.picks.filter(x => x[1] === "true").length === 1 && d.picks.every(x => x[2] >= 44), JSON.stringify(d.picks.slice(0, 5)));
+    ok("no system <select>; 17 week buttons, week 4 pressed, 44 px", d.select === 0 && d.picks.length === 17 && d.picks[3][1] === "true" && d.picks.filter(x => x[1] === "true").length === 1 && d.picks.every(x => x[2] >= 44), JSON.stringify(d.picks.slice(0, 5)));
     ok("week picker is a labelled group", d.group[0] === "group" && d.group[1] === "Сейчас я на неделе", JSON.stringify(d.group));
     ok("«⚙ План» open: no horizontal overflow", d.overflow <= 0, d.overflow);
     await p.click('#plan-current-week [data-week="6"]'); await p.waitForTimeout(150);

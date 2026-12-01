@@ -1,8 +1,8 @@
-# Программа подготовки к интервью Senior Go: 15 недель
+# Программа подготовки к интервью Senior Go: 17 недель
 
 <!-- GitHub Pages (Jekyll/Liquid) не должен разбирать фигурные скобки в Go-коде этого файла. --> <!-- {% raw %} -->
 
-Цель: Senior Backend Engineer (Go) · EU-компании с офисом в Сербии или remote CET. Старт 09.11.2026, ~10 ч в неделю: 4 вечера по 1,5 ч и 4 ч в субботу; пятница и воскресенье — резерв (в неделях с рабочей пятницей резерв — воскресенье). Бюджет — ориентир, а не обещание; внешний результат (оффер) план не гарантирует.
+Цель: Senior Backend Engineer (Go) · EU-компании с офисом в Сербии или remote CET. Старт 07.12.2026, ~10 ч в неделю: 4 вечера по 1,5 ч и 4 ч в субботу; пятница и воскресенье — резерв (в неделях с рабочей пятницей резерв — воскресенье). Бюджет — ориентир, а не обещание; внешний результат (оффер) план не гарантирует.
 
 Пометки: *(по желанию)* — не входит в обязательный объём недели; *(на редакции)* — у материала сайта нет списка источников; *(Deep Dive)* — глубина рантайма, не обязательна для интервью. Опорные английские тексты — редакционные наброски, по рубрике не проверены.
 
@@ -10,35 +10,37 @@
 
 «Готово, когда» — самостоятельная попытка до ответа и перенос на изменённое условие; у каты — критерий из трека; «На сайте пока нет» — упражнение, которое ещё предстоит добавить. Задачи LeetCode без своего критерия: Решено самостоятельно за 30 минут вслух по 4 шагам; названа сложность; подсказка открыта только после попытки; follow-up или изменённое условие объяснено словами.
 
-Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 15 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-11-30.
+Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-01.
 
 ## Фазы
 
 | Фаза | Недели |
 | --- | --- |
 | Go: язык и конкурентность | 1, 2, 3, 4, 5, 6 |
-| Проект-портфолио: ledger-сервис | 7, 8, 9, 10 |
-| Собеседования и рынок | 11, 12, 13, 14, 15 |
+| Проект: свой ledger и пилот в банке | 7, 8, 9, 10, 11, 12 |
+| Собеседования и рынок | 13, 14, 15, 16, 17 |
 
 ## Обзор
 
 | Нед. | Даты | Тема | Готово, когда |
 | --- | --- | --- | --- |
-| 1 | 09.11–15.11 | Идиомы Go I: типы, методы, интерфейсы | Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1, W1-2, W1-4 и W1-5 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок. |
-| 2 | 16.11–22.11 | Идиомы Go I: ошибки, defer и panic, повторение | W2-1…W2-4 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан. |
-| 3 | 23.11–29.11 | Биты и закрепление недель 1–2 | W3-1…W3-4 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок. |
-| 4 | 30.11–06.12 | Идиомы Go II: slice, map, строки, generics, тесты | 10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена. |
-| 5 | 07.12–13.12 | Конкурентность I: горутины, каналы, select, sync | W5-1…W5-5 работают под go test -race (в go-prep: ./week5/...); на каждый ответ «кто закрывает канал и как горутина завершится» есть одно предложение. |
-| 6 | 14.12–20.12 | Конкурентность II и минимум рантайма | 6 эталонных решений пишутся за 20–30 мин; найдена утечка горутины через pprof; пройдены контрольный квиз и виртуальный live coding («финальный босс» с тестом на утечки); go test -race ./week6/... в go-prep зелёный. |
-| 7 | 21.12–27.12 | Проект I: каркас ledger-сервиса | Создание счёта и перевод работают через curl на docker compose up; есть ADR-001 на английском; каты К2.5 и К2.7 решены на время, тесты зелёные. |
-| 8 | 28.12–03.01 | Проект II: транзакции, идемпотентность, outbox → Kafka | Тест: 100 параллельных переводов, сумма балансов неизменна, -race чистый; повтор с тем же idempotency key возвращает исходный результат; каты К3.1 и К3.2 решены на время, тесты зелёные. |
-| 9 | 04.01–10.01 | Проект III: gRPC, тесты, бенчмарки | Интеграционные тесты на testcontainers зелёные в CI; есть один бенчмарк с объяснением результатов; каты К3.5 и К3.8 решены на время, тесты зелёные. |
-| 10 | 11.01–17.01 | Проект IV: production-readiness, CV | Публичный репозиторий; README объясняет архитектуру и компромиссы; пройден виртуальный Craft Deep-Dive по проекту на английском; каты К3.6 и К3.9 решены на время, тесты зелёные. |
-| 11 | 18.01–24.01 | Take-home, code review, первая волна откликов | Второе портфолио-репо (API-клиент) с тестами и README; чек-лист ревьюера; 3 разобранных чужих PR; 5–10 откликов волны 1. |
-| 12 | 25.01–31.01 | System Design I | 3 дизайна проговорены и записаны; вторая волна откликов отправлена до праздников. |
-| 13 | 01.02–07.02 | System Design II: event-driven и предметные дизайны | Ещё 3 дизайна проговорены; на вопрос про exactly-once есть точный ответ без мифов. |
-| 14 | 08.02–14.02 | Behavioral, легенда, CV | Истории записаны и проговорены; финальные CV и LinkedIn; список вопросов к компании. |
-| 15 | 15.02–21.02 | Моки и пик откликов | 3 мока пройдены; назначены реальные собеседования; после каждого интервью вопросы занесены в журнал. |
+| 1 | 07.12–13.12 | Идиомы Go I: типы, методы, интерфейсы | Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1, W1-2, W1-4 и W1-5 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок. |
+| 2 | 14.12–20.12 | Идиомы Go I: ошибки, defer и panic, повторение | W2-1…W2-4 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан. |
+| 3 | 21.12–27.12 | Биты и закрепление недель 1–2 | W3-1…W3-4 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок. |
+| 4 | 28.12–03.01 | Идиомы Go II: slice, map, строки, generics, тесты | 10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена. |
+| 5 | 04.01–10.01 | Конкурентность I: горутины, каналы, select, sync | W5-1…W5-5 работают под go test -race (в go-prep: ./week5/...); на каждый ответ «кто закрывает канал и как горутина завершится» есть одно предложение. |
+| 6 | 11.01–17.01 | Конкурентность II и минимум рантайма | 6 эталонных решений пишутся за 20–30 мин; найдена утечка горутины через pprof; пройдены контрольный квиз и виртуальный live coding («финальный босс» с тестом на утечки); go test -race ./week6/... в go-prep зелёный. |
+| 7 | 18.01–24.01 | Проект I: каркас ledger-сервиса | Создание счёта и перевод работают через curl на docker compose up; есть ADR-001 на английском; каты К2.5 и К2.7 решены на время, тесты зелёные. |
+| 8 | 25.01–31.01 | Проект II-а: транзакции и идемпотентность | Тест: 100 параллельных переводов, сумма балансов неизменна, -race чистый; повтор с тем же idempotency key возвращает исходный результат; W8-3 находит подстроенное расхождение и ничего не чинит; ката К3.1 решена на время. |
+| 9 | 01.02–07.02 | Проект II-б: outbox → Kafka | W9-1: relay и потребитель проходят тесты; W9-3: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; вариация у relay в своём go-prep — после N попыток событие dead, порядок по ключу сохранён; ката К3.2 решена на время. |
+| 10 | 08.02–14.02 | Проект III: gRPC, тесты, бенчмарки | Интеграционные тесты на testcontainers зелёные в CI; есть один бенчмарк с объяснением результатов; каты К3.5 и К3.8 решены на время, тесты зелёные. |
+| 11 | 15.02–21.02 | Пилот в банке: изменение в чужом коде | Данные и свои тесты пилотов 1 и 2 зелёные под -race; make lint и make e2e чистые; решение про дедупликацию в notifications записано в PILOT.md; три отличия банковского ledger от своего записаны. |
+| 12 | 22.02–28.02 | Проект IV: production-readiness, CV | Публичный репозиторий; README объясняет архитектуру и компромиссы; пройден виртуальный Craft Deep-Dive по проекту на английском; каты К3.6 и К3.9 решены на время, тесты зелёные. |
+| 13 | 01.03–07.03 | Take-home, code review, первая волна откликов | Второе портфолио-репо (API-клиент) с тестами и README; чек-лист ревьюера; 3 разобранных чужих PR; 5–10 откликов волны 1. |
+| 14 | 08.03–14.03 | System Design I | 3 дизайна проговорены и записаны; вторая волна откликов отправлена. |
+| 15 | 15.03–21.03 | System Design II: event-driven и предметные дизайны | Ещё 3 дизайна проговорены; на вопрос про exactly-once есть точный ответ без мифов. |
+| 16 | 22.03–28.03 | Behavioral, легенда, CV | Истории записаны и проговорены; финальные CV и LinkedIn; список вопросов к компании. |
+| 17 | 29.03–04.04 | Моки и пик откликов | 3 мока пройдены; назначены реальные собеседования; после каждого интервью вопросы занесены в журнал. |
 
 ## Как проговаривать задачи по-английски
 
@@ -49,7 +51,7 @@
 
 Если завис: *Let me think out loud for a second.* · *I'm not sure yet, but my first idea is…* · *Let me step back and reconsider.* · *Can I assume…? If not, I'd handle it by…*
 
-## Неделя 1. Идиомы Go I: типы, методы, интерфейсы (09.11–15.11)
+## Неделя 1. Идиомы Go I: типы, методы, интерфейсы (07.12–13.12)
 
 **Цель:** Писать простой Go без подглядывания и объяснять по-английски, чем Go отличается от Kotlin в типах, методах и интерфейсах.
 
@@ -141,7 +143,7 @@
 - [C44 How do you write a table-driven test, and what do t.Run, t.Helper, t.Parallel and t.Cleanup change?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c44)
 - [Справка: Тесты в Go: table-driven тест — образец](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-testing/table)
 
-## Неделя 2. Идиомы Go I: ошибки, defer и panic, повторение (16.11–22.11)
+## Неделя 2. Идиомы Go I: ошибки, defer и panic, повторение (14.12–20.12)
 
 **Цель:** Объяснять по-английски ошибки как значения (sentinel и typed, %w, Is и As), defer, panic и recover и проверить неделю 1 на изменённых условиях.
 
@@ -233,7 +235,7 @@
 - [Q34 Встраивание и неоднозначный метод](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q34)
 - [Q52 «Переопределённый» метод и встраивание](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q52)
 
-## Неделя 3. Биты и закрепление недель 1–2 (23.11–29.11)
+## Неделя 3. Биты и закрепление недель 1–2 (21.12–27.12)
 
 **Цель:** Читать и менять биты без подсказки — операторы, сдвиги, маски, с результатом в битах до запуска — и закрепить недели 1–2 на Money, Account и двух разборах.
 
@@ -334,7 +336,7 @@
 - [Справка: Биты в Go: пакет math/bits](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-bits/mathbits)
 - [Q58 поле из знакового байта — по маске и без](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q58)
 
-## Неделя 4. Идиомы Go II: slice, map, строки, generics, тесты (30.11–06.12)
+## Неделя 4. Идиомы Go II: slice, map, строки, generics, тесты (28.12–03.01)
 
 **Цель:** Уверенно отвечать на «что выведет код» про slice и map, писать table-driven тесты и простой generic-код, объясняя всё вслух.
 
@@ -440,7 +442,7 @@
 
 - В quiz «Сначала свой ответ» и в «Что выведет код» ответ пишется своими словами и автоматически не сверяется.
 
-## Неделя 5. Конкурентность I: горутины, каналы, select, sync (07.12–13.12)
+## Неделя 5. Конкурентность I: горутины, каналы, select, sync (04.01–10.01)
 
 **Цель:** Писать worker pool, pipeline и fan-in без гонок и утечек и объяснять по-английски, кто владеет горутиной и кто закрывает канал.
 
@@ -549,7 +551,7 @@
 - [Q46 Signal вместо Broadcast](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q46)
 - [Q47 if вместо for вокруг Wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q47)
 
-## Неделя 6. Конкурентность II и минимум рантайма (14.12–20.12)
+## Неделя 6. Конкурентность II и минимум рантайма (11.01–17.01)
 
 **Цель:** Писать за 20–30 минут отменяемые конкурентные решения (errgroup, rate limit, graceful shutdown) и на базовом уровне объяснять GMP, GC и escape analysis.
 
@@ -681,7 +683,7 @@
 - Deep Dive-карточки не помечены как «не обязательно для EU-интервью» — легко потратить на них время недель 5–6.
 - Нет задачи на чтение trace-вывода (go tool trace); профиль pprof разбирается в «Бенчмарк и профиль» и «Утечка горутин».
 
-## Неделя 7. Проект I: каркас ledger-сервиса (21.12–27.12)
+## Неделя 7. Проект I: каркас ledger-сервиса (18.01–24.01)
 
 **Цель:** Сервис счетов и переводов работает end-to-end: REST, PostgreSQL через pgx, миграции, структурные логи, Docker Compose.
 
@@ -775,17 +777,16 @@
 
 - Нет шаблона ADR и примеров «как рассказать про проект» по-английски.
 
-## Неделя 8. Проект II: транзакции, идемпотентность, outbox → Kafka (28.12–03.01)
+## Неделя 8. Проект II-а: транзакции и идемпотентность (25.01–31.01)
 
-**Цель:** Повтор перевода безопасен, события доходят до Kafka через outbox, инвариант суммы балансов держится под конкурентной нагрузкой.
+**Цель:** Перевод держит инвариант под конкурентной нагрузкой, повтор безопасен, а расхождение балансов с проводками находит сверка.
 
-**Готово, когда:** Тест: 100 параллельных переводов, сумма балансов неизменна, -race чистый; повтор с тем же idempotency key возвращает исходный результат; каты К3.1 и К3.2 решены на время, тесты зелёные.
+**Готово, когда:** Тест: 100 параллельных переводов, сумма балансов неизменна, -race чистый; повтор с тем же idempotency key возвращает исходный результат; W8-3 находит подстроенное расхождение и ничего не чинит; ката К3.1 решена на время.
 
 ### Пн · 90 мин
 
 - [ ] Уровни изоляции PostgreSQL; перевод в одной транзакции: SELECT … FOR UPDATE в стабильном порядке ID против дедлока — [C49](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c49), [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50), [W8-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-transfers), [C67](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67), [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
   - Готово, когда: Перевод — одна транзакция: обе строки блокируются SELECT … FOR UPDATE по возрастанию ID, баланс проверяется под блокировкой, 40001 и 40P01 повторяются с BEGIN. c49 и c50 — ответ до раскрытия; W8-1 проходит go test -race.
-- [ ] LeetCode 973. K Closest Points to Origin + проговор — [LC 973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/)
 
 ### Вт · 90 мин
 
@@ -796,50 +797,40 @@
 
 ### Ср · 90 мин
 
-- [ ] Transactional outbox: запись события в той же транзакции, что и перевод — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [Q42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42), [W8-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [Pinkponies Bank: платёжный сервис (GitHub)](https://github.com/aleksbeloushkin-srb/go-payments-reference), проговор: «Transactional outbox»
-  - Готово, когда: Событие пишется в outbox в той же транзакции, что и перевод; при откате нет ни перевода, ни события. c52 — ответ до раскрытия; q42 — до вариантов.
-- [ ] Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи — [W8-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [C12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c12), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [C63](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [Pinkponies Bank: платёжный сервис (GitHub)](https://github.com/aleksbeloushkin-srb/go-payments-reference)
-  - Готово, когда: Relay — одна горутина с владельцем: останавливается по ctx, после ошибки повторяет то же событие, отправленным помечает только после подтверждения; при остановке сервиса её дожидаются. W8-3 проходит go test -race.
-- [ ] LeetCode 621. Task Scheduler + проговор — [LC 621. Task Scheduler](https://leetcode.com/problems/task-scheduler/)
+- [ ] Конкурентный тест: 100 параллельных переводов, инвариант суммы, go test -race — [W8-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-transfers), [Q41](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q41), [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50)
+  - Готово, когда: 100 параллельных переводов: сумма балансов неизменна, отрицательных балансов нет, -race чистый, встречные переводы не дают дедлока. q41 — до вариантов.
+- [ ] Проговор: «How do you avoid double spending?» — [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50), [C51](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51), проговор: «Идемпотентность платежей»
+  - Готово, когда: Запись 2 минуты по-английски: двойное списание — блокировки счетов в порядке ID и проверка баланса под ними, ключ идемпотентности с атомарным захватом и отпечатком запроса.
 
 ### Чт · 90 мин
 
-- [ ] Consumer с идемпотентной обработкой; consumer groups, партиции, порядок по ключу — [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53), [Q43](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q43), [W8-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [Apache Kafka documentation](https://kafka.apache.org/documentation/)
-  - Готово, когда: Потребитель фиксирует offset после обработки; ID события и результат — в одной транзакции; дубликат не меняет данные (тест); ключ сообщения — ID счёта. c53 — ответ до раскрытия; q43 — до вариантов.
-- [ ] Docker Compose: добавить Kafka
-  - Готово, когда: docker compose up поднимает Kafka и сервис; relay публикует событие перевода, потребитель его читает.
+- [ ] Индексы PostgreSQL (≈45 мин): B-tree и составной индекс, EXPLAIN ANALYZE на запросе истории переводов счёта; найти и убрать N+1 — [C54](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c54), [PostgreSQL: Indexes](https://www.postgresql.org/docs/current/indexes.html), [PostgreSQL: Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
+  - Готово, когда: Для запроса истории счёта — EXPLAIN ANALYZE до и после составного индекса (account_id, created_at); найден и убран N+1. c54 — ответ до раскрытия.
 
 ### Пт · 45 мин
 
+- [ ] LeetCode 973. K Closest Points to Origin + проговор — [LC 973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/)
+
+### Сб · 180 мин
+
+- [ ] W8-3 Сверка ledger (≈45 мин): Snapshot — балансы и проводки одного момента под одной блокировкой, глубокая копия; Reconcile находит счёт, чей баланс не равен сумме проводок, и перевод, чьи проводки не дают 0, — и ничего не чинит. Проговор — [W8-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile), [W8-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-transfers), [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50), [Q41](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q41), проговор: «W8-3. Ledger reconciliation»
+  - Готово, когда: Тесты W8-3 на сервере зелёные, включая параллельный под -race; без подсказки: почему Snapshot берёт балансы и проводки под одной блокировкой и какое расхождение покажет сверка, если взять их по очереди. По-английски одной фразой: почему расхождение исправляют корректирующей проводкой, а не перезаписью баланса.
 - [ ] LeetCode 435. Non-overlapping Intervals + проговор — [LC 435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/)
-
-### Сб · 240 мин
-
-- [ ] Конкурентный тест: 100 параллельных переводов, инвариант суммы, go test -race — [W8-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-transfers), [Q41](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q41), [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50)
-  - Готово, когда: 100 параллельных переводов: сумма балансов неизменна, отрицательных балансов нет, -race чистый, встречные переводы не дают дедлока. q41 — до вариантов.
-- [ ] Проговор: «How do you avoid double spending?» и «Why outbox instead of publishing after commit?» — [C51](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), проговор: «Transactional outbox»
-  - Готово, когда: Две записи по 2 минуты по-английски: идемпотентность (ключ, отпечаток, атомарный захват) и outbox (двойная запись, at-least-once, дедупликация).
-- [ ] Индексы PostgreSQL (≈45 мин): B-tree и составной индекс, EXPLAIN ANALYZE на запросе истории переводов счёта; найти и убрать N+1 — [C54](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c54), [PostgreSQL: Indexes](https://www.postgresql.org/docs/current/indexes.html), [PostgreSQL: Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
-  - Готово, когда: Для запроса истории счёта — EXPLAIN ANALYZE до и после составного индекса (account_id, created_at); найден и убран N+1. c54 — ответ до раскрытия.
 - [ ] Ката К3.1 (10 мин): fan-in на время — Merge(ctx, ins...) с чистого листа — [К3.1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-1), [W5-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
   - Готово, когда: `Merge(ctx, ins...)` с чистого листа за 10 минут; пустой список закрывает выход сразу; отмена завершает все горутины
-- [ ] Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели — [К3.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-2), [W8-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
-  - Готово, когда: значения с одним ключом всегда идут в один выход и в порядке поступления (как партиции Kafka); медленный получатель тормозит всех — или отбрасывается, по выбору. Термин: у Балуна fan-out — маршрутизация в один из N каналов, у skill issue и Cox-Buday — N стадий читают один вход; на собеседовании уточни, о каком смысле речь
 
-**LeetCode недели:** [973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/) (Heap), [621. Task Scheduler](https://leetcode.com/problems/task-scheduler/) (Greedy / heap), [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) (Greedy intervals)
+**LeetCode недели:** [973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/) (Heap), [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) (Greedy intervals)
 
 **Проговорить по-английски:**
 
 - *How do you make a payment API idempotent?*
-- *Why use a transactional outbox?*
-- *What delivery guarantee does your consumer have, and how do you handle duplicates?*
 - *How do you prevent deadlocks when two transfers lock the same accounts?*
+- *How would you detect that balances drifted from the ledger entries?*
 
 **Самопроверка:**
 
-- Что произойдёт, если процесс упадёт между commit и публикацией в Kafka без outbox?
-- Почему exactly-once на уровне бизнес-эффекта достигается идемпотентностью потребителя?
 - Какой уровень изоляции выбран для перевода и почему?
+- Почему сверка читает балансы и проводки одним снимком под одной блокировкой, а не по очереди?
 
 **Материал сайта:**
 
@@ -852,28 +843,95 @@
 - [C68 A call to a payment provider timed out. Did the payment fail, and how do you make such a call safe to repeat?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c68)
 - [Q40 проверить ключ, потом списать](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q40)
 - [C2 Can a program have a race condition without a data race?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c2)
+- [Q41 встречные переводы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q41)
+- [C54 How do you find and fix a slow query: indexes, EXPLAIN ANALYZE and N+1?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c54)
+- [Практикум W8-3 Сверка ledger: снимок одного момента и отчёт о расхождениях](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile)
+- [Ката К3.1 · Fan-in на время](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-1)
+- [Практикум W5-3 Fan-in: слияние каналов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
+
+**Чего пока нет на сайте:**
+
+- Практикум недели работает в памяти; PostgreSQL проверяется только в своём проекте.
+
+## Неделя 9. Проект II-б: outbox → Kafka (01.02–07.02)
+
+**Цель:** События доходят до Kafka через outbox, потребитель идемпотентен, а сообщение, которое не обработать, уходит в DLQ без потери порядка по ключу.
+
+**Готово, когда:** W9-1: relay и потребитель проходят тесты; W9-3: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; вариация у relay в своём go-prep — после N попыток событие dead, порядок по ключу сохранён; ката К3.2 решена на время.
+
+### Пн · 90 мин
+
+- [ ] Transactional outbox: запись события в той же транзакции, что и перевод — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [Q42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42), [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [Pinkponies Bank: платёжный сервис (GitHub)](https://github.com/aleksbeloushkin-srb/go-payments-reference), проговор: «Transactional outbox»
+  - Готово, когда: Событие пишется в outbox в той же транзакции, что и перевод; при откате нет ни перевода, ни события. c52 — ответ до раскрытия; q42 — до вариантов.
+
+### Вт · 90 мин
+
+- [ ] Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи — [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [C12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c12), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [C63](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [Pinkponies Bank: платёжный сервис (GitHub)](https://github.com/aleksbeloushkin-srb/go-payments-reference)
+  - Готово, когда: Relay — одна горутина с владельцем: останавливается по ctx, после ошибки повторяет то же событие, отправленным помечает только после подтверждения; при остановке сервиса её дожидаются. W9-1 проходит go test -race.
+
+### Ср · 90 мин
+
+- [ ] Consumer с идемпотентной обработкой; consumer groups, партиции, порядок по ключу — [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53), [Q43](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q43), [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [Apache Kafka documentation](https://kafka.apache.org/documentation/)
+  - Готово, когда: Потребитель фиксирует offset после обработки; ID события и результат — в одной транзакции; дубликат не меняет данные (тест); ключ сообщения — ID счёта. c53 — ответ до раскрытия; q43 — до вариантов.
+- [ ] LeetCode 621. Task Scheduler + проговор — [LC 621. Task Scheduler](https://leetcode.com/problems/task-scheduler/)
+
+### Чт · 90 мин
+
+- [ ] Kafka для собеседования (≈30 мин): порядок и партиции, consumer group и ребаланс, коммит offset, гарантии доставки, acks и реплики, DLQ, лаг, retention и compaction — сначала ответ вслух, потом сверка — [Справка: Kafka на собеседовании: 10 вопросов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/kafka-interview), [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53)
+  - Готово, когда: Десять вопросов справки — ответ вслух по-английски до раскрытия, по 20–30 секунд; где ответ разошёлся со справкой, разница названа одной фразой.
+- [ ] Docker Compose: добавить Kafka
+  - Готово, когда: docker compose up поднимает Kafka и сервис; relay публикует событие перевода, потребитель его читает.
+
+### Пт · 45 мин
+
+- [ ] LeetCode 23. Merge k Sorted Lists + проговор — [LC 23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/)
+
+### Сб · 180 мин
+
+- [ ] W9-3 Потребитель с DLQ (≈45 мин): временная ошибка — повтор с паузой, постоянная — сразу в DLQ, ключ паркуется, offset — только после исхода, отказ DLQ — без коммита. Вариация (≈10 мин, в своём go-prep, без проверки на сервере): та же логика у relay W9-1 — у события attempts, после N неудачных Publish — dead, порядок по ключу сохраняется. Проговор — [W9-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq), [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53), [Q43](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q43), проговор: «W9-3. A consumer with a DLQ»
+  - Готово, когда: Тесты W9-3 на сервере зелёные: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; до запуска сказано, почему K#2 уходит в DLQ, хотя сам по себе обработался бы; вариация у relay — в своём go-prep: после N попыток событие dead, порядок по ключу сохранён. По-английски одной фразой: почему offset фиксируют после исхода, а не при чтении.
+- [ ] Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели — [К3.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-2), [W9-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
+  - Готово, когда: значения с одним ключом всегда идут в один выход и в порядке поступления (как партиции Kafka); медленный получатель тормозит всех — или отбрасывается, по выбору. Термин: у Балуна fan-out — маршрутизация в один из N каналов, у skill issue и Cox-Buday — N стадий читают один вход; на собеседовании уточни, о каком смысле речь
+- [ ] Проговор: «Why outbox instead of publishing after commit?» — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [Q42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42), проговор: «Transactional outbox»
+  - Готово, когда: Запись 2 минуты по-английски: outbox — двойная запись и почему она теряет событие, событие в той же транзакции, relay, at-least-once и дедупликация у потребителя.
+
+**LeetCode недели:** [621. Task Scheduler](https://leetcode.com/problems/task-scheduler/) (Greedy / heap), [23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/) (Heap)
+
+**Проговорить по-английски:**
+
+- *Why use a transactional outbox?*
+- *What delivery guarantee does your consumer have, and how do you handle duplicates?*
+- *What do you do with a message that keeps failing?*
+
+**Самопроверка:**
+
+- Что произойдёт, если процесс упадёт между commit и публикацией в Kafka без outbox?
+- Почему exactly-once на уровне бизнес-эффекта достигается идемпотентностью потребителя?
+- Почему после ухода сообщения в DLQ следующие сообщения того же ключа тоже паркуются?
+
+**Материал сайта:**
+
 - [C52 What is a transactional outbox, and why not publish to Kafka right after commit?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52)
 - [Q42 публикация после commit](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42)
-- [Практикум W8-3 Outbox и relay: at-least-once и идемпотентный потребитель](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox)
+- [Практикум W9-1 Outbox и relay: at-least-once и идемпотентный потребитель](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox)
 - [C66 How do you build a task queue on PostgreSQL for a Go service, and when do you move to Kafka?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
 - [C12 How would you find and prevent a goroutine leak?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c12)
 - [C22 WaitGroup, Once and Context — which one waits, publishes initialization or requests cancellation?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22)
 - [C63 Which channel patterns do you actually use in a Go service, and who closes each channel?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63)
 - [C53 What delivery guarantee does a Kafka consumer give, and how do you handle duplicates and ordering?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53)
 - [Q43 offset зафиксирован до обработки](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q43)
-- [Q41 встречные переводы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q41)
-- [C54 How do you find and fix a slow query: indexes, EXPLAIN ANALYZE and N+1?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c54)
-- [Ката К3.1 · Fan-in на время](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-1)
-- [Практикум W5-3 Fan-in: слияние каналов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
+- [Справка: Kafka на собеседовании: 10 вопросов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/kafka-interview)
+- [Практикум W9-3 Потребитель с DLQ: ретраи, ядовитое сообщение, парковка ключа](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq)
 - [Ката К3.2 · Fan-out по ключу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-2)
-- [Практикум W8-4 Fan-out по ключу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
+- [Практикум W9-2 Fan-out по ключу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
 
 **Чего пока нет на сайте:**
 
-- Нет диаграммы «перевод → outbox → Kafka → потребитель»: путь события пока только в карточках c52, c53 и задаче W8-3.
+- Нет диаграммы «перевод → outbox → Kafka → потребитель»: путь события пока только в карточках c52, c53 и задаче W9-1.
 - Практикум недели работает в памяти; PostgreSQL и Kafka в Docker Compose проверяются только в своём проекте.
+- Вариация W9-3 у relay проверяется только своими тестами в go-prep: на сервере её нет.
 
-## Неделя 9. Проект III: gRPC, тесты, бенчмарки (04.01–10.01)
+## Неделя 10. Проект III: gRPC, тесты, бенчмарки (08.02–14.02)
 
 **Цель:** У сервиса есть gRPC API, интеграционные тесты на настоящих PostgreSQL и Kafka, бенчмарк горячего пути.
 
@@ -942,7 +1000,73 @@
 
 - Нет разобранного интеграционного теста на testcontainers-go: в c64 библиотека только названа.
 
-## Неделя 10. Проект IV: production-readiness, CV (11.01–17.01)
+## Неделя 11. Пилот в банке: изменение в чужом коде (15.02–21.02)
+
+**Цель:** Внести две новые возможности в чужой код из трёх сервисов по его правилам и не сломать его гарантий: перевод одной проводкой и клиент со счётом и событием через outbox.
+
+**Готово, когда:** Данные и свои тесты пилотов 1 и 2 зелёные под -race; make lint и make e2e чистые; решение про дедупликацию в notifications записано в PILOT.md; три отличия банковского ledger от своего записаны.
+
+### Пн · 90 мин
+
+- [ ] Чтение банка (≈90 мин): README.md, docs/ARCHITECTURE.md, docs/EXTENDING.md; в ledger — app/holds.go, journal.go, postgres/store.go. Письменный план изменений обоих пилотов на полстраницы. make test-integration на main до правок: первый прогон скачивает образы PostgreSQL и Redpanda — [Pinkponies Bank: банк из трёх сервисов (GitHub)](https://github.com/aleksbeloushkin-srb/pinkponies-bank)
+  - Готово, когда: План изменений обоих пилотов на полстраницы: какие файлы, какие миграции, где решения банка повторяются; make test-integration на main зелёный до первой правки.
+
+### Вт · 90 мин
+
+- [ ] Пилот 1 — мгновенный перевод между счетами в ledger: миграция (вид операции internal, request_hash допускает NULL — старый бинарь работает во время выкатки), use case — блокировка обоих счетов по id, поиск ключа после блокировки, одна проводка через ledger.Post; метод хранилища; юнит-тесты use case на фейках — [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50), [C51](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51)
+  - Готово, когда: Миграция применяется поверх main, и старый бинарь с ней работает: request_hash допускает NULL. Свои тесты use case на фейках зелёные: перевод, нехватка средств, повтор с тем же ключом.
+
+### Ср · 90 мин
+
+- [ ] Пилот 1: gRPC-обработчик и строка в таблице ошибок, новая операция в случайном инварианте; данные тесты зелёные под -race, make lint чистый; сравнение с эталоном pilot/solution и проговор — проговор: «Пилот 1: перевод в чужом ledger»
+  - Готово, когда: Пилот 1: данные тесты и свои зелёные под -race, make lint чистый; сказано, почему request_hash допускает NULL; запись 2 минуты по-английски — порядок блокировок, где ищется ключ и почему, кто проверяет баланс.
+
+### Чт · 90 мин
+
+- [ ] Пилот 2 — клиент и счёт с событием через outbox: миграции ledger (customers, ссылка счёта на клиента, outbox по образцу transfers); контракт события customer.created в api/events (Validate, Encode, Decode); CreateCustomer — клиент, счёт и событие в одной транзакции через txctx, тесты use case на фейках — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [C67](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67)
+  - Готово, когда: Контракт события проходит свои тесты: известный и неизвестный тип, версия схемы. Тест use case на фейках: клиент, счёт и событие пишутся вместе, а при сбое внутри транзакции — например, неизвестной валюте счёта — нет ни клиента, ни счёта, ни события.
+
+### Пт · 45 мин
+
+- [ ] Пилот 2: хранилище outbox ledger (Record, Claim, MarkPublished) по образцу transfers и роль relay в cmd/ledger с конфигурацией — [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
+  - Готово, когда: Данные интеграционные тесты ledger зелёные: повтор CreateCustomer с тем же ключом — тот же клиент и одно событие; relay публикует customer.created в customers.events с ключом — id клиента; событие, не отмеченное опубликованным, публикуется снова.
+
+### Сб · 240 мин
+
+- [ ] Пилот 2: потребитель в notifications со своей группой и дедупликацией по id события в одной транзакции с уведомлением; решение про processed_events — в PILOT.md; данные тесты зелёные, сценарий make e2e «создать клиента → одно приветствие» — [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53)
+  - Готово, когда: Пилот 2: данные тесты и свои зелёные под -race, make lint и make e2e чистые; в PILOT.md записано решение про дедупликацию в notifications с обоснованием.
+- [ ] Сравнение пилота 2 с эталоном pilot/solution и проговор «Walk me through a change you made in an unfamiliar codebase» — проговор: «Изменение в чужом коде»
+  - Готово, когда: Запись 3 минуты по-английски: что нашёл в чужом коде, что повторил, где отступил от образца и почему.
+- [ ] Три отличия банковского ledger от своего — письменно: что выбрано в банке, что у тебя и почему
+  - Готово, когда: Три отличия записаны: по каждому — как в банке, как у тебя и что выбрал бы сейчас.
+
+**Проговорить по-английски:**
+
+- *Walk me through a change you made in an unfamiliar codebase.*
+- *How did you keep the migration compatible with the running version?*
+- *Where does the bank check the balance — in code or in the database, and why?*
+
+**Самопроверка:**
+
+- Почему ключ идемпотентности ищется после блокировки счетов?
+- Что произойдёт, если сервис упадёт между записью клиента и публикацией события?
+- Почему потребитель дедуплицирует по id события в одной транзакции с уведомлением?
+
+**Материал сайта:**
+
+- [C50 How do you transfer money between two accounts safely under concurrency, without deadlocks?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50)
+- [C51 How do you make a payment API idempotent?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51)
+- [C52 What is a transactional outbox, and why not publish to Kafka right after commit?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52)
+- [C67 How do you run one transaction across several repositories in Go, and what breaks with a connection pooler and advisory locks?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67)
+- [C66 How do you build a task queue on PostgreSQL for a Go service, and when do you move to Kafka?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
+- [C53 What delivery guarantee does a Kafka consumer give, and how do you handle duplicates and ordering?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53)
+
+**Чего пока нет на сайте:**
+
+- Справки пилота на сайте пока нет: условия, ветки pilot/start и pilot/solution и PILOT.md в репозитории банка появятся до начала недели.
+- Проверки на сервере у пилота нет: данные тесты — интеграционные (testcontainers, PostgreSQL и Redpanda) и make e2e в Docker Compose, только локально.
+
+## Неделя 12. Проект IV: production-readiness, CV (22.02–28.02)
 
 **Цель:** Репозиторий можно показать работодателю: наблюдаемость, CI, README с решениями; есть черновик CV на английском.
 
@@ -1019,7 +1143,7 @@
 
 - Нет тренажёра Craft Deep-Dive: вопросы интервьюера по собственному проекту с follow-up.
 
-## Неделя 11. Take-home, code review, первая волна откликов (18.01–24.01)
+## Неделя 13. Take-home, code review, первая волна откликов (01.03–07.03)
 
 **Цель:** Сделать take-home в формате EU-компаний и уверенно ревьюить чужой Go-код за 40 минут.
 
@@ -1047,7 +1171,7 @@
 ### Сб · 240 мин
 
 - [ ] Take-home, финал (≈150 мин): самоаудит по чек-листу, доработка
-- [ ] Ещё 1 чужой PR в формате 40 минут — код с каналами из трека: tee с копией внутри цикла и «быстрый» tee (К3.3), or-done без select (К3.7), «решение без утечек» финального босса (К2.6) — [К3.3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-3), [К3.7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-7), [W11-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-tee)
+- [ ] Ещё 1 чужой PR в формате 40 минут — код с каналами из трека: tee с копией внутри цикла и «быстрый» tee (К3.3), or-done без select (К3.7), «решение без утечек» финального босса (К2.6) — [К3.3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-3), [К3.7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-7), [W13-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-tee)
 - [ ] Отклики волны 1 (≈30 мин): Luxoft, ZeptoLab и похожие — 5–10
 - [ ] Дополнительно: LeetCode 322. Coin Change + проговор (или перенести в резерв) *(по желанию)* — [LC 322. Coin Change](https://leetcode.com/problems/coin-change/)
 - [ ] Таблица воронки (≈15 мин): отклик → ответ → скрининг → техинтервью → оффер; раз в неделю смотреть, где теряешься: мало ответов — менять CV и позиционирование, а не только число откликов
@@ -1075,17 +1199,17 @@
 - [Q20 Результат записи отчёта](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q20)
 - [Ката К3.3 · Tee](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-3)
 - [Ката К3.7 · Or-done: разбор чужого кода](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-7)
-- [Практикум W11-1 Tee и or-done](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-tee)
+- [Практикум W13-1 Tee и or-done](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-tee)
 
 **Чего пока нет на сайте:**
 
 - Нет режима code review целого PR со списком эталонных замечаний: пока есть quiz «Сначала свой ответ» и фрагменты чужого кода с закрытым разбором в треке «Каналы и context».
 
-## Неделя 12. System Design I (25.01–31.01)
+## Неделя 14. System Design I (08.03–14.03)
 
 **Цель:** По шаблону за 40 минут вести дизайн вслух на английском и в каждом дизайне объяснять, почему Go.
 
-**Готово, когда:** 3 дизайна проговорены и записаны; вторая волна откликов отправлена до праздников.
+**Готово, когда:** 3 дизайна проговорены и записаны; вторая волна откликов отправлена.
 
 ### Пн · 90 мин
 
@@ -1104,7 +1228,7 @@
 ### Чт · 90 мин
 
 - [ ] Дизайн 3: Notification service (каналы доставки, ретраи, дедупликация, приоритеты) — [C62](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c62), [C69](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c69), [Pinkponies Bank: банк из трёх сервисов (GitHub)](https://github.com/aleksbeloushkin-srb/pinkponies-bank)
-- [ ] Отклики волны 2 до праздников: Topi, Bolt, Zendesk
+- [ ] Отклики волны 2: Topi, Bolt, Zendesk
 - [ ] Рефералы: 3 контакта в целевых компаниях через LinkedIn и сообщества — коротко, с конкретной вакансией *(по желанию)*
 
 ### Сб · 240 мин
@@ -1140,7 +1264,7 @@
 - На сайте нет раздела System Design: шаблон, разобранные дизайны, вопросы интервьюера.
 - Нет связки «механизм Go → архитектурное решение» (например, горутины и netpoller → почему Go для I/O-bound сервиса).
 
-## Неделя 13. System Design II: event-driven и предметные дизайны (01.02–07.02)
+## Неделя 15. System Design II: event-driven и предметные дизайны (15.03–21.03)
 
 **Цель:** Уверенно вести дизайн event-driven систем и предметные задачи целевых компаний.
 
@@ -1193,7 +1317,7 @@
 
 - Нет материалов по предметным дизайнам целевых компаний.
 
-## Неделя 14. Behavioral, легенда, CV (08.02–14.02)
+## Неделя 16. Behavioral, легенда, CV (22.03–28.03)
 
 **Цель:** 8 STAR-историй и рассказ о себе звучат естественно по-английски; CV и LinkedIn готовы.
 
@@ -1222,7 +1346,7 @@
 
 - [ ] Прогон всех историй вслух с записью, сократить каждую до 2 минут
 - [ ] Прогон на время, часть 1: каты К2.5 и К2.6 вслух, по 20–30 мин; остальные восемь — в воскресный резерв до мока 1 — [К5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k5-1)
-  - Готово, когда: К2.5, К2.6, К3.1, К3.2, К3.3, К3.4, К3.5, К3.6, К3.8, К3.9 — по 20–30 минут (К3.1 — 10), вслух по-английски, без подсказок; две первые — в субботу недели 14, остальные — в воскресный резерв до мока 1
+  - Готово, когда: К2.5, К2.6, К3.1, К3.2, К3.3, К3.4, К3.5, К3.6, К3.8, К3.9 — по 20–30 минут (К3.1 — 10), вслух по-английски, без подсказок; две первые — в субботу недели 16, остальные — в воскресный резерв до мока 1
 
 **LeetCode недели:** [981. Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/) (Map + binary search)
 
@@ -1247,7 +1371,7 @@
 
 - Нет банка behavioral-вопросов с шаблоном STAR и тренировкой ответа вслух.
 
-## Неделя 15. Моки и пик откликов (15.02–21.02)
+## Неделя 17. Моки и пик откликов (29.03–04.04)
 
 **Цель:** Пройти полный цикл интервью в тренировочном режиме и выйти на реальные собеседования.
 
@@ -1541,16 +1665,46 @@
 
 - **Clarify:** Single process or several instances? How long do we keep keys? What if the same key comes with a different payload?
 - **Approach:** The client sends an idempotency key. In the same transaction as the transfer I insert the key with a unique constraint and store the response. A retry with the same key returns the stored response; the same key with a different payload is rejected as a client error.
-- **Edge cases & tests:** Two identical requests arriving at once: the unique constraint makes one insert win, so check-then-insert races are avoided.
+- **Edge cases & tests:** Two identical requests arriving at once: the unique constraint makes one insert win, so check-then-insert races are avoided. Two different transfers from one account are a separate risk: the transfer locks both accounts in ID order and checks the balance under the locks, so they cannot spend the same money twice.
 
 ### Transactional outbox
 
 - **Approach:** Publishing to Kafka after the commit can fail, and then the event is lost. With an outbox I write the event to a table in the same transaction as the business change. A relay publishes pending rows and marks them sent. Delivery becomes at-least-once, so consumers must be idempotent.
 - **Edge cases & tests:** Ordering per account: use the account ID as the Kafka key so its events land in one partition. That alone is not enough: the relay must publish rows in order, and producer retries must not reorder messages (idempotent producer). Each of these needs its own check.
 
+### W8-3. Ledger reconciliation
+
+- **Clarify:** Does reconciliation run on the live ledger or on a copy? Should it fix what it finds or only report it?
+- **Approach:** Snapshot copies the balances and the entries under one lock, so they are of one moment, and the copy shares no memory with the ledger. Reconcile makes one pass over the entries and sums them per account and per transfer. An account whose stored balance differs from its sum is a mismatch with both numbers; an account with entries but no balance row has a stored zero; a transfer whose lines do not add up to zero is unbalanced. The report is sorted, and nothing is fixed.
+- **Complexity:** Snapshot is O(A + E) under the lock; Reconcile is O(E + A log A + T log T) for E entries, A accounts and T transfers, with O(A + T) extra memory.
+- **Edge cases & tests:** An empty ledger; an account that appears only in the entries; a transfer with a single line; a drift of plus five and minus three; reconciliation while transfers keep running.
+- **Follow-up:** How do you get the same snapshot from PostgreSQL? — Run both queries in one REPEATABLE READ transaction, which sees one snapshot for all its statements; under READ COMMITTED each statement takes its own snapshot, which is the two-locks bug again.
+
+### W9-3. A consumer with a DLQ
+
+- **Clarify:** Which errors are worth a retry? Does order matter per key or across the whole topic? What happens if the DLQ itself is down?
+- **Approach:** Messages are processed one at a time in partition order. A temporary error is retried after Backoff, with a Sleep that listens to ctx; an error that wraps ErrPermanent goes straight to the DLQ. After a message goes to the DLQ, its key is parked: later messages of that key follow it to the DLQ instead of overtaking it, while other keys keep going. The offset is committed only after the outcome, and a DLQ failure stops Run without a commit.
+- **Complexity:** O(1) work per attempt besides the handler; the worst delay of one message is the sum of MaxAttempts − 1 pauses; memory is O(parked keys).
+- **Edge cases & tests:** MaxAttempts of zero; a permanent error wrapped with %w; cancellation during a pause; a DLQ that refuses; a parked key followed by another key.
+- **Follow-up:** Why not skip the poison message and move on? — Then a later event of the same key, say a refund, is applied before the payment it refers to. Parking keeps the order per key, and the key is replayed from the DLQ after the fix.
+
 ### REST vs gRPC
 
 - **Approach:** gRPC suits internal service-to-service calls: a typed contract, code generation, HTTP/2 streaming and deadlines that propagate. REST with JSON is better for public APIs and browsers, where tooling and readability matter more than efficiency.
+
+### Пилот 1: перевод в чужом ledger
+
+- **Clarify:** Same currency only? Between any two customer accounts or only the customer's own? What should a retry with the same key return?
+- **Approach:** I followed the bank's own recipe for a new ledger operation. A migration adds the operation kind and a nullable request hash, so the old binary keeps working during the rollout. The use case locks both accounts in id order, looks up the idempotency key after the locks, checks the accounts and posts one balanced entry through the existing journal.
+- **Edge cases & tests:** Opposite transfers cannot deadlock because of the lock order, and concurrent retries of one key give one transaction because the key is looked up under the locks. The code checks the available balance; a check constraint on the account and a deferred trigger that every posting sums to zero are the database's backstop.
+
+### Изменение в чужом коде
+
+- Context: a bank of three services, and I had to add a feature without breaking its guarantees.
+- How I found my way: the architecture notes, the extension recipes, the closest existing feature to copy.
+- What I reused: the outbox relay, the event contract, the consumer and its deduplication.
+- Where I deviated from the pattern, and why — one concrete decision with its trade-off.
+- How I proved it: the given integration tests, my own tests, lint and an end-to-end scenario.
 
 ### Craft Deep-Dive по проекту
 
@@ -1579,7 +1733,7 @@
 
 - **Approach:** I've built payment systems on the JVM for years. I'm moving to Go because I value its simplicity and explicitness — errors as values, a small language, fast builds — and its concurrency model fits I/O-heavy backend services. Many fintech and platform teams in Europe build in Go, and I've been practicing on a ledger service with the same problems I solve at work.
 
-## Образцы ответов на английском (недели 1, 2, 3, 4, 5, 7, 8)
+## Образцы ответов на английском (недели 1, 2, 3, 4, 5, 7, 8, 9)
 
 Открывать после своей попытки вслух. *Remember* — одна строка для запоминания; ниже — короткий ответ для интервью. Сверять смысл, а не заучивать дословно.
 
@@ -2033,36 +2187,6 @@ Check-then-insert fails under concurrency: both requests check, find nothing and
 
 </details>
 
-**w8-wed-1** (неделя 8) — Transactional outbox: запись события в той же транзакции, что и перевод
-
-<details><summary>Model answer (EN)</summary>
-
-*Remember:* Event row in the same transaction; a relay publishes; at-least-once.
-
-Publishing after commit is a dual write: if the process dies between the commit and the send, the event is lost, and sending first can announce a transfer that then rolls back. So I insert the event into an outbox table in the same transaction as the transfer: either both are committed or neither is. A relay publishes the rows later, so delivery is at-least-once, and consumers must deduplicate.
-
-</details>
-
-**w8-wed-2** (неделя 8) — Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи
-
-<details><summary>Model answer (EN)</summary>
-
-*Remember:* One owned goroutine: poll, publish in order, mark after the ack, stop on ctx.
-
-The relay moves events from the outbox table to Kafka; it is one goroutine started and stopped by main. It polls unsent rows in ID order, publishes each with the account ID as the key, and marks a row sent only after the broker acknowledged it. On an error it stops the batch and retries the same row after a pause, which keeps per-account order. It returns when its context is cancelled, and shutdown waits for it. A lost acknowledgement means a duplicate, which the consumer handles.
-
-</details>
-
-**w8-thu-1** (неделя 8) — Consumer с идемпотентной обработкой; consumer groups, партиции, порядок по ключу
-
-<details><summary>Model answer (EN)</summary>
-
-*Remember:* Commit the offset after the effect; dedupe by event ID; order per partition.
-
-My consumer is at-least-once: it commits the offset only after the effect is committed in the database. A crash or a rebalance in between replays messages, so the handler stores the event ID in the same transaction as the effect and skips IDs it has seen. Ordering is per partition: events are keyed by account ID and the producer hashes the key, so one account's events stay in one partition, and within a group each partition is read by one consumer at a time.
-
-</details>
-
 **w8-sat-1** (неделя 8) — Конкурентный тест: 100 параллельных переводов, инвариант суммы, go test -race
 
 <details><summary>Model answer (EN)</summary>
@@ -2080,6 +2204,36 @@ Each account has its own lock, and a transfer takes both locks in ascending ID o
 *Remember:* EXPLAIN ANALYZE; composite index (account_id, created_at); N+1 → one query.
 
 I run EXPLAIN ANALYZE on the real query: it shows the plan with actual times and row counts. For an account's history, newest first, a sequential scan over all transfers points to a missing index, so I add a B-tree index on account_id and created_at, and the plan becomes an index scan without a sort. N+1 is one query per row of a list; I replace it with a join or one query with id = ANY of an array.
+
+</details>
+
+**w9-mon-3** (неделя 9) — Transactional outbox: запись события в той же транзакции, что и перевод
+
+<details><summary>Model answer (EN)</summary>
+
+*Remember:* Event row in the same transaction; a relay publishes; at-least-once.
+
+Publishing after commit is a dual write: if the process dies between the commit and the send, the event is lost, and sending first can announce a transfer that then rolls back. So I insert the event into an outbox table in the same transaction as the transfer: either both are committed or neither is. A relay publishes the rows later, so delivery is at-least-once, and consumers must deduplicate.
+
+</details>
+
+**w9-tue-3** (неделя 9) — Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи
+
+<details><summary>Model answer (EN)</summary>
+
+*Remember:* One owned goroutine: poll, publish in order, mark after the ack, stop on ctx.
+
+The relay moves events from the outbox table to Kafka; it is one goroutine started and stopped by main. It polls unsent rows in ID order, publishes each with the account ID as the key, and marks a row sent only after the broker acknowledged it. On an error it stops the batch and retries the same row after a pause, which keeps per-account order. It returns when its context is cancelled, and shutdown waits for it. A lost acknowledgement means a duplicate, which the consumer handles.
+
+</details>
+
+**w9-wed-4** (неделя 9) — Consumer с идемпотентной обработкой; consumer groups, партиции, порядок по ключу
+
+<details><summary>Model answer (EN)</summary>
+
+*Remember:* Commit the offset after the effect; dedupe by event ID; order per partition.
+
+My consumer is at-least-once: it commits the offset only after the effect is committed in the database. A crash or a rebalance in between replays messages, so the handler stores the event ID in the same transaction as the effect and skips IDs it has seen. Ordering is per partition: events are keyed by account ID and the producer hashes the key, so one account's events stay in one partition, and within a group each partition is read by one consumer at a time.
 
 </details>
 

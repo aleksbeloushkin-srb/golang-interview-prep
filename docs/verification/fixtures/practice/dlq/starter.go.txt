@@ -1,0 +1,45 @@
+// Package dlq: a practice task. Replace each TODO with your solution.
+package dlq
+
+import (
+	"context"
+	"errors"
+	"time"
+)
+
+var (
+	// ErrPermanent marks an error that a retry cannot fix; the handler wraps it with %w.
+	ErrPermanent = errors.New("permanent failure")
+	// ErrKeyParked is the DLQ reason for a message whose key already has a message in the DLQ.
+	ErrKeyParked = errors.New("key parked")
+)
+
+type Message struct {
+	Key    string
+	Offset int64
+	Value  []byte
+}
+
+// Consumer reads messages one by one. All functions must be set; MaxAttempts below 1 means 1.
+type Consumer struct {
+	Handle      func(ctx context.Context, m Message) error
+	PublishDLQ  func(ctx context.Context, m Message, reason error) error
+	Commit      func(offset int64)
+	MaxAttempts int
+	Backoff     func(attempt int) time.Duration
+	Sleep       func(ctx context.Context, d time.Duration) error
+}
+
+// Run processes messages in order until in is closed (return nil) or ctx is done (return its error):
+//   - a temporary error is retried after Sleep(ctx, Backoff(attempt)), MaxAttempts attempts in all;
+//   - an error that wraps ErrPermanent is not retried;
+//   - when the attempts run out or the error is permanent, the message goes to the DLQ with a reason
+//     that wraps the handler's error, and its key is parked: later messages of that key go to the DLQ
+//     with a reason that wraps ErrKeyParked, without calling Handle;
+//   - Commit(offset) only after the outcome: handled or published to the DLQ;
+//   - if PublishDLQ fails, Run returns an error and does not commit;
+//   - if Sleep fails, Run returns its error at once.
+func (c *Consumer) Run(ctx context.Context, in <-chan Message) error {
+	// TODO
+	panic("TODO")
+}

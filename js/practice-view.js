@@ -594,6 +594,14 @@ function practiceGuideSection(section) {
       ])
     ]))));
   }
+  // Вопрос собеседования: ответ скрыт до своей попытки — суть по-русски и формулировка вслух по-английски.
+  if (section.qa) {
+    children.push(practiceEl("div", { className: "practice-guide-qa" }, section.qa.map(item => practiceEl("details", { className: "practice-hint" }, [
+      practiceEl("summary", { lang: "en", text: item.q }),
+      practiceEl("p", {}, practiceInlineCode(item.ru)),
+      practiceEl("p", { lang: "en" }, [practiceEl("strong", { text: "Answer: " }), item.en])
+    ]))));
+  }
   // Команды — списком «команда, под ней что делает»: на телефоне таблица ломает команды посреди слова.
   if (section.rows) {
     children.push(practiceEl("dl", { className: "practice-guide-commands" }, section.rows.flatMap(row => [

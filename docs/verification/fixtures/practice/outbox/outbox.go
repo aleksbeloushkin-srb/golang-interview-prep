@@ -1,4 +1,4 @@
-// Package outbox is the reference solution for practice task W8-3: a transactional
+// Package outbox is the reference solution for the practice task: a transactional
 // outbox in memory, a relay that publishes at least once, and an idempotent consumer.
 package outbox
 

@@ -1,5 +1,5 @@
 // v96: the new week 3 «Биты и закрепление» — plan, two guides, three practice tasks, card c73 with audio, q56–q58;
-// weeks 3–14 moved to 4–15 (slice and map with «Что выведет код» are week 4 now); 15 weeks in the plan.
+// weeks 3–14 moved to 4–15 (slice and map with «Что выведет код» are week 4 now); 17 weeks in the plan since v102.
 const { chromium } = require("playwright");
 const base = "http://127.0.0.1:8765/";
 (async () => {
@@ -27,7 +27,7 @@ const base = "http://127.0.0.1:8765/";
       overflow: document.documentElement.scrollWidth - innerWidth
     }));
     ok(`${w}: week 3 title`, /Биты и закрепление/.test(week.title), week.title);
-    ok(`${w}: 15 weeks in the plan`, week.chips === 15, week.chips);
+    ok(`${w}: 17 weeks in the plan`, week.chips === 17, week.chips);
     ok(`${w}: days Пн Вт Ср Чт Сб, 90/90/90/90/240`, week.days.map(d => d[0]).join() === "Пн,Вт,Ср,Чт,Сб" && week.minutes === "90,90,90,90,240", JSON.stringify(week.days.map(d => d[0])) + week.minutes);
     ok(`${w}: w3-tue-5 (diagram 9) is in Tuesday and required`, week.days[1][1].includes("w3-tue-5") && !week.optional.includes("w3-tue-5"), JSON.stringify(week.days[1]));
     ok(`${w}: only LC 371 is optional`, week.optional.join() === "w3-sat-12", week.optional.join());

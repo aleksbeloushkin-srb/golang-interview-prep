@@ -1,39 +1,35 @@
-// Программа подготовки к офферу Senior Go в EU-компании: 15 недель, ~10 ч в неделю.
+// Программа подготовки к офферу Senior Go в EU-компании: 17 недель, ~10 ч в неделю.
 // Источник данных для раздела #/plan. ID недель и задач стабильны: от них зависит
 // сохранённый прогресс (ключ go_prep_plan_v1). Новые задачи добавлять с новыми ID,
-// не переиспользовать старые. Исключение — перенумерации v91 и v96 (renamedTaskIds ниже): их принял пользователь.
+// не переиспользовать старые. Исключение — перенумерации v91, v96 и v102 (renamedTaskIds ниже): их принял пользователь.
 // Ссылки на материалы сайта: "c12" — карточка, "q9" — задача quiz, "sim3" — диаграмма.
 // Пометка optional: true — глубокий runtime, полезен, но не нужен для прохождения EU-интервью.
 
 const PLAN = {
-  revision: "2026-11-30",
-  defaultStart: "2026-11-09",
+  revision: "2026-12-01",
+  defaultStart: "2026-12-07",
   hoursPerWeek: 10,
   target: "Senior Backend Engineer (Go) · EU-компании с офисом в Сербии или remote CET",
 
-  // Перенумерация 22.11.2026 (v96): новая неделя 3 «Биты и закрепление», бывшие недели 3–14 стали 4–15
-  // (w3-tue-5 — биты и диаграмма 9 — осталась в неделе 3). Старый ID задачи → новый. Отметки по старым ID сайт
-  // не переносит (решение пользователя); запись нужна check-content, чтобы отличить перенумерацию от молча
-  // потерянной отметки. Перенумерация v91 (неделя 1 растянута на две) — в истории git.
+  // Перенумерация 01.12.2026 (v102): программа 17 недель. Старая неделя 8 разделена: транзакции и идемпотентность
+  // остались в неделе 8, outbox и Kafka — новая неделя 9 (новые ID w9-*); старая неделя 9 — неделя 10; неделя 11 —
+  // пилот в банке; старые недели 10–15 — недели 12–17. Старый ID задачи → новый. Отметки по старым ID сайт не
+  // переносит (решение пользователя); запись нужна check-content. Перенумерация v96 — в истории git.
   renamedTaskIds: {
-    "w3-mon-1": "w4-mon-1", "w3-mon-2": "w4-mon-2", "w3-mon-3": "w4-mon-3", "w3-tue-2": "w4-tue-2", "w3-tue-3": "w4-tue-3", "w3-tue-4": "w4-tue-4", "w3-wed-1": "w4-wed-1", "w3-wed-2": "w4-wed-2", "w3-wed-3": "w4-wed-3", "w3-thu-1": "w4-thu-1", "w3-thu-2": "w4-thu-2", "w3-thu-3": "w4-thu-3", "w3-thu-4": "w4-thu-4", "w3-thu-5": "w4-thu-5", "w3-sat-1": "w4-sat-1", "w3-sat-7": "w4-sat-7", "w3-sat-2": "w4-sat-2", "w3-sat-3": "w4-sat-3", "w3-sat-4": "w4-sat-4", "w3-sat-5": "w4-sat-5", "w3-sat-6": "w4-sat-6",
-    "w4-mon-1": "w5-mon-1", "w4-mon-2": "w5-mon-2", "w4-mon-3": "w5-mon-3", "w4-tue-1": "w5-tue-1", "w4-tue-2": "w5-tue-2", "w4-tue-3": "w5-tue-3", "w4-wed-1": "w5-wed-1", "w4-wed-2": "w5-wed-2", "w4-wed-3": "w5-wed-3", "w4-wed-4": "w5-wed-4", "w4-thu-1": "w5-thu-1", "w4-thu-2": "w5-thu-2", "w4-thu-3": "w5-thu-3", "w4-sat-1": "w5-sat-1", "w4-sat-2": "w5-sat-2", "w4-sat-3": "w5-sat-3", "w4-sat-4": "w5-sat-4", "w4-sat-5": "w5-sat-5",
-    "w5-mon-1": "w6-mon-1", "w5-mon-2": "w6-mon-2", "w5-mon-3": "w6-mon-3", "w5-tue-1": "w6-tue-1", "w5-tue-2": "w6-tue-2", "w5-wed-1": "w6-wed-1", "w5-wed-2": "w6-wed-2", "w5-wed-3": "w6-wed-3", "w5-wed-4": "w6-wed-4", "w5-thu-1": "w6-thu-1", "w5-thu-2": "w6-thu-2", "w5-thu-3": "w6-thu-3", "w5-thu-4": "w6-thu-4", "w5-sat-1": "w6-sat-1", "w5-sat-2": "w6-sat-2", "w5-sat-3": "w6-sat-3", "w5-sat-4": "w6-sat-4", "w5-sat-5": "w6-sat-5",
-    "w6-mon-1": "w7-mon-1", "w6-mon-2": "w7-mon-2", "w6-mon-3": "w7-mon-3", "w6-tue-1": "w7-tue-1", "w6-tue-2": "w7-tue-2", "w6-wed-1": "w7-wed-1", "w6-wed-2": "w7-wed-2", "w6-wed-3": "w7-wed-3", "w6-thu-1": "w7-thu-1", "w6-thu-2": "w7-thu-2", "w6-sat-3": "w7-sat-3", "w6-sat-1": "w7-sat-1", "w6-sat-2": "w7-sat-2", "w6-sat-4": "w7-sat-4", "w6-sat-5": "w7-sat-5",
-    "w7-mon-1": "w8-mon-1", "w7-mon-2": "w8-mon-2", "w7-tue-1": "w8-tue-1", "w7-tue-2": "w8-tue-2", "w7-wed-1": "w8-wed-1", "w7-wed-2": "w8-wed-2", "w7-wed-3": "w8-wed-3", "w7-thu-1": "w8-thu-1", "w7-thu-2": "w8-thu-2", "w7-sat-3": "w8-sat-3", "w7-sat-1": "w8-sat-1", "w7-sat-2": "w8-sat-2", "w7-sat-4": "w8-sat-4", "w7-sat-5": "w8-sat-5", "w7-sat-6": "w8-sat-6",
-    "w8-mon-1": "w9-mon-1", "w8-mon-2": "w9-mon-2", "w8-tue-1": "w9-tue-1", "w8-tue-2": "w9-tue-2", "w8-wed-1": "w9-wed-1", "w8-wed-2": "w9-wed-2", "w8-wed-3": "w9-wed-3", "w8-thu-1": "w9-thu-1", "w8-thu-2": "w9-thu-2", "w8-sat-3": "w9-sat-3", "w8-sat-1": "w9-sat-1", "w8-sat-2": "w9-sat-2", "w8-sat-4": "w9-sat-4", "w8-sat-5": "w9-sat-5",
-    "w9-mon-1": "w10-mon-1", "w9-mon-2": "w10-mon-2", "w9-tue-1": "w10-tue-1", "w9-tue-2": "w10-tue-2", "w9-wed-1": "w10-wed-1", "w9-wed-2": "w10-wed-2", "w9-thu-1": "w10-thu-1", "w9-thu-2": "w10-thu-2", "w9-thu-3": "w10-thu-3", "w9-thu-4": "w10-thu-4", "w9-sat-2": "w10-sat-2", "w9-sat-1": "w10-sat-1", "w9-sat-3": "w10-sat-3", "w9-sat-4": "w10-sat-4", "w9-sat-5": "w10-sat-5", "w9-sat-6": "w10-sat-6",
-    "w10-mon-1": "w11-mon-1", "w10-mon-2": "w11-mon-2", "w10-tue-1": "w11-tue-1", "w10-wed-1": "w11-wed-1", "w10-wed-2": "w11-wed-2", "w10-thu-1": "w11-thu-1", "w10-thu-2": "w11-thu-2", "w10-sat-1": "w11-sat-1", "w10-sat-2": "w11-sat-2", "w10-sat-3": "w11-sat-3", "w10-sat-4": "w11-sat-4", "w10-sat-5": "w11-sat-5",
-    "w11-mon-1": "w12-mon-1", "w11-mon-2": "w12-mon-2", "w11-tue-1": "w12-tue-1", "w11-wed-1": "w12-wed-1", "w11-wed-2": "w12-wed-2", "w11-thu-1": "w12-thu-1", "w11-thu-2": "w12-thu-2", "w11-thu-3": "w12-thu-3", "w11-sat-1": "w12-sat-1", "w11-sat-2": "w12-sat-2", "w11-sat-3": "w12-sat-3",
-    "w12-mon-1": "w13-mon-1", "w12-mon-2": "w13-mon-2", "w12-tue-1": "w13-tue-1", "w12-wed-1": "w13-wed-1", "w12-thu-1": "w13-thu-1", "w12-sat-1": "w13-sat-1", "w12-sat-2": "w13-sat-2", "w12-sat-3": "w13-sat-3",
-    "w13-mon-1": "w14-mon-1", "w13-mon-2": "w14-mon-2", "w13-tue-1": "w14-tue-1", "w13-wed-1": "w14-wed-1", "w13-wed-2": "w14-wed-2", "w13-thu-1": "w14-thu-1", "w13-thu-2": "w14-thu-2", "w13-sat-1": "w14-sat-1", "w13-sat-2": "w14-sat-2",
-    "w14-mon-1": "w15-mon-1", "w14-mon-2": "w15-mon-2", "w14-tue-1": "w15-tue-1", "w14-wed-1": "w15-wed-1", "w14-thu-1": "w15-thu-1", "w14-thu-2": "w15-thu-2", "w14-sat-1": "w15-sat-1", "w14-sat-2": "w15-sat-2", "w14-sat-3": "w15-sat-3"
+    "w8-wed-1": "w9-mon-3", "w8-wed-2": "w9-tue-3", "w8-wed-3": "w9-wed-5", "w8-thu-1": "w9-wed-4", "w8-thu-2": "w9-thu-5", "w8-sat-6": "w9-sat-7",
+    "w9-mon-1": "w10-mon-1", "w9-mon-2": "w10-mon-2", "w9-tue-1": "w10-tue-1", "w9-tue-2": "w10-tue-2", "w9-wed-1": "w10-wed-1", "w9-wed-2": "w10-wed-2", "w9-wed-3": "w10-wed-3", "w9-thu-1": "w10-thu-1", "w9-thu-2": "w10-thu-2", "w9-sat-3": "w10-sat-3", "w9-sat-1": "w10-sat-1", "w9-sat-2": "w10-sat-2", "w9-sat-4": "w10-sat-4", "w9-sat-5": "w10-sat-5",
+    "w10-mon-1": "w12-mon-1", "w10-mon-2": "w12-mon-2", "w10-tue-1": "w12-tue-1", "w10-tue-2": "w12-tue-2", "w10-wed-1": "w12-wed-1", "w10-wed-2": "w12-wed-2", "w10-thu-1": "w12-thu-1", "w10-thu-2": "w12-thu-2", "w10-thu-3": "w12-thu-3", "w10-thu-4": "w12-thu-4", "w10-sat-2": "w12-sat-2", "w10-sat-1": "w12-sat-1", "w10-sat-3": "w12-sat-3", "w10-sat-4": "w12-sat-4", "w10-sat-5": "w12-sat-5", "w10-sat-6": "w12-sat-6",
+    "w11-mon-1": "w13-mon-1", "w11-mon-2": "w13-mon-2", "w11-tue-1": "w13-tue-1", "w11-wed-1": "w13-wed-1", "w11-wed-2": "w13-wed-2", "w11-thu-1": "w13-thu-1", "w11-thu-2": "w13-thu-2", "w11-sat-1": "w13-sat-1", "w11-sat-2": "w13-sat-2", "w11-sat-3": "w13-sat-3", "w11-sat-4": "w13-sat-4", "w11-sat-5": "w13-sat-5",
+    "w12-mon-1": "w14-mon-1", "w12-mon-2": "w14-mon-2", "w12-tue-1": "w14-tue-1", "w12-wed-1": "w14-wed-1", "w12-wed-2": "w14-wed-2", "w12-thu-1": "w14-thu-1", "w12-thu-2": "w14-thu-2", "w12-thu-3": "w14-thu-3", "w12-sat-1": "w14-sat-1", "w12-sat-2": "w14-sat-2", "w12-sat-3": "w14-sat-3",
+    "w13-mon-1": "w15-mon-1", "w13-mon-2": "w15-mon-2", "w13-tue-1": "w15-tue-1", "w13-wed-1": "w15-wed-1", "w13-thu-1": "w15-thu-1", "w13-sat-1": "w15-sat-1", "w13-sat-2": "w15-sat-2", "w13-sat-3": "w15-sat-3",
+    "w14-mon-1": "w16-mon-1", "w14-mon-2": "w16-mon-2", "w14-tue-1": "w16-tue-1", "w14-wed-1": "w16-wed-1", "w14-wed-2": "w16-wed-2", "w14-thu-1": "w16-thu-1", "w14-thu-2": "w16-thu-2", "w14-sat-1": "w16-sat-1", "w14-sat-2": "w16-sat-2",
+    "w15-mon-1": "w17-mon-1", "w15-mon-2": "w17-mon-2", "w15-tue-1": "w17-tue-1", "w15-wed-1": "w17-wed-1", "w15-thu-1": "w17-thu-1", "w15-thu-2": "w17-thu-2", "w15-sat-1": "w17-sat-1", "w15-sat-2": "w17-sat-2", "w15-sat-3": "w17-sat-3"
   },
 
   phases: [
     { id: "go", title: "Go: язык и конкурентность", weeks: [1, 2, 3, 4, 5, 6] },
-    { id: "project", title: "Проект-портфолио: ledger-сервис", weeks: [7, 8, 9, 10] },
-    { id: "interview", title: "Собеседования и рынок", weeks: [11, 12, 13, 14, 15] }
+    { id: "project", title: "Проект: свой ledger и пилот в банке", weeks: [7, 8, 9, 10, 11, 12] },
+    { id: "interview", title: "Собеседования и рынок", weeks: [13, 14, 15, 16, 17] }
   ],
 
   talkSteps: [
@@ -506,14 +502,13 @@ const PLAN = {
     // ───────────────────────────── НЕДЕЛЯ 8 ─────────────────────────────
     {
       id: "w8",
-      title: "Проект II: транзакции, идемпотентность, outbox → Kafka",
-      goal: "Повтор перевода безопасен, события доходят до Kafka через outbox, инвариант суммы балансов держится под конкурентной нагрузкой.",
-      done: "Тест: 100 параллельных переводов, сумма балансов неизменна, -race чистый; повтор с тем же idempotency key возвращает исходный результат; каты К3.1 и К3.2 решены на время, тесты зелёные.",
+      title: "Проект II-а: транзакции и идемпотентность",
+      goal: "Перевод держит инвариант под конкурентной нагрузкой, повтор безопасен, а расхождение балансов с проводками находит сверка.",
+      done: "Тест: 100 параллельных переводов, сумма балансов неизменна, -race чистый; повтор с тем же idempotency key возвращает исходный результат; W8-3 находит подстроенное расхождение и ничего не чинит; ката К3.1 решена на время.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w8-mon-1", text: "Уровни изоляции PostgreSQL; перевод в одной транзакции: SELECT … FOR UPDATE в стабильном порядке ID против дедлока", links: ["c49", "c50", "p-transfers", "c67"], refs: [{ t: "PostgreSQL: Transaction Isolation", u: "https://www.postgresql.org/docs/current/transaction-iso.html" }] },
-            { id: "w8-mon-2", text: "LeetCode 973. K Closest Points to Origin + проговор", lc: 973 }
+            { id: "w8-mon-1", text: "Уровни изоляции PostgreSQL; перевод в одной транзакции: SELECT … FOR UPDATE в стабильном порядке ID против дедлока", links: ["c49", "c50", "p-transfers", "c67"], refs: [{ t: "PostgreSQL: Transaction Isolation", u: "https://www.postgresql.org/docs/current/transaction-iso.html" }] }
           ]
         },
         {
@@ -524,93 +519,144 @@ const PLAN = {
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w8-wed-1", text: "Transactional outbox: запись события в той же транзакции, что и перевод", links: ["c52", "q42", "p-outbox", "c66"], talk: "outbox", refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] },
-            { id: "w8-wed-2", text: "Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи", links: ["p-outbox", "c52", "c12", "c22", "c63", "c66"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] },
-            { id: "w8-wed-3", text: "LeetCode 621. Task Scheduler + проговор", lc: 621 }
+            { id: "w8-sat-1", text: "Конкурентный тест: 100 параллельных переводов, инвариант суммы, go test -race", links: ["p-transfers", "q41", "c50"] },
+            { id: "w8-sat-2", text: "Проговор: «How do you avoid double spending?»", links: ["c50", "c51"], talk: "idem" }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w8-thu-1", text: "Consumer с идемпотентной обработкой; consumer groups, партиции, порядок по ключу", links: ["c53", "q43", "p-outbox"], refs: [{ t: "Apache Kafka documentation", u: "https://kafka.apache.org/documentation/" }] },
-            { id: "w8-thu-2", text: "Docker Compose: добавить Kafka" }
+            { id: "w8-sat-4", text: "Индексы PostgreSQL (≈45 мин): B-tree и составной индекс, EXPLAIN ANALYZE на запросе истории переводов счёта; найти и убрать N+1", links: ["c54"], refs: [{ t: "PostgreSQL: Indexes", u: "https://www.postgresql.org/docs/current/indexes.html" }, { t: "PostgreSQL: Using EXPLAIN", u: "https://www.postgresql.org/docs/current/using-explain.html" }] }
           ]
         },
         {
           label: "Пт", minutes: 45, tasks: [
-            { id: "w8-sat-3", text: "LeetCode 435. Non-overlapping Intervals + проговор", lc: 435 }
+            { id: "w8-mon-2", text: "LeetCode 973. K Closest Points to Origin + проговор", lc: 973 }
           ]
         },
         {
-          label: "Сб", minutes: 240, tasks: [
-            { id: "w8-sat-1", text: "Конкурентный тест: 100 параллельных переводов, инвариант суммы, go test -race", links: ["p-transfers", "q41", "c50"] },
-            { id: "w8-sat-2", text: "Проговор: «How do you avoid double spending?» и «Why outbox instead of publishing after commit?»", links: ["c51", "c52"], talk: "outbox" },
-            { id: "w8-sat-4", text: "Индексы PostgreSQL (≈45 мин): B-tree и составной индекс, EXPLAIN ANALYZE на запросе истории переводов счёта; найти и убрать N+1", links: ["c54"], refs: [{ t: "PostgreSQL: Indexes", u: "https://www.postgresql.org/docs/current/indexes.html" }, { t: "PostgreSQL: Using EXPLAIN", u: "https://www.postgresql.org/docs/current/using-explain.html" }] },
-            { id: "w8-sat-5", text: "Ката К3.1 (10 мин): fan-in на время — Merge(ctx, ins...) с чистого листа", links: ["k3-1", "p-fanin"] },
-            { id: "w8-sat-6", text: "Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели", links: ["k3-2", "p-fanout"] }
+          label: "Сб", minutes: 180, tasks: [
+            { id: "w8-sat-7", text: "W8-3 Сверка ledger (≈45 мин): Snapshot — балансы и проводки одного момента под одной блокировкой, глубокая копия; Reconcile находит счёт, чей баланс не равен сумме проводок, и перевод, чьи проводки не дают 0, — и ничего не чинит. Проговор", links: ["p-reconcile", "p-transfers", "c50", "q41"], talk: "reconcile" },
+            { id: "w8-sat-3", text: "LeetCode 435. Non-overlapping Intervals + проговор", lc: 435 },
+            { id: "w8-sat-5", text: "Ката К3.1 (10 мин): fan-in на время — Merge(ctx, ins...) с чистого листа", links: ["k3-1", "p-fanin"] }
           ]
         }
       ],
-      leetcode: [973, 621, 435],
+      leetcode: [973, 435],
       english: [
         "How do you make a payment API idempotent?",
+        "How do you prevent deadlocks when two transfers lock the same accounts?",
+        "How would you detect that balances drifted from the ledger entries?"
+      ],
+      selfCheck: [
+        "Какой уровень изоляции выбран для перевода и почему?",
+        "Почему сверка читает балансы и проводки одним снимком под одной блокировкой, а не по очереди?"
+      ],
+      gaps: [
+        "Практикум недели работает в памяти; PostgreSQL проверяется только в своём проекте."
+      ]
+    },
+    // ───────────────────────────── НЕДЕЛЯ 9 ─────────────────────────────
+    {
+      id: "w9",
+      title: "Проект II-б: outbox → Kafka",
+      goal: "События доходят до Kafka через outbox, потребитель идемпотентен, а сообщение, которое не обработать, уходит в DLQ без потери порядка по ключу.",
+      done: "W9-1: relay и потребитель проходят тесты; W9-3: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; вариация у relay в своём go-prep — после N попыток событие dead, порядок по ключу сохранён; ката К3.2 решена на время.",
+      days: [
+        {
+          label: "Пн", minutes: 90, tasks: [
+            { id: "w9-mon-3", text: "Transactional outbox: запись события в той же транзакции, что и перевод", links: ["c52", "q42", "p-outbox", "c66"], talk: "outbox", refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] }
+          ]
+        },
+        {
+          label: "Вт", minutes: 90, tasks: [
+            { id: "w9-tue-3", text: "Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи", links: ["p-outbox", "c52", "c12", "c22", "c63", "c66"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] }
+          ]
+        },
+        {
+          label: "Ср", minutes: 90, tasks: [
+            { id: "w9-wed-4", text: "Consumer с идемпотентной обработкой; consumer groups, партиции, порядок по ключу", links: ["c53", "q43", "p-outbox"], refs: [{ t: "Apache Kafka documentation", u: "https://kafka.apache.org/documentation/" }] },
+            { id: "w9-wed-5", text: "LeetCode 621. Task Scheduler + проговор", lc: 621 }
+          ]
+        },
+        {
+          label: "Чт", minutes: 90, tasks: [
+            { id: "w9-thu-6", text: "Kafka для собеседования (≈30 мин): порядок и партиции, consumer group и ребаланс, коммит offset, гарантии доставки, acks и реплики, DLQ, лаг, retention и compaction — сначала ответ вслух, потом сверка", links: ["g-kafka-interview", "c53"] },
+            { id: "w9-thu-5", text: "Docker Compose: добавить Kafka" }
+          ]
+        },
+        {
+          label: "Пт", minutes: 45, tasks: [
+            { id: "w9-fri-1", text: "LeetCode 23. Merge k Sorted Lists + проговор", lc: 23 }
+          ]
+        },
+        {
+          label: "Сб", minutes: 180, tasks: [
+            { id: "w9-sat-9", text: "W9-3 Потребитель с DLQ (≈45 мин): временная ошибка — повтор с паузой, постоянная — сразу в DLQ, ключ паркуется, offset — только после исхода, отказ DLQ — без коммита. Вариация (≈10 мин, в своём go-prep, без проверки на сервере): та же логика у relay W9-1 — у события attempts, после N неудачных Publish — dead, порядок по ключу сохраняется. Проговор", links: ["p-dlq", "p-outbox", "c53", "q43"], talk: "dlq" },
+            { id: "w9-sat-7", text: "Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели", links: ["k3-2", "p-fanout"] },
+            { id: "w9-sat-8", text: "Проговор: «Why outbox instead of publishing after commit?»", links: ["c52", "q42"], talk: "outbox" }
+          ]
+        }
+      ],
+      leetcode: [621, 23],
+      english: [
         "Why use a transactional outbox?",
         "What delivery guarantee does your consumer have, and how do you handle duplicates?",
-        "How do you prevent deadlocks when two transfers lock the same accounts?"
+        "What do you do with a message that keeps failing?"
       ],
       selfCheck: [
         "Что произойдёт, если процесс упадёт между commit и публикацией в Kafka без outbox?",
         "Почему exactly-once на уровне бизнес-эффекта достигается идемпотентностью потребителя?",
-        "Какой уровень изоляции выбран для перевода и почему?"
+        "Почему после ухода сообщения в DLQ следующие сообщения того же ключа тоже паркуются?"
       ],
       gaps: [
-        "Нет диаграммы «перевод → outbox → Kafka → потребитель»: путь события пока только в карточках c52, c53 и задаче W8-3.",
-        "Практикум недели работает в памяти; PostgreSQL и Kafka в Docker Compose проверяются только в своём проекте."
+        "Нет диаграммы «перевод → outbox → Kafka → потребитель»: путь события пока только в карточках c52, c53 и задаче W9-1.",
+        "Практикум недели работает в памяти; PostgreSQL и Kafka в Docker Compose проверяются только в своём проекте.",
+        "Вариация W9-3 у relay проверяется только своими тестами в go-prep: на сервере её нет."
       ]
     },
-
-    // ───────────────────────────── НЕДЕЛЯ 9 ─────────────────────────────
+    // ───────────────────────────── НЕДЕЛЯ 10 ─────────────────────────────
     {
-      id: "w9",
+      id: "w10",
       title: "Проект III: gRPC, тесты, бенчмарки",
       goal: "У сервиса есть gRPC API, интеграционные тесты на настоящих PostgreSQL и Kafka, бенчмарк горячего пути.",
       done: "Интеграционные тесты на testcontainers зелёные в CI; есть один бенчмарк с объяснением результатов; каты К3.5 и К3.8 решены на время, тесты зелёные.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w9-mon-1", text: "proto + генерация (buf или protoc); gRPC Transfer и GetBalance", links: ["c61"], refs: [{ t: "gRPC Go quick start", u: "https://grpc.io/docs/languages/go/quickstart/" }] },
-            { id: "w9-mon-2", text: "LeetCode 133. Clone Graph + проговор", lc: 133 }
+            { id: "w10-mon-1", text: "proto + генерация (buf или protoc); gRPC Transfer и GetBalance", links: ["c61"], refs: [{ t: "gRPC Go quick start", u: "https://grpc.io/docs/languages/go/quickstart/" }] },
+            { id: "w10-mon-2", text: "LeetCode 133. Clone Graph + проговор", lc: 133 }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w9-tue-1", text: "Interceptors: логирование, дедлайн, перевод ошибок в gRPC-статусы", links: ["c61"] },
-            { id: "w9-tue-2", text: "Проговор: «REST vs gRPC — when would you choose which?»", links: ["c61", "c60"], talk: "grpc-rest" }
+            { id: "w10-tue-1", text: "Interceptors: логирование, дедлайн, перевод ошибок в gRPC-статусы", links: ["c61"] },
+            { id: "w10-tue-2", text: "Проговор: «REST vs gRPC — when would you choose which?»", links: ["c61", "c60"], talk: "grpc-rest" }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w9-wed-1", text: "Unit-тесты: table-driven, фейки на границах, без sleep для синхронизации" },
-            { id: "w9-wed-2", text: "testing/synctest для кода со временем (Go 1.25)", links: ["c38"], refs: [{ t: "testing/synctest", u: "https://pkg.go.dev/testing/synctest" }] },
-            { id: "w9-wed-3", text: "LeetCode 207. Course Schedule + проговор", lc: 207 }
+            { id: "w10-wed-1", text: "Unit-тесты: table-driven, фейки на границах, без sleep для синхронизации" },
+            { id: "w10-wed-2", text: "testing/synctest для кода со временем (Go 1.25)", links: ["c38"], refs: [{ t: "testing/synctest", u: "https://pkg.go.dev/testing/synctest" }] },
+            { id: "w10-wed-3", text: "LeetCode 207. Course Schedule + проговор", lc: 207 }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w9-thu-1", text: "Интеграционные тесты: testcontainers-go для PostgreSQL и Kafka", refs: [{ t: "testcontainers-go", u: "https://golang.testcontainers.org/" }] },
-            { id: "w9-thu-2", text: "golangci-lint и go test -race в CI" }
+            { id: "w10-thu-1", text: "Интеграционные тесты: testcontainers-go для PostgreSQL и Kafka", refs: [{ t: "testcontainers-go", u: "https://golang.testcontainers.org/" }] },
+            { id: "w10-thu-2", text: "golangci-lint и go test -race в CI" }
           ]
         },
         {
           label: "Пт", minutes: 45, tasks: [
-            { id: "w9-sat-3", text: "LeetCode 994. Rotting Oranges + проговор", lc: 994 }
+            { id: "w10-sat-3", text: "LeetCode 994. Rotting Oranges + проговор", lc: 994 }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
-            { id: "w9-sat-1", text: "Бенчмарк горячего пути + allocs/op; если есть аллокации — escape analysis", links: ["c24"] },
-            { id: "w9-sat-2", text: "Покрытие: где тестов нет намеренно и почему (записать в README)" },
-            { id: "w9-sat-4", text: "Ката К3.5 (30 мин): ограничение работы в полёте — задача W5-1 пулом, семафором и errgroup.SetLimit", links: ["k3-5", "p-workerpool"] },
-            { id: "w9-sat-5", text: "Ката К3.8 (25 мин): errgroup на каналах и sync.Once; сравнить с x/sync/errgroup", links: ["k3-8", "p-parallelfetch"] }
+            { id: "w10-sat-1", text: "Бенчмарк горячего пути + allocs/op; если есть аллокации — escape analysis", links: ["c24"] },
+            { id: "w10-sat-2", text: "Покрытие: где тестов нет намеренно и почему (записать в README)" },
+            { id: "w10-sat-4", text: "Ката К3.5 (30 мин): ограничение работы в полёте — задача W5-1 пулом, семафором и errgroup.SetLimit", links: ["k3-5", "p-workerpool"] },
+            { id: "w10-sat-5", text: "Ката К3.8 (25 мин): errgroup на каналах и sync.Once; сравнить с x/sync/errgroup", links: ["k3-8", "p-parallelfetch"] }
           ]
         }
       ],
@@ -630,51 +676,106 @@ const PLAN = {
       ]
     },
 
-    // ───────────────────────────── НЕДЕЛЯ 10 ─────────────────────────────
+    // ───────────────────────────── НЕДЕЛЯ 11 ─────────────────────────────
     {
-      id: "w10",
+      id: "w11",
+      title: "Пилот в банке: изменение в чужом коде",
+      goal: "Внести две новые возможности в чужой код из трёх сервисов по его правилам и не сломать его гарантий: перевод одной проводкой и клиент со счётом и событием через outbox.",
+      done: "Данные и свои тесты пилотов 1 и 2 зелёные под -race; make lint и make e2e чистые; решение про дедупликацию в notifications записано в PILOT.md; три отличия банковского ledger от своего записаны.",
+      days: [
+        {
+          label: "Пн", minutes: 90, tasks: [
+            { id: "w11-mon-3", text: "Чтение банка (≈90 мин): README.md, docs/ARCHITECTURE.md, docs/EXTENDING.md; в ledger — app/holds.go, journal.go, postgres/store.go. Письменный план изменений обоих пилотов на полстраницы. make test-integration на main до правок: первый прогон скачивает образы PostgreSQL и Redpanda", refs: [{ t: "Pinkponies Bank: банк из трёх сервисов (GitHub)", u: "https://github.com/aleksbeloushkin-srb/pinkponies-bank" }] }
+          ]
+        },
+        {
+          label: "Вт", minutes: 90, tasks: [
+            { id: "w11-tue-2", text: "Пилот 1 — мгновенный перевод между счетами в ledger: миграция (вид операции internal, request_hash допускает NULL — старый бинарь работает во время выкатки), use case — блокировка обоих счетов по id, поиск ключа после блокировки, одна проводка через ledger.Post; метод хранилища; юнит-тесты use case на фейках", links: ["c50", "c51"] }
+          ]
+        },
+        {
+          label: "Ср", minutes: 90, tasks: [
+            { id: "w11-wed-3", text: "Пилот 1: gRPC-обработчик и строка в таблице ошибок, новая операция в случайном инварианте; данные тесты зелёные под -race, make lint чистый; сравнение с эталоном pilot/solution и проговор", talk: "pilot-transfer" }
+          ]
+        },
+        {
+          label: "Чт", minutes: 90, tasks: [
+            { id: "w11-thu-4", text: "Пилот 2 — клиент и счёт с событием через outbox: миграции ledger (customers, ссылка счёта на клиента, outbox по образцу transfers); контракт события customer.created в api/events (Validate, Encode, Decode); CreateCustomer — клиент, счёт и событие в одной транзакции через txctx, тесты use case на фейках", links: ["c52", "c67"] }
+          ]
+        },
+        {
+          label: "Пт", minutes: 45, tasks: [
+            { id: "w11-fri-1", text: "Пилот 2: хранилище outbox ledger (Record, Claim, MarkPublished) по образцу transfers и роль relay в cmd/ledger с конфигурацией", links: ["c66"] }
+          ]
+        },
+        {
+          label: "Сб", minutes: 240, tasks: [
+            { id: "w11-sat-6", text: "Пилот 2: потребитель в notifications со своей группой и дедупликацией по id события в одной транзакции с уведомлением; решение про processed_events — в PILOT.md; данные тесты зелёные, сценарий make e2e «создать клиента → одно приветствие»", links: ["c53"] },
+            { id: "w11-sat-7", text: "Сравнение пилота 2 с эталоном pilot/solution и проговор «Walk me through a change you made in an unfamiliar codebase»", talk: "pilot-change" },
+            { id: "w11-sat-8", text: "Три отличия банковского ledger от своего — письменно: что выбрано в банке, что у тебя и почему" }
+          ]
+        }
+      ],
+      english: [
+        "Walk me through a change you made in an unfamiliar codebase.",
+        "How did you keep the migration compatible with the running version?",
+        "Where does the bank check the balance — in code or in the database, and why?"
+      ],
+      selfCheck: [
+        "Почему ключ идемпотентности ищется после блокировки счетов?",
+        "Что произойдёт, если сервис упадёт между записью клиента и публикацией события?",
+        "Почему потребитель дедуплицирует по id события в одной транзакции с уведомлением?"
+      ],
+      gaps: [
+        "Справки пилота на сайте пока нет: условия, ветки pilot/start и pilot/solution и PILOT.md в репозитории банка появятся до начала недели.",
+        "Проверки на сервере у пилота нет: данные тесты — интеграционные (testcontainers, PostgreSQL и Redpanda) и make e2e в Docker Compose, только локально."
+      ]
+    },
+    // ───────────────────────────── НЕДЕЛЯ 12 ─────────────────────────────
+    {
+      id: "w12",
       title: "Проект IV: production-readiness, CV",
       goal: "Репозиторий можно показать работодателю: наблюдаемость, CI, README с решениями; есть черновик CV на английском.",
       done: "Публичный репозиторий; README объясняет архитектуру и компромиссы; пройден виртуальный Craft Deep-Dive по проекту на английском; каты К3.6 и К3.9 решены на время, тесты зелёные.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w10-mon-1", text: "OpenTelemetry: трассы и метрики для HTTP/gRPC; /healthz и /readyz", refs: [{ t: "OpenTelemetry Go", u: "https://opentelemetry.io/docs/languages/go/" }] },
-            { id: "w10-mon-2", text: "LeetCode 210. Course Schedule II + проговор", lc: 210 }
+            { id: "w12-mon-1", text: "OpenTelemetry: трассы и метрики для HTTP/gRPC; /healthz и /readyz", refs: [{ t: "OpenTelemetry Go", u: "https://opentelemetry.io/docs/languages/go/" }] },
+            { id: "w12-mon-2", text: "LeetCode 210. Course Schedule II + проговор", lc: 210 }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w10-tue-1", text: "Graceful shutdown всего сервиса: HTTP, gRPC, relay-воркер, consumer (из W6-3)", links: ["c59", "c63", "c61"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] },
-            { id: "w10-tue-2", text: "GitHub Actions: lint, test -race, build Docker-образа" }
+            { id: "w12-tue-1", text: "Graceful shutdown всего сервиса: HTTP, gRPC, relay-воркер, consumer (из W6-3)", links: ["c59", "c63", "c61"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] },
+            { id: "w12-tue-2", text: "GitHub Actions: lint, test -race, build Docker-образа" }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w10-wed-1", text: "README: схема архитектуры, как запустить, 3–5 ADR, компромиссы и что бы сделал дальше", links: ["c58", "c64", "c71"] },
-            { id: "w10-wed-2", text: "LeetCode 684. Redundant Connection (union-find) + проговор", lc: 684 }
+            { id: "w12-wed-1", text: "README: схема архитектуры, как запустить, 3–5 ADR, компромиссы и что бы сделал дальше", links: ["c58", "c64", "c71"] },
+            { id: "w12-wed-2", text: "LeetCode 684. Redundant Connection (union-find) + проговор", lc: 684 }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w10-thu-1", text: "Черновик CV на английском: «Senior backend engineer, Go + Kotlin, fintech»; проект — отдельной строкой со стеком" },
-            { id: "w10-thu-2", text: "Проверить карьерные страницы целевых компаний: открытые вакансии, требования к локации" },
-            { id: "w10-thu-3", text: "Ключевые слова из 5 целевых вакансий в CV (≈20 мин): стек, домен, уровень — только то, что реально делал; так CV проходит автоматический отбор (ATS)" },
-            { id: "w10-thu-4", text: "«Tell me about yourself» v1 (≈15 мин): 60–90 секунд по-английски — кто ты, чем силён, почему Go и эта компания; записать", optional: true }
+            { id: "w12-thu-1", text: "Черновик CV на английском: «Senior backend engineer, Go + Kotlin, fintech»; проект — отдельной строкой со стеком" },
+            { id: "w12-thu-2", text: "Проверить карьерные страницы целевых компаний: открытые вакансии, требования к локации" },
+            { id: "w12-thu-3", text: "Ключевые слова из 5 целевых вакансий в CV (≈20 мин): стек, домен, уровень — только то, что реально делал; так CV проходит автоматический отбор (ATS)" },
+            { id: "w12-thu-4", text: "«Tell me about yourself» v1 (≈15 мин): 60–90 секунд по-английски — кто ты, чем силён, почему Go и эта компания; записать", optional: true }
           ]
         },
         {
           label: "Пт", minutes: 45, tasks: [
-            { id: "w10-sat-2", text: "LeetCode 743. Network Delay Time (Dijkstra) + проговор", lc: 743 }
+            { id: "w12-sat-2", text: "LeetCode 743. Network Delay Time (Dijkstra) + проговор", lc: 743 }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
-            { id: "w10-sat-1", text: "Виртуальный Craft Deep-Dive (Claude как интервьюер): 30 минут вопросов по проекту на английском; среди них — два о каналах в эталонном коде: К4.1 и К4.2", links: ["k4-1", "k4-2"], talk: "deep-dive" },
-            { id: "w10-sat-3", text: "Записать 3 вопроса, на которых запнулся, и дописать ответы в README/заметки" },
-            { id: "w10-sat-4", text: "Kubernetes-минимум для Go-сервиса (≈60 мин): Deployment и Service; liveness/readiness на /healthz и /readyz; requests/limits и как лимит CPU задаёт GOMAXPROCS (Go 1.25+); SIGTERM → graceful shutdown в terminationGracePeriodSeconds", links: ["c7", "sim2", "c59"], refs: [{ t: "Kubernetes: Pod lifecycle и завершение", u: "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/" }, { t: "Kubernetes: liveness/readiness/startup probes", u: "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" }, { t: "Kubernetes: requests и limits", u: "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" }] },
-            { id: "w10-sat-5", text: "Ката К3.6 (25 мин): остановка — done-канал и Shutdown, повторный вызов безопасен", links: ["k3-6", "p-shutdown"] },
-            { id: "w10-sat-6", text: "Ката К3.9 (25 мин): rate limiter — leaky bucket против token bucket", links: ["k3-9", "p-ratelimit"] }
+            { id: "w12-sat-1", text: "Виртуальный Craft Deep-Dive (Claude как интервьюер): 30 минут вопросов по проекту на английском; среди них — два о каналах в эталонном коде: К4.1 и К4.2", links: ["k4-1", "k4-2"], talk: "deep-dive" },
+            { id: "w12-sat-3", text: "Записать 3 вопроса, на которых запнулся, и дописать ответы в README/заметки" },
+            { id: "w12-sat-4", text: "Kubernetes-минимум для Go-сервиса (≈60 мин): Deployment и Service; liveness/readiness на /healthz и /readyz; requests/limits и как лимит CPU задаёт GOMAXPROCS (Go 1.25+); SIGTERM → graceful shutdown в terminationGracePeriodSeconds", links: ["c7", "sim2", "c59"], refs: [{ t: "Kubernetes: Pod lifecycle и завершение", u: "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/" }, { t: "Kubernetes: liveness/readiness/startup probes", u: "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" }, { t: "Kubernetes: requests и limits", u: "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" }] },
+            { id: "w12-sat-5", text: "Ката К3.6 (25 мин): остановка — done-канал и Shutdown, повторный вызов безопасен", links: ["k3-6", "p-shutdown"] },
+            { id: "w12-sat-6", text: "Ката К3.9 (25 мин): rate limiter — leaky bucket против token bucket", links: ["k3-9", "p-ratelimit"] }
           ]
         }
       ],
@@ -694,43 +795,43 @@ const PLAN = {
       ]
     },
 
-    // ───────────────────────────── НЕДЕЛЯ 11 ─────────────────────────────
+    // ───────────────────────────── НЕДЕЛЯ 13 ─────────────────────────────
     {
-      id: "w11",
+      id: "w13",
       title: "Take-home, code review, первая волна откликов",
       goal: "Сделать take-home в формате EU-компаний и уверенно ревьюить чужой Go-код за 40 минут.",
       done: "Второе портфолио-репо (API-клиент) с тестами и README; чек-лист ревьюера; 3 разобранных чужих PR; 5–10 откликов волны 1.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w11-mon-1", text: "Take-home, часть 1 (≈90 мин): Go-клиент к REST API (create/fetch/delete, ошибки, ретраи, контекст) в формате задания Form3. Общий таймбокс 5–6 ч" },
-            { id: "w11-mon-2", text: "Дополнительно: LeetCode 70. Climbing Stairs + проговор", lc: 70, optional: true }
+            { id: "w13-mon-1", text: "Take-home, часть 1 (≈90 мин): Go-клиент к REST API (create/fetch/delete, ошибки, ретраи, контекст) в формате задания Form3. Общий таймбокс 5–6 ч" },
+            { id: "w13-mon-2", text: "Дополнительно: LeetCode 70. Climbing Stairs + проговор", lc: 70, optional: true }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w11-tue-1", text: "Take-home, часть 2 (≈90 мин): тесты, README с решениями, без лишних зависимостей" }
+            { id: "w13-tue-1", text: "Take-home, часть 2 (≈90 мин): тесты, README с решениями, без лишних зависимостей" }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w11-wed-1", text: "Code review (≈80 мин): 2 чужих Go-PR по 40 минут, комментарии письменно на английском", refs: [{ t: "Google: code review practices", u: "https://google.github.io/eng-practices/review/" }, { t: "Go Code Review Comments", u: "https://go.dev/wiki/CodeReviewComments" }] },
-            { id: "w11-wed-2", text: "Дополнительно: LeetCode 198. House Robber + проговор", lc: 198, optional: true }
+            { id: "w13-wed-1", text: "Code review (≈80 мин): 2 чужих Go-PR по 40 минут, комментарии письменно на английском", refs: [{ t: "Google: code review practices", u: "https://google.github.io/eng-practices/review/" }, { t: "Go Code Review Comments", u: "https://go.dev/wiki/CodeReviewComments" }] },
+            { id: "w13-wed-2", text: "Дополнительно: LeetCode 198. House Robber + проговор", lc: 198, optional: true }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w11-thu-1", text: "Code review по quiz сайта (≈45 мин): прочитать код задачи и написать комментарии ревьюера до вариантов ответа", links: ["q4", "q10", "q12", "q18", "q19", "q20"] },
-            { id: "w11-thu-2", text: "Собрать чек-лист ревьюера Go (≈45 мин): ошибки, контекст, горутины, ресурсы, тесты, API" }
+            { id: "w13-thu-1", text: "Code review по quiz сайта (≈45 мин): прочитать код задачи и написать комментарии ревьюера до вариантов ответа", links: ["q4", "q10", "q12", "q18", "q19", "q20"] },
+            { id: "w13-thu-2", text: "Собрать чек-лист ревьюера Go (≈45 мин): ошибки, контекст, горутины, ресурсы, тесты, API" }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
-            { id: "w11-sat-1", text: "Take-home, финал (≈150 мин): самоаудит по чек-листу, доработка" },
-            { id: "w11-sat-2", text: "Ещё 1 чужой PR в формате 40 минут — код с каналами из трека: tee с копией внутри цикла и «быстрый» tee (К3.3), or-done без select (К3.7), «решение без утечек» финального босса (К2.6)", links: ["k3-3", "k3-7", "p-tee"] },
-            { id: "w11-sat-3", text: "Отклики волны 1 (≈30 мин): Luxoft, ZeptoLab и похожие — 5–10" },
-            { id: "w11-sat-4", text: "Дополнительно: LeetCode 322. Coin Change + проговор (или перенести в резерв)", lc: 322, optional: true },
-            { id: "w11-sat-5", text: "Таблица воронки (≈15 мин): отклик → ответ → скрининг → техинтервью → оффер; раз в неделю смотреть, где теряешься: мало ответов — менять CV и позиционирование, а не только число откликов" }
+            { id: "w13-sat-1", text: "Take-home, финал (≈150 мин): самоаудит по чек-листу, доработка" },
+            { id: "w13-sat-2", text: "Ещё 1 чужой PR в формате 40 минут — код с каналами из трека: tee с копией внутри цикла и «быстрый» tee (К3.3), or-done без select (К3.7), «решение без утечек» финального босса (К2.6)", links: ["k3-3", "k3-7", "p-tee"] },
+            { id: "w13-sat-3", text: "Отклики волны 1 (≈30 мин): Luxoft, ZeptoLab и похожие — 5–10" },
+            { id: "w13-sat-4", text: "Дополнительно: LeetCode 322. Coin Change + проговор (или перенести в резерв)", lc: 322, optional: true },
+            { id: "w13-sat-5", text: "Таблица воронки (≈15 мин): отклик → ответ → скрининг → техинтервью → оффер; раз в неделю смотреть, где теряешься: мало ответов — менять CV и позиционирование, а не только число откликов" }
           ]
         }
       ],
@@ -749,42 +850,42 @@ const PLAN = {
       ]
     },
 
-    // ───────────────────────────── НЕДЕЛЯ 12 ─────────────────────────────
+    // ───────────────────────────── НЕДЕЛЯ 14 ─────────────────────────────
     {
-      id: "w12",
+      id: "w14",
       title: "System Design I",
       goal: "По шаблону за 40 минут вести дизайн вслух на английском и в каждом дизайне объяснять, почему Go.",
-      done: "3 дизайна проговорены и записаны; вторая волна откликов отправлена до праздников.",
+      done: "3 дизайна проговорены и записаны; вторая волна откликов отправлена.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w12-mon-1", text: "Шаблон ответа: requirements → API → data model → high-level → deep dive → bottlenecks → trade-offs", talk: "sd-template" },
-            { id: "w12-mon-2", text: "LeetCode 300. Longest Increasing Subsequence + проговор", lc: 300 }
+            { id: "w14-mon-1", text: "Шаблон ответа: requirements → API → data model → high-level → deep dive → bottlenecks → trade-offs", talk: "sd-template" },
+            { id: "w14-mon-2", text: "LeetCode 300. Longest Increasing Subsequence + проговор", lc: 300 }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w12-tue-1", text: "Дизайн 1: Rate limiter на 100K RPS (один инстанс → распределённый)", links: ["c69"], refs: [{ t: "Rate limiter 100K RPS (itvector)", u: "https://itvector.io/articles/rate-limiter-100k-rps" }] }
+            { id: "w14-tue-1", text: "Дизайн 1: Rate limiter на 100K RPS (один инстанс → распределённый)", links: ["c69"], refs: [{ t: "Rate limiter 100K RPS (itvector)", u: "https://itvector.io/articles/rate-limiter-100k-rps" }] }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w12-wed-1", text: "Дизайн 2: Payments / ledger — на основе своего проекта (идемпотентность, outbox, сверка)", links: ["c62", "c68", "c70"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }, { t: "Pinkponies Bank: банк из трёх сервисов (GitHub)", u: "https://github.com/aleksbeloushkin-srb/pinkponies-bank" }] },
-            { id: "w12-wed-2", text: "LeetCode 139. Word Break + проговор", lc: 139 }
+            { id: "w14-wed-1", text: "Дизайн 2: Payments / ledger — на основе своего проекта (идемпотентность, outbox, сверка)", links: ["c62", "c68", "c70"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }, { t: "Pinkponies Bank: банк из трёх сервисов (GitHub)", u: "https://github.com/aleksbeloushkin-srb/pinkponies-bank" }] },
+            { id: "w14-wed-2", text: "LeetCode 139. Word Break + проговор", lc: 139 }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w12-thu-1", text: "Дизайн 3: Notification service (каналы доставки, ретраи, дедупликация, приоритеты)", links: ["c62", "c69"], refs: [{ t: "Pinkponies Bank: банк из трёх сервисов (GitHub)", u: "https://github.com/aleksbeloushkin-srb/pinkponies-bank" }] },
-            { id: "w12-thu-2", text: "Отклики волны 2 до праздников: Topi, Bolt, Zendesk" },
-            { id: "w12-thu-3", text: "Рефералы: 3 контакта в целевых компаниях через LinkedIn и сообщества — коротко, с конкретной вакансией", optional: true }
+            { id: "w14-thu-1", text: "Дизайн 3: Notification service (каналы доставки, ретраи, дедупликация, приоритеты)", links: ["c62", "c69"], refs: [{ t: "Pinkponies Bank: банк из трёх сервисов (GitHub)", u: "https://github.com/aleksbeloushkin-srb/pinkponies-bank" }] },
+            { id: "w14-thu-2", text: "Отклики волны 2: Topi, Bolt, Zendesk" },
+            { id: "w14-thu-3", text: "Рефералы: 3 контакта в целевых компаниях через LinkedIn и сообщества — коротко, с конкретной вакансией", optional: true }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
-            { id: "w12-sat-1", text: "Виртуальный System Design (Claude как интервьюер) по одному из трёх дизайнов, 45 минут" },
-            { id: "w12-sat-2", text: "Переслушать запись: где не назвал компромисс или не спросил требования" },
-            { id: "w12-sat-3", text: "LeetCode 62. Unique Paths + проговор", lc: 62 }
+            { id: "w14-sat-1", text: "Виртуальный System Design (Claude как интервьюер) по одному из трёх дизайнов, 45 минут" },
+            { id: "w14-sat-2", text: "Переслушать запись: где не назвал компромисс или не спросил требования" },
+            { id: "w14-sat-3", text: "LeetCode 62. Unique Paths + проговор", lc: 62 }
           ]
         }
       ],
@@ -806,39 +907,39 @@ const PLAN = {
       ]
     },
 
-    // ───────────────────────────── НЕДЕЛЯ 13 ─────────────────────────────
+    // ───────────────────────────── НЕДЕЛЯ 15 ─────────────────────────────
     {
-      id: "w13",
+      id: "w15",
       title: "System Design II: event-driven и предметные дизайны",
       goal: "Уверенно вести дизайн event-driven систем и предметные задачи целевых компаний.",
       done: "Ещё 3 дизайна проговорены; на вопрос про exactly-once есть точный ответ без мифов.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w13-mon-1", text: "Event-driven: Kafka (партиции, порядок, consumer groups), outbox, sagas, ретраи и DLQ", links: ["c70", "c66"], talk: "outbox", refs: [{ t: "Pinkponies Bank: банк из трёх сервисов (GitHub)", u: "https://github.com/aleksbeloushkin-srb/pinkponies-bank" }] },
-            { id: "w13-mon-2", text: "LeetCode 33. Search in Rotated Sorted Array + проговор", lc: 33 }
+            { id: "w15-mon-1", text: "Event-driven: Kafka (партиции, порядок, consumer groups), outbox, sagas, ретраи и DLQ", links: ["c70", "c66"], talk: "outbox", refs: [{ t: "Pinkponies Bank: банк из трёх сервисов (GitHub)", u: "https://github.com/aleksbeloushkin-srb/pinkponies-bank" }] },
+            { id: "w15-mon-2", text: "LeetCode 33. Search in Rotated Sorted Array + проговор", lc: 33 }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w13-tue-1", text: "Дизайн 4: Dispatch / delivery (назначение курьеров, гео-данные) — под Delivery Hero и Wolt" }
+            { id: "w15-tue-1", text: "Дизайн 4: Dispatch / delivery (назначение курьеров, гео-данные) — под Delivery Hero и Wolt" }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w13-wed-1", text: "Дизайн 5: Inventory с резервированием (Quick Commerce): гонки за остаток, TTL резерва", links: ["c69"] }
+            { id: "w15-wed-1", text: "Дизайн 5: Inventory с резервированием (Quick Commerce): гонки за остаток, TTL резерва", links: ["c69"] }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w13-thu-1", text: "Дизайн 6: Multi-tenant SaaS (тикеты, как Zendesk): изоляция арендаторов, шардирование, noisy neighbour" }
+            { id: "w15-thu-1", text: "Дизайн 6: Multi-tenant SaaS (тикеты, как Zendesk): изоляция арендаторов, шардирование, noisy neighbour" }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
-            { id: "w13-sat-1", text: "Повторить один дизайн с нуля за 40 минут и записать" },
-            { id: "w13-sat-2", text: "2 повторные задачи LeetCode из слабых тем с проговором" },
-            { id: "w13-sat-3", text: "Проговор «Kafka vs RabbitMQ: when would you choose which?» — журнал с партициями и хранением против брокера очередей с маршрутизацией и подтверждениями", optional: true, refs: [{ t: "Apache Kafka: документация", u: "https://kafka.apache.org/documentation/" }, { t: "RabbitMQ: queues", u: "https://www.rabbitmq.com/docs/queues" }] }
+            { id: "w15-sat-1", text: "Повторить один дизайн с нуля за 40 минут и записать" },
+            { id: "w15-sat-2", text: "2 повторные задачи LeetCode из слабых тем с проговором" },
+            { id: "w15-sat-3", text: "Проговор «Kafka vs RabbitMQ: when would you choose which?» — журнал с партициями и хранением против брокера очередей с маршрутизацией и подтверждениями", optional: true, refs: [{ t: "Apache Kafka: документация", u: "https://kafka.apache.org/documentation/" }, { t: "RabbitMQ: queues", u: "https://www.rabbitmq.com/docs/queues" }] }
           ]
         }
       ],
@@ -858,40 +959,40 @@ const PLAN = {
       ]
     },
 
-    // ───────────────────────────── НЕДЕЛЯ 14 ─────────────────────────────
+    // ───────────────────────────── НЕДЕЛЯ 16 ─────────────────────────────
     {
-      id: "w14",
+      id: "w16",
       title: "Behavioral, легенда, CV",
       goal: "8 STAR-историй и рассказ о себе звучат естественно по-английски; CV и LinkedIn готовы.",
       done: "Истории записаны и проговорены; финальные CV и LinkedIn; список вопросов к компании.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w14-mon-1", text: "STAR-истории 1–4: инцидент в проде, конфликт/несогласие, ownership, неопределённость", talk: "star" },
-            { id: "w14-mon-2", text: "LeetCode 981. Time Based Key-Value Store + проговор", lc: 981 }
+            { id: "w16-mon-1", text: "STAR-истории 1–4: инцидент в проде, конфликт/несогласие, ownership, неопределённость", talk: "star" },
+            { id: "w16-mon-2", text: "LeetCode 981. Time Based Key-Value Store + проговор", lc: 981 }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w14-tue-1", text: "STAR-истории 5–8: менторство, дедлайн, кросс-командная работа, ошибка и вывод", talk: "star" }
+            { id: "w16-tue-1", text: "STAR-истории 5–8: менторство, дедлайн, кросс-командная работа, ошибка и вывод", talk: "star" }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w14-wed-1", text: "«Why Go / why move from JVM?» и «Tell me about yourself» v2", talk: "why-go" },
-            { id: "w14-wed-2", text: "Deep-dive по финтех-опыту без NDA-деталей: что можно говорить, что обобщить" }
+            { id: "w16-wed-1", text: "«Why Go / why move from JVM?» и «Tell me about yourself» v2", talk: "why-go" },
+            { id: "w16-wed-2", text: "Deep-dive по финтех-опыту без NDA-деталей: что можно говорить, что обобщить" }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w14-thu-1", text: "Финал CV и LinkedIn; позиционирование «Go + Kotlin backend, fintech»" },
-            { id: "w14-thu-2", text: "Вопросы к компании: команда, on-call, процесс релизов, рост" }
+            { id: "w16-thu-1", text: "Финал CV и LinkedIn; позиционирование «Go + Kotlin backend, fintech»" },
+            { id: "w16-thu-2", text: "Вопросы к компании: команда, on-call, процесс релизов, рост" }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
-            { id: "w14-sat-1", text: "Прогон всех историй вслух с записью, сократить каждую до 2 минут" },
-            { id: "w14-sat-2", text: "Прогон на время, часть 1: каты К2.5 и К2.6 вслух, по 20–30 мин; остальные восемь — в воскресный резерв до мока 1", links: ["k5-1"] }
+            { id: "w16-sat-1", text: "Прогон всех историй вслух с записью, сократить каждую до 2 минут" },
+            { id: "w16-sat-2", text: "Прогон на время, часть 1: каты К2.5 и К2.6 вслух, по 20–30 мин; остальные восемь — в воскресный резерв до мока 1", links: ["k5-1"] }
           ]
         }
       ],
@@ -912,40 +1013,40 @@ const PLAN = {
       ]
     },
 
-    // ───────────────────────────── НЕДЕЛЯ 15 ─────────────────────────────
+    // ───────────────────────────── НЕДЕЛЯ 17 ─────────────────────────────
     {
-      id: "w15",
+      id: "w17",
       title: "Моки и пик откликов",
       goal: "Пройти полный цикл интервью в тренировочном режиме и выйти на реальные собеседования.",
       done: "3 мока пройдены; назначены реальные собеседования; после каждого интервью вопросы занесены в журнал.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w15-mon-1", text: "Мок 1: live coding (Pramp, interviewing.io или знакомые)", refs: [{ t: "Pramp", u: "https://www.pramp.com/" }, { t: "interviewing.io", u: "https://interviewing.io/" }] },
-            { id: "w15-mon-2", text: "LeetCode 1396. Design Underground System + проговор", lc: 1396 }
+            { id: "w17-mon-1", text: "Мок 1: live coding (Pramp, interviewing.io или знакомые)", refs: [{ t: "Pramp", u: "https://www.pramp.com/" }, { t: "interviewing.io", u: "https://interviewing.io/" }] },
+            { id: "w17-mon-2", text: "LeetCode 1396. Design Underground System + проговор", lc: 1396 }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w15-tue-1", text: "Мок 2: System Design" }
+            { id: "w17-tue-1", text: "Мок 2: System Design" }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w15-wed-1", text: "Полный виртуальный собес по плану Delivery Hero: coding + design + hiring manager + bar raiser" }
+            { id: "w17-wed-1", text: "Полный виртуальный собес по плану Delivery Hero: coding + design + hiring manager + bar raiser" }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w15-thu-1", text: "Мок 3: behavioral + Craft Deep-Dive" },
-            { id: "w15-thu-2", text: "Отклики волны 3: Delivery Hero, Wolt (с релокацией)" }
+            { id: "w17-thu-1", text: "Мок 3: behavioral + Craft Deep-Dive" },
+            { id: "w17-thu-2", text: "Отклики волны 3: Delivery Hero, Wolt (с релокацией)" }
           ]
         },
         {
           label: "Сб", minutes: 240, tasks: [
-            { id: "w15-sat-1", text: "Журнал интервью: после каждого реального собеса записать вопросы и где запнулся; добавить их на сайт" },
-            { id: "w15-sat-2", text: "Вилки и переговоры: подготовить диапазон и ответ на вопрос о зарплатных ожиданиях" },
-            { id: "w15-sat-3", text: "2 задачи LeetCode на время (45 минут, вслух)" }
+            { id: "w17-sat-1", text: "Журнал интервью: после каждого реального собеса записать вопросы и где запнулся; добавить их на сайт" },
+            { id: "w17-sat-2", text: "Вилки и переговоры: подготовить диапазон и ответ на вопрос о зарплатных ожиданиях" },
+            { id: "w17-sat-3", text: "2 задачи LeetCode на время (45 минут, вслух)" }
           ]
         }
       ],
@@ -972,6 +1073,7 @@ const PLAN = {
     3: { title: "Longest Substring Without Repeating Characters", slug: "longest-substring-without-repeating-characters", pattern: "Sliding window", key: "Keep the last index of each character; move the left edge past a repeat." },
     15: { title: "3Sum", slug: "3sum", pattern: "Two pointers", key: "Sort, fix one element, two pointers on the rest, skip equal neighbours." },
     20: { title: "Valid Parentheses", slug: "valid-parentheses", pattern: "Stack", key: "Push openers, match closers against the top, stack must end empty." },
+    23: { title: "Merge k Sorted Lists", slug: "merge-k-sorted-lists", pattern: "Heap", key: "Min-heap of the k list heads with container/heap: pop the smallest, push its next node; O(N log k)." },
     33: { title: "Search in Rotated Sorted Array", slug: "search-in-rotated-sorted-array", pattern: "Binary search", key: "At each step one half is sorted; check whether the target lies in it." },
     49: { title: "Group Anagrams", slug: "group-anagrams", pattern: "Hash map", key: "A [26]int count array is comparable, so it can be a map key directly." },
     56: { title: "Merge Intervals", slug: "merge-intervals", pattern: "Intervals", key: "Sort by start; extend the last merged interval or append a new one." },
@@ -1255,16 +1357,48 @@ const PLAN = {
       title: "Идемпотентность платежей",
       clarify: "Single process or several instances? How long do we keep keys? What if the same key comes with a different payload?",
       approach: "The client sends an idempotency key. In the same transaction as the transfer I insert the key with a unique constraint and store the response. A retry with the same key returns the stored response; the same key with a different payload is rejected as a client error.",
-      edge: "Two identical requests arriving at once: the unique constraint makes one insert win, so check-then-insert races are avoided."
+      edge: "Two identical requests arriving at once: the unique constraint makes one insert win, so check-then-insert races are avoided. Two different transfers from one account are a separate risk: the transfer locks both accounts in ID order and checks the balance under the locks, so they cannot spend the same money twice."
     },
     outbox: {
       title: "Transactional outbox",
       approach: "Publishing to Kafka after the commit can fail, and then the event is lost. With an outbox I write the event to a table in the same transaction as the business change. A relay publishes pending rows and marks them sent. Delivery becomes at-least-once, so consumers must be idempotent.",
       edge: "Ordering per account: use the account ID as the Kafka key so its events land in one partition. That alone is not enough: the relay must publish rows in order, and producer retries must not reorder messages (idempotent producer). Each of these needs its own check."
     },
+    reconcile: {
+      title: "W8-3. Ledger reconciliation",
+      clarify: "Does reconciliation run on the live ledger or on a copy? Should it fix what it finds or only report it?",
+      approach: "Snapshot copies the balances and the entries under one lock, so they are of one moment, and the copy shares no memory with the ledger. Reconcile makes one pass over the entries and sums them per account and per transfer. An account whose stored balance differs from its sum is a mismatch with both numbers; an account with entries but no balance row has a stored zero; a transfer whose lines do not add up to zero is unbalanced. The report is sorted, and nothing is fixed.",
+      complexity: "Snapshot is O(A + E) under the lock; Reconcile is O(E + A log A + T log T) for E entries, A accounts and T transfers, with O(A + T) extra memory.",
+      edge: "An empty ledger; an account that appears only in the entries; a transfer with a single line; a drift of plus five and minus three; reconciliation while transfers keep running.",
+      followUp: "How do you get the same snapshot from PostgreSQL? — Run both queries in one REPEATABLE READ transaction, which sees one snapshot for all its statements; under READ COMMITTED each statement takes its own snapshot, which is the two-locks bug again."
+    },
+    dlq: {
+      title: "W9-3. A consumer with a DLQ",
+      clarify: "Which errors are worth a retry? Does order matter per key or across the whole topic? What happens if the DLQ itself is down?",
+      approach: "Messages are processed one at a time in partition order. A temporary error is retried after Backoff, with a Sleep that listens to ctx; an error that wraps ErrPermanent goes straight to the DLQ. After a message goes to the DLQ, its key is parked: later messages of that key follow it to the DLQ instead of overtaking it, while other keys keep going. The offset is committed only after the outcome, and a DLQ failure stops Run without a commit.",
+      complexity: "O(1) work per attempt besides the handler; the worst delay of one message is the sum of MaxAttempts − 1 pauses; memory is O(parked keys).",
+      edge: "MaxAttempts of zero; a permanent error wrapped with %w; cancellation during a pause; a DLQ that refuses; a parked key followed by another key.",
+      followUp: "Why not skip the poison message and move on? — Then a later event of the same key, say a refund, is applied before the payment it refers to. Parking keeps the order per key, and the key is replayed from the DLQ after the fix."
+    },
     "grpc-rest": {
       title: "REST vs gRPC",
       approach: "gRPC suits internal service-to-service calls: a typed contract, code generation, HTTP/2 streaming and deadlines that propagate. REST with JSON is better for public APIs and browsers, where tooling and readability matter more than efficiency."
+    },
+    "pilot-transfer": {
+      title: "Пилот 1: перевод в чужом ledger",
+      clarify: "Same currency only? Between any two customer accounts or only the customer's own? What should a retry with the same key return?",
+      approach: "I followed the bank's own recipe for a new ledger operation. A migration adds the operation kind and a nullable request hash, so the old binary keeps working during the rollout. The use case locks both accounts in id order, looks up the idempotency key after the locks, checks the accounts and posts one balanced entry through the existing journal.",
+      edge: "Opposite transfers cannot deadlock because of the lock order, and concurrent retries of one key give one transaction because the key is looked up under the locks. The code checks the available balance; a check constraint on the account and a deferred trigger that every posting sums to zero are the database's backstop."
+    },
+    "pilot-change": {
+      title: "Изменение в чужом коде",
+      lines: [
+        "Context: a bank of three services, and I had to add a feature without breaking its guarantees.",
+        "How I found my way: the architecture notes, the extension recipes, the closest existing feature to copy.",
+        "What I reused: the outbox relay, the event contract, the consumer and its deduplication.",
+        "Where I deviated from the pattern, and why — one concrete decision with its trade-off.",
+        "How I proved it: the given integration tests, my own tests, lint and an end-to-end scenario."
+      ]
     },
     "deep-dive": {
       title: "Craft Deep-Dive по проекту",
@@ -1301,7 +1435,7 @@ const PLAN = {
     }
   },
 
-  // ─────────────── КРИТЕРИИ ПРИЁМКИ НЕДЕЛЬ 1–8 ───────────────
+  // ─────────────── КРИТЕРИИ ПРИЁМКИ НЕДЕЛЬ 1–9 И 11 ───────────────
   // accept — что сделать самостоятельно и на каком изменённом условии проверить перенос.
   // exercise — упражнение, которого на сайте пока нет (план наполнения), если оно нужно.
   // Задачи LeetCode без своей записи используют lcAccept.
@@ -1419,16 +1553,28 @@ const PLAN = {
     "w8-mon-1": { accept: "Перевод — одна транзакция: обе строки блокируются SELECT … FOR UPDATE по возрастанию ID, баланс проверяется под блокировкой, 40001 и 40P01 повторяются с BEGIN. c49 и c50 — ответ до раскрытия; W8-1 проходит go test -race." },
     "w8-tue-1": { accept: "Таблица idempotency_keys: ключ с UNIQUE, отпечаток запроса, сохранённые статус и тело; повтор возвращает сохранённый ответ, другой payload с тем же ключом — 422. c51 — ответ до раскрытия; W8-2 проходит go test -race." },
     "w8-tue-2": { accept: "Тест: два одинаковых запроса одновременно — один перевод. Ключ занимается INSERT … ON CONFLICT DO NOTHING в транзакции перевода; объяснено, почему -race молчит при «проверить, потом вставить». q40 — до вариантов." },
-    "w8-wed-1": { accept: "Событие пишется в outbox в той же транзакции, что и перевод; при откате нет ни перевода, ни события. c52 — ответ до раскрытия; q42 — до вариантов." },
-    "w8-wed-2": { accept: "Relay — одна горутина с владельцем: останавливается по ctx, после ошибки повторяет то же событие, отправленным помечает только после подтверждения; при остановке сервиса её дожидаются. W8-3 проходит go test -race." },
-    "w8-thu-1": { accept: "Потребитель фиксирует offset после обработки; ID события и результат — в одной транзакции; дубликат не меняет данные (тест); ключ сообщения — ID счёта. c53 — ответ до раскрытия; q43 — до вариантов." },
-    "w8-thu-2": { accept: "docker compose up поднимает Kafka и сервис; relay публикует событие перевода, потребитель его читает." },
     "w8-sat-1": { accept: "100 параллельных переводов: сумма балансов неизменна, отрицательных балансов нет, -race чистый, встречные переводы не дают дедлока. q41 — до вариантов." },
-    "w8-sat-2": { accept: "Две записи по 2 минуты по-английски: идемпотентность (ключ, отпечаток, атомарный захват) и outbox (двойная запись, at-least-once, дедупликация)." },
-    "w8-sat-4": { accept: "Для запроса истории счёта — EXPLAIN ANALYZE до и после составного индекса (account_id, created_at); найден и убран N+1. c54 — ответ до раскрытия." }
+    "w8-sat-2": { accept: "Запись 2 минуты по-английски: двойное списание — блокировки счетов в порядке ID и проверка баланса под ними, ключ идемпотентности с атомарным захватом и отпечатком запроса." },
+    "w8-sat-4": { accept: "Для запроса истории счёта — EXPLAIN ANALYZE до и после составного индекса (account_id, created_at); найден и убран N+1. c54 — ответ до раскрытия." },
+    "w8-sat-7": { accept: "Тесты W8-3 на сервере зелёные, включая параллельный под -race; без подсказки: почему Snapshot берёт балансы и проводки под одной блокировкой и какое расхождение покажет сверка, если взять их по очереди. По-английски одной фразой: почему расхождение исправляют корректирующей проводкой, а не перезаписью баланса." },
+    "w9-mon-3": { accept: "Событие пишется в outbox в той же транзакции, что и перевод; при откате нет ни перевода, ни события. c52 — ответ до раскрытия; q42 — до вариантов." },
+    "w9-tue-3": { accept: "Relay — одна горутина с владельцем: останавливается по ctx, после ошибки повторяет то же событие, отправленным помечает только после подтверждения; при остановке сервиса её дожидаются. W9-1 проходит go test -race." },
+    "w9-wed-4": { accept: "Потребитель фиксирует offset после обработки; ID события и результат — в одной транзакции; дубликат не меняет данные (тест); ключ сообщения — ID счёта. c53 — ответ до раскрытия; q43 — до вариантов." },
+    "w9-thu-5": { accept: "docker compose up поднимает Kafka и сервис; relay публикует событие перевода, потребитель его читает." },
+    "w9-thu-6": { accept: "Десять вопросов справки — ответ вслух по-английски до раскрытия, по 20–30 секунд; где ответ разошёлся со справкой, разница названа одной фразой." },
+    "w9-sat-9": { accept: "Тесты W9-3 на сервере зелёные: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; до запуска сказано, почему K#2 уходит в DLQ, хотя сам по себе обработался бы; вариация у relay — в своём go-prep: после N попыток событие dead, порядок по ключу сохранён. По-английски одной фразой: почему offset фиксируют после исхода, а не при чтении." },
+    "w9-sat-8": { accept: "Запись 2 минуты по-английски: outbox — двойная запись и почему она теряет событие, событие в той же транзакции, relay, at-least-once и дедупликация у потребителя." },
+    "w11-mon-3": { accept: "План изменений обоих пилотов на полстраницы: какие файлы, какие миграции, где решения банка повторяются; make test-integration на main зелёный до первой правки." },
+    "w11-tue-2": { accept: "Миграция применяется поверх main, и старый бинарь с ней работает: request_hash допускает NULL. Свои тесты use case на фейках зелёные: перевод, нехватка средств, повтор с тем же ключом." },
+    "w11-wed-3": { accept: "Пилот 1: данные тесты и свои зелёные под -race, make lint чистый; сказано, почему request_hash допускает NULL; запись 2 минуты по-английски — порядок блокировок, где ищется ключ и почему, кто проверяет баланс." },
+    "w11-thu-4": { accept: "Контракт события проходит свои тесты: известный и неизвестный тип, версия схемы. Тест use case на фейках: клиент, счёт и событие пишутся вместе, а при сбое внутри транзакции — например, неизвестной валюте счёта — нет ни клиента, ни счёта, ни события." },
+    "w11-fri-1": { accept: "Данные интеграционные тесты ledger зелёные: повтор CreateCustomer с тем же ключом — тот же клиент и одно событие; relay публикует customer.created в customers.events с ключом — id клиента; событие, не отмеченное опубликованным, публикуется снова." },
+    "w11-sat-6": { accept: "Пилот 2: данные тесты и свои зелёные под -race, make lint и make e2e чистые; в PILOT.md записано решение про дедупликацию в notifications с обоснованием." },
+    "w11-sat-7": { accept: "Запись 3 минуты по-английски: что нашёл в чужом коде, что повторил, где отступил от образца и почему." },
+    "w11-sat-8": { accept: "Три отличия записаны: по каждому — как в банке, как у тебя и что выбрал бы сейчас." }
   },
 
-  // ─────────────── ОБРАЗЦЫ ОТВЕТОВ НА АНГЛИЙСКОМ (НЕДЕЛИ 1–5, 7–8) ───────────────
+  // ─────────────── ОБРАЗЦЫ ОТВЕТОВ НА АНГЛИЙСКОМ (НЕДЕЛИ 1–5, 7–9) ───────────────
   // hook — одна строка для запоминания; en — короткий ответ для интервью.
   // Открывать после своей попытки вслух; сверять смысл, а не заучивать дословно.
   modelAnswers: {
@@ -1444,18 +1590,6 @@ const PLAN = {
       hook: "Claim the key atomically: INSERT … ON CONFLICT DO NOTHING in the transfer's transaction.",
       en: "Check-then-insert fails under concurrency: both requests check, find nothing and both transfer. There is no data race, so the race detector stays silent. I claim the key with INSERT ON CONFLICT DO NOTHING on a unique column, in the same transaction as the transfer. A concurrent duplicate blocks on the unique index until the first transaction ends; in Read Committed it then sees the conflict and returns the stored response, or claims the key if the first one rolled back."
     },
-    "w8-wed-1": {
-      hook: "Event row in the same transaction; a relay publishes; at-least-once.",
-      en: "Publishing after commit is a dual write: if the process dies between the commit and the send, the event is lost, and sending first can announce a transfer that then rolls back. So I insert the event into an outbox table in the same transaction as the transfer: either both are committed or neither is. A relay publishes the rows later, so delivery is at-least-once, and consumers must deduplicate."
-    },
-    "w8-wed-2": {
-      hook: "One owned goroutine: poll, publish in order, mark after the ack, stop on ctx.",
-      en: "The relay moves events from the outbox table to Kafka; it is one goroutine started and stopped by main. It polls unsent rows in ID order, publishes each with the account ID as the key, and marks a row sent only after the broker acknowledged it. On an error it stops the batch and retries the same row after a pause, which keeps per-account order. It returns when its context is cancelled, and shutdown waits for it. A lost acknowledgement means a duplicate, which the consumer handles."
-    },
-    "w8-thu-1": {
-      hook: "Commit the offset after the effect; dedupe by event ID; order per partition.",
-      en: "My consumer is at-least-once: it commits the offset only after the effect is committed in the database. A crash or a rebalance in between replays messages, so the handler stores the event ID in the same transaction as the effect and skips IDs it has seen. Ordering is per partition: events are keyed by account ID and the producer hashes the key, so one account's events stay in one partition, and within a group each partition is read by one consumer at a time."
-    },
     "w8-sat-1": {
       hook: "Per-account locks in ID order; check under the lock; 100 goroutines under -race.",
       en: "Each account has its own lock, and a transfer takes both locks in ascending ID order, so opposite transfers cannot deadlock. The balance is checked under the locks, so two transfers cannot spend the same money. The test starts a hundred goroutines doing random transfers under the race detector, checks that the total never changes and that no balance goes negative, and fails by timeout if something hangs."
@@ -1463,6 +1597,18 @@ const PLAN = {
     "w8-sat-4": {
       hook: "EXPLAIN ANALYZE; composite index (account_id, created_at); N+1 → one query.",
       en: "I run EXPLAIN ANALYZE on the real query: it shows the plan with actual times and row counts. For an account's history, newest first, a sequential scan over all transfers points to a missing index, so I add a B-tree index on account_id and created_at, and the plan becomes an index scan without a sort. N+1 is one query per row of a list; I replace it with a join or one query with id = ANY of an array."
+    },
+    "w9-mon-3": {
+      hook: "Event row in the same transaction; a relay publishes; at-least-once.",
+      en: "Publishing after commit is a dual write: if the process dies between the commit and the send, the event is lost, and sending first can announce a transfer that then rolls back. So I insert the event into an outbox table in the same transaction as the transfer: either both are committed or neither is. A relay publishes the rows later, so delivery is at-least-once, and consumers must deduplicate."
+    },
+    "w9-tue-3": {
+      hook: "One owned goroutine: poll, publish in order, mark after the ack, stop on ctx.",
+      en: "The relay moves events from the outbox table to Kafka; it is one goroutine started and stopped by main. It polls unsent rows in ID order, publishes each with the account ID as the key, and marks a row sent only after the broker acknowledged it. On an error it stops the batch and retries the same row after a pause, which keeps per-account order. It returns when its context is cancelled, and shutdown waits for it. A lost acknowledgement means a duplicate, which the consumer handles."
+    },
+    "w9-wed-4": {
+      hook: "Commit the offset after the effect; dedupe by event ID; order per partition.",
+      en: "My consumer is at-least-once: it commits the offset only after the effect is committed in the database. A crash or a rebalance in between replays messages, so the handler stores the event ID in the same transaction as the effect and skips IDs it has seen. Ordering is per partition: events are keyed by account ID and the producer hashes the key, so one account's events stay in one partition, and within a group each partition is read by one consumer at a time."
     },
     "w7-tue-1": {
       hook: "One goroutine per connection; r.Context() ends when the client leaves or the handler returns; four timeouts, zero means none.",
