@@ -698,17 +698,48 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 
 /* --- План 14 недель (#/plan) --- */
 .plan-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.plan-today { padding: 10px 12px; border-left: 4px solid var(--accent); background: rgba(56, 189, 248, 0.08); border-radius: 6px; }
-.plan-today a { color: var(--accent); overflow-wrap: anywhere; }
-.plan-review { margin: 10px 0 0; }
-[data-review-start] { white-space: normal; text-align: left; max-width: 100%; }
+/* Прогресс: одна строка счёта и полоса с процентом справа. */
+.plan-progress { display: grid; gap: 6px; min-width: 0; }
+.plan-progress-line { margin: 0; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+.plan-progress-line strong { color: var(--text); }
+.plan-progress-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.plan-progress-bar .progress-bar-wrap { min-width: 0; height: 8px; }
+.plan-progress-percent { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+/* Карточка дня: что делать сегодня, карточки на повторение и пауза — в одном месте. */
+.plan-today-card { display: grid; gap: 6px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; background: rgba(56, 189, 248, 0.06); }
+.plan-today-card.is-pause { border-left-color: var(--amber); background: rgba(245, 158, 11, 0.07); }
+.plan-today-title { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.plan-today-meta { margin: 0; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+.plan-today-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 6px; }
+.plan-today-actions .btn { min-height: 44px; justify-content: center; text-align: center; white-space: normal; }
+.plan-pause-toggle { margin-left: auto; }
+.plan-pause-menu { flex: 1 0 100%; display: grid; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.plan-pause-menu[hidden] { display: none; }
+.plan-pause-option { display: grid; justify-items: start; gap: 2px; text-align: left; width: 100%; min-width: 0; }
+.plan-pause-option > * { min-width: 0; overflow-wrap: anywhere; }
+.plan-today-actions .plan-pause-option { justify-content: start; text-align: left; }
+.plan-pause-option small { color: var(--muted); font-weight: 400; font-size: 0.92em; line-height: 1.4; }
+/* Сообщение о паузе — спокойнее заголовка: обычный цвет, янтарная полоса слева, обводка только при фокусе с клавиатуры. */
+.plan-today-card .plan-today-note { margin-top: 4px; padding-left: 8px; border-left: 2px solid var(--amber); color: var(--text); font-size: 0.875rem; line-height: 1.45; }
+.plan-today-card .plan-today-note:focus { outline: none; }
+.plan-today-card .plan-today-note:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-review-start] { white-space: normal; max-width: 100%; }
+[data-review-start]:not([data-review-start="compact"]) { text-align: left; }
+/* Телефон: главное действие во всю ширину, «Карточки» и «Пауза» — поровну в один ряд. */
+@media (max-width: 640px) {
+  .plan-today-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plan-today-actions > .plan-today-primary, .plan-today-actions > .plan-pause-menu, .plan-today-actions > :only-child,
+  .plan-today-actions > .plan-today-primary + [data-review-start]:last-child { grid-column: 1 / -1; }
+  .plan-pause-toggle { margin-left: 0; }
+}
 .plan-weeks { display: flex; flex-wrap: wrap; gap: 8px; }
-.plan-chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; min-width: 64px; justify-content: center; }
+.plan-chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; min-width: 56px; justify-content: center; }
+@media (min-width: 641px) { .plan-weeks { gap: 6px; } .plan-chip { padding-inline: 10px; } }
 .plan-chip.is-current { border-color: var(--amber); }
 .plan-chip-count { font-size: 0.75rem; color: var(--muted); }
 /* Телефон: недели в одну прокручиваемую строку — первый экран остаётся за задачей дня. */
 @media (max-width: 640px) {
-  .plan-weeks { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 6px; scrollbar-width: thin; }
+  .plan-weeks { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 6px 4px 8px; scrollbar-width: thin; }
   .plan-chip { flex: 0 0 auto; }
 }
 .plan-settings-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; min-width: 0; }
@@ -755,14 +786,32 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 .plan-start-note:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 .plan-calendar { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
 .plan-calendar-status { margin: 0; overflow-wrap: anywhere; }
-.plan-calendar > summary { cursor: pointer; display: list-item; min-height: 28px; }
-.plan-calendar-edit { color: var(--accent); }
-.plan-calendar[open] .plan-calendar-edit { display: none; }
+.plan-calendar > summary { cursor: pointer; display: list-item; min-height: 44px; padding-block: 10px; }
 .plan-readonly { margin: 10px 0 0; }
 .plan-start-note .btn { margin-left: 8px; }
-.plan-pause-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .plan-pause-list { flex-wrap: wrap; align-items: center; }
-.plan-calendar select { max-width: 100%; min-width: 0; min-height: 44px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+/* Блок «⚙ План»: секции с маленькими заголовками вместо ряда крупных кнопок. */
+.plan-calendar-summary { color: var(--muted); }
+.plan-settings-section { margin-top: 14px; min-width: 0; }
+.plan-settings-section .plan-settings-row { margin-top: 6px; }
+.plan-settings-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0; }
+.plan-settings-hint { margin-top: 14px; font-size: 0.85rem; }
+/* «Сейчас я на неделе»: номера недель кнопками в стиле ленты недель. */
+.plan-week-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin-top: 6px; max-width: 560px; }
+.plan-week-pick { min-height: 44px; border: 1px solid #475569; border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+.plan-week-pick:hover { border-color: var(--accent); }
+.plan-week-pick.is-current { background: var(--accent); border-color: var(--accent); color: #090d16; }
+@media (max-width: 640px) {
+  .plan-week-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* Кнопки блока «⚙ План» на телефоне — сеткой: парные поровну, длинные во всю ширину. */
+  .plan-settings-section .plan-settings-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+  .plan-settings-section .plan-settings-row > .plan-wide { grid-column: 1 / -1; }
+  .plan-settings-section .plan-settings-row .btn { justify-content: center; text-align: center; white-space: normal; min-height: 44px; }
+}
+/* Самые узкие телефоны (320 px): парные кнопки не помещаются в строку — по одной во всю ширину. */
+@media (max-width: 360px) {
+  .plan-today-actions, .plan-settings-section .plan-settings-row { grid-template-columns: minmax(0, 1fr); }
+}
 .plan-accept { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--border); font-size: 0.9rem; overflow-wrap: anywhere; }
 .plan-accept p { margin: 2px 0; }
 .plan-gap { color: var(--muted); }

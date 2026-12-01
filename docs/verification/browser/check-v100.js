@@ -1,6 +1,7 @@
 // v100: «⏸ Неделя паузы» — эта или следующая неделя становится паузой, следующие недели сдвигаются на неделю,
 // пройденные остаются на своих датах; отмена; строка «Пауза» в датах; «Сейчас я на неделе N» и «Я начал на этой
 // неделе» учитывают паузы; паузы — в go_prep_plan_v1, приходят из другой вкладки; импорт; без входа не сохраняются.
+// v101: пауза — меню «⏸ Пауза ▾» в карточке дня; «Даты» и «Настройки» — один блок «⚙ План».
 const { chromium } = require("playwright");
 const base = "http://127.0.0.1:8765/";
 const readOnly = "http://127.0.0.1:8767/";
@@ -12,8 +13,8 @@ const KEY = "go_prep_plan_v1";
   const seed = async (p, value) => { await p.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [KEY, value]); await p.reload(); await p.waitForSelector("#plan-week-title"); };
   const saved = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const view = p => p.evaluate(() => ({
-    today: document.getElementById("plan-today").textContent,
-    pauseButtons: [...document.querySelectorAll(".plan-pause-row button")].map(x => x.textContent),
+    today: document.getElementById("plan-today-card").textContent,
+    pauseButtons: [...document.querySelectorAll("#plan-today-card .plan-pause-option, #plan-today-card .plan-today-pause-end")].map(x => x.textContent),
     note: (document.getElementById("plan-pause-note") || {}).textContent || "",
     focus: document.activeElement && document.activeElement.id,
     title: document.getElementById("plan-week-title").textContent,
@@ -23,6 +24,8 @@ const KEY = "go_prep_plan_v1";
     list: [...document.querySelectorAll(".plan-pause-list button")].map(x => x.textContent),
     overflow: document.documentElement.scrollWidth - innerWidth
   }));
+  // Меню паузы: открыть «⏸ Пауза ▾» и выбрать вариант по началу подписи.
+  const choose = async (p, label) => { await p.click("#plan-today-card .plan-pause-toggle"); await p.locator("#plan-pause-menu button", { hasText: label }).click(); await p.waitForTimeout(150); };
   const weekDates = async (p, id) => { await p.goto(`${base}#/plan/${id}`); await p.waitForTimeout(150); return p.evaluate(() => document.querySelector(".plan-week > p.muted-text").textContent); };
   const done = { "w1-mon-1": true, "w3-thu-6": true, "w4-mon-1": true };
 
@@ -34,31 +37,31 @@ const KEY = "go_prep_plan_v1";
     await seed(p, { schema: 1, start: "2026-12-07", done });
 
     let v = await view(p);
-    ok(`${w}: Wednesday of week 4, two pause buttons`, /неделя 4, Ср/.test(v.today) && v.pauseButtons.join("|") === "⏸ Неделя паузы — эта|⏸ Неделя паузы — следующая", JSON.stringify([v.today, v.pauseButtons]));
+    ok(`${w}: Wednesday of week 4, pause menu with this and next week`, /неделя 4 · ср 30\.12/.test(v.today) && v.pauseButtons.length === 2 && /^Эта неделя · 28\.12–03\.01/.test(v.pauseButtons[0]) && /^Следующая · 04\.01–10\.01/.test(v.pauseButtons[1]), JSON.stringify([v.today, v.pauseButtons]));
     ok(`${w}: no horizontal overflow with the pause buttons`, v.overflow <= 0, v.overflow);
 
     // Пауза на эту неделю.
-    await p.getByRole("button", { name: "⏸ Неделя паузы — эта" }).click(); await p.waitForTimeout(150);
+    await choose(p, "Эта неделя");
     v = await view(p);
     let s = await saved(p);
     ok(`${w}: this week is a pause: stored, note focused`, JSON.stringify(s.pauses) === '["2026-12-28"]' && /Пауза 28\.12–03\.01: следующие недели сдвинуты/.test(v.note) && v.focus === "plan-pause-note", JSON.stringify([s.pauses, v.note, v.focus]));
-    ok(`${w}: banner — pause until 03.01, week 4 starts 04.01.2027`, /Сейчас пауза: 28\.12–03\.01\. Неделя 4 начнётся 04\.01\.2027/.test(v.today), v.today);
+    ok(`${w}: card — pause 28.12–03.01, week 4 starts 04.01.2027`, /⏸ Пауза · 28\.12–03\.01/.test(v.today) && /Неделя 4 начнётся 04\.01\.2027/.test(v.today), v.today);
     ok(`${w}: no current week chip during a pause; week 4 shown`, v.current.length === 0 && /^Неделя 4\./.test(v.title), JSON.stringify([v.current, v.title]));
-    ok(`${w}: dates — «сейчас пауза», one pause listed`, /сейчас пауза, дальше неделя 4 · пауз: 1/.test(v.status) && v.list.join() === "28.12–03.01 · отменить", JSON.stringify([v.status, v.list]));
+    ok(`${w}: «⚙ План» — one pause counted and listed`, /пауз: 1/.test(v.status) && v.list.join() === "28.12–03.01 · отменить", JSON.stringify([v.status, v.list]));
     ok(`${w}: marks did not change`, JSON.stringify(s.done) === JSON.stringify(done), JSON.stringify(s.done));
     ok(`${w}: week 3 keeps its dates, week 4 and week 15 move a week later`,
       /21\.12–27\.12/.test(await weekDates(p, "w3")) && /04\.01–10\.01/.test(await weekDates(p, "w4")) && /22\.03–28\.03/.test(await weekDates(p, "w15")));
 
     // Отмена.
     await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
-    await p.getByRole("button", { name: "Отменить паузу" }).click(); await p.waitForTimeout(150);
+    await p.getByRole("button", { name: "Закончить паузу" }).click(); await p.waitForTimeout(150);
     v = await view(p); s = await saved(p);
-    ok(`${w}: cancel — week 4 is back on 28.12`, JSON.stringify(s.pauses) === "[]" && /неделя 4, Ср/.test(v.today) && /отменена/.test(v.note), JSON.stringify([s.pauses, v.today, v.note]));
+    ok(`${w}: end the pause — week 4 is back on 28.12`, JSON.stringify(s.pauses) === "[]" && /неделя 4 · ср/.test(v.today) && /отменена/.test(v.note), JSON.stringify([s.pauses, v.today, v.note]));
 
     // Пауза со следующей недели: сегодня по-прежнему неделя 4, неделя 5 — на неделю позже.
-    await p.getByRole("button", { name: "⏸ Неделя паузы — следующая" }).click(); await p.waitForTimeout(150);
+    await choose(p, "Следующая");
     v = await view(p); s = await saved(p);
-    ok(`${w}: next week is a pause — today still week 4, button turns into cancel`, JSON.stringify(s.pauses) === '["2027-01-04"]' && /неделя 4, Ср/.test(v.today) && v.pauseButtons.includes("Отменить паузу со следующей недели"), JSON.stringify([s.pauses, v.today, v.pauseButtons]));
+    ok(`${w}: next week is a pause — today still week 4, the menu offers to cancel it`, JSON.stringify(s.pauses) === '["2027-01-04"]' && /неделя 4 · ср/.test(v.today) && v.pauseButtons.some(t => t.startsWith("Следующая · отменить паузу")), JSON.stringify([s.pauses, v.today, v.pauseButtons]));
     ok(`${w}: week 5 starts 11.01`, /11\.01–17\.01/.test(await weekDates(p, "w5")));
     await ctx.close();
   }
@@ -71,15 +74,15 @@ const KEY = "go_prep_plan_v1";
     await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
     await seed(p, { schema: 1, start: "2026-12-07", done, pauses: ["2026-12-28"] });
     let v = await view(p);
-    ok("with a past pause today is week 5", /неделя 5, Ср/.test(v.today), v.today);
+    ok("with a past pause today is week 5", /неделя 5 · ср/.test(v.today), v.today);
     await p.click("#plan-dates > summary");
-    await p.selectOption("#plan-current-week", "5"); await p.waitForTimeout(150);
+    await p.click('#plan-current-week [data-week="5"]'); await p.waitForTimeout(150);
     let s = await saved(p);
     ok("«Сейчас я на неделе 5» keeps the start: the past pause is not counted", s.start === "2026-12-07" && JSON.stringify(s.pauses) === '["2026-12-28"]', JSON.stringify(s));
 
     await seed(p, { schema: 1, start: "2026-12-07", done, pauses: ["2026-12-28", "2027-01-11"] });
     v = await view(p);
-    ok("this week paused: banner says so", /Сейчас пауза: 11\.01–17\.01\. Неделя 5 начнётся 18\.01\.2027/.test(v.today), v.today);
+    ok("this week paused: the card says so", /⏸ Пауза · 11\.01–17\.01/.test(v.today) && /Неделя 5 начнётся 18\.01\.2027/.test(v.today), v.today);
     await p.click("#plan-dates > summary");
     await p.getByRole("button", { name: "Я начал на этой неделе" }).click(); await p.waitForTimeout(150);
     s = await saved(p);
@@ -100,7 +103,7 @@ const KEY = "go_prep_plan_v1";
 
     // Экспорт несёт паузы; импорт старого файла без пауз оставляет текущие.
     await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
-    await p.click(".plan-settings > summary");
+    await p.click("#plan-dates > summary");
     const [download] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Скачать отметки плана" }).click()]);
     const exported = JSON.parse(require("fs").readFileSync(await download.path(), "utf8"));
     ok("export carries the pauses", JSON.stringify(exported.pauses) === '["2026-12-28"]', JSON.stringify(exported.pauses));
@@ -119,10 +122,10 @@ const KEY = "go_prep_plan_v1";
     await p.clock.setFixedTime(new Date("2026-12-09T10:00:00+01:00")); // среда недели 1
     await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
     await seed(p, { schema: 1, start: "2026-12-07", done: {} });
-    await p.getByRole("button", { name: "⏸ Неделя паузы — эта" }).click(); await p.waitForTimeout(150);
+    await choose(p, "Эта неделя");
     let v = await view(p);
     const input = await p.evaluate(() => document.getElementById("plan-start").value);
-    ok("pause on week 1: week 1 starts 14.12 everywhere — banner, dates summary, date field", /Неделя 1 начнётся 14\.12\.2026/.test(v.today) && /неделя 1 с 14\.12\.2026/.test(v.status) && input === "2026-12-14", JSON.stringify([v.today, v.status, input]));
+    ok("pause on week 1: week 1 starts 14.12 everywhere — card, «⚙ План», date field", /Неделя 1 начнётся 14\.12\.2026/.test(v.today) && /неделя 1 с 14\.12\.2026/.test(v.status) && input === "2026-12-14", JSON.stringify([v.today, v.status, input]));
     await p.goto(base + "#/cards"); await p.waitForTimeout(150);
     await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
     v = await view(p);
@@ -131,7 +134,7 @@ const KEY = "go_prep_plan_v1";
     await p.clock.setFixedTime(new Date("2026-12-29T10:00:00+01:00"));
     await seed(p, { schema: 1, start: "2026-12-07", done: {}, pauses: ["2026-12-28", "2027-01-04"] });
     v = await view(p);
-    ok("two pauses in a row: the banner shows the whole break", /Сейчас пауза: 28\.12–10\.01\. Неделя 4 начнётся 11\.01\.2027/.test(v.today), v.today);
+    ok("two pauses in a row: the card shows the whole break", /⏸ Пауза · 28\.12–10\.01/.test(v.today) && /Неделя 4 начнётся 11\.01\.2027/.test(v.today), v.today);
 
     await p.clock.setFixedTime(new Date("2026-12-03T10:00:00+01:00"));
     await seed(p, { schema: 1, start: "2026-12-07", done: {}, pauses: ["2026-12-14"] });
@@ -152,7 +155,7 @@ const KEY = "go_prep_plan_v1";
     await p.goto(readOnly + "#/plan"); await p.waitForSelector("#plan-week-title");
     await p.evaluate(k => localStorage.setItem(k, JSON.stringify({ schema: 1, start: "2026-12-07", done: {} })), KEY);
     await p.reload(); await p.waitForSelector("#plan-week-title");
-    await p.getByRole("button", { name: "⏸ Неделя паузы — эта" }).click(); await p.waitForTimeout(150);
+    await choose(p, "Эта неделя");
     const v = await view(p); const s = await saved(p);
     ok("read-only: no pause stored, sign-in hint shown", !(s.pauses && s.pauses.length) && /Без входа пауза не сохраняется/.test(v.note), JSON.stringify([s, v.note]));
     await ctx.close();

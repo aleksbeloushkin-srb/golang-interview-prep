@@ -32,16 +32,16 @@ const LAYOUT = {
 
     const top = await p.evaluate(() => ({
       chips: [...document.querySelectorAll(".plan-chip")].map(a => a.getAttribute("href")),
-      options: [...document.querySelectorAll("#plan-current-week option")].filter(o => o.value).map(o => o.textContent),
+      options: [...document.querySelectorAll("#plan-current-week button")].map(o => o.getAttribute("aria-label")),
       title: document.getElementById("plan-week-title").textContent,
-      today: document.getElementById("plan-today").textContent,
+      today: document.getElementById("plan-today-card").textContent,
       docTitle: document.title,
       status: document.querySelector(".plan-calendar-status").textContent,
       overall: document.getElementById("plan-overall").textContent
     }));
     ok(`${w}: 15 week chips w1…w15`, top.chips.join() === Array.from({ length: 15 }, (_, i) => `#/plan/w${i + 1}`).join(), top.chips.length);
-    ok(`${w}: calendar offers 15 weeks`, top.options.length === 15 && top.options[14].startsWith("15. "), top.options.length);
-    ok(`${w}: today is week 1, Wednesday`, top.title.startsWith("Неделя 1. Идиомы Go I: типы, методы, интерфейсы") && /неделя 1, Ср: 90 мин/.test(top.today) && /сейчас неделя 1/.test(top.status), `${top.title} | ${top.today.trim()}`);
+    ok(`${w}: calendar offers 15 weeks`, top.options.length === 15 && top.options[14] === "Неделя 15", top.options.length);
+    ok(`${w}: today is week 1, Wednesday`, top.title.startsWith("Неделя 1. Идиомы Go I: типы, методы, интерфейсы") && /неделя 1 · ср 11\.11/.test(top.today) && /90 мин/.test(top.today), `${top.title} | ${top.today.trim()}`);
     ok(`${w}: tab title says 15 weeks`, top.docTitle === "План 15 недель — Go Interview Prep", top.docTitle);
 
     // Old marks: all kept on their tasks; Account (w1-wed-3) is on Thursday now; a mark of a renamed ID is not shown.
@@ -143,10 +143,10 @@ const LAYOUT = {
   p.on("pageerror", e => errors.push(`cal ${e.message}`)); p.on("console", m => { if (m.type() === "error") errors.push(`cal ${m.text()}`); });
   await p.clock.setFixedTime(new Date("2026-11-16T09:00:00+01:00"));
   await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
-  ok("Mon 16.11 is week 2, Monday", /неделя 2, Пн/.test(await p.textContent("#plan-today")) && (await p.textContent("#plan-week-title")).startsWith("Неделя 2."), (await p.textContent("#plan-today")).trim());
+  ok("Mon 16.11 is week 2, Monday", /неделя 2 · пн/.test(await p.textContent("#plan-today-card")) && (await p.textContent("#plan-week-title")).startsWith("Неделя 2."), (await p.textContent("#plan-today-card")).trim());
   await p.clock.setFixedTime(new Date("2027-02-27T09:00:00+01:00"));
   await p.reload(); await p.waitForSelector("#plan-week-title");
-  ok("after week 15 the plan says 15 weeks are behind", /^15 недель позади/.test(await p.textContent("#plan-today")) && /15 недель позади/.test(await p.textContent(".plan-calendar-status")), (await p.textContent("#plan-today")).trim());
+  ok("after week 15 the plan says 15 weeks are behind", /^15 недель позади/.test(await p.textContent("#plan-today")) && /Программа пройдена/.test(await p.textContent("#plan-today-title")), (await p.textContent("#plan-today")).trim());
   await ctx.close();
 
   ok("no console errors", errors.length === 0, errors.join(" | "));
