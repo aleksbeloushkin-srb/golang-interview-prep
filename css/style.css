@@ -760,6 +760,8 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 .plan-calendar[open] .plan-calendar-edit { display: none; }
 .plan-readonly { margin: 10px 0 0; }
 .plan-start-note .btn { margin-left: 8px; }
+.plan-pause-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.plan-pause-list { flex-wrap: wrap; align-items: center; }
 .plan-calendar select { max-width: 100%; min-width: 0; min-height: 44px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
 .plan-accept { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--border); font-size: 0.9rem; overflow-wrap: anywhere; }
 .plan-accept p { margin: 2px 0; }

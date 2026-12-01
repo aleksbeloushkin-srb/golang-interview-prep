@@ -51,6 +51,27 @@ test('plan ticks and solved practice are united; plan start stays local', () => 
   assert.equal(P(out, 'go_prep_practice_v1').p1.passedAt, '2026-11-03T10:00:00Z');
 });
 
+test('plan start and pauses are a pair: a different start on the server does not bring its pauses', () => {
+  // Устройство A: «Я начал на этой неделе» на неделе паузы — старт 14.12, пауза снята. Сервер (B): старт 07.12, пауза 14.12.
+  const local = { go_prep_plan_v1: J({ schema: 1, start: '2026-12-14', done: {}, pauses: [] }) };
+  const server = { go_prep_plan_v1: J({ schema: 1, start: '2026-12-07', done: { b: true }, pauses: ['2026-12-14'] }) };
+  const out = P(mergeProgressSnapshots(local, server), 'go_prep_plan_v1');
+  assert.equal(out.start, '2026-12-14');
+  assert.equal('pauses' in out, false);
+  assert.deepEqual(out.done, { b: true });
+});
+
+test('plan pause weeks (v100): united from both devices, sorted, no key when neither has pauses', () => {
+  const local = { go_prep_plan_v1: J({ schema: 1, start: '2026-12-07', done: { a: true }, pauses: ['2026-12-28'] }) };
+  const server = { go_prep_plan_v1: J({ schema: 1, start: '2026-12-07', done: {}, pauses: ['2027-02-01', '2026-12-28'] }) };
+  assert.deepEqual(P(mergeProgressSnapshots(local, server), 'go_prep_plan_v1').pauses, ['2026-12-28', '2027-02-01']);
+  const onlyServer = { go_prep_plan_v1: J({ schema: 1, start: '2026-12-07', done: { b: true }, pauses: ['2026-12-14'] }) };
+  const noPauses = { go_prep_plan_v1: J({ schema: 1, start: '2026-12-07', done: { a: true } }) };
+  assert.deepEqual(P(mergeProgressSnapshots(noPauses, onlyServer), 'go_prep_plan_v1').pauses, ['2026-12-14']);
+  const bare = { go_prep_plan_v1: J({ schema: 1, start: '2026-12-07', done: { b: true } }) };
+  assert.equal('pauses' in P(mergeProgressSnapshots(noPauses, bare), 'go_prep_plan_v1'), false);
+});
+
 test('talk attempts united by identity, settings stay local, unreadable side yields', () => {
   const t = (at, total) => ({ at, total, steps: [] });
   const local = { go_prep_talk_v1: J({ schema: 1, results: { lc49: [t('2026-11-01', 100)] } }), go_prep_quiz_answer_first_v1: '1', go_prep_x: '{bad' };
