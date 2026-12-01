@@ -95,7 +95,7 @@ const short = s => `${s.slice(8, 10)}.${s.slice(5, 7)}`;
     const ctx = await b.newContext({ viewport: { width: w, height: 800 } });
     await run(`R8 ${w}`, ctx, async () => {
       const p = await ctx.newPage(); watch(p, `R8 ${w}`);
-      await p.clock.setFixedTime(new Date("2026-11-11T19:00:00+01:00")); // среда недели 1 при старте 09.11
+      await p.clock.setFixedTime(new Date("2026-12-09T19:00:00+01:00")); // среда недели 1 при старте 07.12
       await p.goto(`${site}#/plan`); await p.waitForSelector("#plan-week-title");
       ok(`${w}: opening the page on the plan does not move focus`, await active(p) === "BODY", await active(p));
       await p.evaluate(() => { location.hash = "#/cards"; }); await p.waitForFunction(() => document.activeElement && document.activeElement.id === "card-q-en");
@@ -103,7 +103,7 @@ const short = s => `${s.slice(8, 10)}.${s.slice(5, 7)}`;
       await p.focus(tab); await p.keyboard.press("Enter");
       await p.waitForFunction(() => !document.getElementById("view-plan").classList.contains("hidden"));
       ok(`${w}: Enter on «План» moves focus to the week heading`, await active(p) === "plan-week-title", await active(p));
-      ok(`${w}: the heading is the plan's, title says so`, /^Неделя 1\./.test(await p.textContent("#plan-week-title")) && /^План 15 недель/.test(await p.title()));
+      ok(`${w}: the heading is the plan's, title says so`, /^Неделя 1\./.test(await p.textContent("#plan-week-title")) && /^План 17 недель/.test(await p.title()));
       // Галочка с клавиатуры: фокус остаётся на ней.
       await p.evaluate(() => localStorage.removeItem("go_prep_plan_v1"));
       await p.focus("#plan-task-w1-wed-1"); await p.keyboard.press("Space");
@@ -287,13 +287,13 @@ const short = s => `${s.slice(8, 10)}.${s.slice(5, 7)}`;
           return head ? [...head.parentElement.querySelectorAll("li")].map(li => li.textContent) : [];
         });
       };
-      const stale = { w4: /не вводится/, w7: /pgx/, w9: /c38 про synctest|Нет материалов по тестированию на Go/, w11: /только выбор варианта|^Нет режима code review: показать фрагмент/, w13: /event-driven архитектуре/ };
+      const stale = { w4: /не вводится/, w7: /pgx/, w10: /c38 про synctest|Нет материалов по тестированию на Go/, w13: /только выбор варианта|^Нет режима code review: показать фрагмент/, w15: /event-driven архитектуре/ };
       for (const [week, re] of Object.entries(stale)) {
         const list = await gaps(week);
         ok(`${week}: no outdated gap`, list.length > 0 && !list.some(g => re.test(g)), JSON.stringify(list));
       }
       ok("w6: the trace gap is still listed", (await gaps("w6")).some(g => /go tool trace/.test(g)));
-      ok("w15: the interview journal gap is still listed", (await gaps("w15")).some(g => /журнала реальных интервью/.test(g)));
+      ok("w17: the interview journal gap is still listed", (await gaps("w17")).some(g => /журнала реальных интервью/.test(g)));
       ok("w5: no gaps block", (await gaps("w5")).length === 0);
       ok("w3: no gaps block", (await gaps("w3")).length === 0);
     });

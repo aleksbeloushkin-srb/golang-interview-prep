@@ -752,6 +752,11 @@ const AUDIO = {
       "michael": "audio/en/practice-p-deferpanic-talk-michael-cfe8573a.mp3",
       "heart": "audio/en/practice-p-deferpanic-talk-heart-60c139c4.mp3"
     },
+    "practice:p-dlq:talk": {
+      "hash": "8018092d",
+      "michael": "audio/en/practice-p-dlq-talk-michael-432eb1c2.mp3",
+      "heart": "audio/en/practice-p-dlq-talk-heart-13af41c0.mp3"
+    },
     "practice:p-fanin:talk": {
       "hash": "a8be1fb9",
       "michael": "audio/en/practice-p-fanin-talk-michael-e1ca2e4f.mp3",
@@ -796,6 +801,11 @@ const AUDIO = {
       "hash": "5ca52fb6",
       "michael": "audio/en/practice-p-pipeline-talk-michael-6ef89978.mp3",
       "heart": "audio/en/practice-p-pipeline-talk-heart-42d5a10a.mp3"
+    },
+    "practice:p-reconcile:talk": {
+      "hash": "8697d331",
+      "michael": "audio/en/practice-p-reconcile-talk-michael-e5b522d8.mp3",
+      "heart": "audio/en/practice-p-reconcile-talk-heart-076e4e72.mp3"
     },
     "practice:p-removeslice:talk": {
       "hash": "d65c9afb",

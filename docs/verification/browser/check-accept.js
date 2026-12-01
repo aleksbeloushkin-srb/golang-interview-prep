@@ -35,7 +35,7 @@ const { chromium } = require("playwright");
     const a = li.querySelector(".plan-accept"), h = li.querySelector(".plan-hint");
     return Boolean(a && h && (a.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING));
   }));
-  ok("week 9+ has no week-specific criteria", await p.evaluate(() => Object.keys(PLAN.acceptance).every(id => /^w[1-8]-/.test(id))));
+  ok("weeks 10 and 12+ have no week-specific criteria", await p.evaluate(() => Object.keys(PLAN.acceptance).every(id => /^w([1-9]|11)-/.test(id))));
 
   // Criterion text is inserted as text, not markup.
   const injected = await p.evaluate(() => {

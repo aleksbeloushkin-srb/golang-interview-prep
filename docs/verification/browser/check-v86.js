@@ -1,6 +1,6 @@
 // v86: трек «Каналы и context» (#/practice/track-channels): блоки, каты, чужой код, переход на кату и блок;
-// отметки только в плане — ✓ на треке из go_prep_plan_v1; план недель 6–14: «Пт» с LeetCode в неделях 7–10, каты
-// субботы, «Готово, когда» из трека, ссылки на блоки, часы недели; практикум: новые задачи W7-3, W8-4, W11-1 и блок
+// отметки только в плане — ✓ на треке из go_prep_plan_v1; план недель 6–16: «Пт» с LeetCode в неделях 7–10 и 12, каты
+// субботы, «Готово, когда» из трека, ссылки на блоки, часы недели; практикум: новые задачи W7-3, W9-2, W13-1 и блок
 // «Вариация» у W5-1; испорченное хранилище плана; «Назад». Скриншоты трека — если передана папка.
 const { chromium } = require("playwright");
 const shots = process.argv[2];
@@ -51,14 +51,14 @@ const shots = process.argv[2];
     }
 
     // Отметка в плане → ✓ на треке.
-    await p.evaluate(() => localStorage.setItem("go_prep_plan_v1", JSON.stringify({ schema: 1, start: "2026-10-12", done: { "w7-sat-4": true, "w11-sat-2": true } })));
+    await p.evaluate(() => localStorage.setItem("go_prep_plan_v1", JSON.stringify({ schema: 1, start: "2026-10-12", done: { "w7-sat-4": true, "w13-sat-2": true } })));
     await p.goto(`${base}#/practice/track-channels`); await p.waitForSelector("#practice-title");
     const m = await p.evaluate(() => ({
       done: [...document.querySelectorAll(".track-step.is-done")].map(li => li.id),
       k25: document.querySelector("#track-k2-5 .track-when").textContent,
       summary: document.querySelector(".practice-track .accent-text").textContent
     }));
-    ok(`${w}: plan marks show on the track (w7-sat-4 → К2.5, w11-sat-2 → К3.3, К3.7)`, m.done.join() === "track-k2-5,track-k3-3,track-k3-7" && /W7 · Сб ✓/.test(m.k25) && /отмечено 3/.test(m.summary), JSON.stringify(m));
+    ok(`${w}: plan marks show on the track (w7-sat-4 → К2.5, w13-sat-2 → К3.3, К3.7)`, m.done.join() === "track-k2-5,track-k3-3,track-k3-7" && /W7 · Сб ✓/.test(m.k25) && /отмечено 3/.test(m.summary), JSON.stringify(m));
 
     // Испорченное хранилище плана: трек рисуется без отметок.
     await p.evaluate(() => localStorage.setItem("go_prep_plan_v1", "{broken"));
@@ -104,18 +104,18 @@ const shots = process.argv[2];
     await p.goBack(); await p.waitForTimeout(300);
     ok(`${w}: Back returns to the plan day`, /^#\/plan\/w6/.test(await p.evaluate(() => location.hash)) && !!(await p.$("#plan-task-w6-sat-5")));
 
-    // Недели 11 и 13.
-    await p.goto(`${base}#/plan/w11/sat`); await p.waitForSelector("#plan-week-title");
-    const w9 = await p.evaluate(() => [...document.getElementById("plan-task-w11-sat-2").closest("li").querySelectorAll("a")].map(a => a.getAttribute("href")));
-    ok(`${w}: w11-sat-2 reviews K3.3 and K3.7 with the practice`, ["#/practice/track-channels/k3-3", "#/practice/track-channels/k3-7", "#/practice/p-tee"].every(h => w9.includes(h)), w9.join());
-    await p.goto(`${base}#/plan/w14/sat`); await p.waitForSelector("#plan-week-title");
-    ok(`${w}: w14-sat-2 is the timed run`, !!(await p.$('li:has(#plan-task-w14-sat-2) a[href="#/practice/track-channels/k5-1"]')));
+    // Недели 13 и 16.
+    await p.goto(`${base}#/plan/w13/sat`); await p.waitForSelector("#plan-week-title");
+    const w9 = await p.evaluate(() => [...document.getElementById("plan-task-w13-sat-2").closest("li").querySelectorAll("a")].map(a => a.getAttribute("href")));
+    ok(`${w}: w13-sat-2 reviews K3.3 and K3.7 with the practice`, ["#/practice/track-channels/k3-3", "#/practice/track-channels/k3-7", "#/practice/p-tee"].every(h => w9.includes(h)), w9.join());
+    await p.goto(`${base}#/plan/w16/sat`); await p.waitForSelector("#plan-week-title");
+    ok(`${w}: w16-sat-2 is the timed run`, !!(await p.$('li:has(#plan-task-w16-sat-2) a[href="#/practice/track-channels/k5-1"]')));
 
     // Практикум: оглавление, новые задачи, «Вариация».
     await p.goto(`${base}#/practice`); await p.waitForSelector("#practice-title");
     const idx = await p.evaluate(() => ({ track: !!document.querySelector('#view-practice a.btn[href="#/practice/track-channels"]'), weeks: [...document.querySelectorAll(".practice-week h3")].map(h => h.textContent).join(), tasks: document.querySelectorAll(".practice-index-item").length }));
-    ok(`${w}: practice index: track button, 33 tasks, week 11`, idx.track && idx.tasks === 33 && /Неделя 11/.test(idx.weeks), JSON.stringify(idx));
-    for (const [id, code] of [["p-timeout", "W7-3"], ["p-fanout", "W8-4"], ["p-tee", "W11-1"]]) {
+    ok(`${w}: practice index: track button, 35 tasks, week 13`, idx.track && idx.tasks === 35 && /Неделя 13/.test(idx.weeks), JSON.stringify(idx));
+    for (const [id, code] of [["p-timeout", "W7-3"], ["p-fanout", "W9-2"], ["p-tee", "W13-1"]]) {
       await p.goto(`${base}#/practice/${id}`); await p.waitForSelector("#practice-title");
       const task = await p.evaluate(() => ({ title: document.getElementById("practice-title").textContent, variation: [...document.querySelectorAll(".track-variation a")].map(a => a.getAttribute("href")), plan: [...document.querySelectorAll(".practice-section a")].some(a => /^#\/plan\//.test(a.getAttribute("href"))) }));
       ok(`${w}: ${id} page (${code}) with plan day and kata variation`, task.title.startsWith(`${code}.`) && task.variation.length >= 1 && task.plan, JSON.stringify(task));

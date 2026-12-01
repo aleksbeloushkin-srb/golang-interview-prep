@@ -22,12 +22,12 @@ const LAYOUT = {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 } });
     const p = await ctx.newPage();
     p.on("pageerror", e => errors.push(`${w} ${e.message}`)); p.on("console", m => { if (m.type() === "error") errors.push(`${w} ${m.text()}`); });
-    await p.clock.setFixedTime(new Date("2026-11-11T19:00:00+01:00")); // Wednesday of week 1 with the default start 09.11
+    await p.clock.setFixedTime(new Date("2026-11-11T19:00:00+01:00")); // Wednesday of week 1 with the start 09.11 stored below
 
     // An old progress record (v90): Mon and Tue of week 1 done, Account done on Wednesday, one mark far ahead.
     await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
     const old = ["w1-mon-1", "w1-mon-2", "w1-mon-3", "w1-tue-1", "w1-tue-2", "w1-tue-3", "w1-wed-3"];
-    await p.evaluate(ids => localStorage.setItem("go_prep_plan_v1", JSON.stringify({ schema: 1, start: "2026-11-09", done: Object.fromEntries([...ids, "w13-sat-3"].map(id => [id, true])) })), old);
+    await p.evaluate(ids => localStorage.setItem("go_prep_plan_v1", JSON.stringify({ schema: 1, start: "2026-11-09", done: Object.fromEntries([...ids, "w15-sat-3"].map(id => [id, true])) })), old);
     await p.reload(); await p.waitForSelector("#plan-week-title");
 
     const top = await p.evaluate(() => ({
@@ -39,10 +39,10 @@ const LAYOUT = {
       status: document.querySelector(".plan-calendar-status").textContent,
       overall: document.getElementById("plan-overall").textContent
     }));
-    ok(`${w}: 15 week chips w1…w15`, top.chips.join() === Array.from({ length: 15 }, (_, i) => `#/plan/w${i + 1}`).join(), top.chips.length);
-    ok(`${w}: calendar offers 15 weeks`, top.options.length === 15 && top.options[14] === "Неделя 15", top.options.length);
+    ok(`${w}: 17 week chips w1…w17`, top.chips.join() === Array.from({ length: 17 }, (_, i) => `#/plan/w${i + 1}`).join(), top.chips.length);
+    ok(`${w}: calendar offers 17 weeks`, top.options.length === 17 && top.options[16] === "Неделя 17", top.options.length);
     ok(`${w}: today is week 1, Wednesday`, top.title.startsWith("Неделя 1. Идиомы Go I: типы, методы, интерфейсы") && /неделя 1 · ср 11\.11/.test(top.today) && /90 мин/.test(top.today), `${top.title} | ${top.today.trim()}`);
-    ok(`${w}: tab title says 15 weeks`, top.docTitle === "План 15 недель — Go Interview Prep", top.docTitle);
+    ok(`${w}: tab title says 17 weeks`, top.docTitle === "План 17 недель — Go Interview Prep", top.docTitle);
 
     // Old marks: all kept on their tasks; Account (w1-wed-3) is on Thursday now; a mark of a renamed ID is not shown.
     const marks = await p.evaluate(ids => ({
@@ -111,12 +111,12 @@ const LAYOUT = {
 
     // Every route #/plan/wN shows «Неделя N.» and its dates.
     const titles = [];
-    for (let n = 1; n <= 15; n++) {
+    for (let n = 1; n <= 17; n++) {
       await p.goto(`${base}#/plan/w${n}`); await p.waitForTimeout(80);
       titles.push(await p.evaluate(() => document.getElementById("plan-week-title").textContent));
     }
-    ok(`${w}: routes w1…w15 match «Неделя N»`, titles.every((t, i) => t.startsWith(`Неделя ${i + 1}. `)), titles.map(t => t.slice(0, 10)).join("|"));
-    ok(`${w}: week 15 is the mocks, 15.02–21.02`, titles[14].includes("Моки и пик откликов") && await p.evaluate(() => /15\.02–21\.02/.test(document.querySelector(".plan-week > p.muted-text").textContent)));
+    ok(`${w}: routes w1…w17 match «Неделя N»`, titles.every((t, i) => t.startsWith(`Неделя ${i + 1}. `)), titles.map(t => t.slice(0, 10)).join("|"));
+    ok(`${w}: week 17 is the mocks, 01.03–07.03`, titles[16].includes("Моки и пик откликов") && await p.evaluate(() => /01\.03–07\.03/.test(document.querySelector(".plan-week > p.muted-text").textContent)));
 
     // Practice: criteria labelled by the new day; codes and the go-prep tree follow the weeks.
     await p.goto(`${base}#/practice/p-validation`); await p.waitForSelector("#practice-title");
@@ -126,12 +126,12 @@ const LAYOUT = {
     ok(`${w}: W1-2 Account leads to Thursday of week 1`, await p.evaluate(() => [...document.querySelectorAll('#view-practice a[href^="#/plan/"]')].some(a => a.getAttribute("href") === "#/plan/w1/thu" && /W1 · Чт · w1-wed-3/.test(a.textContent))));
     await p.goto(`${base}#/practice/go-prep/layout`); await p.waitForSelector("#practice-title");
     const tree = await p.evaluate(() => [...document.querySelectorAll("#view-practice pre")].map(pre => pre.textContent).find(t => t.startsWith("go-prep/")) || "");
-    ok(`${w}: go-prep tree: week2 holds validation, deferpanic and paybatch, week4 the assembler drill`, /week2\/\n│   ├── validation\/\s+← W2-1\n│   ├── deferpanic\/\s+← W2-2, W2-3\n│   └── paybatch\/\s+← W2-4/.test(tree) && /week4\/\n│   ├── asm\//.test(tree) && /└── week11\//.test(tree), tree.split("\n").slice(5, 14).join(" | "));
+    ok(`${w}: go-prep tree: week2 holds validation, deferpanic and paybatch, week4 the assembler drill`, /week2\/\n│   ├── validation\/\s+← W2-1\n│   ├── deferpanic\/\s+← W2-2, W2-3\n│   └── paybatch\/\s+← W2-4/.test(tree) && /week4\/\n│   ├── asm\//.test(tree) && /└── week13\//.test(tree), tree.split("\n").slice(5, 14).join(" | "));
 
     // The track leads to the right days.
     await p.goto(`${base}#/practice/track-channels`); await p.waitForSelector("#practice-title");
     const when = await p.evaluate(() => Object.fromEntries(["k2-5", "k2-6", "k3-3", "k5-1", "k1-2"].map(id => [id, [...document.querySelectorAll(`#track-${id} .track-when a`)].map(a => a.getAttribute("href")).join() || document.querySelector(`#track-${id} .track-when`)?.textContent.trim()])));
-    ok(`${w}: track katas link their plan days`, when["k2-5"] === "#/plan/w7/sat" && when["k2-6"] === "#/plan/w6/sat" && when["k3-3"] === "#/plan/w11/sat" && when["k5-1"] === "#/plan/w14/sat", JSON.stringify(when));
+    ok(`${w}: track katas link their plan days`, when["k2-5"] === "#/plan/w7/sat" && when["k2-6"] === "#/plan/w6/sat" && when["k3-3"] === "#/plan/w13/sat" && when["k5-1"] === "#/plan/w16/sat", JSON.stringify(when));
     ok(`${w}: reserve katas name week 5`, /резерв недели 6/.test(when["k1-2"]), when["k1-2"]);
     ok(`${w}: no horizontal overflow on the track`, await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 0));
     await ctx.close();
@@ -141,12 +141,12 @@ const LAYOUT = {
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 } });
   const p = await ctx.newPage();
   p.on("pageerror", e => errors.push(`cal ${e.message}`)); p.on("console", m => { if (m.type() === "error") errors.push(`cal ${m.text()}`); });
-  await p.clock.setFixedTime(new Date("2026-11-16T09:00:00+01:00"));
+  await p.clock.setFixedTime(new Date("2026-12-14T09:00:00+01:00"));
   await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
-  ok("Mon 16.11 is week 2, Monday", /неделя 2 · пн/.test(await p.textContent("#plan-today-card")) && (await p.textContent("#plan-week-title")).startsWith("Неделя 2."), (await p.textContent("#plan-today-card")).trim());
-  await p.clock.setFixedTime(new Date("2027-02-27T09:00:00+01:00"));
+  ok("Mon 14.12 is week 2, Monday", /неделя 2 · пн/.test(await p.textContent("#plan-today-card")) && (await p.textContent("#plan-week-title")).startsWith("Неделя 2."), (await p.textContent("#plan-today-card")).trim());
+  await p.clock.setFixedTime(new Date("2027-04-10T09:00:00+02:00"));
   await p.reload(); await p.waitForSelector("#plan-week-title");
-  ok("after week 15 the plan says 15 weeks are behind", /^15 недель позади/.test(await p.textContent("#plan-today")) && /Программа пройдена/.test(await p.textContent("#plan-today-title")), (await p.textContent("#plan-today")).trim());
+  ok("after week 17 the plan says 17 weeks are behind", /^17 недель позади/.test(await p.textContent("#plan-today")) && /Программа пройдена/.test(await p.textContent("#plan-today-title")), (await p.textContent("#plan-today")).trim());
   await ctx.close();
 
   ok("no console errors", errors.length === 0, errors.join(" | "));

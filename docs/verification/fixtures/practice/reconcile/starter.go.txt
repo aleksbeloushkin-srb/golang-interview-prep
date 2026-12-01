@@ -1,0 +1,79 @@
+// Package reconcile: a practice task. Replace each TODO with your solution.
+package reconcile
+
+import (
+	"errors"
+	"sync"
+)
+
+var (
+	ErrInvalidAmount = errors.New("amount must be positive")
+	ErrSameAccount   = errors.New("same account")
+)
+
+// Entry is one line of a transfer: −amount on the debited account, +amount on the credited one.
+type Entry struct {
+	TransferID, Account string
+	Amount              int64
+}
+
+// Ledger keeps the stored balances and the entries; both change together under one lock.
+type Ledger struct {
+	mu       sync.Mutex
+	balances map[string]int64
+	entries  []Entry
+}
+
+func New() *Ledger { return &Ledger{balances: map[string]int64{}} }
+
+// Transfer writes two entries and updates both balances in one step. There is no funds
+// check: the task is about reconciliation, not about overdrafts.
+func (l *Ledger) Transfer(id, from, to string, amount int64) error {
+	if amount <= 0 {
+		return ErrInvalidAmount
+	}
+	if from == to {
+		return ErrSameAccount
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.entries = append(l.entries, Entry{id, from, -amount}, Entry{id, to, amount})
+	l.balances[from] -= amount
+	l.balances[to] += amount
+	return nil
+}
+
+// Snapshot is a consistent copy of the ledger: balances and entries of the same moment.
+type Snapshot struct {
+	Balances map[string]int64
+	Entries  []Entry
+}
+
+// Snapshot returns balances and entries of one moment. Changing the snapshot must not change the ledger.
+func (l *Ledger) Snapshot() Snapshot {
+	// TODO
+	panic("TODO")
+}
+
+// Mismatch is an account whose stored balance differs from the sum of its entries.
+type Mismatch struct {
+	Account             string
+	Stored, FromEntries int64
+}
+
+// Report lists mismatches by account and unbalanced transfers by ID; a clean ledger gives no items.
+type Report struct {
+	Mismatches []Mismatch
+	Unbalanced []string
+}
+
+// Reconcile reports, and never fixes:
+//   - an account whose stored balance is not the sum of its entries (an account with entries but no
+//     balance row has stored 0);
+//   - a transfer whose entries do not add up to 0.
+//
+// Mismatches are sorted by account, unbalanced transfers by ID.
+func Reconcile(s Snapshot) Report {
+	// TODO
+	panic("TODO")
+}

@@ -734,7 +734,8 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 }
 .plan-weeks { display: flex; flex-wrap: wrap; gap: 8px; }
 .plan-chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; min-width: 56px; justify-content: center; }
-@media (min-width: 641px) { .plan-weeks { gap: 6px; } .plan-chip { padding-inline: 10px; } }
+/* 17 недель в одну строку при ширине 1280: на узком десктопе лента переносится. */
+@media (min-width: 641px) { .plan-weeks { gap: 4px; } .plan-chip { padding-inline: 6px; } }
 .plan-chip.is-current { border-color: var(--amber); }
 .plan-chip-count { font-size: 0.75rem; color: var(--muted); }
 /* Телефон: недели в одну прокручиваемую строку — первый экран остаётся за задачей дня. */

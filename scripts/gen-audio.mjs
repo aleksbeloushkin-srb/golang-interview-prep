@@ -3,6 +3,7 @@
 //   node scripts/gen-audio.mjs --week 1            # карточки, эталонные ответы плана и talk практикума недели 1
 //   node scripts/gen-audio.mjs --week 1 --dry-run  # только показать, что будет озвучено и как
 //   node scripts/gen-audio.mjs --cards c2,c7       # отдельные карточки: короткий ответ и сравнение с Java
+//   node scripts/gen-audio.mjs --practice p-dlq    # talk отдельных задач практикума, без остальной недели
 //   node scripts/gen-audio.mjs --talk-week 3       # эталоны шагов тренажёра проговора, follow-up и ответы quiz недели 3
 //   node scripts/gen-audio.mjs --prune             # удалить файлы, на которые манифест больше не ссылается
 //
@@ -124,6 +125,8 @@ const SPEECH_FIXES = {
   'plan:w4-tue-4': [['append, s[:i], s[i+1:]..., shifts elements', 'appending the tail after i to the part before i shifts elements']],
   'plan:w4-wed-1': [['a map of T to a struct literal with Add', 'a map from T to an empty struct with Add']],
   'plan:w4-thu-1': [['such as module example dot com/shop', 'such as module example dot com slash shop'], ['Code under internal/ can be imported', 'Code in an internal directory can be imported'], ['cmd/ for binaries and internal/ for private code', 'cmd for binaries and internal for private code']],
+  'practice:p-reconcile:talk': [['In Postgre SQL the same rule means one REPEATABLE R-E-A-D transaction, not two queries under R-E-A-D COMMITTED.', 'In Postgres the same rule means one repeatable read transaction, not two queries under read committed.']],
+  'practice:p-dlq:talk': [['Duplicates are the job of the idempotent consumer, as in W9-1.', 'Duplicates are the job of the idempotent consumer, as in the outbox task.']],
   'practice:p-removeslice:talk': [['Removing with append, s[:i], s[i+1:]..., is cheap', 'Removing with append of the part before i and the tail after it is cheap']],
   // Деньги: сумма — словами, вывод String() — как его печатают.
   'plan:w1-tue-3': [
@@ -230,6 +233,15 @@ export function collectCards(ids, data) {
   return items;
 }
 
+// Talk отдельных задач практикума вне недели (v102: новые задачи недель 8 и 9 без остальных текстов недели).
+export function collectPractice(ids, practice) {
+  return ids.map(id => {
+    const task = (practice || []).find(t => t.id === id);
+    if (!task || !task.talkEN) throw Error(`no practice talk ${id}`);
+    return { key: `practice:${task.id}:talk`, text: task.talkEN };
+  });
+}
+
 export function fileFor(key, voice, speech) {
   const v = VOICES[voice];
   const h = textHash(`${ENGINE}|${v.id}|${v.speed}|${speech}`);
@@ -253,10 +265,12 @@ function main() {
   const weeks = [];
   const talkWeeks = [];
   const cardIds = [];
+  const practiceIds = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--week') weeks.push(Number(args[++i]));
     else if (args[i] === '--talk-week') talkWeeks.push(Number(args[++i]));
     else if (args[i] === '--cards') cardIds.push(...args[++i].split(',').filter(Boolean));
+    else if (args[i] === '--practice') practiceIds.push(...args[++i].split(',').filter(Boolean));
   }
   const dry = args.includes('--dry-run');
   const prune = args.includes('--prune');
@@ -266,7 +280,7 @@ function main() {
   const practice = loadPractice(read);
   const manifest = loadManifest();
   const seen = new Set();
-  const items = [...weeks.flatMap(n => collectWeek(n, data, plan, practice)), ...talkWeeks.flatMap(n => collectTalkWeek(n, data, plan)), ...collectCards(cardIds, data)].filter(i => !seen.has(i.key) && seen.add(i.key));
+  const items = [...weeks.flatMap(n => collectWeek(n, data, plan, practice)), ...talkWeeks.flatMap(n => collectTalkWeek(n, data, plan)), ...collectCards(cardIds, data), ...collectPractice(practiceIds, practice)].filter(i => !seen.has(i.key) && seen.add(i.key));
   const jobs = [];
   for (const item of items) {
     const speech = speechFor(item.key, item.text);

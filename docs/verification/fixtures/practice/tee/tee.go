@@ -1,4 +1,4 @@
-// Package tee is the reference solution for practice task W11-1:
+// Package tee is the reference solution for the practice task:
 // or-done and tee, both stopping on cancellation without leaks.
 package tee
 

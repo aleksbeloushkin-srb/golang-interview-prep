@@ -1,6 +1,6 @@
 # Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из `data/audio.js` (200 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
+Сгенерировано из `data/audio.js` (202 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -331,6 +331,8 @@
 | [practice:p-allocate:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-allocate) | Heart | 33.7 |  |  |  |  |  |  |  |
 | [practice:p-bitset:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-bitset) | Michael | 38.0 |  |  |  |  |  |  |  |
 | [practice:p-bitset:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-bitset) | Heart | 38.9 |  |  |  |  |  |  |  |
+| [practice:p-dlq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq) | Michael | 52.7 |  |  |  |  |  |  |  |
+| [practice:p-dlq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq) | Heart | 53.8 |  |  |  |  |  |  |  |
 | [practice:p-fanin:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin) | Michael | 29.2 |  |  |  |  |  |  |  |
 | [practice:p-fanin:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin) | Heart | 29.4 |  |  |  |  |  |  |  |
 | [practice:p-generics:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics) | Michael | 39.4 |  |  |  |  |  |  |  |
@@ -347,6 +349,8 @@
 | [practice:p-perm:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-perm) | Heart | 38.4 |  |  |  |  |  |  |  |
 | [practice:p-pipeline:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline) | Michael | 43.9 |  |  |  |  |  |  |  |
 | [practice:p-pipeline:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline) | Heart | 45.3 |  |  |  |  |  |  |  |
+| [practice:p-reconcile:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile) | Michael | 61.0 |  |  |  |  |  |  |  |
+| [practice:p-reconcile:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile) | Heart | 63.4 |  |  |  |  |  |  |  |
 | [practice:p-removeslice:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice) | Michael | 35.3 |  |  |  |  |  |  |  |
 | [practice:p-removeslice:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice) | Heart | 36.3 |  |  |  |  |  |  |  |
 | [practice:p-safecache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache) | Michael | 36.7 |  |  |  |  |  |  |  |
@@ -1054,6 +1058,10 @@
 
 > A bit set stores number i as one bit: word i shifted right by six, bit i and sixty-three. Add grows the slice when needed and sets the bit with or; Remove clears it with and-not, so removing an absent number does nothing. Has is a mask test and returns false beyond the slice instead of panicking. Len sums bits dot Ones Count64 over the words, and Elems walks each word with Trailing Zeros64 and clears the lowest bit with w and w minus one. It costs one bit per possible number instead of a map entry per element.
 
+**practice:p-dlq:talk** (хеш текста `8018092d`)
+
+> The consumer reads a partition in order and commits an offset only after the message has an outcome: handled, or published to the dead-letter queue. A temporary error is retried with a growing pause, and the pause listens to ctx, so a shutdown does not wait for it. An error that wraps Err Permanent is not retried, because a retry cannot fix bad data. When the attempts run out or the error is permanent, the message goes to the D-L-Q with its reason, and its key is parked: later messages of that key go to the D-L-Q too, because processing them would apply events out of order. Other keys keep flowing. If the D-L-Q itself fails, I return without a commit, so the message is read again after a restart: at least once, never lost. Duplicates are the job of the idempotent consumer, as in the outbox task.
+
 **practice:p-fanin:talk** (хеш текста `a8be1fb9`)
 
 > Fan-in merges several input channels into one output. One goroutine per input forwards values to the shared output. Because several goroutines send on the output, none of them may close it; a separate goroutine waits on a Wait Group and closes the output once every forwarder has returned. A forwarder returns when its input is closed or the context is done. Merge never closes the inputs because it does not own them, and it skips nil inputs, which would block forever.
@@ -1085,6 +1093,10 @@
 **practice:p-pipeline:talk** (хеш текста `5ca52fb6`)
 
 > This pipeline has three stages, Generate, Square and Sum, and must stop cleanly when the consumer cancels. Generate and Square each start one goroutine that owns its output channel and defers closing it; Sum runs in the caller's goroutine. Every send and receive sits in a select with ctx dot Done, so on cancel every stage returns and nothing stays blocked. Closing flows downstream; cancellation reaches all stages through the shared context. Because cancellation also closes the channels, Sum checks ctx dot Err when its input closes: a live context means the stream finished, otherwise the run was aborted.
+
+**practice:p-reconcile:talk** (хеш текста `8697d331`)
+
+> Reconciliation compares two records of the same money: the stored balances and the double-entry lines. It works on a snapshot that copies both under one lock, so no transfer falls between them; two separate reads would show a transfer in the entries but not in the balances and report a mismatch that does not exist. The copy is deep, so nobody changes the ledger through it. One pass over the entries sums them per account and per transfer: an account whose stored balance differs from its sum is a mismatch, and a transfer whose lines do not add up to zero is unbalanced. An account with lines but no balance row counts as stored zero. The report is sorted, and reconciliation never fixes anything: a mismatch is corrected by a person or a correcting entry, not by a silent overwrite. In Postgres the same rule means one repeatable read transaction, not two queries under read committed.
 
 **practice:p-removeslice:talk** (хеш текста `d65c9afb`)
 

@@ -1,4 +1,4 @@
-// Package outbox: practice task W8-3. Replace each TODO with your solution.
+// Package outbox: a practice task. Replace each TODO with your solution.
 package outbox
 
 import (

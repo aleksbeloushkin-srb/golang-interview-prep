@@ -21,17 +21,17 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 
 | Section | Route | What it does |
 |---|---|---|
-| Plan | `#/plan` | 15 weeks, 216 tasks by day, each linked to its material |
+| Plan | `#/plan` | 17 weeks, 233 tasks by day, each linked to its material |
 | Cards | `#/cards` | 73 questions in 10 modules, answered from memory, with a review schedule |
 | Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps |
 | Quiz | `#/quiz` | 58 code traps: what it prints, where the bug is, how to fix it |
-| Practice | `#/practice` | 33 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews — and the "Channels and context" track |
+| Practice | `#/practice` | 35 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, Kafka in interviews — and the "Channels and context" track |
 | Knowledge base | `#/wiki` | all card topics on one page and two reference projects |
 | Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming |
 
 ### Plan
 
-- Weeks 1–6: the language and concurrency, with week 3 on bit operations and a review of weeks 1–2. Weeks 7–10: a practice project, a ledger service. Weeks 11–15: interview formats — take-home and code review, system design, behavioral, mock interviews.
+- Weeks 1–6: the language and concurrency, with week 3 on bit operations and a review of weeks 1–2. Weeks 7–12: a practice project, a ledger service, with week 11 as a pilot — a change in someone else's code, a bank of three services. Weeks 13–17: interview formats — take-home and code review, system design, behavioral, mock interviews.
 - The calendar starts on your own date (the Monday of week 1) and can be shifted by a week; it highlights today and what is left for the day.
 - Tasks are checked off with a counter per week. Many have a "Done when" criterion; LeetCode problems have a hint to open after your attempt; some tasks have a model answer in English. Plan marks can be exported and imported as JSON.
 - Talk-through trainer: Clarify → Approach → Complexity → Edge cases, a timer per step, a model answer, a self-rating and your weak steps.
@@ -67,7 +67,7 @@ A snippet, four to six options, an explanation in Russian, an answer to say in E
 
 ### Practice
 
-- 33 tasks for weeks 1–8 and 11: money and errors, sorting payments and money as JSON in both `encoding/json` and `encoding/json/v2`, a payment batch with `errors.Join`, money arithmetic without overflow, `defer`, permission flags and a bit set, splitting money without losing a cent, generics, a CSV tool, worker pool, pipeline, fan-in and fan-out, errgroup, token bucket, graceful shutdown, a goroutine leak, escape analysis, pprof, an HTTP API, a timeout wrapper, parallel transfers, idempotency, outbox, tee and or-done.
+- 35 tasks for weeks 1–9 and 13: money and errors, sorting payments and money as JSON in both `encoding/json` and `encoding/json/v2`, a payment batch with `errors.Join`, money arithmetic without overflow, `defer`, permission flags and a bit set, splitting money without losing a cent, generics, a CSV tool, worker pool, pipeline, fan-in and fan-out, errgroup, token bucket, graceful shutdown, a goroutine leak, escape analysis, pprof, an HTTP API, a timeout wrapper, parallel transfers, idempotency, ledger reconciliation, outbox, a consumer with a dead-letter queue, tee and or-done.
 - Each has a contract in English and Russian, a starter, tests for `go test -race`, hints one at a time, a reference solution, a one-minute English explanation, common mistakes and variations; 15 also have "3 checks before you submit".
 - "Check on server" runs your pasted solution against the same tests with `-race` on Go 1.27.3, without network access; it needs sign-in.
 - Reference solutions and tests are in `docs/verification/fixtures/practice/`; the tests were checked against deliberately broken solutions.
@@ -83,7 +83,7 @@ All 72 card topics on one page, and two reference projects with a reading order 
 
 ### Audio
 
-158 English recordings (Kokoro TTS, voices Michael and a slower Heart): short answers and Java comparisons for 53 cards, plan model answers for weeks 1–5, and explanations for 15 practice tasks. The "Listen" button appears only if the recording matches the current text.
+202 English recordings (Kokoro TTS, voices Michael and a slower Heart): short answers and Java comparisons for 53 cards, plan model answers for weeks 1–5, the talk trainer steps and quiz answers of week 3, and explanations for 21 practice tasks. The "Listen" button appears only if the recording matches the current text.
 
 ## Sign-in and progress
 

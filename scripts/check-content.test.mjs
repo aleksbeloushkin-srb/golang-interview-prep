@@ -128,6 +128,7 @@ const guideFailures = [
   ['step without an answer', g => { g.guides['go-prep'].sections.find(s => s.steps).steps[0].a = ''; }, /step needs cmd, expect, q, a/],
   ['duplicate section id', g => { const s = g.guides['go-prep'].sections; s[1].id = s[0].id; }, /unique lowercase id/],
   ['reference without https', g => { g.guides['go-prep'].sections.find(s => s.links).links[0].u = 'http://go.dev'; }, /https URL/],
+  ['interview question without an answer', g => { g.guides['kafka-interview'].sections.find(s => s.qa).qa[0].en = ''; }, /qa needs q, ru and en/],
 ];
 for (const [name, mutate, expected] of guideFailures) {
   test('guides: rejects ' + name, () => {
