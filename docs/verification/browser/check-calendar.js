@@ -11,6 +11,7 @@ const { chromium } = require("playwright");
   await p.goto(base + "#/plan"); await p.waitForSelector("#plan-week-title");
   const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem("go_prep_plan_v1") || "null"));
   const status = () => p.textContent(".plan-calendar-status");
+  const todayCard = () => p.textContent("#plan-today-card"); // v101: текущая неделя — в карточке дня, не в сводке «⚙ План»
 
   const openDates = () => p.evaluate(() => { const d = document.getElementById("plan-dates"); if (d && !d.open) d.querySelector("summary").click(); });
   ok("dates collapsed by default", await p.evaluate(() => !document.getElementById("plan-dates").open));
@@ -19,33 +20,33 @@ const { chromium } = require("playwright");
     return Boolean(t.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING) && Boolean(t.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
   }));
   ok("today banner on first screen at 390", await p.evaluate(() => document.getElementById("plan-today").getBoundingClientRect().bottom < 700));
-  ok("summary shows status", (await status()).includes("изменить"), await status());
+  ok("summary names the block and week 1", (await status()).includes("⚙ План") && (await status()).includes("неделя 1 с"), await status());
   await openDates();
   ok("dates open on click", await p.evaluate(() => document.getElementById("plan-dates").open));
   ok("reset label names the date", await p.locator("text=Сбросить на 09.11").count() === 1);
-  ok("default: week 3 on Wed 25.11", (await status()).includes("09.11.2026") && (await status()).includes("сейчас неделя 3"), await status());
+  ok("default: week 3 on Wed 25.11", (await status()).includes("09.11.2026") && (await todayCard()).includes("неделя 3 · ср"), await status());
   await p.check("#plan-task-w3-mon-4");
 
   await p.click("text=Я начал на этой неделе"); await p.waitForTimeout(150);
   let s = await saved();
   ok("«Я начал» sets Monday of this week", s.start === "2026-11-23", s.start);
   ok("marks kept after start change", s.done["w3-mon-4"] === true);
-  ok("status shows week 1", (await status()).includes("сейчас неделя 1"));
-  ok("today banner follows: week 1, Ср", (await p.textContent("#plan-today")).includes("неделя 1, Ср"), (await p.textContent("#plan-today")).trim());
+  ok("today card follows: week 1, ср", (await todayCard()).includes("неделя 1 · ср"), (await todayCard()).trim());
   const note = await p.textContent("#plan-start-note");
   ok("note says previous date", note.includes("было 09.11.2026") && note.includes("Отметки задач не изменились"), note);
   ok("focus moves to the note", await p.evaluate(() => document.activeElement && document.activeElement.id === "plan-start-note"));
 
-  await p.click("text=План на неделю позже →"); await p.waitForTimeout(150);
+  await p.click("text=На неделю позже →"); await p.waitForTimeout(150);
   s = await saved();
-  ok("shift later: start +7, before start", s.start === "2026-11-30" && (await status()).includes("до старта"), `${s.start} ${await status()}`);
-  await p.click("text=← План на неделю раньше"); await p.click("text=← План на неделю раньше"); await p.waitForTimeout(150);
+  ok("shift later: start +7, before start", s.start === "2026-11-30" && (await todayCard()).includes("До старта"), `${s.start} ${await todayCard()}`);
+  await p.click("text=← На неделю раньше"); await p.click("text=← На неделю раньше"); await p.waitForTimeout(150);
   s = await saved();
-  ok("shift earlier twice: week 2", s.start === "2026-11-16" && (await status()).includes("сейчас неделя 2"), s.start);
+  ok("shift earlier twice: week 2", s.start === "2026-11-16" && (await todayCard()).includes("неделя 2 · ср"), s.start);
 
-  await p.selectOption("#plan-current-week", "5"); await p.waitForTimeout(150);
+  await p.click('#plan-current-week [data-week="5"]'); await p.waitForTimeout(150);
   s = await saved();
-  ok("«Сейчас я на неделе 5» → start 5 weeks back", s.start === "2026-10-26" && (await status()).includes("сейчас неделя 5"), s.start);
+  ok("«Сейчас я на неделе 5» → start 5 weeks back", s.start === "2026-10-26" && (await todayCard()).includes("неделя 5 · ср"), s.start);
+  ok("week picker marks week 5", await p.locator('#plan-current-week [data-week="5"][aria-pressed="true"]').count() === 1);
   ok("current chip is week 5", await p.locator('.plan-chip.is-current[data-plan-week="w5"]').count() === 1);
 
   await p.goto(base + "#/plan/w2"); await p.waitForTimeout(150);
@@ -60,7 +61,7 @@ const { chromium } = require("playwright");
   ok("dates collapsed again after reload", await p.evaluate(() => !document.getElementById("plan-dates").open));
 
   // Date input still snaps to Monday.
-  await p.click(".plan-settings summary");
+  await openDates(); // v101: дата старта — в блоке «⚙ План»
   await p.fill("#plan-start", "2026-12-02"); await p.waitForTimeout(150);
   s = await saved();
   ok("date input snaps Wednesday to Monday", s.start === "2026-11-30", s.start);
@@ -68,7 +69,8 @@ const { chromium } = require("playwright");
   await p.click("text=Сбросить на 09.11"); await p.waitForTimeout(100);
 
   // Keyboard: buttons and select reachable and labelled.
-  ok("select has a label", await p.evaluate(() => Boolean(document.querySelector('label[for="plan-current-week"]'))));
+  ok("week picker is a labelled group of buttons", await p.evaluate(() => { const g = document.getElementById("plan-current-week"); return g.getAttribute("role") === "group" && Boolean(g.getAttribute("aria-label")) && g.querySelectorAll("button[aria-label]").length === PLAN.weeks.length; }));
+  ok("date input has a label", await p.evaluate(() => Boolean(document.querySelector('label[for="plan-start"]'))));
   await p.focus("text=Я начал на этой неделе"); await p.keyboard.press("Enter"); await p.waitForTimeout(150);
   ok("Enter on «Я начал» works", (await saved()).start === "2026-11-23");
   await p.click("text=Сбросить на 09.11"); await p.waitForTimeout(100);

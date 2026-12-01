@@ -132,7 +132,7 @@ const short = s => `${s.slice(8, 10)}.${s.slice(5, 7)}`;
       // Внутри плана: «К задачам дня» с другой недели — заголовок дня; чип недели — заголовок недели.
       await p.evaluate(() => { location.hash = "#/plan/w2"; }); await p.waitForFunction(() => /^Неделя 2\./.test(document.getElementById("plan-week-title").textContent));
       ok(`${w}: switching week still focuses the week heading`, await active(p) === "plan-week-title", await active(p));
-      await p.focus("#plan-today a"); await p.keyboard.press("Enter");
+      await p.focus("#plan-today-card .plan-today-primary"); await p.keyboard.press("Enter"); // v101: ссылка — в карточке дня
       await p.waitForFunction(() => location.hash === "#/plan/w1/wed" && document.getElementById("plan-w1-wed-title"));
       ok(`${w}: «К задачам дня» focuses the day heading`, await active(p) === "plan-w1-wed-title", await active(p));
       await dayOnScreen("«К задачам дня»");

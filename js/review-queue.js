@@ -177,16 +177,30 @@ function reviewCounts() {
 }
 
 // Подпись кнопки: начатое занятие — сколько осталось; иначе — сколько к повторению и новых.
-function reviewButtonLabel() {
+// compact — короткая подпись для карточки дня в плане (data-review-start="compact").
+function reviewButtonLabel(compact) {
   const left = reviewSessionLeft(reviewLoadSession()).length;
-  if (left) return `▶ Продолжить занятие: осталось ${left}`;
+  if (left) return compact ? `▶ Продолжить · ${left}` : `▶ Продолжить занятие: осталось ${left}`;
   const { due, fresh } = reviewCounts();
-  if (!due && !fresh) return "▶ Занятие: повторять пока нечего";
+  if (!due && !fresh) return compact ? "▶ Карточки · 0" : "▶ Занятие: повторять пока нечего";
+  if (compact) return `▶ Карточки · ${due + fresh}`;
   return `▶ Занятие до ${SESSION_SIZE} карточек: к повторению ${due}, новых на неделе ${fresh}`;
 }
 
+// Подробности короткой подписи — в подсказке и для экранного диктора.
+function reviewButtonDetails() {
+  const left = reviewSessionLeft(reviewLoadSession()).length;
+  if (left) return `Продолжить занятие: осталось ${left}`;
+  const { due, fresh } = reviewCounts();
+  return `Занятие до ${SESSION_SIZE} карточек: к повторению ${due}, новых на неделе ${fresh}`;
+}
+
 function updateReviewButton() {
-  document.querySelectorAll("[data-review-start]").forEach(btn => { btn.textContent = reviewButtonLabel(); });
+  document.querySelectorAll("[data-review-start]").forEach(btn => {
+    const compact = btn.dataset.reviewStart === "compact";
+    btn.textContent = reviewButtonLabel(compact);
+    if (compact) { btn.title = reviewButtonDetails(); btn.setAttribute("aria-label", btn.textContent.replace(/^▶ /, "")); }
+  });
 }
 
 // Строка статуса карточки: как ответил в последний раз и когда следующая проверка.

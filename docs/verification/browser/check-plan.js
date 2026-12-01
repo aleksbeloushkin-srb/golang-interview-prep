@@ -12,8 +12,8 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#plan-week-title");
     const title = await page.textContent("#plan-week-title");
     ok(`[${width}] current week is 3`, title.startsWith("Неделя 3."), title);
-    const today = await page.textContent(".plan-today");
-    ok(`[${width}] today banner`, today.includes("неделя 3, Пн"), today.trim());
+    const today = await page.textContent("#plan-today-card"); // v101: карточка дня
+    ok(`[${width}] today card`, today.includes("неделя 3 · пн"), today.trim());
     ok(`[${width}] plan section visible`, await page.isVisible("#view-plan") && !(await page.isVisible("#view-cards")));
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(`[${width}] no page overflow`, overflow <= 0, `overflow=${overflow}`);
