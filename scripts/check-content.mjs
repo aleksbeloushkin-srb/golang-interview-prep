@@ -83,14 +83,15 @@ export function validateTracks(tracks, data, practice, plan, readFixture) {
     for (const key of ['rules', 'versions']) {
       require(Array.isArray(track?.[key]) && track[key].every(row => Array.isArray(row) && row.length === 2 && row.every(text) && row.every(balanced)), `track ${id}: ${key} must be [term, text] pairs`);
     }
-    const fixture = track?.reviewFixture && readFixture ? readFixture(track.reviewFixture) : null;
+    // Review code is a verbatim part of a verified fixture: one file, or several (a list).
+    const fixtures = track?.reviewFixture && readFixture ? [track.reviewFixture].flat().map(readFixture) : null;
     for (const block of track?.blocks || []) {
-      require(/^k\d+$/.test(block?.id || '') && !blockIds.has(block.id) && text(block?.title) && Array.isArray(block?.steps) && block.steps.length, `track ${id}: block ${block?.id} needs a unique k<N> id, title and steps`);
+      require(/^[ksd]\d+$/.test(block?.id || '') && !blockIds.has(block.id) && text(block?.title) && Array.isArray(block?.steps) && block.steps.length, `track ${id}: block ${block?.id} needs a unique k<N>, s<N> or d<N> id, title and steps`);
       blockIds.add(block?.id);
       for (const ref of block?.refs || []) require(text(ref?.t) && /^https:\/\//.test(ref?.u || ''), `track ${id}/${block?.id}: reference needs title and https URL`);
       for (const step of block?.steps || []) {
         const label = `track ${id}/${step?.id}`;
-        require(typeof step?.id === 'string' && step.id.startsWith(`${block?.id}-`) && /^k\d+-[a-z0-9]+$/.test(step.id) && !stepIds.has(step.id), `${label}: ID must be unique and start with its block (${block?.id}-)`);
+        require(typeof step?.id === 'string' && step.id.startsWith(`${block?.id}-`) && /^[ksd]\d+-[a-z0-9]+$/.test(step.id) && !stepIds.has(step.id), `${label}: ID must be unique and start with its block (${block?.id}-)`);
         stepIds.add(step?.id);
         for (const key of ['label', 'title', 'doneWhen']) require(text(step?.[key]), `${label}: missing/empty ${key}`);
         for (const key of ['title', 'doneWhen', 'variation', 'whenRU', 'sayEN']) if (step?.[key] !== undefined) require(text(step[key]) && balanced(step[key]), `${label}: ${key} must be text with paired backticks`);
@@ -101,7 +102,7 @@ export function validateTracks(tracks, data, practice, plan, readFixture) {
         if (plan) require(planLinks.has(step?.id) !== text(step?.whenRU), `${label}: needs either a plan task that links it or whenRU, not both`);
         for (const item of step?.review || []) {
           require(['title', 'question', 'answer', 'code'].every(k => text(item?.[k])) && balanced(item.question) && balanced(item.answer), `${label}: review needs title, question, answer and code`);
-          if (readFixture) require(fixture !== null && text(item?.code) && fixture.includes(item.code), `${label}: review code "${item?.title}" is not part of ${track?.reviewFixture}`);
+          if (readFixture) require(fixtures !== null && text(item?.code) && fixtures.some(f => f !== null && f.includes(item.code)), `${label}: review code "${item?.title}" is not part of ${[track?.reviewFixture].flat().join(', ')}`);
         }
       }
     }
@@ -158,7 +159,7 @@ export function validatePlan(plan, data, practice = null, guides = null, tracks 
   if (errors.length) return errors;
   const site = { c: new Set(data.cards.map(c => c.id)), q: new Set(data.quiz.map(q => q.id)), sim: new Set(data.simulators.map(s => s.id)), p: new Set((practice || []).map(p => p?.id)), g: new Set(Object.keys(guides?.links || {})) };
   const kata = trackIds(tracks);
-  const siteHas = id => text(id) && (/^k\d+$/.test(id) ? kata.blocks : /^k\d/.test(id) ? kata.steps : id.startsWith('sim') ? site.sim : id.startsWith('p-') ? site.p : id.startsWith('g-') ? site.g : id.startsWith('c') ? site.c : id.startsWith('q') ? site.q : new Set()).has(id);
+  const siteHas = id => text(id) && (/^[ksd]\d+$/.test(id) ? kata.blocks : /^[ksd]\d/.test(id) ? kata.steps : id.startsWith('sim') ? site.sim : id.startsWith('p-') ? site.p : id.startsWith('g-') ? site.g : id.startsWith('c') ? site.c : id.startsWith('q') ? site.q : new Set()).has(id);
   const weekIds = new Set(), taskIds = new Set();
   plan.weeks.forEach((week, w) => {
     const label = `plan.weeks[${w}]`;
@@ -285,6 +286,7 @@ export function validatePractice(practice, data, plan, readFixture, tracks = nul
     for (const id of task.planTasks || []) require(!plan || taskIds.has(id), `${label}: unknown plan task ${id}`);
     for (const id of task.links || []) require(site.has(id), `${label}: unknown site ID ${id}`);
     for (const ref of task.refs || []) require(text(ref?.t) && /^https:\/\//.test(ref?.u || ''), `${label}: reference needs title and https URL`);
+    if (task.goMin !== undefined) require(typeof task.goMin === 'string' && /^1\.\d+$/.test(task.goMin), `${label}: goMin must be a Go version like 1.25`);
     if (task.katas !== undefined) require(Array.isArray(task.katas) && task.katas.length > 0 && task.katas.every(id => trackIds(tracks).steps.has(id)), `${label}: katas must list known track steps`);
     for (const key of ['setup', 'extraRun']) if (task[key] !== undefined) require(texts(task[key]), `${label}: ${key} must be a non-empty list of commands`);
     if (task.invariantsRU !== undefined) require(texts(task.invariantsRU) && task.invariantsRU.length === 3, `${label}: invariantsRU must be exactly 3 texts`);

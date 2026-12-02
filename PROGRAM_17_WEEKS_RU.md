@@ -10,7 +10,7 @@
 
 «Готово, когда» — самостоятельная попытка до ответа и перенос на изменённое условие; у каты — критерий из трека; «На сайте пока нет» — упражнение, которое ещё предстоит добавить. Задачи LeetCode без своего критерия: Решено самостоятельно за 30 минут вслух по 4 шагам; названа сложность; подсказка открыта только после попытки; follow-up или изменённое условие объяснено словами.
 
-Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-01.
+Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-02.
 
 ## Фазы
 
@@ -475,19 +475,27 @@
   - Готово, когда: q12, q15, q21 в режиме «Сначала свой ответ» (вкладка quiz): дефект и исправление записаны до вариантов и совпали с разбором по причине.
 - [ ] LeetCode 567. Permutation in String + проговор (записать) — [LC 567. Permutation in String](https://leetcode.com/problems/permutation-in-string/)
 
-### Чт · 90 мин
+### Чт · 110 мин
 
-- [ ] sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух — [C15](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c15), [C20](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c20), [C21](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c21), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [C56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56), [SIM12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim12), [SIM5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim5), [SIM8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim8)
+- [ ] sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух — [C15](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c15), [C20](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c20), [C21](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c21), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [C56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56), [C74](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74), [SIM12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim12), [SIM5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim5), [SIM8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim8)
   - Готово, когда: c15, c20, c21, c22, c56: ответы до раскрытия; объяснено, почему atomic не защищает составной инвариант и почему Wait вызывают в цикле.
 - [ ] W5-4 Счётчик тремя способами (Mutex, atomic, канал) + бенчмарк. W5-5 SafeCache на map + RWMutex — [W5-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-counter), [W5-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache), проговор: «W5-4. Mutex vs atomic vs channel»
   - Готово, когда: Счётчик тремя способами даёт один результат под -race; SafeCache не отдаёт наружу ссылку на защищённые данные; вывод бенчмарка без «всегда быстрее».
-- [ ] Ловушки sync: копия WaitGroup, повторный Lock, double-checked locking, указатель из защищённой map; deadlock, livelock и starvation (диаграмма 11); Cond: Signal вместо Broadcast, if вместо for — [Q7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q7), [Q8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q8), [Q13](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q13), [Q14](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q14), [C55](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c55), [SIM11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim11), [Q44](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q44), [Q46](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q46), [Q47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q47)
+- [ ] Ловушки sync по задачам quiz: копия WaitGroup, повторный Lock (q8), double-checked locking, указатель из защищённой map; deadlock, livelock и starvation (диаграмма 11); Cond: Signal вместо Broadcast, if вместо for. В коде повторный Lock и забытый Unlock — в кате С2 — [Q7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q7), [Q8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q8), [Q13](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q13), [Q14](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q14), [C55](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c55), [SIM11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim11), [Q44](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q44), [Q46](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q46), [Q47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q47)
   - Готово, когда: q7, q8, q13, q14, q44, q46, q47: дефект до вариантов; исправленный код объяснён. c55: ответ до раскрытия, названы четыре условия Коффмана и какое ломает порядок блокировок.
+- [ ] Ката С1 (15 мин): максимум из многих горутин — CAS-цикл на atomic.Int64; -race молчит, ошибку ловит итог — [С1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s1-1), [W5-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-peak), [C20](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c20), [SIM5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim5)
+  - Готово, когда: тест зелёный под `-race`; объяснено, почему `Load`, сравнение и `Store` теряют обновление, а `-race` молчит: гонки данных нет, есть потерянное обновление; сказано, что atomic делает неделимой операцию над одной переменной и даёт happens-before, но несколько переменных вместе не меняет — это С6
+- [ ] Ката С2 (20 мин): реестр под мьютексом — Unlock на пути ошибки, ресивер-указатель, ошибка с %w — [С2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s1-2), [W5-7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-registry), [C21](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c21), [Q8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q8)
+  - Готово, когда: тесты зелёные под `-race`, `Add` после ошибки не висит; сказано, что копию мьютекса ловит `go vet` (copylocks), а `go test` этой проверки не делает; устно — почему ввод-вывод и внешние вызовы под блокировкой плохи
 
-### Сб · 240 мин
+### Сб · 285 мин
 
 - [ ] Прогнать W5-1…W5-5 в go-prep: go test -race ./week5/...; для каждой горутины записать владельца и путь завершения — [W5-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool), [W5-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline), [W5-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin), [W5-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-counter), [W5-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache)
   - Готово, когда: Для каждой горутины W5-1…W5-5 записаны владелец и условие завершения; все тесты под -race проходят.
+- [ ] Ката С3 (20 мин): кэш под RWMutex — без повторного RLock: ждущий писатель не пускает новых читателей — [С3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s2-1), [W5-8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache), [W5-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache), [C21](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c21)
+  - Готово, когда: тесты зелёные: читатели и писатель не встают; объяснено по документации `RWMutex`, почему повторный `RLock` блокирует при ждущем писателе; бенчмарк Mutex против RWMutex при 90% чтений — локально, без вывода «всегда быстрее»
+- [ ] Ката С4 (25 мин): ленивая загрузка — одна на всех, повтор после ошибки; почему не sync.Once — [С4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s2-2), [W5-9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22)
+  - Готово, когда: тесты зелёные: одна загрузка на 50 вызовов, повтор после ошибки; одной фразой — почему `sync.Once` здесь не подходит; названо, как он устроен: быстрый путь на `atomic.Bool`, медленный — под мьютексом (В1)
 - [ ] Дополнительно: 100 Go Mistakes — Concurrency Foundations *(по желанию)* — [100go.co](https://100go.co/)
 - [ ] LeetCode 150. Evaluate Reverse Polish Notation + проговор — [LC 150. Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/)
 - [ ] Проговор worker pool и «channel vs mutex» по-английски, записать — проговор: «W5-1. Worker pool»
@@ -536,6 +544,7 @@
 - [C21 How does a mutex acquire, wait and hand off — and what does 1 ms really mean?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c21)
 - [C22 WaitGroup, Once and Context — which one waits, publishes initialization or requests cancellation?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22)
 - [C56 What is sync.Cond for, and why must Wait sit in a loop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56)
+- [C74 Mutex, RWMutex, atomic, Once, Cond, sync.Map, Pool, singleflight or a channel — how do you choose a sync primitive?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74)
 - [SIM12 Диаграмма 12: Канал, мьютекс или одна горутина — дерево решения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim12)
 - [SIM5 Диаграмма 5: CAS — сравнить и заменить одним действием](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim5)
 - [SIM8 Диаграмма 8: sync.Mutex — быстрый путь, ожидание и режим голодания](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim8)
@@ -550,6 +559,14 @@
 - [Q44 TryLock и вежливый отступ](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q44)
 - [Q46 Signal вместо Broadcast](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q46)
 - [Q47 if вместо for вокруг Wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q47)
+- [Ката С1 · atomic: максимум через CAS-цикл](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s1-1)
+- [Практикум W5-6 Максимум из многих горутин: CAS-цикл на atomic.Int64](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-peak)
+- [Ката С2 · Mutex: Unlock на каждом пути, ресивер-указатель](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s1-2)
+- [Практикум W5-7 Реестр под мьютексом: Unlock на каждом пути](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-registry)
+- [Ката С3 · RWMutex: кэш без повторного RLock](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s2-1)
+- [Практикум W5-8 Кэш под RWMutex: без повторного RLock](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache)
+- [Ката С4 · Once и ленивая загрузка с повтором после ошибки](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s2-2)
+- [Практикум W5-9 Ленивая загрузка: одна на всех и повтор после ошибки](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload)
 
 ## Неделя 6. Конкурентность II и минимум рантайма (11.01–17.01)
 
@@ -592,12 +609,14 @@
   - Готово, когда: Для трёх функций объяснена каждая строка вывода -gcflags=-m; одна функция изменена так, чтобы переменная осталась на стеке, и это проверено повторно.
 - [ ] По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, итераторы *(по желанию)* — [C3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c3), [C4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c4), [C5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c5), [C6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6), [C9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c9), [C11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c11), [C16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c16), [C17](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c17), [C19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c19), [C25](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c25), [C28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c28), [C36](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c36), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [SIM1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1), [SIM4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4)
 
-### Сб · 240 мин
+### Сб · 265 мин
 
 - [ ] W6-6 Бенчмарк + CPU-профиль на txsum: go test -bench, pprof top/list — [W6-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-profile), [Go Diagnostics](https://go.dev/doc/diagnostics)
   - Готово, когда: Профиль снят; гипотеза проверена изменением и повторным бенчмарком; вывод без обещаний конкретной скорости.
 - [ ] Новое в 1.25+: container-aware GOMAXPROCS, testing/synctest — одна фраза на каждое — [C38](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c38)
   - Готово, когда: c38: по одной фразе про GOMAXPROCS в контейнерах (Linux, Go 1.25) и про synctest, с версиями.
+- [ ] Ката С5 (25 мин): очередь на sync.Cond — Get ждёт в цикле for, Put будит всех; задача W6-7, нужен Go 1.25+ — [С5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s3-1), [W6-7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-condqueue), [C56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56)
+  - Готово, когда: тесты W6-7 зелёные; объяснено, почему `Wait` стоит в цикле `for`, и почему `Signal` здесь не ошибка — ждут только потребители, — а при общем `Cond` для производителей и потребителей может разбудить не того
 - [ ] LeetCode 98. Validate Binary Search Tree + проговор — [LC 98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/)
 - [ ] Контрольная точка: квиз по конкурентности в режиме «сначала ответ без вариантов» — [Q5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q5), [Q7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q7), [Q8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q8), [Q9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q9), [Q10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q10), [Q11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q11), [Q12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q12), [Q13](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q13), [Q14](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q14), [Q15](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q15), [Q16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q16), [Q17](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q17), [Q21](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q21), [Q22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q22)
   - Готово, когда: Все 14 задач: ответ до вариантов; результат первой попытки записан; ошибки — в повтор.
@@ -664,6 +683,9 @@
 - [SIM4 Диаграмма 4: select — от компилятора до пробуждения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4)
 - [Практикум W6-6 Бенчмарк и профиль: txsum под pprof](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-profile)
 - [C38 What do container-aware GOMAXPROCS, synctest and FlightRecorder actually guarantee?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c38)
+- [Ката С5 · sync.Cond: ждать условия в цикле](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s3-1)
+- [Практикум W6-7 Очередь на sync.Cond: ждать условия в цикле](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-condqueue)
+- [C56 What is sync.Cond for, and why must Wait sit in a loop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56)
 - [Q5 Recover в другой горутине](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q5)
 - [Q7 Копия WaitGroup и чужой счётчик](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q7)
 - [Q8 Повторный Lock и цикл ожидания](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q8)
@@ -818,6 +840,12 @@
 - [ ] LeetCode 435. Non-overlapping Intervals + проговор — [LC 435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/)
 - [ ] Ката К3.1 (10 мин): fan-in на время — Merge(ctx, ins...) с чистого листа — [К3.1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-1), [W5-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
   - Готово, когда: `Merge(ctx, ins...)` с чистого листа за 10 минут; пустой список закрывает выход сразу; отмена завершает все горутины
+- [ ] Ката С6 (25 мин): котировка {Bid, Ask} целиком через atomic.Pointer, запасная — через sync.OnceValue; задача W8-4 — [С6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s4-1), [W8-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-quotebook), [C20](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c20)
+  - Готово, когда: тесты W8-4 зелёные под `-race`; сказано, почему два поля `atomic.Int64` не делают пару атомарной и почему котировку нельзя менять после `Store`
+- [ ] Вариация В1 (≈10 мин, локально): свой Once на atomic.Bool — почему второй вызов не ждёт инициализацию; тест пишешь сам — [В1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-1), [W5-9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload)
+  - Готово, когда: написан тест «второй вызов ждёт конца `f`» — медленная `f` и два вызова параллельно: на неправильном коде он падает, на своём `Once` зелёный; объяснено, зачем в `sync.Once` медленный путь под мьютексом и почему флаг ставится только после `f`
+- [ ] Вариация В2 (≈15 мин, локально): два мьютекса и встречные переводы A→B и B→A — порядок блокировок, как в W8-1; тест пишешь сам — [В2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-2), [W5-7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-registry), [W8-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-transfers)
+  - Готово, когда: написан тест: 5000 встречных переводов в каждую сторону под `-race` с таймаутом 2 с — на неправильном коде виснет до таймаута, после исправления зелёный, сумма балансов прежняя; блокировки берутся по возрастанию ID, как в W8-1
 
 **LeetCode недели:** [973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/) (Heap), [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) (Greedy intervals)
 
@@ -848,6 +876,13 @@
 - [Практикум W8-3 Сверка ledger: снимок одного момента и отчёт о расхождениях](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile)
 - [Ката К3.1 · Fan-in на время](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-1)
 - [Практикум W5-3 Fan-in: слияние каналов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
+- [Ката С6 · Снимок целиком: atomic.Pointer и sync.OnceValue](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s4-1)
+- [Практикум W8-4 Котировка целиком: atomic.Pointer и OnceValue](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-quotebook)
+- [C20 What does compare-and-swap do, and why is a separate check and store different?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c20)
+- [Ката В1 · Свой Once на atomic.Bool](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-1)
+- [Практикум W5-9 Ленивая загрузка: одна на всех и повтор после ошибки](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload)
+- [Ката В2 · Два мьютекса: перевод A→B и B→A](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-2)
+- [Практикум W5-7 Реестр под мьютексом: Unlock на каждом пути](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-registry)
 
 **Чего пока нет на сайте:**
 
@@ -892,6 +927,10 @@
   - Готово, когда: Тесты W9-3 на сервере зелёные: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; до запуска сказано, почему K#2 уходит в DLQ, хотя сам по себе обработался бы; вариация у relay — в своём go-prep: после N попыток событие dead, порядок по ключу сохранён. По-английски одной фразой: почему offset фиксируют после исхода, а не при чтении.
 - [ ] Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели — [К3.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-2), [W9-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
   - Готово, когда: значения с одним ключом всегда идут в один выход и в порядке поступления (как партиции Kafka); медленный получатель тормозит всех — или отбрасывается, по выбору. Термин: у Балуна fan-out — маршрутизация в один из N каналов, у skill issue и Cox-Buday — N стадий читают один вход; на собеседовании уточни, о каком смысле речь
+- [ ] Ката С7 (25 мин): sync.Pool без утечки данных — Reset до записи, копия до Put; задача W9-4. Бенчмарк sync.Map — локально — [С7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s5-1), [W9-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-poolbuf)
+  - Готово, когда: тесты W9-4 зелёные; названы два случая, для которых оптимизирован `sync.Map` (по документации): ключ пишется один раз и много раз читается; горутины работают с непересекающимися наборами ключей; и сказано, что `Pool` может выбросить объект в любой момент
+- [ ] Вариация В3 (≈10 мин, локально): найти вложенный RLock по дампу горутин после go test -timeout 5s — [В3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-3), [W5-8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache)
+  - Готово, когда: написан тест: `Convert` из нескольких горутин и писатель параллельно; в дампе `go test -timeout 5s` на неправильном коде найдена горутина, у которой `sync.(*RWMutex).RLock` вызван из `Rate`, а `Rate` — из `Convert`; названы строка и исправление: `Convert` читает оба курса через `rate`, который мьютекс не берёт
 - [ ] Проговор: «Why outbox instead of publishing after commit?» — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [Q42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42), проговор: «Transactional outbox»
   - Готово, когда: Запись 2 минуты по-английски: outbox — двойная запись и почему она теряет событие, событие в той же транзакции, relay, at-least-once и дедупликация у потребителя.
 
@@ -924,6 +963,10 @@
 - [Практикум W9-3 Потребитель с DLQ: ретраи, ядовитое сообщение, парковка ключа](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq)
 - [Ката К3.2 · Fan-out по ключу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-2)
 - [Практикум W9-2 Fan-out по ключу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
+- [Ката С7 · sync.Map и Pool: когда нет](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s5-1)
+- [Практикум W9-4 sync.Pool без утечки данных: буфер на повтор](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-poolbuf)
+- [Ката В3 · Найти вложенный RLock по дампу горутин](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-3)
+- [Практикум W5-8 Кэш под RWMutex: без повторного RLock](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache)
 
 **Чего пока нет на сайте:**
 
@@ -962,7 +1005,7 @@
 
 - [ ] LeetCode 994. Rotting Oranges + проговор — [LC 994. Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)
 
-### Сб · 240 мин
+### Сб · 280 мин
 
 - [ ] Бенчмарк горячего пути + allocs/op; если есть аллокации — escape analysis — [C24](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c24)
 - [ ] Покрытие: где тестов нет намеренно и почему (записать в README)
@@ -970,6 +1013,12 @@
   - Готово, когда: одна задача W5-1 в трёх формах — классический пул; семафор на `chan struct{}` со слотом до `go`; `errgroup.SetLimit` — и все три проходят тесты W5-1. Названа позиция Mills: работу ограничивают семафором, а не пулом простаивающих воркеров (сегодня то же даёт `errgroup.SetLimit`); стадия, которая живёт до закрытия входа, — нормальна
 - [ ] Ката К3.8 (25 мин): errgroup на каналах и sync.Once; сравнить с x/sync/errgroup — [К3.8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-8), [W6-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-parallelfetch)
   - Готово, когда: свой `Group` на каналах и `sync.Once`: `Go`, `Wait`, первая ошибка, отмена остальных через `ctx`; сравнить с `x/sync/errgroup`
+- [ ] Ката С8 (25 мин): singleflight — одна загрузка на много вызывающих, уход по ctx, ошибка всем ждавшим; задача W10-1 — [С8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s6-1), [W10-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-singleflight), [C69](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c69)
+  - Готово, когда: тесты W10-1 зелёные; устно: когда звать `Forget` — сбросить ключ раньше конца загрузки, чтобы новые вызовы не присоединялись к зависшей
+- [ ] Шаг С8+ (10 мин): semaphore.Weighted рядом с К3.5 — вес вместо счёта, Acquire(ctx, n) и запрос больше ёмкости *(по желанию)* — [С8+](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s6-2)
+  - Готово, когда: по исходнику `x/sync/semaphore` сказано: `Acquire(ctx, n)` ждёт, пока не освободится `n`, или до отмены `ctx` — тогда возвращает `ctx.Err()` и оставляет семафор как был; запрос больше ёмкости сразу уходит ждать отмены и не держит очередь; ожидающие обслуживаются по порядку — большой запрос впереди задерживает маленькие позади, зато сам не голодает; `TryAcquire` не встаёт в очередь и не обгоняет ждущих
+- [ ] Вариация В4 (≈10 мин, локально): sync.OnceValues с ошибкой — повтора нет; когда это нормально, а когда нужен свой повтор (С4) — [В4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-4), [W5-9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload)
+  - Готово, когда: написан тест «загрузка после ошибки»: падает на `OnceValues` и проходит на мьютексе с флагом `loaded`; сказано, когда запомненная ошибка — нормально (конфигурация при старте: без неё сервис всё равно не поднимется) и когда нет (справочник из сети, как в С4: следующий вызов должен попробовать снова)
 
 **LeetCode недели:** [133. Clone Graph](https://leetcode.com/problems/clone-graph/) (Graph DFS/BFS), [207. Course Schedule](https://leetcode.com/problems/course-schedule/) (Topological sort), [994. Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) (Multi-source BFS)
 
@@ -995,6 +1044,12 @@
 - [Практикум W5-1 Worker pool с отменой](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool)
 - [Ката К3.8 · Errgroup на каналах](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-8)
 - [Практикум W6-1 ParallelFetch: errgroup с лимитом](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-parallelfetch)
+- [Ката С8 · singleflight: одна загрузка на много вызывающих](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s6-1)
+- [Практикум W10-1 singleflight: одна загрузка на много вызывающих](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-singleflight)
+- [C69 How do you cache data in a Go service without a stampede or stale reads, and what does a Redis lock really guarantee?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c69)
+- [Ката С8+ · semaphore.Weighted: вес вместо счёта](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s6-2)
+- [Ката В4 · sync.OnceValues с ошибкой](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-4)
+- [Практикум W5-9 Ленивая загрузка: одна на всех и повтор после ошибки](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload)
 
 **Чего пока нет на сайте:**
 
@@ -2077,7 +2132,7 @@ A pipeline is a chain of stages connected by channels, such as gen → square �
 
 </details>
 
-**w5-thu-3** (неделя 5) — Ловушки sync: копия WaitGroup, повторный Lock, double-checked locking, указатель из защищённой map; deadlock, livelock и starvation (диаграмма 11); Cond: Signal вместо Broadcast, if вместо for
+**w5-thu-3** (неделя 5) — Ловушки sync по задачам quiz: копия WaitGroup, повторный Lock (q8), double-checked locking, указатель из защищённой map; deadlock, livelock и starvation (диаграмма 11); Cond: Signal вместо Broadcast, if вместо for. В коде повторный Lock и забытый Unlock — в кате С2
 
 <details><summary>Model answer (EN)</summary>
 

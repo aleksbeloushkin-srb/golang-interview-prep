@@ -1,0 +1,38 @@
+// Package rwcache: a practice task. Replace each TODO with your solution.
+package rwcache
+
+import "sync"
+
+// Cache maps keys to values. It must be safe for concurrent use: reads under
+// RLock, writes under Lock.
+type Cache struct {
+	mu sync.RWMutex
+	m  map[string]int
+}
+
+func New() *Cache { return &Cache{m: map[string]int{}} }
+
+func (c *Cache) Set(k string, v int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.m[k] = v
+}
+
+func (c *Cache) Get(k string) (int, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	v, ok := c.m[k]
+	return v, ok
+}
+
+// GetOrDefault returns the value of k, or d if k is missing.
+func (c *Cache) GetOrDefault(k string, d int) int {
+	// TODO
+	panic("TODO")
+}
+
+// Len returns the number of keys.
+func (c *Cache) Len() int {
+	// TODO
+	panic("TODO")
+}

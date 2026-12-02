@@ -10,8 +10,8 @@ const { chromium } = require("playwright");
 
   const expect = await p.evaluate(() => PLAN.weeks.slice(0, 6).map(w => {
     const tasks = w.days.flatMap(d => d.tasks);
-    // v86: a task that is one kata of a track takes «Готово, когда» from that kata.
-    const oneKata = t => (t.links || []).filter(id => /^k\d+-/.test(id)).length === 1;
+    // v86: a task that is one kata of a track takes «Готово, когда» from that kata (v103: steps k, s, d).
+    const oneKata = t => (t.links || []).filter(id => /^[ksd]\d+-/.test(id)).length === 1;
     return { id: w.id,
       withAccept: tasks.filter(t => PLAN.acceptance[t.id] || t.lc || oneKata(t)).length,
       withGap: tasks.filter(t => PLAN.acceptance[t.id] && PLAN.acceptance[t.id].exercise).length,

@@ -3,10 +3,10 @@
 # Go Interview Prep
 
 [![Go](https://img.shields.io/badge/examples_tested_on_Go-1.24.7_%7C_1.27.3-00ADD8?style=flat-square&logo=go)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/)
-[![Cards](https://img.shields.io/badge/cards-73-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
+[![Cards](https://img.shields.io/badge/cards-74-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
 [![Diagrams](https://img.shields.io/badge/diagrams-12-a855f7?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators)
 [![Quiz](https://img.shields.io/badge/quiz-58-f59e0b?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz)
-[![Practice](https://img.shields.io/badge/practice_tasks-33-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
+[![Practice](https://img.shields.io/badge/practice_tasks-43-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
 [![No build](https://img.shields.io/badge/build_step-none-22c55e?style=flat-square)](#локальный-запуск)
 
 Сайт для подготовки к собеседованиям на Go-бэкенд: рантайм, конкурентность, идиомы, устройство сервиса и задачи с тестами. Чистые HTML, CSS и JavaScript, без сборки и внешних зависимостей.
@@ -21,11 +21,11 @@
 
 | Раздел | Адрес | Что там |
 |---|---|---|
-| План | `#/plan` | 17 недель, 233 задачи по дням, у каждой — ссылки на материал |
-| Карточки | `#/cards` | 73 вопроса в 10 модулях: ответ по памяти и очередь повторения |
+| План | `#/plan` | 17 недель, 246 задач по дням, у каждой — ссылки на материал |
+| Карточки | `#/cards` | 74 вопроса в 10 модулях: ответ по памяти и очередь повторения |
 | Диаграммы | `#/simulators` | 12 пошаговых схем, 95 шагов |
 | Quiz | `#/quiz` | 58 ловушек в коде: что выведет, где ошибка, как исправить |
-| Практикум | `#/practice` | 35 задач с тестами, справки — «Свой репозиторий go-prep», «Типы Go: что сравнимо и что может быть ключом map», «Тесты в Go», «Биты в Go», «Разборы недели 3», «Kafka на собеседовании» — и трек «Каналы и context» |
+| Практикум | `#/practice` | 43 задачи с тестами, справки — «Свой репозиторий go-prep», «Типы Go: что сравнимо и что может быть ключом map», «Тесты в Go», «Биты в Go», «Разборы недели 3», «Kafka на собеседовании» — и два трека: «Каналы и context» и `sync` |
 | База знаний | `#/wiki` | все темы карточек на одной странице и два эталонных проекта |
 | Шпаргалка | `#/cheatsheet` | 22 строки: как устроен механизм и какие цифры назвать |
 
@@ -67,12 +67,13 @@
 
 ### Практикум
 
-- 35 задач недель 1–9 и 13: деньги и ошибки, сортировка платежей и Money в JSON в обоих API — `encoding/json` и `encoding/json/v2`, пакет платежей с `errors.Join`, арифметика денег без переполнения, `defer`, флаги прав и битовое множество, раздел суммы без потери цента, generics, CSV-утилита, worker pool, pipeline, fan-in и fan-out, errgroup, token bucket, graceful shutdown, утечка горутин, escape analysis, pprof, HTTP API, обёртка с таймаутом, параллельные переводы, идемпотентность, сверка ledger, outbox, потребитель с DLQ, tee и or-done.
+- 43 задачи недель 1–10 и 13: деньги и ошибки, сортировка платежей и Money в JSON в обоих API — `encoding/json` и `encoding/json/v2`, пакет платежей с `errors.Join`, арифметика денег без переполнения, `defer`, флаги прав и битовое множество, раздел суммы без потери цента, generics, CSV-утилита, worker pool, pipeline, fan-in и fan-out, errgroup, token bucket, graceful shutdown, утечка горутин, escape analysis, pprof, HTTP API, обёртка с таймаутом, параллельные переводы, идемпотентность, сверка ledger, outbox, потребитель с DLQ, tee и or-done; каты `sync` — максимум через CAS-цикл, реестр под мьютексом, кэш на чтение, ленивая загрузка с повтором, очередь на `sync.Cond`, снимок котировки, буферы из пула и singleflight.
 - В задаче: контракт на английском и русском, заготовка, тесты для `go test -race`, подсказки по одной, эталон, объяснение на английском за минуту, частые ошибки и вариации; у 15 задач — ещё «3 проверки перед отправкой».
 - «Проверить на сервере» прогоняет вставленное решение теми же тестами с `-race` на Go 1.27.3, без доступа в сеть; нужен вход.
 - Эталоны и тесты лежат в `docs/verification/fixtures/practice/`; тесты проверены заведомо сломанными решениями.
 - **Свой репозиторий go-prep** (`#/practice/go-prep`): один модуль, по пакету на задачу, тренировка run, build, vet и test, CI на GitHub Actions, вывод компилятора и ассемблер (`-S`, `-m`, `GOSSAFUNC`, objdump), справка команд и где живёт Go: `GOROOT`, `GOPATH` и кэши.
-- **Трек «Каналы и context»** (`#/practice/track-channels`): 28 кат в 5 блоках — от основ каналов через `select`, `context` и утечки к fan-in, fan-out, pipeline, ограничению параллелизма, errgroup и rate limiting; есть разбор чужого кода и таблица отличий версий Go. Те же каты стоят в днях плана недель 5–13; ката пройдена, когда отмечена её задача плана.
+- **Трек «Каналы и context»** (`#/practice/track-channels`): 28 кат в 5 блоках — от основ каналов через `select`, `context` и утечки к fan-in, fan-out, pipeline, ограничению параллелизма, errgroup и rate limiting; есть разбор чужого кода и таблица отличий версий Go. Те же каты стоят в днях плана недель 6–16; ката пройдена, когда отмечена её задача плана.
+- **Трек `sync`** (`#/practice/track-sync`): 8 кат с проверкой на сервере — atomic и CAS-цикл, Mutex, RWMutex и вложенный `RLock`, загрузка с повтором, Cond, снимок на `atomic.Pointer` с `OnceValue`, `sync.Pool`, singleflight — плюс шаг про семафор и 4 локальные вариации с чужим кодом. Каты стоят в днях плана недель 5–10; какой примитив выбрать — карточка C74.
 
 ### База знаний
 
@@ -83,7 +84,7 @@
 
 ### Озвучка
 
-202 записи на английском (Kokoro TTS, голоса Michael и более медленный Heart): короткие ответы и сравнения с Java у 53 карточек, эталонные ответы недель 1–5 плана, шаги тренажёра проговора и ответы quiz недели 3, объяснения 21 задачи практикума. Кнопка «Слушать» появляется, только если запись сделана для текущего текста.
+212 записей на английском (Kokoro TTS, голоса Michael и более медленный Heart): короткие ответы и сравнения с Java у 54 карточек, эталонные ответы недель 1–5 плана, шаги тренажёра проговора и ответы quiz недели 3, объяснения 29 задач практикума. Кнопка «Слушать» появляется, только если запись сделана для текущего текста.
 
 ## Вход и прогресс
 

@@ -23,12 +23,13 @@ function practiceRouteFromHash() {
 }
 
 // Ссылка на материал сайта: карточка, задача quiz, диаграмма, задача практикума или ката трека.
+// Шаги треков: k — каналы, s — sync, d — данные.
 function practiceSiteLink(id) {
-  if (/^k\d+$/.test(id)) {
+  if (/^[ksd]\d+$/.test(id)) {
     const found = trackFindBlock(id);
     return found ? { href: `#/practice/${found.trackId}/${id}`, label: `${found.track.title}: ${found.block.title}` } : null;
   }
-  if (/^k\d/.test(id)) {
+  if (/^[ksd]\d/.test(id)) {
     const found = trackFindStep(id);
     return found ? { href: `#/practice/${found.trackId}/${id}`, label: `${found.step.label} · ${found.step.title.replace(/`/g, "")}` } : null;
   }
@@ -312,10 +313,21 @@ function renderPracticeIndex(view) {
           practiceEl("strong", { text: `${solved[task.id] ? "✅ " : ""}${task.code}. ${task.title}` }),
           practiceEl("span", { lang: "en", className: "muted-text", text: task.titleEN })
         ]),
-        practiceEl("p", { text: task.goalRU })
+        practiceEl("p", { text: task.goalRU }),
+        practiceIndexTrack(task)
       ])))
     ]))
   );
+}
+
+// Метка трека у задачи в оглавлении: та же задача — ката трека, ссылка на её шаг.
+function practiceIndexTrack(task) {
+  const katas = (task.katas || []).map(trackFindStep).filter(Boolean);
+  if (!katas.length) return null;
+  return practiceEl("p", { className: "practice-index-track muted-text" }, katas.flatMap(({ trackId, track, step }, i) => [
+    i ? " · " : "",
+    practiceEl("a", { href: `#/practice/${trackId}/${step.id}`, text: `${track.title} · ${step.label}` })
+  ]));
 }
 
 function renderPracticeTask(view, task) {
@@ -374,7 +386,9 @@ function renderPracticeTask(view, task) {
         practiceEl("summary", { text: "Без go-prep: отдельный модуль на задачу" }),
         practiceCode(runAlone, "Команды для отдельного модуля")
       ]),
-      practiceEl("p", { className: "muted-text", text: "Нужен Go 1.22 или новее; -race работает там, где включён cgo (обычно так и есть). Код и тесты проверены с -race на Go 1.24.7 и 1.27.3." })
+      practiceEl("p", { className: "muted-text", text: task.goMin
+        ? `Нужен Go ${task.goMin} или новее; -race работает там, где включён cgo (обычно так и есть). Код и тесты проверены с -race на Go 1.27.3.`
+        : "Нужен Go 1.22 или новее; -race работает там, где включён cgo (обычно так и есть). Код и тесты проверены с -race на Go 1.24.7 и 1.27.3." })
     ]),
     practiceSection(`Заготовка: ${task.files.starter.name}`, [
       practiceFileActions(task.files.starter, "заготовку"),
@@ -462,6 +476,11 @@ function trackFindStep(id) {
   return null;
 }
 
+// Задачи практикума, для которых ката — своя (task.katas): «решено» у шага трека — по ним, не по любой ссылке.
+function trackStepTasks(stepId) {
+  return typeof PRACTICE === "undefined" ? [] : PRACTICE.filter(task => (task.katas || []).includes(stepId)).map(task => task.id);
+}
+
 // Задачи плана, которые ссылаются на кату, и отмечены ли они. Отметки хранит только план.
 function trackPlanTasks(stepId, done) {
   if (typeof PLAN === "undefined") return [];
@@ -474,9 +493,12 @@ function trackPlanTasks(stepId, done) {
   return found;
 }
 
-function trackStepNode(trackId, step, done) {
+// solved — решённые задачи практикума, только у трека, где каждая ката — своя задача (katasAreTasks): у каналов
+// ката — вариация к задаче, и решённая задача кату не закрывает.
+function trackStepNode(trackId, step, done, solved) {
   const inPlan = trackPlanTasks(step.id, done);
   const isDone = inPlan.some(item => item.done);
+  const isSolved = solved !== null && trackStepTasks(step.id).some(id => solved[id]);
   const siteLinks = (step.links || []).map(practiceSiteLink).filter(Boolean);
   const meta = [
     step.oral ? "устно" : step.minutes ? `${step.minutes} мин` : null,
@@ -487,7 +509,8 @@ function trackStepNode(trackId, step, done) {
       practiceEl("span", { className: "track-label", text: step.label }),
       " ",
       ...practiceInlineCode(step.title),
-      isDone ? practiceEl("span", { className: "track-done", text: "✓ отмечено в плане" }) : null
+      isDone ? practiceEl("span", { className: "track-done", text: "✓ отмечено в плане" }) : null,
+      isSolved ? practiceEl("span", { className: "track-done", text: "✅ задача решена" }) : null
     ]),
     practiceEl("p", { className: "track-when muted-text" }, [
       meta ? `${meta} · ` : "",
@@ -532,11 +555,14 @@ function renderPracticeTrack(view, id, track) {
   const steps = track.blocks.flatMap(block => block.steps);
   const inPlan = steps.filter(step => trackPlanTasks(step.id, done).length);
   const marked = inPlan.filter(step => trackPlanTasks(step.id, done).some(item => item.done));
+  const solved = track.katasAreTasks ? practiceSolved() : null;
+  const withTask = solved ? steps.filter(step => trackStepTasks(step.id).length) : [];
+  const solvedSteps = withTask.filter(step => trackStepTasks(step.id).some(task => solved[task]));
   view.replaceChildren(practiceEl("article", { className: "practice-task practice-guide practice-track" }, [
     practiceEl("p", { className: "practice-meta" }, [practiceEl("a", { href: "#/practice", text: "← Все задачи практикума" }), " · Трек"]),
     practiceEl("h2", { id: "practice-title", tabindex: "-1", text: track.title }),
     ...track.intro.map(text => practiceEl("p", {}, practiceInlineCode(text))),
-    practiceEl("p", { className: "accent-text", text: `Шагов: ${steps.length}; в днях плана — ${inPlan.length}, из них отмечено ${marked.length}. Отметки ставятся в плане, у задачи дня; шаг без дня плана называет свой резерв.` }),
+    practiceEl("p", { className: "accent-text", text: `Шагов: ${steps.length}; в днях плана — ${inPlan.length}, из них отмечено ${marked.length}.${withTask.length ? ` С задачей практикума — ${withTask.length}, решено ${solvedSteps.length}.` : ""} Отметки ставятся в плане, у задачи дня; шаг без дня плана называет свой резерв.` }),
     trackPairs("Правила каты", track.rules, "track-rules"),
     trackPairs("Версии Go: что проговорить", track.versions, "track-versions"),
     practiceEl("nav", { className: "practice-guide-toc", "aria-label": "Блоки трека" }, [
@@ -548,7 +574,7 @@ function renderPracticeTrack(view, id, track) {
         "Первоисточники: ",
         ...block.refs.flatMap((ref, i) => [i ? " · " : "", practiceEl("a", { href: ref.u, target: "_blank", rel: "noopener noreferrer", text: `${ref.t} ↗` })])
       ]) : null,
-      practiceEl("ol", { className: "track-steps" }, block.steps.map(step => trackStepNode(id, step, done)))
+      practiceEl("ol", { className: "track-steps" }, block.steps.map(step => trackStepNode(id, step, done, solved)))
     ]))
   ]));
 }

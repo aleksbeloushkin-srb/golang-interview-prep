@@ -204,6 +204,7 @@ const PRACTICE = [
     "id": "p-moneyjson",
     "code": "W1-5",
     "week": 1,
+    "goMin": "1.27",
     "title": "Money в JSON: MarshalJSON и UnmarshalJSON",
     "titleEN": "Money as JSON",
     "goalRU": "Научить Money писать и читать JSON вида {\"minor\":1250,\"currency\":\"EUR\"} через интерфейсы json.Marshaler и json.Unmarshaler, выбрать ресивер каждого метода по правилу W1-3 и добиться одинакового поведения в обоих JSON-API Go 1.27 — encoding/json и encoding/json/v2.",
@@ -1244,6 +1245,326 @@ const PRACTICE = [
     }
   },
   {
+    "id": "p-peak",
+    "code": "W5-6",
+    "week": 5,
+    "title": "Максимум из многих горутин: CAS-цикл на atomic.Int64",
+    "titleEN": "A peak from many goroutines: a CAS loop on atomic.Int64",
+    "goalRU": "Хранить наибольшее из значений, которые присылают многие горутины, только средствами sync/atomic и не терять ни одного обновления — и увидеть, почему «прочитать, сравнить, записать» — три шага, а не одна атомарная операция.",
+    "contractRU": [
+      "Peak хранит наибольшее из значений, переданных в Observe; значения неотрицательные, нулевой Peak готов к работе и хранит 0.",
+      "Observe(x) и Load() безопасны из многих горутин; только sync/atomic — тип atomic.Int64 (Go 1.19+), без мьютекса.",
+      "После всех Observe значение точно равно максимуму: ни одно обновление не теряется.",
+      "Тест: 8 горутин по 2000 значений, 50 раундов; итог сравнивается с известным максимумом."
+    ],
+    "contractEN": [
+      "Peak keeps the largest value passed to Observe; values are non-negative, and the zero Peak is ready to use and holds 0.",
+      "Observe(x) and Load() are safe from many goroutines; only sync/atomic — the atomic.Int64 type (Go 1.19+), no mutex.",
+      "After all Observe calls the value is exactly the maximum: no update is lost.",
+      "The test runs 8 goroutines with 2000 values each, 50 rounds, and compares the result with the known maximum."
+    ],
+    "planTasks": [
+      "w5-thu-5"
+    ],
+    "links": [
+      "c20",
+      "c2",
+      "sim5",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "sync/atomic: Int64.CompareAndSwap",
+        "u": "https://pkg.go.dev/sync/atomic@go1.27.3#Int64.CompareAndSwap"
+      },
+      {
+        "t": "The Go Memory Model: Atomic Values",
+        "u": "https://go.dev/ref/mem#atomic"
+      }
+    ],
+    "hints": [
+      "Load, сравнение и Store по отдельности атомарны, а вместе — нет: между Load и Store другая горутина успевает записать большее значение, и Store его затрёт.",
+      "CompareAndSwap(old, new) записывает new, только если значение всё ещё old, и сообщает, получилось ли. Не получилось — значение изменили: прочитай снова и повтори.",
+      "Выход из цикла — когда x не больше текущего значения (записывать нечего) или CAS удался.",
+      "-race эту ошибку не видит: все обращения атомарные, гонки данных нет. Это race condition без data race (c2) — ловит только итог теста."
+    ],
+    "talkEN": "Observe raises a shared maximum from many goroutines without a mutex. Loading the value, comparing and storing are three separate steps: two goroutines can both read five, one stores nine, the other stores seven, and nine is lost. The race detector stays silent, because every access is atomic; the bug is a lost update, not a data race. A compare-and-swap loop fixes it: read the current value, return if x is not larger, otherwise swap only if the value is still the one I read. If another goroutine got there first, I read again. An atomic operation is indivisible on one variable and orders memory like a lock, but it cannot make several variables change together; for that I need a mutex, or one atomic pointer to an immutable value.",
+    "invariantsRU": [
+      "Значение меняется только через `CompareAndSwap`: запись проходит, лишь если с момента чтения его никто не изменил.",
+      "Цикл повторяется, пока `x` больше текущего значения и CAS не удался; меньшее значение не пишется никогда.",
+      "Мьютекса нет: всё состояние — одно `atomic.Int64`."
+    ],
+    "pitfalls": [
+      "if x > p.v.Load() { p.v.Store(x) } — две горутины читают 5, одна пишет 9, другая 7: максимум 7, а -race молчит.",
+      "Одна попытка CompareAndSwap без цикла — проигравшая горутина молча теряет своё значение.",
+      "Перевёрнутое сравнение в условии выхода — максимум не растёт, а меньшие значения перезаписывают большие.",
+      "Копия Peak после первого использования — независимое значение: atomic-типы, как и мьютекс, не копируют."
+    ],
+    "followUps": [
+      "Минимум и максимум вместе, согласованной парой: хватит ли двух atomic.Int64 или нужен atomic.Pointer к неизменяемой паре (С6)?",
+      "Вариация: счётчик событий на обычном int64 — n++ из 100 горутин, -race показывает DATA RACE. Почему для счётчика хватает atomic.Int64.Add без цикла, а для максимума — нет?",
+      "Когда горутина-владелец с каналом (как в W5-4) удобнее CAS-цикла?"
+    ],
+    "katas": [
+      "s1-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice/peak",
+    "files": {
+      "starter": {
+        "name": "peak.go",
+        "code": "// Package peak: a practice task. Replace each TODO with your solution.\npackage peak\n\nimport \"sync/atomic\"\n\n// Peak keeps the largest value passed to Observe. Values are non-negative; the\n// zero Peak is ready to use and holds 0. It is safe for concurrent use.\n// Use only sync/atomic: no mutex.\ntype Peak struct {\n\tv atomic.Int64\n}\n\n// Observe raises the peak to x if x is larger. No update may be lost, even when\n// many goroutines call Observe at once.\nfunc (p *Peak) Observe(x int64) {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Load returns the largest value observed so far.\nfunc (p *Peak) Load() int64 {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "peak_test.go",
+        "code": "package peak\n\nimport (\n\t\"sync\"\n\t\"testing\"\n)\n\nfunc TestObserveKeepsTheLargest(t *testing.T) {\n\tvar p Peak\n\tif got := p.Load(); got != 0 {\n\t\tt.Fatalf(\"zero Peak: Load() = %d, want 0\", got)\n\t}\n\tfor _, x := range []int64{3, 9, 7, 9, 0} {\n\t\tp.Observe(x)\n\t}\n\tif got := p.Load(); got != 9 {\n\t\tt.Fatalf(\"after Observe 3, 9, 7, 9, 0: Load() = %d, want 9\", got)\n\t}\n}\n\n// Eight goroutines observe interleaved values; the largest is known. A load, a\n// comparison and a separate store lose an update when another goroutine stores\n// in between, and -race stays silent: every access is atomic. Only the result shows it.\nfunc TestNoUpdateIsLost(t *testing.T) {\n\tconst goroutines, values = 8, 2000\n\twant := int64((values-1)*goroutines + goroutines - 1)\n\tfor round := range 50 {\n\t\tvar p Peak\n\t\tvar wg sync.WaitGroup\n\t\tfor g := range goroutines {\n\t\t\twg.Add(1)\n\t\t\tgo func() {\n\t\t\t\tdefer wg.Done()\n\t\t\t\tfor i := range values {\n\t\t\t\t\tp.Observe(int64(i*goroutines + g))\n\t\t\t\t}\n\t\t\t}()\n\t\t}\n\t\twg.Wait()\n\t\tif got := p.Load(); got != want {\n\t\t\tt.Fatalf(\"round %d: Load() = %d, want %d: a larger value was overwritten by a smaller one\", round, got, want)\n\t\t}\n\t}\n}"
+      },
+      "solution": {
+        "name": "peak.go",
+        "code": "// Package peak is the reference solution for the practice task: the largest\n// value seen by many goroutines, kept in one atomic.Int64 by a compare-and-swap loop.\npackage peak\n\nimport \"sync/atomic\"\n\n// Peak keeps the largest value passed to Observe. Values are non-negative; the\n// zero Peak is ready to use and holds 0. It is safe for concurrent use.\ntype Peak struct {\n\tv atomic.Int64\n}\n\n// Observe raises the peak to x if x is larger. Load, compare and Store would be\n// three steps: another goroutine may store a larger value between them, and the\n// Store would overwrite it. CompareAndSwap stores x only if the value is still\n// the one compared with; if another goroutine got there first, compare again.\nfunc (p *Peak) Observe(x int64) {\n\tfor {\n\t\tcur := p.v.Load()\n\t\tif x <= cur || p.v.CompareAndSwap(cur, x) {\n\t\t\treturn\n\t\t}\n\t}\n}\n\n// Load returns the largest value observed so far.\nfunc (p *Peak) Load() int64 { return p.v.Load() }"
+      }
+    }
+  },
+  {
+    "id": "p-registry",
+    "code": "W5-7",
+    "week": 5,
+    "title": "Реестр под мьютексом: Unlock на каждом пути",
+    "titleEN": "A registry under a mutex: Unlock on every path",
+    "goalRU": "Защитить map мьютексом так, чтобы ни ошибка, ни копия значения, ни забытая блокировка не оставили реестр сломанным: Lock и сразу defer Unlock, ресивер-указатель, ошибка с %w.",
+    "contractRU": [
+      "Registry — имена с ID; Add(name, id) и Len() безопасны из многих горутин.",
+      "Повторное имя — ошибка, которая оборачивает ErrExists (проверка errors.Is); реестр работает дальше.",
+      "Методы — на указателе: Registry с мьютексом не копируется.",
+      "Unlock — на каждом пути выхода, в том числе с ошибкой: следующий Add не должен ждать вечно."
+    ],
+    "contractEN": [
+      "Registry maps names to IDs; Add(name, id) and Len() are safe from many goroutines.",
+      "A repeated name is an error that wraps ErrExists (checked with errors.Is), and the registry keeps working.",
+      "Pointer receivers: a Registry with a mutex is not copied.",
+      "Unlock on every return path, including the error: the next Add must not wait forever."
+    ],
+    "planTasks": [
+      "w5-thu-6",
+      "w8-sat-10"
+    ],
+    "links": [
+      "c21",
+      "c55",
+      "c15",
+      "q8",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "sync: Mutex",
+        "u": "https://pkg.go.dev/sync@go1.27.3#Mutex"
+      },
+      {
+        "t": "Effective Go: Defer",
+        "u": "https://go.dev/doc/effective_go#defer"
+      }
+    ],
+    "hints": [
+      "r.mu.Lock() и сразу defer r.mu.Unlock() — тогда return с ошибкой не оставит мьютекс запертым.",
+      "Ресивер-значение копирует всю структуру вместе с мьютексом: каждый вызов запирает свою копию, а map у копий общая — защиты нет. go vet (copylocks) это видит, но go test этой проверки не запускает.",
+      "Len — тоже под мьютексом: чтение map во время записи — гонка данных.",
+      "Ошибку собери через fmt.Errorf с %w и ErrExists: вызывающий проверит её errors.Is, а текст назовёт имя."
+    ],
+    "talkEN": "The registry is a map guarded by one mutex. Add locks and immediately defers the unlock, so the early return for a duplicate name cannot leave the mutex locked; otherwise the next caller waits forever. The methods have pointer receivers: a value receiver copies the struct with its mutex, every call locks its own copy, and the map underneath is still shared, so the protection is gone. The race detector shows it at run time, and go vet catches the copy before that. A duplicate is an error that wraps a sentinel, so callers can branch with errors dot Is. Under the lock I only touch the map: no logging, no network calls, nothing slow.",
+    "invariantsRU": [
+      "`Lock` и сразу `defer Unlock` — в `Add` и `Len`: ни один путь выхода не оставляет мьютекс запертым.",
+      "Все методы — на `*Registry`: мьютекс не копируется.",
+      "Повторное имя не меняет старый ID и возвращает ошибку с `%w` на `ErrExists`."
+    ],
+    "pitfalls": [
+      "return с ошибкой до Unlock без defer → следующий Add ждёт вечно.",
+      "func (r Registry) Add — копия мьютекса: блокировка ничего не защищает, -race видит гонку на map.",
+      "Add без блокировки → fatal error: concurrent map writes или DATA RACE.",
+      "Повторный Lock в той же горутине — например, Add вызывает Len под той же блокировкой → взаимная блокировка: sync.Mutex не реентерабельный."
+    ],
+    "followUps": [
+      "Добавь лимит размера: Add проверяет Len() — что сломается и как разделить на публичный метод с блокировкой и внутренний без неё (как в С3)?",
+      "Реестр у горутины-владельца с каналом запросов — когда это проще мьютекса?",
+      "Почему запись в лог или внешний вызов под блокировкой — плохая идея?"
+    ],
+    "katas": [
+      "s1-2"
+    ],
+    "fixture": "docs/verification/fixtures/practice/registry",
+    "files": {
+      "starter": {
+        "name": "registry.go",
+        "code": "// Package registry: a practice task. Replace each TODO with your solution.\npackage registry\n\nimport (\n\t\"errors\"\n\t\"sync\"\n)\n\n// ErrExists means the name is already registered.\nvar ErrExists = errors.New(\"already registered\")\n\n// Registry maps names to IDs. It must be safe for concurrent use.\ntype Registry struct {\n\tmu    sync.Mutex\n\tnames map[string]int\n}\n\nfunc New() *Registry { return &Registry{names: map[string]int{}} }\n\n// Add registers name with id. A name that is already there is an error that\n// wraps ErrExists; the registry must keep working after it.\nfunc (r *Registry) Add(name string, id int) error {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Len returns the number of registered names.\nfunc (r *Registry) Len() int {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "registry_test.go",
+        "code": "package registry\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"sync\"\n\t\"testing\"\n\t\"time\"\n)\n\nfunc TestAddAndLen(t *testing.T) {\n\tr := New()\n\tif err := r.Add(\"alice\", 1); err != nil {\n\t\tt.Fatalf(\"Add(alice) = %v, want nil\", err)\n\t}\n\terr := r.Add(\"alice\", 2)\n\tif !errors.Is(err, ErrExists) {\n\t\tt.Fatalf(\"second Add(alice) = %v, want an error that wraps ErrExists\", err)\n\t}\n\tif err := r.Add(\"bob\", 3); err != nil {\n\t\tt.Fatalf(\"Add(bob) = %v, want nil\", err)\n\t}\n\tif n := r.Len(); n != 2 {\n\t\tt.Fatalf(\"Len() = %d, want 2\", n)\n\t}\n}\n\n// Eight goroutines add names while another one reads Len. Without the mutex,\n// -race reports the map access, or the runtime stops with concurrent map writes.\nfunc TestConcurrentAdd(t *testing.T) {\n\tr := New()\n\tstop := make(chan struct{})\n\treader := make(chan struct{})\n\tgo func() {\n\t\tdefer close(reader)\n\t\tfor {\n\t\t\tselect {\n\t\t\tcase <-stop:\n\t\t\t\treturn\n\t\t\tdefault:\n\t\t\t\tr.Len()\n\t\t\t}\n\t\t}\n\t}()\n\tvar wg sync.WaitGroup\n\tfor g := range 8 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor i := range 500 {\n\t\t\t\tif err := r.Add(fmt.Sprint(g, \"-\", i), i); err != nil {\n\t\t\t\t\tt.Errorf(\"Add: %v\", err)\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t}\n\t\t}()\n\t}\n\twg.Wait()\n\tclose(stop)\n\t<-reader\n\tif n := r.Len(); n != 4000 {\n\t\tt.Fatalf(\"Len() = %d after 8 goroutines × 500 names, want 4000\", n)\n\t}\n}\n\n// After a failed Add the registry must still work. A return on the error path\n// before Unlock leaves the mutex locked, and the next Add waits forever.\n// synctest does not see a sync.Mutex wait, so the test waits with a timeout.\nfunc TestWorksAfterError(t *testing.T) {\n\tr := New()\n\tif err := r.Add(\"alice\", 1); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tdone := make(chan error, 1)\n\tgo func() {\n\t\tif err := r.Add(\"alice\", 2); !errors.Is(err, ErrExists) {\n\t\t\tdone <- fmt.Errorf(\"second Add(alice) = %v, want ErrExists\", err)\n\t\t\treturn\n\t\t}\n\t\tdone <- r.Add(\"bob\", 3)\n\t}()\n\tselect {\n\tcase err := <-done:\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\tcase <-time.After(2 * time.Second):\n\t\tt.Fatal(\"Add after an error is stuck: is the mutex unlocked on the error path?\")\n\t}\n}"
+      },
+      "solution": {
+        "name": "registry.go",
+        "code": "// Package registry is the reference solution for the practice task: names\n// mapped to IDs, guarded by a mutex that is unlocked on every return path.\npackage registry\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"sync\"\n)\n\n// ErrExists means the name is already registered.\nvar ErrExists = errors.New(\"already registered\")\n\n// Registry maps names to IDs. It is safe for concurrent use. Its methods have\n// pointer receivers: a copied Registry would copy the mutex, and the copy\n// would guard nothing.\ntype Registry struct {\n\tmu    sync.Mutex\n\tnames map[string]int\n}\n\nfunc New() *Registry { return &Registry{names: map[string]int{}} }\n\n// Add registers name with id. A name that is already there is an error that\n// wraps ErrExists; the registry keeps working after it. defer unlocks on both\n// paths, so the early return cannot leave the mutex locked.\nfunc (r *Registry) Add(name string, id int) error {\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\tif _, ok := r.names[name]; ok {\n\t\treturn fmt.Errorf(\"add %q: %w\", name, ErrExists)\n\t}\n\tr.names[name] = id\n\treturn nil\n}\n\n// Len returns the number of registered names.\nfunc (r *Registry) Len() int {\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\treturn len(r.names)\n}"
+      }
+    }
+  },
+  {
+    "id": "p-rwcache",
+    "code": "W5-8",
+    "week": 5,
+    "title": "Кэш под RWMutex: без повторного RLock",
+    "titleEN": "A cache under RWMutex: no second RLock",
+    "goalRU": "Сделать кэш на sync.RWMutex, который читают многие горутины и изредка пишет одна, — и не попасть во взаимную блокировку, когда метод под RLock зовёт другой метод, который берёт RLock ещё раз.",
+    "contractRU": [
+      "Cache с Get, GetOrDefault, Set и Len безопасен из многих горутин: чтения — под RLock, запись — под Lock.",
+      "Set и Get даны; GetOrDefault и Len — твои.",
+      "Метод, который уже держит RLock, не берёт его повторно: ждущий Lock не пускает новых читателей, и второй RLock ждёт писателя, а писатель — первый RLock.",
+      "Продолжение W5-5: там инвариант под RWMutex, здесь — блокировка без повторного захвата."
+    ],
+    "contractEN": [
+      "Cache with Get, GetOrDefault, Set and Len is safe from many goroutines: reads under RLock, writes under Lock.",
+      "Set and Get are given; GetOrDefault and Len are yours.",
+      "A method that already holds RLock does not take it again: a waiting Lock keeps new readers out, so the second RLock waits for the writer, and the writer waits for the first RLock.",
+      "Continues W5-5: there the invariant is under RWMutex, here the lock is never taken twice."
+    ],
+    "planTasks": [
+      "w5-sat-6",
+      "w9-sat-11"
+    ],
+    "links": [
+      "c21",
+      "c55",
+      "q8",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "sync: RWMutex",
+        "u": "https://pkg.go.dev/sync@go1.27.3#RWMutex"
+      }
+    ],
+    "hints": [
+      "Соблазн — вызвать Get внутри GetOrDefault. Get берёт RLock, а GetOrDefault уже держит его: второй RLock встанет за ждущим писателем.",
+      "Выход — неэкспортируемый get без блокировки: он ожидает, что блокировку держит вызывающий. Публичные методы блокируют, внутренние — нет.",
+      "Len — тоже чтение map: под RLock.",
+      "Тест гоняет читателей и писателя одновременно: взаимная блокировка срабатывает, когда писатель встаёт в очередь между двумя RLock одного читателя. Ожидание на sync.RWMutex synctest не видит, поэтому тест ждёт 5 с."
+    ],
+    "talkEN": "A read-write mutex lets many readers in at once and gives a writer exclusive access. Its documentation forbids recursive read locking: once a writer is waiting, new read locks wait for it, so that writers are not starved. If GetOrDefault holds a read lock and calls Get, which takes another one, and a writer arrives between the two, the reader waits for the writer and the writer waits for the reader. So I keep an unexported get that expects the caller to hold the lock: public methods lock, internal ones do not. A read-write mutex is not always faster than a plain one; with short critical sections its extra bookkeeping can cost more, so I measure before choosing it.",
+    "invariantsRU": [
+      "Каждый публичный метод берёт блокировку один раз: `Set` — `Lock`, остальные — `RLock`.",
+      "`GetOrDefault` читает через внутренний `get` под своим `RLock`, а не через `Get`.",
+      "map читается и пишется только под блокировкой, в том числе в `Len`."
+    ],
+    "pitfalls": [
+      "GetOrDefault под RLock зовёт Get → второй RLock за ждущим писателем: стоят все.",
+      "Set под RLock → запись идёт параллельно с читателями: DATA RACE.",
+      "Get или Len без блокировки → гонка с Set.",
+      "Считать, что RWMutex всегда быстрее Mutex: при коротких секциях он может проиграть — замерь у себя."
+    ],
+    "followUps": [
+      "Бенчмарк Mutex против RWMutex при 90% чтений с разным -cpu: где RWMutex выигрывает, а где нет? Цифры — только свои.",
+      "Вариация: верни в GetOrDefault вызов Get, запусти тест с -timeout 5s и найди в дампе горутин строку, где читатель ждёт второй RLock.",
+      "Когда sync.Map лучше map под RWMutex (С7)?"
+    ],
+    "katas": [
+      "s2-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice/rwcache",
+    "files": {
+      "starter": {
+        "name": "rwcache.go",
+        "code": "// Package rwcache: a practice task. Replace each TODO with your solution.\npackage rwcache\n\nimport \"sync\"\n\n// Cache maps keys to values. It must be safe for concurrent use: reads under\n// RLock, writes under Lock.\ntype Cache struct {\n\tmu sync.RWMutex\n\tm  map[string]int\n}\n\nfunc New() *Cache { return &Cache{m: map[string]int{}} }\n\nfunc (c *Cache) Set(k string, v int) {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.m[k] = v\n}\n\nfunc (c *Cache) Get(k string) (int, bool) {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\tv, ok := c.m[k]\n\treturn v, ok\n}\n\n// GetOrDefault returns the value of k, or d if k is missing.\nfunc (c *Cache) GetOrDefault(k string, d int) int {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Len returns the number of keys.\nfunc (c *Cache) Len() int {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "rwcache_test.go",
+        "code": "package rwcache\n\nimport (\n\t\"strconv\"\n\t\"sync\"\n\t\"testing\"\n\t\"time\"\n)\n\nfunc TestGetSetDefault(t *testing.T) {\n\tc := New()\n\tc.Set(\"a\", 1)\n\tif v, ok := c.Get(\"a\"); !ok || v != 1 {\n\t\tt.Fatalf(\"Get(a) = %d, %v; want 1, true\", v, ok)\n\t}\n\tif v := c.GetOrDefault(\"a\", 7); v != 1 {\n\t\tt.Fatalf(\"GetOrDefault(a, 7) = %d, want 1\", v)\n\t}\n\tif v := c.GetOrDefault(\"b\", 7); v != 7 {\n\t\tt.Fatalf(\"GetOrDefault(b, 7) = %d, want 7\", v)\n\t}\n\tif n := c.Len(); n != 1 {\n\t\tt.Fatalf(\"Len() = %d, want 1\", n)\n\t}\n}\n\n// Four readers call Get, GetOrDefault and Len while a writer sets 20000 values.\n// A read lock taken twice in one call deadlocks as soon as the writer waits\n// between the two RLock calls: a waiting Lock blocks new readers. synctest does\n// not see a sync.RWMutex wait, so the test gives the work 5 seconds; -race sees\n// a read or a write without the lock.\nfunc TestReadersAndWriter(t *testing.T) {\n\tc := New()\n\tstop := make(chan struct{})\n\tdone := make(chan struct{})\n\tvar wg sync.WaitGroup\n\tfor r := range 4 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor i := 0; ; i++ {\n\t\t\t\tselect {\n\t\t\t\tcase <-stop:\n\t\t\t\t\treturn\n\t\t\t\tdefault:\n\t\t\t\t}\n\t\t\t\tk := strconv.Itoa((i + r) % 16)\n\t\t\t\tswitch i % 3 {\n\t\t\t\tcase 0:\n\t\t\t\t\tc.GetOrDefault(k, -1)\n\t\t\t\tcase 1:\n\t\t\t\t\tc.Get(k)\n\t\t\t\tdefault:\n\t\t\t\t\tc.Len()\n\t\t\t\t}\n\t\t\t}\n\t\t}()\n\t}\n\tgo func() {\n\t\tfor i := range 20000 {\n\t\t\tc.Set(strconv.Itoa(i%16), i)\n\t\t}\n\t\tclose(stop)\n\t\twg.Wait()\n\t\tclose(done)\n\t}()\n\tselect {\n\tcase <-done:\n\tcase <-time.After(5 * time.Second):\n\t\tt.Fatal(\"readers and the writer are stuck: is a read lock taken twice in one call?\")\n\t}\n\tif n := c.Len(); n != 16 {\n\t\tt.Fatalf(\"Len() = %d, want 16\", n)\n\t}\n}"
+      },
+      "solution": {
+        "name": "rwcache.go",
+        "code": "// Package rwcache is the reference solution for the practice task: a\n// read-mostly cache under sync.RWMutex where no method takes a read lock twice.\npackage rwcache\n\nimport \"sync\"\n\n// Cache maps keys to values. It is safe for concurrent use: reads under RLock,\n// writes under Lock.\ntype Cache struct {\n\tmu sync.RWMutex\n\tm  map[string]int\n}\n\nfunc New() *Cache { return &Cache{m: map[string]int{}} }\n\nfunc (c *Cache) Set(k string, v int) {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.m[k] = v\n}\n\nfunc (c *Cache) Get(k string) (int, bool) {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\treturn c.get(k)\n}\n\n// get expects the caller to hold the lock and never locks itself.\nfunc (c *Cache) get(k string) (int, bool) {\n\tv, ok := c.m[k]\n\treturn v, ok\n}\n\n// GetOrDefault reads under one read lock. Calling Get here would take RLock a\n// second time, and a writer waiting between the two calls blocks the second\n// RLock: the reader waits for the writer, the writer for the reader.\nfunc (c *Cache) GetOrDefault(k string, d int) int {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\tif v, ok := c.get(k); ok {\n\t\treturn v\n\t}\n\treturn d\n}\n\nfunc (c *Cache) Len() int {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\treturn len(c.m)\n}"
+      }
+    }
+  },
+  {
+    "id": "p-lazyload",
+    "code": "W5-9",
+    "week": 5,
+    "title": "Ленивая загрузка: одна на всех и повтор после ошибки",
+    "titleEN": "Lazy loading: one load for all callers, a retry after an error",
+    "goalRU": "Загрузить конфиг при первом обращении так, чтобы одновременные вызовы ждали одну загрузку, а неудачная загрузка не запоминалась навсегда, — и понять, почему sync.Once здесь не подходит как есть.",
+    "contractRU": [
+      "Lazy.Get() загружает конфиг при первом вызове; одновременные вызовы ждут одну загрузку: загрузчик вызывается один раз на успех.",
+      "Если загрузка вернула ошибку, её получает вызвавший, а следующий Get пробует снова.",
+      "После успеха Get возвращает сохранённый конфиг и загрузчик больше не вызывает.",
+      "Одной фразой: почему sync.Once здесь не подходит как есть."
+    ],
+    "contractEN": [
+      "Lazy.Get() loads the config on the first call; concurrent calls wait for one load: the loader runs once per success.",
+      "If the load returns an error, the caller gets it, and the next Get tries again.",
+      "After a success Get returns the stored config and does not call the loader again.",
+      "In one sentence: why sync.Once alone does not fit here."
+    ],
+    "planTasks": [
+      "w5-sat-7",
+      "w8-sat-9",
+      "w10-sat-9"
+    ],
+    "links": [
+      "c22",
+      "q13",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "sync: Once",
+        "u": "https://pkg.go.dev/sync@go1.27.3#Once"
+      },
+      {
+        "t": "sync: OnceValues",
+        "u": "https://pkg.go.dev/sync@go1.27.3#OnceValues"
+      }
+    ],
+    "hints": [
+      "Мьютекс и флаг loaded: проверка флага, загрузка и запись результата — под одной блокировкой.",
+      "Флаг ставь только после успеха: тогда ошибка не запоминается и следующий Get загрузит снова.",
+      "sync.Once считает работу сделанной, даже если функция вернула ошибку или запаниковала, — повтора не будет. OnceValues (Go 1.21+) тоже запоминает ошибку навсегда.",
+      "Проверять обычный bool без блокировки («double-checked locking») нельзя — это гонка данных. Быстрый путь sync.Once — atomic.Bool, а не bool (В1)."
+    ],
+    "talkEN": "Get loads the config on first use, and concurrent callers share that one load. I hold a mutex across the check, the load and the store, so while one goroutine loads, the others wait and then read the stored result. The loaded flag is set only after a successful load: a failed load is not remembered, and the next call tries again. sync dot Once would not fit as it is: once Do has run, it never runs again, even if the function failed, so a config server that was down for a minute would break the service until a restart. Holding the lock during the load is fine at startup; for a slow load under traffic I would let callers stop waiting, with a single-flight group.",
+    "invariantsRU": [
+      "Проверка `loaded`, загрузка и запись результата — под одним `l.mu`.",
+      "`loaded` ставится только после успешной загрузки.",
+      "После успеха загрузчик больше не вызывается."
+    ],
+    "pitfalls": [
+      "if l.loaded { … } без блокировки → гонка и двойная загрузка.",
+      "sync.Once или флаг, поставленный до проверки ошибки, запоминают неудачу: сервер конфигов поднялся, а Get до перезапуска возвращает старую ошибку.",
+      "Загрузка вне блокировки — проверил, отпустил, загрузил → несколько загрузок одновременно.",
+      "Под блокировкой ждут все: если загрузка долгая, а вызывающих много, им нужна возможность перестать ждать — singleflight с DoChan (С8)."
+    ],
+    "followUps": [
+      "Нужен ли повтор, если это конфиг при старте сервиса? Когда OnceValues с запомненной ошибкой — правильное поведение (В4)?",
+      "Вызывающий отменил ctx, а загрузка идёт: как не держать его до конца — DoChan у singleflight (С8).",
+      "Загрузчик паникует: что станет с мьютексом и с теми, кто ждёт, — и почему defer Unlock здесь обязателен?"
+    ],
+    "katas": [
+      "s2-2"
+    ],
+    "fixture": "docs/verification/fixtures/practice/lazyload",
+    "files": {
+      "starter": {
+        "name": "lazyload.go",
+        "code": "// Package lazyload: a practice task. Replace each TODO with your solution.\npackage lazyload\n\n// Config is what the loader returns.\ntype Config struct{ Name string }\n\n// Lazy loads the config on the first Get. It must be safe for concurrent use.\ntype Lazy struct {\n\tload func() (Config, error)\n\t// TODO: what Get needs to load once and to retry after a failed load\n}\n\nfunc New(load func() (Config, error)) *Lazy { return &Lazy{load: load} }\n\n// Get returns the config, loading it if no load has succeeded yet. Concurrent\n// callers wait for one load. If the load fails, the error goes to the caller\n// and the next Get tries again.\nfunc (l *Lazy) Get() (Config, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "lazyload_test.go",
+        "code": "package lazyload\n\nimport (\n\t\"errors\"\n\t\"runtime\"\n\t\"sync\"\n\t\"sync/atomic\"\n\t\"testing\"\n)\n\n// Fifty goroutines call Get at once. The loader waits until all of them have\n// called Get, so a check outside the lock lets several of them load.\nfunc TestOneLoadForManyCallers(t *testing.T) {\n\tconst callers = 50\n\tvar started, calls atomic.Int32\n\tl := New(func() (Config, error) {\n\t\tcalls.Add(1)\n\t\tfor started.Load() < callers {\n\t\t\truntime.Gosched()\n\t\t}\n\t\treturn Config{\"prod\"}, nil\n\t})\n\tvar wg sync.WaitGroup\n\tfor range callers {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tstarted.Add(1)\n\t\t\tif c, err := l.Get(); err != nil || c.Name != \"prod\" {\n\t\t\t\tt.Errorf(\"Get() = %+v, %v; want prod\", c, err)\n\t\t\t}\n\t\t}()\n\t}\n\twg.Wait()\n\tif n := calls.Load(); n != 1 {\n\t\tt.Fatalf(\"load called %d times for %d callers, want 1\", n, callers)\n\t}\n\tif _, err := l.Get(); err != nil || calls.Load() != 1 {\n\t\tt.Fatalf(\"Get after a success: err %v, load called %d times; want the stored config\", err, calls.Load())\n\t}\n}\n\nfunc TestRetryAfterError(t *testing.T) {\n\terrDown := errors.New(\"config server down\")\n\tvar calls int\n\tl := New(func() (Config, error) {\n\t\tcalls++\n\t\tif calls == 1 {\n\t\t\treturn Config{}, errDown\n\t\t}\n\t\treturn Config{\"prod\"}, nil\n\t})\n\tif _, err := l.Get(); !errors.Is(err, errDown) {\n\t\tt.Fatalf(\"first Get: err = %v, want the load error\", err)\n\t}\n\tc, err := l.Get()\n\tif err != nil || c.Name != \"prod\" {\n\t\tt.Fatalf(\"Get after the server came back = %+v, %v; want prod — a failed load must not be remembered\", c, err)\n\t}\n\tif calls != 2 {\n\t\tt.Fatalf(\"load called %d times, want 2: one failure, one success\", calls)\n\t}\n}"
+      },
+      "solution": {
+        "name": "lazyload.go",
+        "code": "// Package lazyload is the reference solution for the practice task: load a\n// config on first use, share one load between concurrent callers and retry\n// after a failed load.\npackage lazyload\n\nimport \"sync\"\n\n// Config is what the loader returns.\ntype Config struct{ Name string }\n\n// Lazy loads the config on the first Get. It is safe for concurrent use.\n// sync.Once would not do here: it remembers that it ran, so a failed load would\n// never be retried.\ntype Lazy struct {\n\tmu     sync.Mutex\n\tload   func() (Config, error)\n\tcfg    Config\n\tloaded bool\n}\n\nfunc New(load func() (Config, error)) *Lazy { return &Lazy{load: load} }\n\n// Get returns the config, loading it if no load has succeeded yet. Concurrent\n// callers wait for one load. If the load fails, the error goes to the caller\n// and the next Get tries again: loaded is set only after a success.\nfunc (l *Lazy) Get() (Config, error) {\n\tl.mu.Lock()\n\tdefer l.mu.Unlock()\n\tif l.loaded {\n\t\treturn l.cfg, nil\n\t}\n\tcfg, err := l.load()\n\tif err != nil {\n\t\treturn Config{}, err\n\t}\n\tl.cfg, l.loaded = cfg, true\n\treturn cfg, nil\n}"
+      }
+    }
+  },
+  {
     "id": "p-parallelfetch",
     "code": "W6-1",
     "week": 6,
@@ -1727,6 +2048,97 @@ const PRACTICE = [
     }
   },
   {
+    "id": "p-condqueue",
+    "code": "W6-7",
+    "week": 6,
+    "goMin": "1.25",
+    "title": "Очередь на sync.Cond: ждать условия в цикле",
+    "titleEN": "A queue on sync.Cond: wait for a condition in a loop",
+    "goalRU": "Сделать очередь, в которой Get ждёт элемента на sync.Cond: условие проверяется в цикле for, Put будит всех ждущих, а каждый элемент достаётся ровно одному Get.",
+    "contractRU": [
+      "Queue — очередь целых чисел, FIFO: Get возвращает самый старый элемент. Put и Get безопасны из многих горутин.",
+      "Get на пустой очереди ждёт на q.ready — sync.Cond на мьютексе очереди, — пока не появится элемент.",
+      "Put добавляет элемент и будит всех ждущих (Broadcast); каждый проснувшийся проверяет условие заново.",
+      "Каждый элемент получает ровно один Get: проснувшийся, которому элемента не хватило, засыпает снова.",
+      "Тесты используют testing/synctest: нужен Go 1.25 или новее."
+    ],
+    "contractEN": [
+      "Queue is a FIFO queue of ints: Get returns the oldest item. Put and Get are safe from many goroutines.",
+      "Get on an empty queue waits on q.ready, a sync.Cond on the queue's mutex, until an item appears.",
+      "Put adds an item and wakes all waiters (Broadcast); each woken goroutine checks the condition again.",
+      "Each item goes to exactly one Get: a woken goroutine that finds no item goes back to waiting.",
+      "The tests use testing/synctest: Go 1.25 or newer is needed."
+    ],
+    "planTasks": [
+      "w6-sat-7"
+    ],
+    "links": [
+      "c56",
+      "q47",
+      "q46",
+      "c14",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "sync: Cond",
+        "u": "https://pkg.go.dev/sync#Cond"
+      },
+      {
+        "t": "testing/synctest",
+        "u": "https://pkg.go.dev/testing/synctest"
+      },
+      {
+        "t": "Go blog: Testing concurrent code with testing/synctest",
+        "u": "https://go.dev/blog/synctest"
+      }
+    ],
+    "hints": [
+      "Wait сам отпускает мьютекс, пока горутина спит, и снова берёт его перед возвратом: вызывай Wait под q.mu.Lock().",
+      "Между Broadcast и пробуждением элемент может забрать другой Get — поэтому for len(q.items) == 0, а не if.",
+      "Broadcast можно звать после Unlock: проснувшиеся всё равно ждут мьютекс и проверяют условие под ним.",
+      "Самый старый элемент — q.items[0]; сними его: q.items = q.items[1:].",
+      "Как тест видит ожидание: горутина, спящая на Cond, для synctest «прочно заблокирована» — synctest.Wait возвращается, когда Get уснул."
+    ],
+    "talkEN": "Get waits on a sync.Cond tied to the queue's mutex. Wait releases the lock while the goroutine sleeps and takes it back before returning, so the state can change in between: another consumer may already have taken the item. That is why the wait sits in a for loop that checks the queue again, never in an if. Put appends under the lock and calls Broadcast, which wakes every waiter; each one checks again, one takes the item, the rest go back to sleep. Signal would also work here, because only consumers wait, but if producers and consumers shared one condition, Signal could wake the wrong side. In tests I use synctest: a goroutine asleep on a Cond is durably blocked, so synctest.Wait tells me exactly when the consumers are waiting. In real code a buffered channel is usually simpler; a Cond is for conditions richer than an item being there.",
+    "invariantsRU": [
+      "`Wait` — только под `q.mu` и только в цикле `for`: проснувшийся проверяет условие заново.",
+      "`Put` добавляет под `Lock` и будит всех — `Broadcast`.",
+      "Элемент снимается из начала среза под тем же мьютексом: FIFO, каждый элемент — ровно одному `Get`."
+    ],
+    "pitfalls": [
+      "if вместо for вокруг Wait → после Broadcast второй проснувшийся читает пустой срез: index out of range (q47).",
+      "Put без Broadcast → Get спит вечно; synctest.Test сообщает о взаимной блокировке.",
+      "append без мьютекса → гонка данных с Get (-race).",
+      "Wait без Lock → fatal error: sync: unlock of unlocked mutex — Wait сначала отпускает мьютекс.",
+      "Signal вместо Broadcast здесь не ошибка: ждут только потребители, любого из них достаточно. Когда изменение важно всем ждущим, как в q46, нужен Broadcast."
+    ],
+    "followUps": [
+      "Добавь Close: после него Get на пустой очереди возвращает (0, false), а не спит. Почему здесь нужен Broadcast, а не Signal?",
+      "Ограничь длину очереди: Put ждёт свободного места. Хватит ли одного Cond на производителей и потребителей и чем тогда опасен Signal?",
+      "Та же очередь на буферизованном канале: что получилось проще и чего канал не умеет — неограниченной длины и условия сложнее «есть элемент»?"
+    ],
+    "katas": [
+      "s3-1"
+    ],
+    "note": "Нужен Go 1.25 или новее: тесты используют testing/synctest. Проверено на Go 1.27.3.",
+    "fixture": "docs/verification/fixtures/practice/condqueue",
+    "files": {
+      "starter": {
+        "name": "condqueue.go",
+        "code": "// Package condqueue: a practice task. Replace each TODO with your solution.\n// The tests use testing/synctest: Go 1.25 or newer.\npackage condqueue\n\nimport \"sync\"\n\n// Queue is a FIFO queue of ints, safe for use from many goroutines.\ntype Queue struct {\n\tmu    sync.Mutex\n\tready *sync.Cond\n\titems []int\n}\n\n// New returns an empty queue; its Cond waits on the queue's own mutex.\nfunc New() *Queue {\n\tq := &Queue{}\n\tq.ready = sync.NewCond(&q.mu)\n\treturn q\n}\n\n// Put adds v and wakes every waiting Get (Broadcast).\nfunc (q *Queue) Put(v int) {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Get waits on q.ready until the queue has an item and takes the oldest one.\n// Each item goes to exactly one Get.\nfunc (q *Queue) Get() int {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "condqueue_test.go",
+        "code": "package condqueue\n\nimport (\n\t\"slices\"\n\t\"sync\"\n\t\"testing\"\n\t\"testing/synctest\"\n)\n\nfunc TestOrder(t *testing.T) {\n\tq := New()\n\tfor i := range 5 {\n\t\tq.Put(i)\n\t}\n\tfor i := range 5 {\n\t\tif v := q.Get(); v != i {\n\t\t\tt.Fatalf(\"Get() = %d, want %d: the oldest item goes first\", v, i)\n\t\t}\n\t}\n}\n\n// Get on an empty queue sleeps on the Cond; Put must wake it. A goroutine asleep on a Cond is\n// durably blocked for synctest, so synctest.Wait returns once it sleeps.\nfunc TestPutWakesWaitingGet(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tq := New()\n\t\tgot := make(chan int, 1)\n\t\tgo func() { got <- q.Get() }()\n\t\tsynctest.Wait() // Get is asleep in Wait\n\t\tselect {\n\t\tcase v := <-got:\n\t\t\tt.Fatalf(\"Get() returned %d from an empty queue\", v)\n\t\tdefault:\n\t\t}\n\t\tq.Put(7)\n\t\tsynctest.Wait()\n\t\tselect {\n\t\tcase v := <-got:\n\t\t\tif v != 7 {\n\t\t\t\tt.Fatalf(\"Get() = %d, want 7\", v)\n\t\t\t}\n\t\tdefault:\n\t\t\tt.Fatal(\"Put(7) did not wake the waiting Get\")\n\t\t}\n\t})\n}\n\n// Two Get wait on an empty queue; one Put wakes both (Broadcast). Only one may take the item; the\n// other must go back to waiting. With \"if\" instead of \"for\" the second one reads from an empty slice.\nfunc TestTwoWaitersOneItem(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tq := New()\n\t\tvar mu sync.Mutex\n\t\tvar got []int\n\t\tfor range 2 {\n\t\t\tgo func() {\n\t\t\t\tv := q.Get()\n\t\t\t\tmu.Lock()\n\t\t\t\tgot = append(got, v)\n\t\t\t\tmu.Unlock()\n\t\t\t}()\n\t\t}\n\t\tsynctest.Wait() // both Get are asleep in Wait\n\t\tq.Put(1)\n\t\tsynctest.Wait()\n\t\tmu.Lock()\n\t\tif !slices.Equal(got, []int{1}) {\n\t\t\tt.Errorf(\"after one Put: got %v, want exactly [1]\", got)\n\t\t}\n\t\tmu.Unlock()\n\t\tq.Put(2)\n\t\tsynctest.Wait()\n\t\tmu.Lock()\n\t\tdefer mu.Unlock()\n\t\tif !slices.Equal(got, []int{1, 2}) {\n\t\t\tt.Fatalf(\"after the second Put: got %v, want [1 2]\", got)\n\t\t}\n\t})\n}\n\n// Producers and consumers at once: every item is taken exactly once.\nfunc TestEachItemOnce(t *testing.T) {\n\tconst producers, perProducer = 8, 500\n\tq := New()\n\tvar wg sync.WaitGroup\n\tfor p := range producers {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor i := range perProducer {\n\t\t\t\tq.Put(p*perProducer + i)\n\t\t\t}\n\t\t}()\n\t}\n\tseen := make([]int, producers*perProducer)\n\tvar mu sync.Mutex\n\tvar consumers sync.WaitGroup\n\tfor range 4 {\n\t\tconsumers.Add(1)\n\t\tgo func() {\n\t\t\tdefer consumers.Done()\n\t\t\tfor range producers * perProducer / 4 {\n\t\t\t\tv := q.Get()\n\t\t\t\tmu.Lock()\n\t\t\t\tseen[v]++\n\t\t\t\tmu.Unlock()\n\t\t\t}\n\t\t}()\n\t}\n\twg.Wait()\n\tconsumers.Wait()\n\tfor v, n := range seen {\n\t\tif n != 1 {\n\t\t\tt.Fatalf(\"item %d was taken %d times, want exactly once\", v, n)\n\t\t}\n\t}\n}"
+      },
+      "solution": {
+        "name": "condqueue.go",
+        "code": "// Package condqueue is the reference solution for a practice task: an unbounded queue whose Get\n// waits on a sync.Cond until there is an item.\npackage condqueue\n\nimport \"sync\"\n\n// Queue is a FIFO queue of ints, safe for use from many goroutines.\ntype Queue struct {\n\tmu    sync.Mutex\n\tready *sync.Cond\n\titems []int\n}\n\n// New returns an empty queue; its Cond waits on the queue's own mutex.\nfunc New() *Queue {\n\tq := &Queue{}\n\tq.ready = sync.NewCond(&q.mu)\n\treturn q\n}\n\n// Put adds v and wakes every waiting Get: each of them checks the queue again.\nfunc (q *Queue) Put(v int) {\n\tq.mu.Lock()\n\tq.items = append(q.items, v)\n\tq.mu.Unlock()\n\tq.ready.Broadcast()\n}\n\n// Get waits until the queue has an item and takes the oldest one. Wait releases the lock while\n// it sleeps, so by the time it returns another Get may have taken the item: the condition is\n// checked again in a loop.\nfunc (q *Queue) Get() int {\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tfor len(q.items) == 0 {\n\t\tq.ready.Wait()\n\t}\n\tv := q.items[0]\n\tq.items = q.items[1:]\n\treturn v\n}"
+      }
+    }
+  },
+  {
     "id": "p-accountsapi",
     "code": "W7-1",
     "week": 7,
@@ -2189,6 +2601,89 @@ const PRACTICE = [
     }
   },
   {
+    "id": "p-quotebook",
+    "code": "W8-4",
+    "week": 8,
+    "title": "Котировка целиком: atomic.Pointer и OnceValue",
+    "titleEN": "A quote as a whole: atomic.Pointer and OnceValue",
+    "goalRU": "Хранить котировку {Bid, Ask} так, чтобы читатель без блокировки видел её целиком — старую или новую, но не смесь, — не принимать перекрёстную котировку и вычислять запасную один раз, при первом обращении.",
+    "contractRU": [
+      "Quote{Bid, Ask} — цены в минорных единицах. NewBook(q, fallback) — книга с котировкой q; Load() возвращает текущую котировку.",
+      "Update(q) заменяет котировку целиком: читатель видит старую или новую, никогда Bid одной и Ask другой. Load и Update безопасны из многих горутин.",
+      "Update с Bid > Ask возвращает ErrCrossed, котировка остаётся прежней; Bid == Ask — допустимая котировка.",
+      "Сохранённая котировка не меняется: если вызывающий потом изменит свою переменную, книга этого не увидит.",
+      "Fallback() возвращает запасную котировку: fallback вызывается один раз — при первом Fallback(), а не в NewBook, — даже если Fallback зовут много горутин сразу."
+    ],
+    "contractEN": [
+      "Quote{Bid, Ask} holds prices in minor units. NewBook(q, fallback) returns a book with the quote q; Load() returns the current quote.",
+      "Update(q) replaces the quote as a whole: a reader sees the old one or the new one, never the bid of one and the ask of another. Load and Update are safe from many goroutines.",
+      "Update with Bid > Ask returns ErrCrossed and keeps the old quote; Bid == Ask is a valid quote.",
+      "A stored quote never changes: if the caller later changes its variable, the book does not see it.",
+      "Fallback() returns the fallback quote: fallback is called once, on the first Fallback() and not in NewBook, even when many goroutines call Fallback at once."
+    ],
+    "planTasks": [
+      "w8-sat-8"
+    ],
+    "links": [
+      "c20",
+      "c2",
+      "c22",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "sync/atomic: Pointer",
+        "u": "https://pkg.go.dev/sync/atomic#Pointer"
+      },
+      {
+        "t": "sync: OnceValue",
+        "u": "https://pkg.go.dev/sync#OnceValue"
+      }
+    ],
+    "hints": [
+      "Два поля atomic.Int64 атомарны по отдельности, но не вместе: между чтением одного и другого может пройти Update.",
+      "Неизменяемое значение и указатель на него: Update создаёт новую Quote и меняет указатель одним Store, а старую никто не трогает.",
+      "atomic.Pointer[Quote] — типизированная обёртка: Load() возвращает *Quote, Store(&q) кладёт новый указатель.",
+      "Параметр q в Update — уже копия со своим адресом: Store(&q) сохраняет именно её.",
+      "sync.OnceValue(f) возвращает функцию, которая вызывает f один раз и дальше отдаёт тот же результат."
+    ],
+    "talkEN": "A quote is two numbers that must stay consistent: the bid never above the ask. Two atomic integers are each safe, but a reader can load the bid of one update and the ask of the next, so the pair is not atomic. Instead I treat a quote as an immutable value: Update builds a new one, checks it, and publishes it with a single Store on an atomic.Pointer. A reader loads the pointer once and gets either the old quote or the new one, never a mix, and nobody writes to a quote after it is published. The rule that the bid must not exceed the ask is checked before the Store, so a crossed quote never becomes visible. The fallback quote is computed lazily with sync.OnceValue: the first caller runs the function, the others wait and get the same result. A mutex would also work; atomic.Pointer pays off when reads vastly outnumber writes.",
+    "invariantsRU": [
+      "Котировка после `Store` не меняется: `Update` кладёт новое значение, а не пишет в старое.",
+      "Один `Load` указателя — одна согласованная котировка; проверка `Bid > Ask` — до `Store`.",
+      "`fallback` — через `sync.OnceValue`: вызывается при первом `Fallback()`, а не в `NewBook`."
+    ],
+    "pitfalls": [
+      "Два поля atomic.Int64 → читатель видит Bid одной котировки и Ask другой: каждое поле атомарно, пара — нет.",
+      "Обычный указатель без atomic → гонка данных (-race).",
+      "Проверка Bid > Ask с >= → отвергнута допустимая котировка с Bid == Ask.",
+      "fallback() прямо в NewBook → запасная котировка считается, даже если не понадобится; без OnceValue — считается при каждом вызове."
+    ],
+    "followUps": [
+      "Читателей мало, а Update приходит редко — что проще: atomic.Pointer, RWMutex или горутина-владелец с каналом? Что выберешь и почему?",
+      "Новую котировку нужно вычислить из текущей — сдвинуть обе цены на шаг. Почему Load и Store здесь снова гонка и как поможет цикл CompareAndSwap, как в С1?",
+      "fallback может вернуть ошибку: sync.OnceValues запомнит её навсегда. Когда это нормально, а когда нужен повтор (В4)?"
+    ],
+    "katas": [
+      "s4-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice/quotebook",
+    "files": {
+      "starter": {
+        "name": "quotebook.go",
+        "code": "// Package quotebook: a practice task. Replace each TODO with your solution.\npackage quotebook\n\nimport \"errors\"\n\n// Quote is a bid and an ask in minor units.\ntype Quote struct {\n\tBid, Ask int64\n}\n\n// ErrCrossed means a quote whose bid is above its ask.\nvar ErrCrossed = errors.New(\"bid above ask\")\n\n// Book keeps the current quote. Load and Update are safe from many goroutines.\ntype Book struct {\n\t// TODO: fields\n}\n\n// NewBook returns a book with the quote q. fallback is called once, on the first call of\n// Fallback, not here.\nfunc NewBook(q Quote, fallback func() Quote) *Book {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Load returns the current quote: Bid and Ask come from one Update, never half of one quote and\n// half of another.\nfunc (b *Book) Load() Quote {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Update replaces the whole quote. A quote with Bid > Ask returns ErrCrossed, and the book keeps\n// the old one.\nfunc (b *Book) Update(q Quote) error {\n\t// TODO\n\tpanic(\"TODO\")\n}\n\n// Fallback returns the fallback quote, computing it on the first call only, even when many\n// goroutines call it at once.\nfunc (b *Book) Fallback() Quote {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "quotebook_test.go",
+        "code": "package quotebook\n\nimport (\n\t\"errors\"\n\t\"sync\"\n\t\"sync/atomic\"\n\t\"testing\"\n)\n\nfunc noFallback() Quote { panic(\"Fallback is not used in this test\") }\n\n// A feed flips between two valid quotes while a reader checks on every Load that it got one of\n// them. Fields stored separately let the reader see Bid of one quote and Ask of the other.\nfunc TestReadersNeverSeeAMix(t *testing.T) {\n\tb := NewBook(Quote{100, 101}, noFallback)\n\tstop := make(chan struct{})\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\tfor i := 0; ; i++ {\n\t\t\tselect {\n\t\t\tcase <-stop:\n\t\t\t\treturn\n\t\t\tdefault:\n\t\t\t}\n\t\t\tq := Quote{100, 101}\n\t\t\tif i%2 == 0 {\n\t\t\t\tq = Quote{200, 201}\n\t\t\t}\n\t\t\tif err := b.Update(q); err != nil {\n\t\t\t\tt.Errorf(\"Update(%+v) = %v\", q, err)\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}()\n\tbad := 0\n\tvar example Quote\n\tfor range 200_000 {\n\t\tif q := b.Load(); q != (Quote{100, 101}) && q != (Quote{200, 201}) {\n\t\t\tbad++\n\t\t\texample = q\n\t\t}\n\t}\n\tclose(stop)\n\twg.Wait()\n\tif bad > 0 {\n\t\tt.Fatalf(\"%d reads saw a quote that was never stored, for example %+v: half of one quote and half of another\", bad, example)\n\t}\n}\n\nfunc TestUpdateRejectsCrossedQuote(t *testing.T) {\n\tb := NewBook(Quote{100, 101}, noFallback)\n\tif err := b.Update(Quote{105, 103}); !errors.Is(err, ErrCrossed) {\n\t\tt.Fatalf(\"Update({105 103}) = %v, want ErrCrossed\", err)\n\t}\n\tif got := b.Load(); got != (Quote{100, 101}) {\n\t\tt.Fatalf(\"after a rejected Update Load() = %+v, want {100 101}\", got)\n\t}\n\tif err := b.Update(Quote{102, 102}); err != nil {\n\t\tt.Fatalf(\"Update({102 102}) = %v: a bid equal to the ask is a valid quote\", err)\n\t}\n\tif got := b.Load(); got != (Quote{102, 102}) {\n\t\tt.Fatalf(\"Load() = %+v, want {102 102}\", got)\n\t}\n}\n\n// The quote passed to Update is copied: changing the caller's variable later does not change the book.\nfunc TestUpdateKeepsItsOwnCopy(t *testing.T) {\n\tb := NewBook(Quote{100, 101}, noFallback)\n\tq := Quote{110, 111}\n\tif err := b.Update(q); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tq.Bid = 999\n\tif got := b.Load(); got != (Quote{110, 111}) {\n\t\tt.Fatalf(\"Load() = %+v after the caller changed its variable, want {110 111}\", got)\n\t}\n}\n\nfunc TestFallbackOnceOnFirstUse(t *testing.T) {\n\tvar calls atomic.Int32\n\tb := NewBook(Quote{100, 101}, func() Quote {\n\t\tcalls.Add(1)\n\t\treturn Quote{9_950, 10_050}\n\t})\n\tif n := calls.Load(); n != 0 {\n\t\tt.Fatalf(\"NewBook called the fallback %d times: it must wait for the first Fallback()\", n)\n\t}\n\tvar wg sync.WaitGroup\n\tfor range 50 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tif got := b.Fallback(); got != (Quote{9_950, 10_050}) {\n\t\t\t\tt.Errorf(\"Fallback() = %+v\", got)\n\t\t\t}\n\t\t}()\n\t}\n\twg.Wait()\n\tif n := calls.Load(); n != 1 {\n\t\tt.Fatalf(\"the fallback was computed %d times by 50 goroutines, want once\", n)\n\t}\n}"
+      },
+      "solution": {
+        "name": "quotebook.go",
+        "code": "// Package quotebook is the reference solution for a practice task: a quote replaced as a whole with\n// atomic.Pointer, so a reader never sees half of one quote and half of another, and a fallback\n// quote computed once with sync.OnceValue.\npackage quotebook\n\nimport (\n\t\"errors\"\n\t\"sync\"\n\t\"sync/atomic\"\n)\n\n// Quote is a bid and an ask in minor units. It is never changed after Update stores it: readers\n// keep the pointer they loaded.\ntype Quote struct {\n\tBid, Ask int64\n}\n\n// ErrCrossed means a quote whose bid is above its ask.\nvar ErrCrossed = errors.New(\"bid above ask\")\n\n// Book keeps the current quote. Load and Update are safe from many goroutines.\ntype Book struct {\n\tcur      atomic.Pointer[Quote]\n\tfallback func() Quote\n}\n\n// NewBook returns a book with the quote q. fallback is called once, on the first call of\n// Fallback, not here.\nfunc NewBook(q Quote, fallback func() Quote) *Book {\n\tb := &Book{fallback: sync.OnceValue(fallback)}\n\tb.cur.Store(&q)\n\treturn b\n}\n\n// Load returns the current quote: Bid and Ask come from one Update.\nfunc (b *Book) Load() Quote { return *b.cur.Load() }\n\n// Update replaces the whole quote. A crossed quote is rejected and the book keeps the old one.\nfunc (b *Book) Update(q Quote) error {\n\tif q.Bid > q.Ask {\n\t\treturn ErrCrossed\n\t}\n\tb.cur.Store(&q)\n\treturn nil\n}\n\n// Fallback returns the fallback quote, computing it on the first call only.\nfunc (b *Book) Fallback() Quote { return b.fallback() }"
+      }
+    }
+  },
+  {
     "id": "p-outbox",
     "code": "W9-1",
     "week": 9,
@@ -2433,6 +2928,185 @@ const PRACTICE = [
       "solution": {
         "name": "dlq.go",
         "code": "// Package dlq is the reference solution for a practice task: a consumer that retries temporary\n// errors, sends a message it cannot process to a dead-letter queue and parks its key.\npackage dlq\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"time\"\n)\n\nvar (\n\t// ErrPermanent marks an error that a retry cannot fix; the handler wraps it with %w.\n\tErrPermanent = errors.New(\"permanent failure\")\n\t// ErrKeyParked is the DLQ reason for a message whose key already has a message in the DLQ.\n\tErrKeyParked = errors.New(\"key parked\")\n)\n\ntype Message struct {\n\tKey    string\n\tOffset int64\n\tValue  []byte\n}\n\n// Consumer reads messages one by one. All functions must be set; MaxAttempts below 1 means 1.\ntype Consumer struct {\n\tHandle      func(ctx context.Context, m Message) error\n\tPublishDLQ  func(ctx context.Context, m Message, reason error) error\n\tCommit      func(offset int64)\n\tMaxAttempts int\n\tBackoff     func(attempt int) time.Duration\n\tSleep       func(ctx context.Context, d time.Duration) error\n}\n\n// Run processes messages until in is closed (nil) or ctx is done (its error). It stops with an\n// error, without committing, when the DLQ refuses a message: the message must not be lost.\nfunc (c *Consumer) Run(ctx context.Context, in <-chan Message) error {\n\tparked := map[string]bool{}\n\tfor {\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\treturn ctx.Err()\n\t\tcase m, ok := <-in:\n\t\t\tif !ok {\n\t\t\t\treturn nil\n\t\t\t}\n\t\t\tif err := c.process(ctx, m, parked); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tc.Commit(m.Offset)\n\t\t}\n\t}\n}\n\n// process returns nil once the message has an outcome: handled or published to the DLQ.\nfunc (c *Consumer) process(ctx context.Context, m Message, parked map[string]bool) error {\n\tif parked[m.Key] {\n\t\treturn c.deadLetter(ctx, m, fmt.Errorf(\"key %q: %w\", m.Key, ErrKeyParked), parked)\n\t}\n\tattempts := max(c.MaxAttempts, 1)\n\tfor attempt := 1; ; attempt++ {\n\t\terr := c.Handle(ctx, m)\n\t\tif err == nil {\n\t\t\treturn nil\n\t\t}\n\t\tif errors.Is(err, ErrPermanent) || attempt == attempts {\n\t\t\treturn c.deadLetter(ctx, m, fmt.Errorf(\"attempt %d of %d: %w\", attempt, attempts, err), parked)\n\t\t}\n\t\tif err := c.Sleep(ctx, c.Backoff(attempt)); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n}\n\n// deadLetter publishes the message with its reason and parks the key, so later messages\n// of the key do not overtake it.\nfunc (c *Consumer) deadLetter(ctx context.Context, m Message, reason error, parked map[string]bool) error {\n\tif err := c.PublishDLQ(ctx, m, reason); err != nil {\n\t\treturn fmt.Errorf(\"offset %d: publish to DLQ: %w\", m.Offset, err)\n\t}\n\tparked[m.Key] = true\n\treturn nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-poolbuf",
+    "code": "W9-4",
+    "week": 9,
+    "title": "sync.Pool без утечки данных: буфер на повтор",
+    "titleEN": "sync.Pool without leaking data: a reusable buffer",
+    "goalRU": "Переиспользовать буферы форматирования через sync.Pool и не отдать вызывающему ни байтов чужого вызова, ни памяти буфера, который уже вернулся в пул.",
+    "contractRU": [
+      "Render(rows) форматирует строки как \"0:a;1:b;\" — индекс, двоеточие, строка, точка с запятой — через буфер из bufs (sync.Pool).",
+      "Буфер из пула очищается перед использованием: в результате нет байтов прошлого вызова.",
+      "Результат — своя копия: следующий вызов, который возьмёт тот же буфер, не меняет прошлый результат.",
+      "Render безопасна из многих горутин; Render(nil) — пустой результат.",
+      "Отдельно, без теста: бенчмарк sync.Map против map с мьютексом при частой перезаписи одних и тех же ключей — запусти локально и посмотри сам."
+    ],
+    "contractEN": [
+      "Render(rows) formats the rows as \"0:a;1:b;\" — index, colon, row, semicolon — with a buffer from bufs (sync.Pool).",
+      "A buffer from the pool is reset before use: the result has no bytes of an earlier call.",
+      "The result is its own copy: a later call that takes the same buffer does not change an earlier result.",
+      "Render is safe from many goroutines; Render(nil) gives an empty result.",
+      "Separately, with no test: benchmark sync.Map against a map with a mutex when the same keys are overwritten often — run it locally and see for yourself."
+    ],
+    "planTasks": [
+      "w9-sat-10"
+    ],
+    "links": [
+      "c24",
+      "c15",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "sync: Pool",
+        "u": "https://pkg.go.dev/sync#Pool"
+      },
+      {
+        "t": "sync: Map",
+        "u": "https://pkg.go.dev/sync#Map"
+      },
+      {
+        "t": "bytes: Clone",
+        "u": "https://pkg.go.dev/bytes#Clone"
+      }
+    ],
+    "hints": [
+      "Get может вернуть буфер, которым уже пользовались: Reset — первым делом.",
+      "b.Bytes() смотрит во внутренний массив буфера. После Put его перепишет следующий вызов — верни bytes.Clone(b.Bytes()).",
+      "defer bufs.Put(b) выполняется после того, как вычислено возвращаемое значение: копия к этому моменту уже сделана.",
+      "Пул может выбросить любой объект в любой момент: New должен уметь сделать новый буфер, а хранить в пуле состояние нельзя."
+    ],
+    "talkEN": "Render borrows a bytes.Buffer from a sync.Pool, so a busy service does not allocate a new buffer for every call. Two rules make it safe. First, a pooled buffer may still hold an earlier caller's bytes, so I reset it before writing. Second, the result must not point into the buffer: after Put, the next caller writes into the same memory and would change a result I already returned. So I return a copy made with bytes.Clone, and only then the buffer goes back. The pool may drop any object at any time, so it is a cache of spare memory, not a place to keep state. sync.Map is the other specialised type here: its documentation says it pays off when keys are written once and read many times, or when goroutines work on disjoint sets of keys. For frequent overwrites of the same keys a plain map with a mutex is the default, and I would measure before switching.",
+    "invariantsRU": [
+      "`Reset` сразу после `Get`: буфер из пула может хранить байты прошлого вызова.",
+      "Наружу — копия (`bytes.Clone`), а не `b.Bytes()`: после `Put` буфер перепишет следующий вызов.",
+      "Пул — кэш свободной памяти: объект может исчезнуть в любой момент, состояние в нём не хранят."
+    ],
+    "pitfalls": [
+      "Без Reset → в результате хвост прошлого вызова.",
+      "return b.Bytes() → результат меняется, когда буфер берёт следующий вызов; под -race — гонка данных.",
+      "Один общий буфер на пакет вместо пула → гонка данных между горутинами.",
+      "Put раньше копии → тот же буфер может взять другой вызов, пока копия ещё делается. Тесты ловят это не всегда: держи порядок — копия, потом Put.",
+      "sync.Map «для скорости» при частой перезаписи одних ключей → по документации он рассчитан на другие случаи; сначала бенчмарк."
+    ],
+    "followUps": [
+      "Один огромный вызов раздул буфер до 10 МБ, и он вернулся в пул. Чем это плохо и как не возвращать слишком большие буферы?",
+      "Как по профилю памяти понять, что аллокации буферов вообще заметны и пул нужен?",
+      "Бенчмарк sync.Map против map с RWMutex: на чтении одних и тех же ключей и на частой перезаписи. Что показал у тебя и совпало ли с документацией?"
+    ],
+    "katas": [
+      "s5-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice/poolbuf",
+    "files": {
+      "starter": {
+        "name": "poolbuf.go",
+        "code": "// Package poolbuf: a practice task. Replace the TODO with your solution.\npackage poolbuf\n\nimport (\n\t\"bytes\"\n\t\"sync\"\n)\n\nvar bufs = sync.Pool{New: func() any { return new(bytes.Buffer) }}\n\n// Render formats rows as \"0:a;1:b;\" — index, colon, row, semicolon — using a buffer from bufs.\n// The result belongs to the caller: later calls must not change it. Safe from many goroutines.\nfunc Render(rows []string) []byte {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "poolbuf_test.go",
+        "code": "package poolbuf\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"testing\"\n)\n\nfunc TestFormat(t *testing.T) {\n\tif got := string(Render([]string{\"a\", \"b\"})); got != \"0:a;1:b;\" {\n\t\tt.Fatalf(\"Render(a, b) = %q, want %q\", got, \"0:a;1:b;\")\n\t}\n\tif got := Render(nil); len(got) != 0 {\n\t\tt.Fatalf(\"Render(nil) = %q, want an empty result\", got)\n\t}\n}\n\n// Buffers come back from the pool with the bytes of an earlier call.\nfunc TestNoLeftoversFromPreviousUse(t *testing.T) {\n\tfor range 200 {\n\t\tif got := string(Render([]string{\"a\", \"b\"})); got != \"0:a;1:b;\" {\n\t\t\tt.Fatalf(\"Render(a, b) = %q: leftovers of an earlier call — reset the buffer before use\", got)\n\t\t}\n\t\tif got := string(Render([]string{\"x\"})); got != \"0:x;\" {\n\t\t\tt.Fatalf(\"Render(x) = %q, want %q\", got, \"0:x;\")\n\t\t}\n\t}\n}\n\n// A result must survive the next calls: its buffer goes back to the pool and is written again.\nfunc TestResultSurvivesReuse(t *testing.T) {\n\tvar wg sync.WaitGroup\n\tfor g := range 8 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\trow := fmt.Sprintf(\"g%d\", g)\n\t\t\twant := \"0:\" + row + \";\"\n\t\t\tfor range 500 {\n\t\t\t\tr := Render([]string{row})\n\t\t\t\tRender([]string{\"zzzz\", \"yyyy\"})\n\t\t\t\tif string(r) != want {\n\t\t\t\t\tt.Errorf(\"a result changed after its buffer was reused: %q, want %q\", r, want)\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t}\n\t\t}()\n\t}\n\twg.Wait()\n}"
+      },
+      "solution": {
+        "name": "poolbuf.go",
+        "code": "// Package poolbuf is the reference solution for a practice task: reuse formatting buffers with\n// sync.Pool without leaking one call's bytes into another.\npackage poolbuf\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n\t\"sync\"\n)\n\nvar bufs = sync.Pool{New: func() any { return new(bytes.Buffer) }}\n\n// Render formats rows as \"0:a;1:b;\" into a new byte slice. The pooled buffer is reset before use,\n// and its bytes are copied out before it goes back: the next user overwrites them.\nfunc Render(rows []string) []byte {\n\tb := bufs.Get().(*bytes.Buffer)\n\tb.Reset()\n\tdefer bufs.Put(b)\n\tfor i, r := range rows {\n\t\tfmt.Fprintf(b, \"%d:%s;\", i, r)\n\t}\n\treturn bytes.Clone(b.Bytes())\n}"
+      }
+    }
+  },
+  {
+    "id": "p-singleflight",
+    "code": "W10-1",
+    "week": 10,
+    "goMin": "1.25",
+    "title": "singleflight: одна загрузка на много вызывающих",
+    "titleEN": "singleflight: one load for many callers",
+    "goalRU": "Схлопнуть одновременные загрузки одного ключа в одну, отдать её результат и ошибку всем ждавшим, а вызывающего с отменённым ctx отпустить сразу.",
+    "contractRU": [
+      "Loader.Get(ctx, key) загружает значение через fetch. Одновременные вызовы с одним ключом делят одну загрузку и её результат.",
+      "Вызывающий, у которого закончился ctx, перестаёт ждать сразу и получает ctx.Err(); загрузка для остальных продолжается.",
+      "Ошибку общей загрузки получают все, кто её ждал; следующий вызов загружает заново — ошибка не запоминается.",
+      "Это не кэш: вызов после окончания загрузки загружает снова; разные ключи загружаются отдельно.",
+      "Нужен модуль golang.org/x/sync и Go 1.25 или новее: тесты используют testing/synctest."
+    ],
+    "contractEN": [
+      "Loader.Get(ctx, key) loads a value with fetch. Concurrent calls with the same key share one load and its result.",
+      "A caller whose ctx ends stops waiting at once and gets ctx.Err(); the load goes on for the others.",
+      "Everyone who waited for a shared load gets its error; the next call loads again — the error is not remembered.",
+      "This is not a cache: a call after a load has finished loads again; different keys load separately.",
+      "It needs the golang.org/x/sync module and Go 1.25 or newer: the tests use testing/synctest."
+    ],
+    "setup": [
+      "# x/sync v0.18.0; тесты используют testing/synctest — нужен Go 1.25+",
+      "go get golang.org/x/sync@v0.18.0"
+    ],
+    "planTasks": [
+      "w10-sat-7"
+    ],
+    "links": [
+      "c69",
+      "c72",
+      "c22",
+      "c74"
+    ],
+    "refs": [
+      {
+        "t": "golang.org/x/sync/singleflight",
+        "u": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+      },
+      {
+        "t": "golang.org/x/sync/semaphore",
+        "u": "https://pkg.go.dev/golang.org/x/sync/semaphore"
+      },
+      {
+        "t": "testing/synctest",
+        "u": "https://pkg.go.dev/testing/synctest"
+      }
+    ],
+    "hints": [
+      "singleflight.Group: DoChan(key, fn) возвращает канал с результатом; одновременные вызовы с тем же ключом получают результат одного fn.",
+      "Результат и ctx.Done() жди в одном select: так уходящий вызывающий не ждёт конца загрузки.",
+      "Do тоже схлопывает вызовы, но блокирует до конца загрузки — ctx он не слышит.",
+      "r.Err из Result — ошибка общей загрузки: верни её, а не пустое значение.",
+      "singleflight не кэширует: ключ живёт в группе, только пока идёт загрузка."
+    ],
+    "talkEN": "When a popular key expires, a hundred requests can hit the backend at once. singleflight collapses them: the first caller starts the load, and callers with the same key that arrive while it runs wait for that one result instead of starting their own. I use DoChan rather than Do, so each caller waits in a select on the result channel and on its own context: a caller that times out leaves at once, and the load goes on for the others. The error of a shared load is returned to everyone who waited, and it is not remembered: singleflight only holds a key while the load is in flight, so the next call loads again. That also means it is not a cache; in a service it sits behind the cache, in front of the backend, to stop a stampede on a miss. Forget lets me drop a key early, so new callers start a fresh load instead of joining a slow one.",
+    "invariantsRU": [
+      "Одновременные вызовы с одним ключом — одна загрузка: `DoChan`, а не свой `fetch` у каждого.",
+      "Ожидание — в `select` по результату и `ctx.Done()`: отменённый вызывающий уходит сразу с `ctx.Err()`.",
+      "Ошибка общей загрузки — всем ждавшим; после загрузки группа ключ не хранит: это не кэш."
+    ],
+    "pitfalls": [
+      "fetch без singleflight → 100 вызовов на промахе кэша — 100 походов в базу.",
+      "Do вместо DoChan → вызывающий с истёкшим ctx ждёт до конца чужой загрузки.",
+      "Ошибка из Result проглочена → ждавшие получают пустое значение без ошибки.",
+      "Свой кэш результатов «заодно» → ошибка или устаревшее значение живут вечно; кэш и singleflight — разные слои."
+    ],
+    "followUps": [
+      "Загрузка зависла на минуту, и все новые вызовы присоединяются к ней. Когда звать Forget и что это даёт?",
+      "Где ставить singleflight относительно кэша (c69) — до него, после него или вместо — и почему?",
+      "semaphore.Weighted (шаг С8+): чем вес отличается от счёта в chan struct{} и что будет с запросом больше ёмкости?"
+    ],
+    "katas": [
+      "s6-1"
+    ],
+    "note": "Нужен модуль golang.org/x/sync и Go 1.25 или новее: тесты используют testing/synctest. Проверено на Go 1.27.3 с x/sync v0.18.0.",
+    "fixture": "docs/verification/fixtures/practice-sync/loader",
+    "files": {
+      "starter": {
+        "name": "loader.go",
+        "code": "// Package loader: a practice task. Replace the TODO with your solution.\n// The tests use testing/synctest (Go 1.25 or newer) and need golang.org/x/sync:\n//\n//\tgo get golang.org/x/sync@v0.18.0\npackage loader\n\nimport (\n\t\"context\"\n\n\t\"golang.org/x/sync/singleflight\"\n)\n\n// Fetch loads the value of a key, for example from a slow backend.\ntype Fetch func(key string) (string, error)\n\n// Loader runs at most one fetch per key at a time. It does not cache: a call made after a load\n// has finished loads again.\ntype Loader struct {\n\tg     singleflight.Group\n\tfetch Fetch\n}\n\n// New returns a Loader that loads with f.\nfunc New(f Fetch) *Loader { return &Loader{fetch: f} }\n\n// Get returns the value of key. Concurrent calls with the same key share one fetch and its\n// result, an error included. A caller whose ctx ends stops waiting at once and gets ctx.Err();\n// the fetch goes on for the others.\nfunc (l *Loader) Get(ctx context.Context, key string) (string, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "loader_test.go",
+        "code": "package loader\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"sync\"\n\t\"sync/atomic\"\n\t\"testing\"\n\t\"testing/synctest\"\n)\n\n// 100 callers ask for the same key while the backend is slow: the backend is called once and\n// every caller gets the value.\nfunc TestOneFetchForManyCallers(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tvar calls atomic.Int32\n\t\trelease := make(chan struct{})\n\t\tl := New(func(key string) (string, error) {\n\t\t\tcalls.Add(1)\n\t\t\t<-release\n\t\t\treturn \"v:\" + key, nil\n\t\t})\n\t\tvar wg sync.WaitGroup\n\t\tresults := make([]string, 100)\n\t\tfor i := range 100 {\n\t\t\twg.Add(1)\n\t\t\tgo func() {\n\t\t\t\tdefer wg.Done()\n\t\t\t\tv, err := l.Get(context.Background(), \"k\")\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Errorf(\"caller %d: %v\", i, err)\n\t\t\t\t}\n\t\t\t\tresults[i] = v\n\t\t\t}()\n\t\t}\n\t\tsynctest.Wait() // every caller is waiting, the backend is blocked\n\t\tclose(release)\n\t\twg.Wait()\n\t\tif n := calls.Load(); n != 1 {\n\t\t\tt.Fatalf(\"the backend was called %d times for one key, want 1\", n)\n\t\t}\n\t\tfor i, v := range results {\n\t\t\tif v != \"v:k\" {\n\t\t\t\tt.Fatalf(\"caller %d got %q, want %q\", i, v, \"v:k\")\n\t\t\t}\n\t\t}\n\t})\n}\n\n// A caller that gives up stops waiting at once and gets ctx.Err(), while the load is still running.\nfunc TestCallerCanStopWaiting(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\trelease := make(chan struct{})\n\t\tl := New(func(key string) (string, error) {\n\t\t\t<-release\n\t\t\treturn \"v\", nil\n\t\t})\n\t\tctx, cancel := context.WithCancel(context.Background())\n\t\terrc := make(chan error, 1)\n\t\tgo func() { _, err := l.Get(ctx, \"k\"); errc <- err }()\n\t\tsynctest.Wait()\n\t\tcancel()\n\t\tsynctest.Wait()\n\t\tselect {\n\t\tcase err := <-errc:\n\t\t\tif !errors.Is(err, context.Canceled) {\n\t\t\t\tt.Errorf(\"the cancelled caller got %v, want context.Canceled\", err)\n\t\t\t}\n\t\tdefault:\n\t\t\tt.Error(\"the cancelled caller is still waiting for the load\")\n\t\t}\n\t\tclose(release)\n\t})\n}\n\n// The error of a shared load goes to everyone who waited for it; the next call loads again.\nfunc TestErrorIsSharedThenRetried(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tvar calls atomic.Int32\n\t\trelease := make(chan struct{})\n\t\tdown := errors.New(\"backend down\")\n\t\tl := New(func(key string) (string, error) {\n\t\t\tif calls.Add(1) == 1 {\n\t\t\t\t<-release\n\t\t\t\treturn \"\", down\n\t\t\t}\n\t\t\treturn \"v\", nil\n\t\t})\n\t\tvar wg sync.WaitGroup\n\t\terrs := make([]error, 5)\n\t\tfor i := range 5 {\n\t\t\twg.Add(1)\n\t\t\tgo func() { defer wg.Done(); _, errs[i] = l.Get(context.Background(), \"k\") }()\n\t\t}\n\t\tsynctest.Wait()\n\t\tclose(release)\n\t\twg.Wait()\n\t\tfor i, err := range errs {\n\t\t\tif !errors.Is(err, down) {\n\t\t\t\tt.Fatalf(\"caller %d got %v, want the shared error %q\", i, err, down)\n\t\t\t}\n\t\t}\n\t\tif v, err := l.Get(context.Background(), \"k\"); err != nil || v != \"v\" {\n\t\t\tt.Fatalf(\"the next Get = %q, %v; want a new load and %q\", v, err, \"v\")\n\t\t}\n\t\tif n := calls.Load(); n != 2 {\n\t\t\tt.Fatalf(\"%d loads, want 2: one shared, one after the error\", n)\n\t\t}\n\t})\n}\n\n// Different keys load separately, and a call made after a load has finished loads again:\n// singleflight only joins calls that overlap.\nfunc TestSequentialCallsLoadAgain(t *testing.T) {\n\tvar calls atomic.Int32\n\tl := New(func(key string) (string, error) { calls.Add(1); return key, nil })\n\tfor _, k := range []string{\"a\", \"b\", \"a\"} {\n\t\tif v, err := l.Get(context.Background(), k); err != nil || v != k {\n\t\t\tt.Fatalf(\"Get(%q) = %q, %v\", k, v, err)\n\t\t}\n\t}\n\tif n := calls.Load(); n != 3 {\n\t\tt.Fatalf(\"three sequential calls made %d loads, want 3: this is not a cache\", n)\n\t}\n}"
+      },
+      "solution": {
+        "name": "loader.go",
+        "code": "// Package loader is the reference solution for a practice task: identical concurrent loads\n// collapse into one with singleflight, and a caller can stop waiting at any time.\npackage loader\n\nimport (\n\t\"context\"\n\n\t\"golang.org/x/sync/singleflight\"\n)\n\n// Fetch loads the value of a key, for example from a slow backend.\ntype Fetch func(key string) (string, error)\n\n// Loader runs at most one fetch per key at a time. It does not cache: a call made after a load\n// has finished loads again.\ntype Loader struct {\n\tg     singleflight.Group\n\tfetch Fetch\n}\n\n// New returns a Loader that loads with f.\nfunc New(f Fetch) *Loader { return &Loader{fetch: f} }\n\n// Get returns the value of key. Concurrent calls with the same key share one fetch and its\n// result, an error included. A caller whose ctx ends stops waiting at once and gets ctx.Err();\n// the fetch goes on for the others.\nfunc (l *Loader) Get(ctx context.Context, key string) (string, error) {\n\tch := l.g.DoChan(key, func() (any, error) {\n\t\treturn l.fetch(key)\n\t})\n\tselect {\n\tcase r := <-ch:\n\t\tif r.Err != nil {\n\t\t\treturn \"\", r.Err\n\t\t}\n\t\treturn r.Val.(string), nil\n\tcase <-ctx.Done():\n\t\treturn \"\", ctx.Err()\n\t}\n}"
       }
     }
   },

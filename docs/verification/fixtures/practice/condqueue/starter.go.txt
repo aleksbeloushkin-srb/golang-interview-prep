@@ -1,0 +1,32 @@
+// Package condqueue: a practice task. Replace each TODO with your solution.
+// The tests use testing/synctest: Go 1.25 or newer.
+package condqueue
+
+import "sync"
+
+// Queue is a FIFO queue of ints, safe for use from many goroutines.
+type Queue struct {
+	mu    sync.Mutex
+	ready *sync.Cond
+	items []int
+}
+
+// New returns an empty queue; its Cond waits on the queue's own mutex.
+func New() *Queue {
+	q := &Queue{}
+	q.ready = sync.NewCond(&q.mu)
+	return q
+}
+
+// Put adds v and wakes every waiting Get (Broadcast).
+func (q *Queue) Put(v int) {
+	// TODO
+	panic("TODO")
+}
+
+// Get waits on q.ready until the queue has an item and takes the oldest one.
+// Each item goes to exactly one Get.
+func (q *Queue) Get() int {
+	// TODO
+	panic("TODO")
+}

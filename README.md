@@ -3,10 +3,10 @@ English | [Русский](README.ru.md)
 # Go Interview Prep
 
 [![Go](https://img.shields.io/badge/examples_tested_on_Go-1.24.7_%7C_1.27.3-00ADD8?style=flat-square&logo=go)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/)
-[![Cards](https://img.shields.io/badge/cards-73-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
+[![Cards](https://img.shields.io/badge/cards-74-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
 [![Diagrams](https://img.shields.io/badge/diagrams-12-a855f7?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators)
 [![Quiz](https://img.shields.io/badge/quiz-58-f59e0b?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz)
-[![Practice](https://img.shields.io/badge/practice_tasks-33-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
+[![Practice](https://img.shields.io/badge/practice_tasks-43-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
 [![No build](https://img.shields.io/badge/build_step-none-22c55e?style=flat-square)](#run-locally)
 
 A study site for Go backend interviews: runtime internals, concurrency, idioms, service design and coding tasks with tests. Plain HTML, CSS and JavaScript, with no build step and no runtime dependencies.
@@ -21,11 +21,11 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 
 | Section | Route | What it does |
 |---|---|---|
-| Plan | `#/plan` | 17 weeks, 233 tasks by day, each linked to its material |
-| Cards | `#/cards` | 73 questions in 10 modules, answered from memory, with a review schedule |
+| Plan | `#/plan` | 17 weeks, 246 tasks by day, each linked to its material |
+| Cards | `#/cards` | 74 questions in 10 modules, answered from memory, with a review schedule |
 | Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps |
 | Quiz | `#/quiz` | 58 code traps: what it prints, where the bug is, how to fix it |
-| Practice | `#/practice` | 35 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, Kafka in interviews — and the "Channels and context" track |
+| Practice | `#/practice` | 43 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, Kafka in interviews — and two tracks: "Channels and context" and `sync` |
 | Knowledge base | `#/wiki` | all card topics on one page and two reference projects |
 | Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming |
 
@@ -67,12 +67,13 @@ A snippet, four to six options, an explanation in Russian, an answer to say in E
 
 ### Practice
 
-- 35 tasks for weeks 1–9 and 13: money and errors, sorting payments and money as JSON in both `encoding/json` and `encoding/json/v2`, a payment batch with `errors.Join`, money arithmetic without overflow, `defer`, permission flags and a bit set, splitting money without losing a cent, generics, a CSV tool, worker pool, pipeline, fan-in and fan-out, errgroup, token bucket, graceful shutdown, a goroutine leak, escape analysis, pprof, an HTTP API, a timeout wrapper, parallel transfers, idempotency, ledger reconciliation, outbox, a consumer with a dead-letter queue, tee and or-done.
+- 43 tasks for weeks 1–10 and 13: money and errors, sorting payments and money as JSON in both `encoding/json` and `encoding/json/v2`, a payment batch with `errors.Join`, money arithmetic without overflow, `defer`, permission flags and a bit set, splitting money without losing a cent, generics, a CSV tool, worker pool, pipeline, fan-in and fan-out, errgroup, token bucket, graceful shutdown, a goroutine leak, escape analysis, pprof, an HTTP API, a timeout wrapper, parallel transfers, idempotency, ledger reconciliation, outbox, a consumer with a dead-letter queue, tee and or-done; the `sync` katas — a maximum with a CAS loop, a registry under a mutex, a read cache, a lazy load with retry, a queue on `sync.Cond`, a quote snapshot, pooled buffers and singleflight.
 - Each has a contract in English and Russian, a starter, tests for `go test -race`, hints one at a time, a reference solution, a one-minute English explanation, common mistakes and variations; 15 also have "3 checks before you submit".
 - "Check on server" runs your pasted solution against the same tests with `-race` on Go 1.27.3, without network access; it needs sign-in.
 - Reference solutions and tests are in `docs/verification/fixtures/practice/`; the tests were checked against deliberately broken solutions.
 - **Your `go-prep` repository** (`#/practice/go-prep`): one module with a package per task, drills for run, build, vet and test, CI on GitHub Actions, compiler and assembly output (`-S`, `-m`, `GOSSAFUNC`, objdump), a command reference, and where Go keeps its files: `GOROOT`, `GOPATH` and the caches.
-- **"Channels and context" track** (`#/practice/track-channels`): 28 katas in 5 blocks, from channel basics through `select`, `context` and leaks to fan-in, fan-out, pipelines, bounded concurrency, errgroup and rate limiting, with code-review exercises and a table of Go version differences. The katas also appear in plan days of weeks 5–13; a kata is done when its plan task is checked.
+- **"Channels and context" track** (`#/practice/track-channels`): 28 katas in 5 blocks, from channel basics through `select`, `context` and leaks to fan-in, fan-out, pipelines, bounded concurrency, errgroup and rate limiting, with code-review exercises and a table of Go version differences. The katas also appear in plan days of weeks 6–16; a kata is done when its plan task is checked.
+- **`sync` track** (`#/practice/track-sync`): 8 katas with a server check — atomic and a CAS loop, Mutex, RWMutex and a nested read lock, a load with retry, Cond, an `atomic.Pointer` snapshot with `OnceValue`, `sync.Pool`, singleflight — plus a semaphore step and 4 local variations with code to review. The katas stand in plan days of weeks 5–10; card C74 maps which primitive to choose.
 
 ### Knowledge base
 
@@ -83,7 +84,7 @@ All 72 card topics on one page, and two reference projects with a reading order 
 
 ### Audio
 
-202 English recordings (Kokoro TTS, voices Michael and a slower Heart): short answers and Java comparisons for 53 cards, plan model answers for weeks 1–5, the talk trainer steps and quiz answers of week 3, and explanations for 21 practice tasks. The "Listen" button appears only if the recording matches the current text.
+212 English recordings (Kokoro TTS, voices Michael and a slower Heart): short answers and Java comparisons for 54 cards, plan model answers for weeks 1–5, the talk trainer steps and quiz answers of week 3, and explanations for 29 practice tasks. The "Listen" button appears only if the recording matches the current text.
 
 ## Sign-in and progress
 

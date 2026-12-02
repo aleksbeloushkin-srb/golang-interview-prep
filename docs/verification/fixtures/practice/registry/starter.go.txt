@@ -1,0 +1,31 @@
+// Package registry: a practice task. Replace each TODO with your solution.
+package registry
+
+import (
+	"errors"
+	"sync"
+)
+
+// ErrExists means the name is already registered.
+var ErrExists = errors.New("already registered")
+
+// Registry maps names to IDs. It must be safe for concurrent use.
+type Registry struct {
+	mu    sync.Mutex
+	names map[string]int
+}
+
+func New() *Registry { return &Registry{names: map[string]int{}} }
+
+// Add registers name with id. A name that is already there is an error that
+// wraps ErrExists; the registry must keep working after it.
+func (r *Registry) Add(name string, id int) error {
+	// TODO
+	panic("TODO")
+}
+
+// Len returns the number of registered names.
+func (r *Registry) Len() int {
+	// TODO
+	panic("TODO")
+}
