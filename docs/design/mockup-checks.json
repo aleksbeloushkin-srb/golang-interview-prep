@@ -1,0 +1,1116 @@
+{
+  "checks": [
+    "All 17 weeks visible on desktop",
+    "Desktop week context visible",
+    "Week tooltip opens on keyboard focus",
+    "Keyboard selects week 17 and retains focus",
+    "Today returns to current week",
+    "Week context follows task progress",
+    "Phone has a scrollable strip and hides context",
+    "Selected late week stays inside phone strip",
+    "Card answer revealed",
+    "Card context follows answer state",
+    "Card anchors visible",
+    "Wiki search filters",
+    "Wiki empty and reset",
+    "Plan pause state",
+    "Plan completion state",
+    "Completed day emphasizes cards",
+    "Empty queue has no empty primary action",
+    "Diagram step changes",
+    "Practice defaults to all 54 tasks",
+    "Five track layout distinguishes planned tracks",
+    "Practice empty week",
+    "Quiz requires own answer",
+    "Quiz result shown",
+    "Quiz draft survives navigation",
+    "No overflow cards 320",
+    "No overflow plan 320",
+    "No overflow simulators 320",
+    "No overflow wiki 320",
+    "No overflow cheatsheet 320",
+    "No overflow practice 320",
+    "No overflow quiz 320",
+    "No overflow cards 390",
+    "No overflow plan 390",
+    "No overflow simulators 390",
+    "No overflow wiki 390",
+    "No overflow cheatsheet 390",
+    "No overflow practice 390",
+    "No overflow quiz 390",
+    "No overflow cards 430",
+    "No overflow plan 430",
+    "No overflow simulators 430",
+    "No overflow wiki 430",
+    "No overflow cheatsheet 430",
+    "No overflow practice 430",
+    "No overflow quiz 430",
+    "No overflow cards 768",
+    "No overflow plan 768",
+    "No overflow simulators 768",
+    "No overflow wiki 768",
+    "No overflow cheatsheet 768",
+    "No overflow practice 768",
+    "No overflow quiz 768",
+    "No overflow cards 1440",
+    "No overflow plan 1440",
+    "No overflow simulators 1440",
+    "No overflow wiki 1440",
+    "No overflow cheatsheet 1440",
+    "No overflow practice 1440",
+    "No overflow quiz 1440"
+  ],
+  "screens": [
+    {
+      "screen": "cards",
+      "device": "phone",
+      "width": 408,
+      "scrollWidth": 408,
+      "productWidth": 388,
+      "productOverflow": 388,
+      "actions": [
+        {
+          "label": "Начать занятие",
+          "width": 138,
+          "height": 44
+        },
+        {
+          "label": "Показать опоры",
+          "width": 143,
+          "height": 44
+        },
+        {
+          "label": "←Назад",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "Показать ответ",
+          "width": 147,
+          "height": 44
+        },
+        {
+          "label": "Далее→",
+          "width": 82,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "plan",
+      "device": "phone",
+      "width": 393,
+      "scrollWidth": 393,
+      "productWidth": 388,
+      "productOverflow": 388,
+      "actions": [
+        {
+          "label": "К задачам дня →",
+          "width": 328,
+          "height": 44
+        },
+        {
+          "label": "Карточки · 5",
+          "width": 187,
+          "height": 44
+        },
+        {
+          "label": "Пауза",
+          "width": 133,
+          "height": 44
+        },
+        {
+          "label": "1",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "2",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "3",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "4",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "5",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "6",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "7",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "8",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "9",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "10",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "11",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "12",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "13",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "14",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "15",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "16",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "17",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "simulators",
+      "device": "phone",
+      "width": 393,
+      "scrollWidth": 393,
+      "productWidth": 388,
+      "productOverflow": 388,
+      "actions": [
+        {
+          "label": "← Шаг назад",
+          "width": 159,
+          "height": 65
+        },
+        {
+          "label": "Следующий шаг →",
+          "width": 159,
+          "height": 65
+        },
+        {
+          "label": "Карточки по этой схеме →",
+          "width": 326,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "wiki",
+      "device": "phone",
+      "width": 393,
+      "scrollWidth": 393,
+      "productWidth": 388,
+      "productOverflow": 388,
+      "actions": []
+    },
+    {
+      "screen": "cheatsheet",
+      "device": "phone",
+      "width": 393,
+      "scrollWidth": 393,
+      "productWidth": 388,
+      "productOverflow": 388,
+      "actions": [
+        {
+          "label": "Карточка →",
+          "width": 326,
+          "height": 44
+        },
+        {
+          "label": "Диаграмма →",
+          "width": 326,
+          "height": 44
+        },
+        {
+          "label": "Карточка →",
+          "width": 326,
+          "height": 44
+        },
+        {
+          "label": "Диаграмма →",
+          "width": 326,
+          "height": 44
+        },
+        {
+          "label": "Карточка →",
+          "width": 326,
+          "height": 44
+        },
+        {
+          "label": "Диаграмма →",
+          "width": 326,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "practice",
+      "device": "phone",
+      "width": 378,
+      "scrollWidth": 378,
+      "productWidth": 376,
+      "productOverflow": 376,
+      "actions": [
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 314,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "quiz",
+      "device": "phone",
+      "width": 393,
+      "scrollWidth": 393,
+      "productWidth": 388,
+      "productOverflow": 388,
+      "actions": [
+        {
+          "label": "Показать варианты",
+          "width": 326,
+          "height": 44
+        },
+        {
+          "label": "← Назад",
+          "width": 159,
+          "height": 44
+        },
+        {
+          "label": "Далее →",
+          "width": 159,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "cards",
+      "device": "desktop",
+      "width": 1248,
+      "scrollWidth": 1248,
+      "productWidth": 1118,
+      "productOverflow": 1118,
+      "actions": [
+        {
+          "label": "Начать занятие",
+          "width": 144,
+          "height": 44
+        },
+        {
+          "label": "Показать опоры",
+          "width": 149,
+          "height": 44
+        },
+        {
+          "label": "←Назад",
+          "width": 98,
+          "height": 44
+        },
+        {
+          "label": "Показать ответ",
+          "width": 160,
+          "height": 44
+        },
+        {
+          "label": "Далее→",
+          "width": 99,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "plan",
+      "device": "desktop",
+      "width": 1233,
+      "scrollWidth": 1233,
+      "productWidth": 1118,
+      "productOverflow": 1118,
+      "actions": [
+        {
+          "label": "К задачам дня →",
+          "width": 153,
+          "height": 44
+        },
+        {
+          "label": "Карточки · 5",
+          "width": 121,
+          "height": 44
+        },
+        {
+          "label": "Пауза",
+          "width": 76,
+          "height": 44
+        },
+        {
+          "label": "1",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "2",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "3",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "4",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "5",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "6",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "7",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "8",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "9",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "10",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "11",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "12",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "13",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "14",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "15",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "16",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "17",
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "simulators",
+      "device": "desktop",
+      "width": 1233,
+      "scrollWidth": 1233,
+      "productWidth": 1118,
+      "productOverflow": 1118,
+      "actions": [
+        {
+          "label": "← Шаг назад",
+          "width": 124,
+          "height": 44
+        },
+        {
+          "label": "Следующий шаг →",
+          "width": 166,
+          "height": 44
+        },
+        {
+          "label": "Карточки по этой схеме →",
+          "width": 187,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "wiki",
+      "device": "desktop",
+      "width": 1248,
+      "scrollWidth": 1248,
+      "productWidth": 1118,
+      "productOverflow": 1118,
+      "actions": []
+    },
+    {
+      "screen": "cheatsheet",
+      "device": "desktop",
+      "width": 1248,
+      "scrollWidth": 1248,
+      "productWidth": 1118,
+      "productOverflow": 1118,
+      "actions": [
+        {
+          "label": "Карточка →",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "Диаграмма →",
+          "width": 99,
+          "height": 44
+        },
+        {
+          "label": "Карточка →",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "Диаграмма →",
+          "width": 99,
+          "height": 44
+        },
+        {
+          "label": "Карточка →",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "Диаграмма →",
+          "width": 99,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "practice",
+      "device": "desktop",
+      "width": 1233,
+      "scrollWidth": 1233,
+      "productWidth": 1118,
+      "productOverflow": 1118,
+      "actions": [
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        },
+        {
+          "label": "Открыть задачу →",
+          "width": 132,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "screen": "quiz",
+      "device": "desktop",
+      "width": 1233,
+      "scrollWidth": 1233,
+      "productWidth": 1118,
+      "productOverflow": 1118,
+      "actions": [
+        {
+          "label": "Показать варианты",
+          "width": 172,
+          "height": 44
+        },
+        {
+          "label": "← Назад",
+          "width": 94,
+          "height": 44
+        },
+        {
+          "label": "Далее →",
+          "width": 94,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "scope": "Mockup only; 7 views, 2 device modes, local interactions, responsive overflow. No production implementation."
+}

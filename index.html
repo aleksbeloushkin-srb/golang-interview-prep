@@ -8,7 +8,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="stylesheet" href="css/style.css?v=104" />
+  <link rel="stylesheet" href="css/style.css?v=105" />
 </head>
 <body>
 
@@ -50,21 +50,16 @@
     <!-- РАЗДЕЛ 1: ТРЕНАЖЁР КАРТОЧЕК (FLASHCARDS) -->
     <section id="view-cards" class="route-view">
       <p id="storage-notice" class="storage-notice hidden" role="status"></p>
-      <div class="toolbar">
-        <div class="progress-row">
-          <div>
-            <strong>Твои отметки:</strong>
-            <span id="progress-text" class="accent-text">Загрузка прогресса</span>
-          </div>
-          <div class="progress-bar-wrap">
-            <div id="progress-fill" class="progress-bar-fill"></div>
-          </div>
-          <div class="btn-group">
-            <button class="btn btn-sm btn-primary" type="button" data-review-start onclick="continueSession()">▶ Продолжить занятие</button>
-            <button class="btn btn-sm" type="button" onclick="setFilter('review')">Повторить отмеченные</button>
-          </div>
+      <div class="toolbar study-panel" id="study-panel">
+        <div class="study-session">
+          <button class="btn btn-primary study-start" type="button" data-review-start onclick="continueSession()" aria-describedby="study-limit">Начать занятие</button>
+          <p class="study-empty hidden" id="study-empty"><span>На сегодня карточек нет</span> <button type="button" class="btn-link" onclick="setFilter('all')">Открыть все карточки</button></p>
+          <span class="study-limit" id="study-limit">До 10 карточек</span>
         </div>
+        <p class="study-line" id="study-breakdown"></p>
+        <p class="study-line" id="progress-text">Загрузка прогресса</p>
 
+        <div class="study-settings-row">
         <details class="study-settings">
           <summary>Настроить подборку</summary>
         <div class="filter-row" id="module-filter-row">
@@ -95,22 +90,29 @@
         </div>
           <button class="btn btn-sm" type="button" onclick="resetProgress()">Сбросить отметки</button>
         </details>
+          <button type="button" class="btn-link study-review-link" onclick="setFilter('review')">На повторение</button>
+        </div>
+        <p class="study-line study-filter-line hidden" id="study-filter-line"><span id="study-filter-text"></span> <button type="button" class="btn-link" onclick="resetCardFilters()">Сбросить фильтры</button></p>
       </div>
 
       <div class="flashcard-stage" id="card-stage">
         <div>
           <div class="card-meta">
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <span class="module-tag" id="card-module">MODULE</span>
-              <span class="level-badge" id="card-level">LEVEL</span>
-            </div>
-            <span id="card-counter" class="muted-text">Загрузка карточек</span>
+            <span class="card-tag"><span class="module-tag" id="card-module">MODULE</span><span class="card-tag-sep" aria-hidden="true"> · </span><span class="level-badge" id="card-level">LEVEL</span></span>
+            <span id="card-counter" class="muted-text card-counter">Загрузка карточек</span>
             <span class="status-pill status-unseen" id="card-status">Новая</span>
           </div>
           <h1 class="question-title" id="card-q-en" lang="en">Загрузка...</h1>
           <div class="question-ru" id="card-q-ru"></div>
 
-          <p class="recall-prompt">Сначала скажи вслух первую фразу — что это и зачем — и ответь своими словами. Застрял — открой опоры; потом сверь с ответом.</p>
+          <div class="recall-row">
+            <p class="recall-prompt">Ответь вслух. Если трудно — открой опоры.</p>
+            <details class="recall-help">
+              <summary>Как тренироваться</summary>
+              <p>Сначала скажи вслух первую фразу — что это и зачем — и ответь своими словами. Застрял — открой опоры; потом сверь с ответом и оцени попытку честно: «сам», «с опорой» или «не ответил». По оценке выбирается дата следующей проверки.</p>
+            </details>
+          </div>
+          <div class="card-empty-actions hidden" id="card-empty-actions"></div>
 
           <!-- Опоры живут отдельно от ответа: открыл опоры — они остаются и при закрытом ответе -->
           <div id="card-anchors" class="card-anchors-wrap"></div>
@@ -142,10 +144,16 @@
         </div>
 
         <div class="card-controls" id="card-controls">
+          <div class="card-action-layout">
           <div class="btn-group card-navigation">
-            <button type="button" class="btn" onclick="prevCard()" aria-label="Назад"><span>← <span class="nav-label">Назад</span></span></button>
+            <button type="button" class="btn btn-quiet" onclick="prevCard()" aria-label="Назад"><span><span aria-hidden="true">← </span><span class="nav-label">Назад</span></span></button>
             <button type="button" class="btn btn-primary" onclick="toggleAnswer()" id="reveal-btn" aria-controls="card-answer-box" aria-expanded="false">Показать ответ</button>
-            <button type="button" class="btn" onclick="nextCard()" aria-label="Далее"><span><span class="nav-label">Далее</span> →</span></button>
+            <button type="button" class="btn btn-quiet" onclick="nextCard()" aria-label="Далее"><span><span class="nav-label">Далее</span><span aria-hidden="true"> →</span></span></button>
+          </div>
+          <aside class="card-context" id="card-context" aria-label="Положение в подборке">
+            <div class="card-context-row"><span class="card-context-label" id="card-context-label">В подборке</span><strong class="card-context-number" id="card-context-pos"></strong></div>
+            <p class="card-context-state" id="card-context-state"></p>
+          </aside>
           </div>
           <p class="grade-criteria" id="grade-criteria">Сверь: назвал главное · объяснил механизм · сохранил ограничение</p>
           <div class="btn-group card-grades" role="group" aria-label="Как ты ответил">
@@ -281,24 +289,24 @@
     </div>
   </dialog>
 
-  <script src="data/cards.js?v=104"></script>
-  <script src="data/simulators.js?v=104"></script>
-  <script src="data/quiz.js?v=104"></script>
-  <script src="data/plan.js?v=104"></script>
-  <script src="data/practice.js?v=104"></script>
-  <script src="data/guides.js?v=104"></script>
-  <script src="data/tracks.js?v=104"></script>
-  <script src="data/audio.js?v=104"></script>
-  <script src="js/config.js?v=104"></script>
-  <script src="js/progress-merge.js?v=104"></script>
-  <script src="js/pending-store.js?v=104"></script>
-  <script src="js/auth.js?v=104"></script>
-  <script src="js/audio.js?v=104"></script>
-  <script src="js/app.js?v=104"></script>
-  <script src="js/plan-calendar.js?v=104"></script>
-  <script src="js/review-queue.js?v=104"></script>
-  <script src="js/talk-trainer.js?v=104"></script>
-  <script src="js/plan-view.js?v=104"></script>
-  <script src="js/practice-view.js?v=104"></script>
+  <script src="data/cards.js?v=105"></script>
+  <script src="data/simulators.js?v=105"></script>
+  <script src="data/quiz.js?v=105"></script>
+  <script src="data/plan.js?v=105"></script>
+  <script src="data/practice.js?v=105"></script>
+  <script src="data/guides.js?v=105"></script>
+  <script src="data/tracks.js?v=105"></script>
+  <script src="data/audio.js?v=105"></script>
+  <script src="js/config.js?v=105"></script>
+  <script src="js/progress-merge.js?v=105"></script>
+  <script src="js/pending-store.js?v=105"></script>
+  <script src="js/auth.js?v=105"></script>
+  <script src="js/audio.js?v=105"></script>
+  <script src="js/app.js?v=105"></script>
+  <script src="js/plan-calendar.js?v=105"></script>
+  <script src="js/review-queue.js?v=105"></script>
+  <script src="js/talk-trainer.js?v=105"></script>
+  <script src="js/plan-view.js?v=105"></script>
+  <script src="js/practice-view.js?v=105"></script>
 </body>
 </html>

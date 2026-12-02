@@ -177,14 +177,15 @@ function reviewCounts() {
 }
 
 // Подпись кнопки: начатое занятие — сколько осталось; иначе — сколько к повторению и новых.
-// compact — короткая подпись для карточки дня в плане (data-review-start="compact").
+// compact — короткая подпись для карточки дня в плане (data-review-start="compact"); на экране карточек
+// кнопка короткая, а лимит, остаток и разбивка — отдельным текстом панели (reviewPanelUpdate).
 function reviewButtonLabel(compact) {
   const left = reviewSessionLeft(reviewLoadSession()).length;
-  if (left) return compact ? `▶ Продолжить · ${left}` : `▶ Продолжить занятие: осталось ${left}`;
+  if (left) return compact ? `▶ Продолжить · ${left}` : "Продолжить занятие";
   const { due, fresh } = reviewCounts();
-  if (!due && !fresh) return compact ? "▶ Карточки · 0" : "▶ Занятие: повторять пока нечего";
+  if (!due && !fresh) return compact ? "▶ Карточки · 0" : "Начать занятие";
   if (compact) return `▶ Карточки · ${due + fresh}`;
-  return `▶ Занятие до ${SESSION_SIZE} карточек: к повторению ${due}, новых на неделе ${fresh}`;
+  return "Начать занятие";
 }
 
 // Подробности короткой подписи — в подсказке и для экранного диктора.
@@ -201,6 +202,23 @@ function updateReviewButton() {
     btn.textContent = reviewButtonLabel(compact);
     if (compact) { btn.title = reviewButtonDetails(); btn.setAttribute("aria-label", btn.textContent.replace(/^▶ /, "")); }
   });
+  reviewPanelUpdate();
+}
+
+// Панель занятия над карточкой: кнопка, лимит или остаток, разбивка очереди. Занятие ограничено SESSION_SIZE,
+// поэтому общее число просроченных и новых — разбивка очереди, а не размер занятия.
+function reviewPanelUpdate() {
+  const button = document.querySelector("#study-panel [data-review-start]");
+  if (!button) return;
+  const left = reviewSessionLeft(reviewLoadSession()).length;
+  const { due, fresh } = reviewCounts();
+  const nothing = !left && !due && !fresh;
+  button.classList.toggle("hidden", nothing);
+  document.getElementById("study-empty").classList.toggle("hidden", !nothing);
+  const limit = document.getElementById("study-limit");
+  limit.textContent = left ? `Осталось ${left}` : `До ${SESSION_SIZE} карточек`;
+  limit.classList.toggle("hidden", nothing);
+  document.getElementById("study-breakdown").textContent = `К повторению ${due} · новых на неделе ${fresh}`;
 }
 
 // Строка статуса карточки: как ответил в последний раз и когда следующая проверка.
@@ -225,6 +243,6 @@ function reviewEmptyText() {
   const next = CARDS.map(c => cardDue(c, attempts, today)).filter(d => d && d > today).sort()[0];
   return {
     title: done ? `Занятие закончено: ${done} из ${s.ids.length}` : "Повторять пока нечего",
-    hint: (next ? `Следующая проверка — ${reviewShort(next)}. ` : "") + "Новое занятие соберёт кнопка «Занятие» над карточкой; остальные карточки — в подборке «Все»."
+    hint: (next ? `Следующая проверка — ${reviewShort(next)}. ` : "") + "Новое занятие соберёт кнопка «Начать занятие» над карточкой; остальные карточки — в подборке «Все»."
   };
 }

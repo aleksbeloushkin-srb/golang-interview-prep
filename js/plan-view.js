@@ -16,7 +16,9 @@ const planState = {
   datesOpen: false, // блок «⚙ План» свёрнут: на первом экране — карточка дня
   renderedDay: "",
   shown: null, // план на экране; false — открыт другой раздел, null — страница только открылась
-  drafts: {} // черновики ответов predict: живут до перезагрузки страницы, не сохраняются
+  drafts: {}, // черновики ответов predict: живут до перезагрузки страницы, не сохраняются
+  weekMoreOpen: {}, // раскрытое «Критерии и пояснения» по неделям: переживает перерисовку, до перезагрузки страницы
+  renderedKind: "" // состояние карточки дня на экране: сменилось (день выполнен, отметку сняли) — карточка собирается заново
 };
 
 // Строгая проверка: 2026-02-31 не нормализуется в март, а отклоняется.
@@ -434,25 +436,29 @@ function planUpdateCounters(week) {
   if (fill) fill.style.width = `${percent}%`;
   const bar = document.getElementById("plan-overall-bar");
   if (bar) { bar.setAttribute("aria-valuemax", String(total)); bar.setAttribute("aria-valuenow", String(done)); bar.setAttribute("aria-valuetext", `${done} из ${total}, ${percent}%`); }
-  PLAN.weeks.forEach(w => {
-    const counts = planWeekCounts(w);
-    const chip = document.querySelector(`[data-plan-week="${w.id}"] .plan-chip-count`);
-    if (chip) chip.textContent = `${counts.done}/${counts.total}`;
+  const today = planToday();
+  // Номер недели — без дроби: прогресс любой недели — в подсказке и доступном имени.
+  PLAN.weeks.forEach((w, i) => {
+    const chip = document.querySelector(`[data-plan-week="${w.id}"]`);
+    if (!chip) return;
+    const label = planWeekLabel(i, today);
+    if (chip.getAttribute("aria-label") !== label) { chip.setAttribute("aria-label", label); chip.dataset.tip = label; }
   });
   if (week) {
     const counts = planWeekCounts(week);
     const weekCount = document.getElementById("plan-week-count");
     if (weekCount) weekCount.textContent = `${counts.done} из ${counts.total} обязательных задач недели${counts.optionalTotal ? ` · по желанию ${counts.optionalDone} из ${counts.optionalTotal}` : ""}`;
   }
-  // Тот же день — меняется только строка счёта (и только если текст другой: она role="status").
-  // День сменился, пока вкладка открыта, — карточка собирается заново: заголовок, ссылка и меню тоже про сегодня.
-  const today = planToday();
+  // Тот же день и то же состояние — меняются только строка счёта (и только если текст другой: она role="status")
+  // и правый блок. День сменился или день выполнен / отметку сняли — карточка собирается заново: заголовок,
+  // действия и меню тоже про сегодня. Галочка стоит в неделе, не в карточке: её фокус не теряется.
   const cardNow = document.getElementById("plan-today-card");
-  if (cardNow && planDayStamp(today) !== planState.renderedDay) cardNow.replaceWith(planTodayCard(today));
+  if (cardNow && (planDayStamp(today) !== planState.renderedDay || planTodayState(today).kind !== planState.renderedKind)) cardNow.replaceWith(planTodayCard(today));
   else {
     const meta = document.getElementById("plan-today");
     const text = planTodayMeta(today);
     if (meta && meta.textContent !== text) meta.textContent = text;
+    planUpdateContext(today);
   }
   const notice = document.getElementById("plan-storage-notice");
   if (notice) {
@@ -462,75 +468,189 @@ function planUpdateCounters(week) {
 }
 
 // «Продолжить занятие»: просроченные карточки, затем новые с текущей недели — переход в карточки.
-function planReviewButton() {
+// primary — главное действие карточки дня (день выполнен): та же кнопка с заливкой.
+function planReviewButton(primary) {
   const label = reviewButtonLabel(true);
   // Имя — видимая надпись без значка (по ней кнопку находят и голосом), подробности — описанием в title.
-  const button = planEl("button", { type: "button", className: "btn btn-sm plan-today-cards", "data-review-start": "compact", text: label, title: reviewButtonDetails(), "aria-label": label.replace(/^▶ /, "") });
+  const button = planEl("button", { type: "button", className: `btn btn-sm plan-today-cards${primary ? " btn-primary plan-today-primary" : ""}`, "data-review-start": "compact", text: label, title: reviewButtonDetails(), "aria-label": label.replace(/^▶ /, "") });
   button.addEventListener("click", () => continueSession());
   return button;
 }
 
+// Есть ли что повторить: начатое занятие или просроченные и новые карточки недели (те же функции, что у кнопки).
+function planCardsReady() {
+  if (typeof reviewCounts !== "function" || typeof continueSession !== "function") return false;
+  if (typeof reviewLoadSession === "function" && reviewSessionLeft(reviewLoadSession()).length) return true;
+  const { due, fresh } = reviewCounts();
+  return due + fresh > 0;
+}
 
-// Строка под заголовком карточки дня: обновляется при каждой галочке (planUpdateCounters), без перерисовки карточки.
-function planTodayMeta(today) {
-  if (today.before) return `Неделя 1 начнётся ${planFullDate(planFirstMonday(planState.saved))}`;
-  if (today.after) return `${PLAN.weeks.length} недель позади. Дальше — журнал интервью и повторение слабых тем.`;
-  if (today.pause) return `Неделя ${today.nextWeek} начнётся ${planFullDate(today.resumesOn)}`;
+// Что сегодня по плану. Одно место для заголовка, строки счёта, действий и правого блока.
+function planTodayState(today) {
+  if (today.before) return { kind: "before" };
+  if (today.pause) return { kind: "pause" };
+  if (today.after) {
+    const counts = planCounts(PLAN.weeks.flatMap(w => w.days.flatMap(d => d.tasks)));
+    return { kind: counts.done < counts.total ? "after-left" : "after-done", left: counts.total - counts.done };
+  }
   const week = PLAN.weeks[today.weekNumber - 1];
   const day = week.days.find(d => PLAN_DAY_KEYS[d.label] === today.dayKey);
   if (!day) {
     const counts = planWeekCounts(week);
-    return `Резервный день · невыполненных обязательных задач недели: ${counts.total - counts.done}`;
+    return { kind: counts.done < counts.total ? "reserve-left" : "reserve-done", left: counts.total - counts.done, week };
   }
   const counts = planCounts(day.tasks);
-  return `${day.minutes} мин · осталось ${counts.total - counts.done} из ${counts.total} обязательных`;
+  return { kind: counts.total && counts.done === counts.total ? "day-done" : "day", day, week, left: counts.total - counts.done, total: counts.total };
+}
+
+// Строка под заголовком карточки дня: обновляется при каждой галочке (planUpdateCounters), без перерисовки карточки.
+function planTodayMeta(today) {
+  const state = planTodayState(today);
+  switch (state.kind) {
+    case "before": return `Неделя 1 начнётся ${planFullDate(planFirstMonday(planState.saved))}`;
+    case "pause": return `Неделя ${today.nextWeek} начнётся ${planFullDate(today.resumesOn)}`;
+    case "after-left": return `Осталось ${state.left} ${planTasksWord(state.left)}`;
+    case "after-done": return "Обязательные задачи программы выполнены";
+    case "reserve-left": return `Резервный день · осталось ${state.left} ${planTasksWord(state.left)} недели`;
+    case "reserve-done": return "Обязательные задачи недели выполнены";
+    case "day-done": return "Обязательные задачи дня выполнены";
+    default: return `${state.day.minutes} мин · осталось ${state.left} из ${state.total} обязательных`;
+  }
+}
+
+// «1 обязательная задача», «2 обязательные задачи», «5 обязательных задач».
+function planTasksWord(n) {
+  const ten = n % 10, hundred = n % 100;
+  if (ten === 1 && hundred !== 11) return "обязательная задача";
+  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return "обязательные задачи";
+  return "обязательных задач";
+}
+
+// Первая неделя, где остались обязательные задачи: после конца календаря ссылка ведёт туда.
+function planFirstWeekWithTasksLeft() {
+  return PLAN.weeks.findIndex(w => { const c = planWeekCounts(w); return c.done < c.total; });
 }
 
 // Карточка дня: всё про сегодня — что делать, карточки на повторение и пауза — в одном месте.
+// Главное действие одно: задачи дня; когда они выполнены — карточки (если есть что повторить).
 function planTodayCard(today) {
-  let title;
-  let primary;
-  let extra = null;
+  const state = planTodayState(today);
+  planState.renderedKind = state.kind;
   const link = (href, text, cls) => planEl("a", { href, className: `btn btn-sm ${cls}`, text });
-  if (today.before) {
+  const cards = primary => (typeof continueSession === "function" ? planReviewButton(primary) : null);
+  const allCards = () => planEl("a", { href: "#/cards", className: "plan-today-link", text: "Все карточки" });
+  let title;
+  let empty = null;
+  let actions = [];
+  // День, неделя или программа выполнены: главное — карточки; повторять нечего — спокойная ссылка вместо пустого занятия.
+  const afterWork = secondary => {
+    if (planCardsReady()) return [cards(true), secondary];
+    empty = planEl("p", { className: "plan-today-empty", text: "На сегодня карточек нет" });
+    return [secondary, allCards()];
+  };
+  if (state.kind === "before") {
     title = `До старта · ${today.daysLeft} дн.`;
-    primary = link(`#/plan/${PLAN.weeks[0].id}`, "Открыть неделю 1\u00a0→", "plan-today-primary");
-  } else if (today.after) {
-    title = "Программа пройдена";
-  } else if (today.pause) {
+    actions = [link(`#/plan/${PLAN.weeks[0].id}`, "Открыть неделю 1\u00a0→", "btn-primary plan-today-primary"), cards(false)];
+  } else if (state.kind === "after-left" || state.kind === "after-done") {
+    title = "Период программы завершён";
+    if (state.kind === "after-left") {
+      const index = planFirstWeekWithTasksLeft();
+      actions = [link(`#/plan/${PLAN.weeks[index].id}`, `Открыть неделю ${index + 1}\u00a0→`, "btn-primary plan-today-primary"), cards(false)];
+    } else {
+      actions = afterWork(null);
+    }
+  } else if (state.kind === "pause") {
     title = `⏸ Пауза · ${planWeekRange(today.pauseFrom, today.pauseTo)}`;
-    primary = link(`#/plan/${PLAN.weeks[today.nextWeek - 1].id}`, `Открыть неделю ${today.nextWeek}\u00a0→`, "plan-today-primary");
+    // На паузе нет яркого призыва: неделя и карточки — спокойными кнопками, «Закончить паузу» — тихой.
     const longBreak = today.pauseTo !== planAddWeeks(today.pauseFrom, 1);
     const stop = planEl("button", { type: "button", className: "btn btn-sm plan-today-pause-end", text: longBreak ? "Закончить паузу этой недели" : "Закончить паузу", title: `Неделя ${today.nextWeek} вернётся на ${planWeekRange(today.pauseFrom)}` });
     stop.addEventListener("click", () => planTogglePause(today.pauseFrom, false, "row"));
-    extra = stop;
+    actions = [link(`#/plan/${PLAN.weeks[today.nextWeek - 1].id}`, `Открыть неделю ${today.nextWeek}\u00a0→`, "plan-today-primary"), cards(false), stop];
   } else {
-    const week = PLAN.weeks[today.weekNumber - 1];
     const index = today.weekNumber - 1;
-    const hasDay = week.days.some(d => PLAN_DAY_KEYS[d.label] === today.dayKey);
+    const week = PLAN.weeks[index];
     const dayName = Object.keys(PLAN_DAY_KEYS).find(label => PLAN_DAY_KEYS[label] === today.dayKey).toLowerCase();
     title = `Сегодня · неделя ${today.weekNumber} · ${dayName} ${planFormatDate(planDayDate(index, today.dayKey))}`;
-    primary = hasDay
-      ? link(`#/plan/${week.id}/${today.dayKey}`, "К задачам дня\u00a0→", "btn-primary plan-today-primary")
-      : link(`#/plan/${week.id}`, "Открыть неделю\u00a0→", "plan-today-primary");
+    const dayLink = (text, cls) => link(`#/plan/${week.id}/${today.dayKey}`, text, cls);
+    const weekLink = (text, cls) => link(`#/plan/${week.id}`, text, cls);
+    if (state.kind === "day") actions = [dayLink("К задачам дня\u00a0→", "btn-primary plan-today-primary"), cards(false)];
+    else if (state.kind === "day-done") actions = afterWork(dayLink("Задачи дня\u00a0→", "plan-today-secondary"));
+    else if (state.kind === "reserve-left") actions = [weekLink("Открыть неделю\u00a0→", "btn-primary plan-today-primary"), cards(false)];
+    else actions = afterWork(weekLink("Открыть неделю\u00a0→", "plan-today-secondary"));
   }
   const note = planState.pauseNote ? planEl("div", { id: "plan-pause-note", className: "plan-start-note plan-today-note", role: "status", tabindex: "-1" }, [
     planState.pauseNote,
     planState.pauseNeedsSignIn && typeof authSignIn === "function" ? planSignInButton() : null
   ]) : null;
   const menu = planPauseMenu(today);
-  return planEl("section", { id: "plan-today-card", className: `plan-today-card${today.pause ? " is-pause" : ""}`, "aria-labelledby": "plan-today-title" }, [
-    planEl("p", { id: "plan-today-title", className: "plan-today-title", text: title }),
-    planEl("p", { id: "plan-today", className: "plan-today-meta", role: "status", text: planTodayMeta(today) }),
-    planEl("div", { className: "plan-today-actions" }, [
-      primary || null,
-      typeof continueSession === "function" ? planReviewButton() : null,
-      extra,
-      menu ? menu.toggle : null,
-      menu ? menu.panel : null
+  const done = ["day-done", "reserve-done", "after-done"].includes(state.kind);
+  return planEl("section", { id: "plan-today-card", className: `plan-today-card${today.pause ? " is-pause" : ""}${done ? " is-done" : ""}`, "aria-labelledby": "plan-today-title" }, [
+    planEl("div", { className: "plan-today-main" }, [
+      planEl("p", { id: "plan-today-title", className: "plan-today-title", text: title }),
+      planEl("p", { id: "plan-today", className: "plan-today-meta", role: "status", text: planTodayMeta(today) }),
+      empty,
+      planEl("div", { className: "plan-today-actions" }, [
+        ...actions,
+        menu ? menu.toggle : null,
+        menu ? menu.panel : null
+      ]),
+      note
     ]),
-    note
+    planTodayContext(today)
   ]);
+}
+
+// Правый блок карточки дня (широкий экран): обязательные задачи недели, полоса и следующий учебный день.
+// Числа — те же, что у счётчиков плана; на телефоне блок скрыт, сведения остаются в заголовке недели.
+function planContextValues(today) {
+  if (today.after) {
+    const counts = planCounts(PLAN.weeks.flatMap(w => w.days.flatMap(d => d.tasks)));
+    return { label: "Программа · обязательные задачи", counts, next: counts.done < counts.total ? "Оставшиеся задачи можно завершить в своём темпе" : "Дальше — повторение карточек" };
+  }
+  const number = today.weekNumber || (today.pause ? today.nextWeek : 1);
+  return { label: `Неделя ${number} · обязательные задачи`, counts: planWeekCounts(PLAN.weeks[number - 1]), next: planNextStudyText(today) };
+}
+
+function planTodayContext(today) {
+  const { label, counts, next } = planContextValues(today);
+  const fill = planEl("span", { id: "plan-context-fill" });
+  fill.style.width = `${counts.total ? Math.round((counts.done / counts.total) * 100) : 0}%`;
+  return planEl("aside", { className: "plan-today-context", "aria-label": "Текущая неделя" }, [
+    planEl("p", { id: "plan-context-label", className: "plan-context-label", text: label }),
+    planEl("p", { className: "plan-context-count" }, [
+      planEl("strong", { id: "plan-context-count", text: `${counts.done} / ${counts.total}` }), " ", planEl("span", { text: "выполнено" })
+    ]),
+    planEl("div", { className: "plan-context-bar", "aria-hidden": "true" }, fill),
+    planEl("p", { id: "plan-context-next", className: "plan-context-next", text: next })
+  ]);
+}
+
+function planUpdateContext(today) {
+  const count = document.getElementById("plan-context-count");
+  if (!count) return;
+  const { counts } = planContextValues(today);
+  const text = `${counts.done} / ${counts.total}`;
+  if (count.textContent !== text) count.textContent = text;
+  const fill = document.getElementById("plan-context-fill");
+  if (fill) fill.style.width = `${counts.total ? Math.round((counts.done / counts.total) * 100) : 0}%`;
+}
+
+// «пн 14.12 · 90 мин»: день недели программы по индексу недели и ключу дня.
+function planStudyDayText(index, day) {
+  const key = PLAN_DAY_KEYS[day.label];
+  return `${day.label.toLowerCase()}\u00a0${planFormatDate(planDayDate(index, key))} · ${day.minutes}\u00a0мин`;
+}
+
+// Следующий учебный день после сегодняшнего: в этой неделе или первый день следующей.
+function planNextStudyText(today) {
+  if (today.before) return `Первое занятие · ${planStudyDayText(0, PLAN.weeks[0].days[0])}`;
+  if (today.pause) return `Продолжение · ${planStudyDayText(today.nextWeek - 1, PLAN.weeks[today.nextWeek - 1].days[0])}`;
+  const index = today.weekNumber - 1;
+  const offset = PLAN_DAY_OFFSETS[today.dayKey];
+  const later = PLAN.weeks[index].days.find(d => PLAN_DAY_OFFSETS[PLAN_DAY_KEYS[d.label]] > offset);
+  if (later) return `Следующий день · ${planStudyDayText(index, later)}`;
+  if (index + 1 < PLAN.weeks.length) return `Следующий день · ${planStudyDayText(index + 1, PLAN.weeks[index + 1].days[0])} · неделя ${index + 2}`;
+  return "Сегодня — последняя неделя программы";
 }
 
 // «⏸ Пауза ▾»: меню из двух вариантов — эта неделя или следующая; у последней недели — только эта.
@@ -558,15 +678,16 @@ function planPauseMenu(today) {
       ? option(`Следующая · отменить паузу`, `${planWeekRange(nextMonday)} снова неделя ${today.weekNumber + 1}`, () => planTogglePause(at(1)(), false, "row"))
       : option(`Следующая · ${planWeekRange(nextMonday)}`, `неделя ${today.weekNumber + 1} — на неделю позже`, () => planTogglePause(at(1)(), true, "row"))
   ]);
-  // Имя «Пауза» постоянное: открыто меню или нет — говорит aria-expanded, стрелка только для глаз.
-  const arrow = planEl("span", { "aria-hidden": "true", text: " ▾" });
+  // Имя «Пауза» постоянное: открыто меню или нет — говорит aria-expanded. Значок (две полосы рисует CSS:
+  // так он одинаков в любом шрифте) и стрелка — отдельные элементы только для глаз.
+  const arrow = planEl("span", { className: "plan-pause-arrow", "aria-hidden": "true", text: "▾" });
   const toggle = planEl("button", { type: "button", className: "btn btn-sm plan-pause-toggle", "aria-expanded": "false", "aria-controls": "plan-pause-menu", "aria-label": "Пауза" }, [
-    planEl("span", { "aria-hidden": "true", text: "⏸ " }), "Пауза", arrow
+    planEl("span", { className: "plan-pause-icon", "aria-hidden": "true" }), planEl("span", { text: "Пауза" }), arrow
   ]);
   const setOpen = open => {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    arrow.textContent = open ? " ▴" : " ▾";
+    arrow.textContent = open ? "▴" : "▾";
   };
   toggle.addEventListener("click", () => {
     const open = panel.hidden;
@@ -864,6 +985,92 @@ function planFileControls() {
   ];
 }
 
+// Неделя, которая сейчас идёт по календарю; на паузе — та, что начнётся после неё; до старта — первая.
+// После конца календаря текущей нет (-1).
+function planCurrentWeekIndex(today) {
+  if (today.weekNumber) return today.weekNumber - 1;
+  if (today.pause) return today.nextWeek - 1;
+  return today.before ? 0 : -1;
+}
+
+// Подсказка и доступное имя номера недели: название, даты, выполненные из обязательных; текущая — словами.
+function planWeekLabel(i, today) {
+  const w = PLAN.weeks[i];
+  const { from, to } = planWeekDates(i);
+  const counts = planWeekCounts(w);
+  return `Неделя ${i + 1}. ${w.title}. ${planFormatDate(from)}–${planFormatDate(to)}. Выполнено ${counts.done} из ${counts.total} обязательных задач.${today.weekNumber === i + 1 ? " Текущая неделя." : ""}`;
+}
+
+// Лента недель: все номера (на компьютере переносятся, на телефоне — прокрутка), без дробей у номеров.
+// Строка над лентой говорит словами, какая неделя выбрана и какая идёт сейчас: не только цветом.
+function planWeeksNav(selectedIndex, today) {
+  const current = today.weekNumber ? `Текущая — ${today.weekNumber}`
+    : today.pause ? `Пауза · дальше неделя ${today.nextWeek}` : today.before ? "До старта" : "Календарь программы завершён";
+  const tip = planEl("div", { className: "plan-week-tip", "aria-hidden": "true", hidden: "" });
+  const list = planEl("div", { className: "plan-weeks-list" }, PLAN.weeks.map((w, i) => {
+    const label = planWeekLabel(i, today);
+    return planEl("a", {
+      href: `#/plan/${w.id}`,
+      className: `plan-chip${i === selectedIndex ? " active" : ""}${today.weekNumber === i + 1 ? " is-current" : ""}`,
+      "data-plan-week": w.id,
+      "aria-current": i === selectedIndex ? "page" : null,
+      "aria-label": label,
+      "data-tip": label,
+      text: String(i + 1)
+    });
+  }));
+  const nav = planEl("nav", { className: "plan-weeks", "aria-label": "Недели программы" }, [
+    planEl("p", { className: "plan-weeks-head" }, [
+      planEl("span", { text: `Недели · выбрана ${selectedIndex + 1} из ${PLAN.weeks.length}` }),
+      planEl("span", { text: current })
+    ]),
+    list,
+    tip
+  ]);
+  // Подсказка — для мыши и клавиатуры; касание её не открывает (номер сразу ведёт на неделю).
+  // Положение считается от ленты и не выходит за её края: длинная подсказка у последних номеров не расширяет страницу.
+  const show = chip => {
+    tip.textContent = chip.dataset.tip;
+    tip.hidden = false;
+    const box = nav.getBoundingClientRect();
+    const r = chip.getBoundingClientRect();
+    const left = Math.min(Math.max(r.left + r.width / 2 - tip.offsetWidth / 2 - box.left, 0), Math.max(box.width - tip.offsetWidth, 0));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${r.top - box.top - tip.offsetHeight - 8}px`;
+  };
+  const hide = () => { tip.hidden = true; };
+  list.addEventListener("pointerover", e => {
+    const chip = e.target.closest(".plan-chip");
+    if (chip && e.pointerType === "mouse") show(chip);
+  });
+  list.addEventListener("pointerleave", hide);
+  list.addEventListener("focusin", e => {
+    const chip = e.target.closest(".plan-chip");
+    if (chip && chip.matches(":focus-visible")) show(chip);
+  });
+  list.addEventListener("focusout", hide);
+  list.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  list.addEventListener("scroll", hide, { passive: true });
+  return nav;
+}
+
+// Вводная часть недели. У текущей — цель сразу, критерии, бюджет и правила проговора свёрнуты;
+// у остальных — всё вместе под «Цель и критерии недели». Раскрытие помнится до перезагрузки страницы:
+// отметки и перерисовка его не сбрасывают.
+function planWeekIntro(week, current) {
+  const goal = planEl("p", { className: "plan-week-goal" }, [planEl("strong", { text: "Цель: " }), week.goal]);
+  const reserve = ["Пт", "Вс"].filter(label => !week.days.some(day => day.label === label)).join("/");
+  const more = planEl("details", { className: "plan-week-more", open: planState.weekMoreOpen[week.id] ? "" : null }, [
+    planEl("summary", { text: current ? "Критерии и пояснения" : "Цель и критерии недели" }),
+    current ? null : goal,
+    planEl("p", {}, [planEl("strong", { text: "Готово, когда: " }), week.done]),
+    planEl("p", { className: "muted-text", text: `Бюджет ~${planWeekHours(week)} — ориентир, а не обещание. Не укладываешься — переноси в резерв (${reserve}); сначала обязательные задачи, «по желанию» — если осталось время.` }),
+    planTalkRules()
+  ]);
+  more.addEventListener("toggle", () => { planState.weekMoreOpen[week.id] = more.open; });
+  return current ? [goal, more] : [more];
+}
+
 function renderPlan(weekId, dayKey) {
   const root = document.getElementById("view-plan");
   if (!root || typeof PLAN === "undefined") return;
@@ -878,17 +1085,8 @@ function renderPlan(weekId, dayKey) {
   const phase = PLAN.phases.find(p => p.weeks.includes(index + 1));
   const { from, to } = planWeekDates(index);
 
-  const chips = planEl("nav", { className: "plan-weeks", "aria-label": "Недели программы" }, PLAN.weeks.map((w, i) => {
-    const counts = planWeekCounts(w);
-    const isCurrent = today.weekNumber === i + 1;
-    return planEl("a", {
-      href: `#/plan/${w.id}`,
-      className: `chip plan-chip${w.id === week.id ? " active" : ""}${isCurrent ? " is-current" : ""}`,
-      "data-plan-week": w.id,
-      "aria-current": w.id === week.id ? "page" : null,
-      title: w.title
-    }, [`${i + 1}`, planEl("span", { className: "plan-chip-count", text: `${counts.done}/${counts.total}` })]);
-  }));
+  const chips = planWeeksNav(index, today);
+  const isCurrentWeek = index === planCurrentWeekIndex(today);
 
   const days = week.days.map(day => {
     const key = PLAN_DAY_KEYS[day.label];
@@ -924,13 +1122,12 @@ function renderPlan(weekId, dayKey) {
       planCalendar(today)
     ]),
     planEl("article", { className: "sim-card plan-week" }, [
-      planEl("p", { className: "muted-text", text: `${phase ? phase.title : ""} · ${planFormatDate(from)}–${planFormatDate(to)} · ~${planWeekHours(week)}` }),
+      planEl("div", { className: "plan-week-head" }, [
+        planEl("p", { className: "muted-text", text: `${phase ? phase.title : ""} · ${planFormatDate(from)}–${planFormatDate(to)} · ~${planWeekHours(week)}` }),
+        planEl("p", { id: "plan-week-count", className: "plan-week-count" })
+      ]),
       planEl("h2", { id: "plan-week-title", tabindex: "-1", text: `Неделя ${index + 1}. ${week.title}` }),
-      planEl("p", {}, [planEl("strong", { text: "Цель: " }), week.goal]),
-      planEl("p", {}, [planEl("strong", { text: "Готово, когда: " }), week.done]),
-      planEl("p", { id: "plan-week-count", className: "accent-text" }),
-      planEl("p", { className: "muted-text", text: `Бюджет ~${planWeekHours(week)} — ориентир, а не обещание. Не укладываешься — переноси в резерв (${["Пт", "Вс"].filter(label => !week.days.some(day => day.label === label)).join("/")}); сначала обязательные задачи, «по желанию» — если осталось время.` }),
-      planTalkRules(),
+      ...planWeekIntro(week, isCurrentWeek),
       ...days,
       week.id === "w4" ? planPredictBlock() : null, // «Что выведет код» — неделя slice и map
       leetcodeList,

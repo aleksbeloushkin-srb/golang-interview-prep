@@ -122,9 +122,11 @@ const { chromium } = require("playwright");
   ok("1280: top tabs, no bottom bar", desk.top && !desk.bottom, JSON.stringify(desk));
   ok("1280: tab labels and counts", desk.tabs.join("|") === "План|Карточки 74|Диаграммы 12|Quiz 58|Практикум|База знаний|Шпаргалка", desk.tabs.join("|"));
   ok("1280: tabs fit one row, quiz current", desk.rows === 1 && desk.cur === "quiz", JSON.stringify(desk));
-  await d.goto(base + "#/practice"); await d.waitForTimeout(300);
+  // A mouse click on the tab: the heading takes focus without a ring. After keyboard work the ring is
+  // shown — check-d1-focus.js; a jump by address alone counts as keyboard for the browser.
+  await d.click('.nav-tabs [data-route="practice"]'); await d.waitForTimeout(300);
   const focusRing = await d.evaluate(() => { const h = document.getElementById("practice-title"); return { focused: document.activeElement === h, outline: getComputedStyle(h).outlineStyle }; });
-  ok("1280: practice title focused without a ring", focusRing.focused && focusRing.outline === "none", JSON.stringify(focusRing));
+  ok("1280: practice title focused without a ring after a mouse click", focusRing.focused && focusRing.outline === "none", JSON.stringify(focusRing));
   await d.close();
 
   ok("no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));

@@ -42,25 +42,25 @@ const ok = (cond, name, extra = "") => { if (cond) { pass++; console.log("PASS",
     const len0 = await p.evaluate(() => history.length);
     await p.keyboard.press("ArrowRight"); await p.waitForTimeout(100);
     await p.keyboard.press("ArrowRight"); await p.waitForTimeout(100);
-    const shown = (await counter(p)).match(/\((C\d+)\)/)[1].toLowerCase();
+    const shown = (await counter(p)).match(/^(C\d+) ·/)[1].toLowerCase();
     ok(await p.evaluate(() => location.hash) === `#/cards/${shown}`, "U6 hash follows Next", shown);
     ok(await p.evaluate(() => history.length) === len0, "U6 Next replaces the history entry");
     await p.reload(); await p.waitForTimeout(400);
-    ok((await counter(p)).includes(`(${shown.toUpperCase()})`), "U6 reload shows the same card", await counter(p));
+    ok((await counter(p)).startsWith(`${shown.toUpperCase()} ·`), "U6 reload shows the same card", await counter(p));
     // Filter: pick the module of the shown card, move inside it, go to the plan and back.
     const mod = await p.evaluate(id => CARDS.find(c => c.id === id).mod, shown);
     await p.evaluate(m => setFilter(m), mod); await p.waitForTimeout(100);
     await p.keyboard.press("ArrowRight"); await p.waitForTimeout(100);
-    const inFilter = (await counter(p)).match(/\((C\d+)\)/)[1].toLowerCase();
+    const inFilter = (await counter(p)).match(/^(C\d+) ·/)[1].toLowerCase();
     const total = (await counter(p)).match(/из (\d+)/)[1];
     ok(await p.evaluate(() => location.hash) === `#/cards/${inFilter}`, "U6 hash follows the card inside a filter", inFilter);
     await p.click(".nav-tabs [data-route=plan]"); await p.waitForTimeout(200);
     await p.goBack(); await p.waitForTimeout(300);
-    ok((await counter(p)).includes(`(${inFilter.toUpperCase()})`) && (await counter(p)).includes(`из ${total}`), "U6 Back returns to the card and keeps the filter", await counter(p));
+    ok((await counter(p)).startsWith(`${inFilter.toUpperCase()} ·`) && (await counter(p)).includes(`из ${total}`), "U6 Back returns to the card and keeps the filter", await counter(p));
     // A link to a card outside the filter resets the selection.
     const outside = await p.evaluate(m => CARDS.find(c => c.mod !== m).id, mod);
     await p.evaluate(id => { location.hash = `#/cards/${id}`; }, outside); await p.waitForTimeout(300);
-    ok((await counter(p)).includes(`(${outside.toUpperCase()})`) && (await counter(p)).includes(`из ${await p.evaluate(() => CARDS.length)}`), "U6 link outside the filter opens it among all cards", await counter(p));
+    ok((await counter(p)).startsWith(`${outside.toUpperCase()} ·`) && (await counter(p)).includes(`из ${await p.evaluate(() => CARDS.length)}`), "U6 link outside the filter opens it among all cards", await counter(p));
     // Empty selection: the address has no card.
     await p.evaluate(() => { const i = document.getElementById("search-input"); i.value = "zzzz-no-such"; i.dispatchEvent(new Event("input", { bubbles: true })); }); await p.waitForTimeout(300);
     ok(await p.evaluate(() => location.hash) === "#/cards", "U6 empty selection → #/cards", await p.evaluate(() => location.hash));

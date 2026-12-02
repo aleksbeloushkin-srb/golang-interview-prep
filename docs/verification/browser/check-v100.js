@@ -18,7 +18,7 @@ const KEY = "go_prep_plan_v1";
     note: (document.getElementById("plan-pause-note") || {}).textContent || "",
     focus: document.activeElement && document.activeElement.id,
     title: document.getElementById("plan-week-title").textContent,
-    weekDates: document.querySelector(".plan-week > p.muted-text").textContent,
+    weekDates: document.querySelector(".plan-week-head > p.muted-text").textContent,
     current: [...document.querySelectorAll(".plan-chip.is-current")].map(a => a.getAttribute("href")),
     status: document.querySelector(".plan-calendar-status").textContent,
     list: [...document.querySelectorAll(".plan-pause-list button")].map(x => x.textContent),
@@ -26,7 +26,7 @@ const KEY = "go_prep_plan_v1";
   }));
   // Меню паузы: открыть «⏸ Пауза ▾» и выбрать вариант по началу подписи.
   const choose = async (p, label) => { await p.click("#plan-today-card .plan-pause-toggle"); await p.locator("#plan-pause-menu button", { hasText: label }).click(); await p.waitForTimeout(150); };
-  const weekDates = async (p, id) => { await p.goto(`${base}#/plan/${id}`); await p.waitForTimeout(150); return p.evaluate(() => document.querySelector(".plan-week > p.muted-text").textContent); };
+  const weekDates = async (p, id) => { await p.goto(`${base}#/plan/${id}`); await p.waitForTimeout(150); return p.evaluate(() => document.querySelector(".plan-week-head > p.muted-text").textContent); };
   const done = { "w1-mon-1": true, "w3-thu-6": true, "w4-mon-1": true };
 
   for (const w of [1280, 390, 320]) {
@@ -91,14 +91,14 @@ const KEY = "go_prep_plan_v1";
     // Другая вкладка добавила паузу — даты перерисованы без перезагрузки.
     await seed(p, { schema: 1, start: "2026-12-07", done });
     await p.goto(base + "#/plan/w5"); await p.waitForTimeout(150);
-    const before = await p.evaluate(() => document.querySelector(".plan-week > p.muted-text").textContent);
+    const before = await p.evaluate(() => document.querySelector(".plan-week-head > p.muted-text").textContent);
     await p.evaluate(k => {
       const value = JSON.stringify({ schema: 1, start: "2026-12-07", done: {}, pauses: ["2026-12-28"] });
       localStorage.setItem(k, value);
       window.dispatchEvent(new StorageEvent("storage", { key: k, newValue: value, storageArea: localStorage }));
     }, KEY);
     await p.waitForTimeout(200);
-    const after = await p.evaluate(() => document.querySelector(".plan-week > p.muted-text").textContent);
+    const after = await p.evaluate(() => document.querySelector(".plan-week-head > p.muted-text").textContent);
     ok("a pause from another tab redraws the dates", /04\.01–10\.01/.test(before) && /11\.01–17\.01/.test(after), JSON.stringify([before, after]));
 
     // Экспорт несёт паузы; импорт старого файла без пауз оставляет текущие.
