@@ -41,7 +41,7 @@ const TASKS = [["p-peak", "W5-6", "s1-1"], ["p-registry", "W5-7", "s1-2"], ["p-r
       buttons: [...document.querySelectorAll(".section-top a.btn")].map(a => a.getAttribute("href")),
       overflow: document.documentElement.scrollWidth - innerWidth
     }));
-    ok(`${w}: practice index — 43 tasks, weeks 1–10 and 13`, idx.items === 43 && idx.weeks.join() === "Неделя 1,Неделя 2,Неделя 3,Неделя 4,Неделя 5,Неделя 6,Неделя 7,Неделя 8,Неделя 9,Неделя 10,Неделя 13", `${idx.items} ${idx.weeks.join()}`);
+    ok(`${w}: practice index — 54 tasks, weeks 1–10 and 13`, idx.items === 54 && idx.weeks.join() === "Неделя 1,Неделя 2,Неделя 3,Неделя 4,Неделя 5,Неделя 6,Неделя 7,Неделя 8,Неделя 9,Неделя 10,Неделя 13", `${idx.items} ${idx.weeks.join()}`);
     ok(`${w}: practice index — track tag on sync and channels tasks`, TASKS.every(([, code], i) => idx.tags[code] === `Трек: sync · ${["С1", "С2", "С3", "С4", "С5", "С6", "С7", "С8"][i]}`) && idx.tags["W9-2"] === "Трек: каналы и context · К3.2" && idx.tags["W8-3"] === "", JSON.stringify(idx.tags));
     ok(`${w}: practice index — a button to the sync track`, idx.buttons.includes("#/practice/track-sync") && idx.buttons.includes("#/practice/track-channels"), JSON.stringify(idx.buttons));
     ok(`${w}: practice index — no horizontal overflow`, idx.overflow <= 0, idx.overflow);

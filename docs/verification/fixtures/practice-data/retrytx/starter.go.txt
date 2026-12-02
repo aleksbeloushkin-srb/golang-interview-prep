@@ -1,0 +1,36 @@
+// Package retrytx: a practice task. Replace the TODO with your solution.
+package retrytx
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+)
+
+// WithTx runs fn in one transaction: Commit if fn succeeds, Rollback otherwise, also on panic.
+// It is the WithTx of the previous task.
+func WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin: %w", err)
+	}
+	defer tx.Rollback() // after Commit it does nothing
+	if err := fn(tx); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit: %w", err)
+	}
+	return nil
+}
+
+// RetryTx runs fn in a fresh transaction (WithTx) up to attempts times. It tries again only
+// when the failure carries SQLSTATE 40001 (serialization failure) or 40P01 (deadlock): the
+// error has a method SQLState() string — find it with errors.As. Any other error, for example
+// 23505, is returned at once and as it is. Before attempt i+1 it waits i×10ms (10ms, 20ms, …)
+// and returns the context's error if ctx ends during the pause. After the last attempt it
+// returns "after N attempts: <last error>", with the last error wrapped.
+func RetryTx(ctx context.Context, db *sql.DB, attempts int, fn func(*sql.Tx) error) error {
+	// TODO
+	panic("not implemented")
+}

@@ -6,7 +6,7 @@
 // Пометка optional: true — глубокий runtime, полезен, но не нужен для прохождения EU-интервью.
 
 const PLAN = {
-  revision: "2026-12-02",
+  revision: "2026-12-03",
   defaultStart: "2026-12-07",
   hoursPerWeek: 10,
   target: "Senior Backend Engineer (Go) · EU-компании с офисом в Сербии или remote CET",
@@ -381,10 +381,12 @@ const PLAN = {
       done: "6 эталонных решений пишутся за 20–30 мин; найдена утечка горутины через pprof; пройдены контрольный квиз и виртуальный live coding («финальный босс» с тестом на утечки); go test -race ./week6/... в go-prep зелёный.",
       days: [
         {
-          label: "Пн", minutes: 90, tasks: [
+          label: "Пн", minutes: 115, tasks: [
             { id: "w6-mon-1", text: "context: отмена, таймауты, WithoutCancel; передача ctx в I/O", links: ["c22", "q9", "q10", "c72"], refs: [{ t: "package context", u: "https://pkg.go.dev/context" }] },
             { id: "w6-mon-2", text: "W6-1 ParallelFetch: errgroup.WithContext + SetLimit, первая ошибка отменяет остальных", talk: "w6-1", links: ["p-parallelfetch", "q16", "c63"], refs: [{ t: "errgroup", u: "https://pkg.go.dev/golang.org/x/sync/errgroup" }] },
-            { id: "w6-mon-3", text: "LeetCode 200. Number of Islands + проговор", lc: 200 }
+            { id: "w6-mon-3", text: "LeetCode 200. Number of Islands + проговор", lc: 200 },
+            { id: "w6-mon-4", text: "Справка «database/sql за 10 минут» (≈10 мин): пул, QueryRow и Scan, обход Rows, NULL, транзакция — перед первой катой трека данных", links: ["g-data-sql"] },
+            { id: "w6-mon-5", text: "Ката Д3.1 (15 мин): таймаут запроса — WithTimeout от ctx вызывающего: медленная база — ровно QueryTimeout, отмена раньше — сразу Canceled", links: ["d3-1", "p-querytimeout", "c22", "q9"] }
           ]
         },
         {
@@ -407,6 +409,13 @@ const PLAN = {
             { id: "w6-thu-2", text: "Память: стек vs куча, escape analysis, GC на высоком уровне, GOGC/GOMEMLIMIT", links: ["p-escape", "c23", "c24", "c26", "c27", "sim6"], refs: [{ t: "A Guide to the Go Garbage Collector", u: "https://go.dev/doc/gc-guide" }] },
             { id: "w6-thu-3", text: "W6-5 Escape analysis: go build -gcflags=-m для трёх функций, объяснить каждую строку вывода", links: ["p-escape"] },
             { id: "w6-thu-4", text: "По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, итераторы", links: ["c3", "c4", "c5", "c6", "c9", "c11", "c16", "c17", "c19", "c25", "c28", "c36", "c37", "sim1", "sim4"], optional: true }
+          ]
+        },
+        {
+          label: "Пт", minutes: 35, tasks: [
+            { id: "w6-fri-1", text: "«10 практик работы с данными» (≈5 мин): пробежать — к ним вернёшься по памяти в субботу недели 9", links: ["g-data-practices"] },
+            { id: "w6-fri-2", text: "Ката Д1.1 (15 мин): GetAccount — нет строки → доменная ErrAccountNotFound с ID, другие ошибки с причиной, ID параметром $1", links: ["d1-1", "p-getaccount", "c47"] },
+            { id: "w6-fri-3", text: "Ката Д1.2 (15 мин): колонки с NULL — указатели и sql.Null[T]; хранимый 0 — значение, а не отсутствие", links: ["d1-2", "p-nullcols", "c47", "g-data-sql-null"] }
           ]
         },
         {
@@ -462,16 +471,19 @@ const PLAN = {
           ]
         },
         {
-          label: "Ср", minutes: 90, tasks: [
+          label: "Ср", minutes: 120, tasks: [
             { id: "w7-wed-1", text: "PostgreSQL через pgx/v5 и pgxpool; миграции (goose или golang-migrate)", links: ["c64"], refs: [{ t: "pgx", u: "https://pkg.go.dev/github.com/jackc/pgx/v5" }] },
             { id: "w7-wed-2", text: "Управление ресурсами SQL: defer Rollback, rows.Close, rows.Err, пул соединений", links: ["c47", "q18", "q19"] },
-            { id: "w7-wed-3", text: "LeetCode 236. Lowest Common Ancestor of a Binary Tree + проговор", lc: 236 }
+            { id: "w7-wed-3", text: "LeetCode 236. Lowest Common Ancestor of a Binary Tree + проговор", lc: 236 },
+            { id: "w7-wed-4", text: "Ката Д2.1 (15 мин): ошибка посреди обхода — rows.Err после цикла, частичный список не выглядит полным", links: ["d2-1", "p-midrows", "q18", "c47", "g-data-sql-rows"] },
+            { id: "w7-wed-5", text: "Ката Д2.2 (15 мин): ранний return из цикла по rows — defer rows.Close, соединение возвращается в пул", links: ["d2-2", "p-earlyreturn", "q19", "c47"] }
           ]
         },
         {
           label: "Чт", minutes: 90, tasks: [
             { id: "w7-thu-1", text: "log/slog в JSON, request id в контексте; конфиг из переменных окружения", links: ["c48", "q38", "c71"], refs: [{ t: "log/slog", u: "https://pkg.go.dev/log/slog" }] },
-            { id: "w7-thu-2", text: "Docker Compose: postgres + сервис; healthcheck" }
+            { id: "w7-thu-2", text: "Docker Compose: postgres + сервис; healthcheck" },
+            { id: "w7-thu-3", text: "Ката Д2.4 (20 мин, по желанию): строки потоком через iter.Seq2 — break закрывает rows, ошибка последней парой", links: ["d2-4", "p-rowsiter", "c47"], optional: true }
           ]
         },
         {
@@ -513,7 +525,9 @@ const PLAN = {
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w8-mon-1", text: "Уровни изоляции PostgreSQL; перевод в одной транзакции: SELECT … FOR UPDATE в стабильном порядке ID против дедлока", links: ["c49", "c50", "p-transfers", "c67"], refs: [{ t: "PostgreSQL: Transaction Isolation", u: "https://www.postgresql.org/docs/current/transaction-iso.html" }] }
+            { id: "w8-mon-1", text: "Уровни изоляции PostgreSQL; перевод в одной транзакции: SELECT … FOR UPDATE в стабильном порядке ID против дедлока", links: ["c49", "c50", "p-transfers", "c67"], refs: [{ t: "PostgreSQL: Transaction Isolation", u: "https://www.postgresql.org/docs/current/transaction-iso.html" }] },
+            { id: "w8-mon-3", text: "Ката Д4.1 (20 мин): WithTx — Commit, Rollback на ошибке и панике, все запросы через tx; задача W8-5", links: ["d4-1", "p-withtx", "c47", "c67", "g-data-sql-tx"] },
+            { id: "w8-mon-4", text: "Ката Д4.2 (20 мин): повтор всей транзакции при 40001 и 40P01 — растущая пауза и выход по ctx; задача W8-6", links: ["d4-2", "p-retrytx", "c49"] }
           ]
         },
         {
@@ -530,7 +544,9 @@ const PLAN = {
         },
         {
           label: "Чт", minutes: 90, tasks: [
-            { id: "w8-sat-4", text: "Индексы PostgreSQL (≈45 мин): B-tree и составной индекс, EXPLAIN ANALYZE на запросе истории переводов счёта; найти и убрать N+1", links: ["c54"], refs: [{ t: "PostgreSQL: Indexes", u: "https://www.postgresql.org/docs/current/indexes.html" }, { t: "PostgreSQL: Using EXPLAIN", u: "https://www.postgresql.org/docs/current/using-explain.html" }] }
+            { id: "w8-sat-4", text: "Индексы PostgreSQL (≈45 мин): B-tree и составной индекс, EXPLAIN ANALYZE на запросе истории переводов счёта; найти и убрать N+1", links: ["c54"], refs: [{ t: "PostgreSQL: Indexes", u: "https://www.postgresql.org/docs/current/indexes.html" }, { t: "PostgreSQL: Using EXPLAIN", u: "https://www.postgresql.org/docs/current/using-explain.html" }] },
+            { id: "w8-thu-5", text: "Ката Д2.3 (25 мин, локально на PostgreSQL): keyset-курсор по истории переводов — без OFFSET, страница не повторяет и не теряет строк", links: ["d2-3", "g-data-pg-keyset", "c54", "g-data-sql-pgx"] },
+            { id: "w8-thu-6", text: "Ката Д1.3 (10 мин): пустой список — [] в JSON, а не null; ошибка — nil и причина", links: ["d1-3", "p-emptylist", "c47"] }
           ]
         },
         {
@@ -560,7 +576,7 @@ const PLAN = {
         "Почему сверка читает балансы и проводки одним снимком под одной блокировкой, а не по очереди?"
       ],
       gaps: [
-        "Практикум недели работает в памяти; PostgreSQL проверяется только в своём проекте."
+        "Практикум недели — в памяти и на фейковом драйвере database/sql; настоящий PostgreSQL — в своём проекте и в кате Д2.3, только локально."
       ]
     },
     // ───────────────────────────── НЕДЕЛЯ 9 ─────────────────────────────
@@ -572,12 +588,16 @@ const PLAN = {
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
-            { id: "w9-mon-3", text: "Transactional outbox: запись события в той же транзакции, что и перевод", links: ["c52", "q42", "p-outbox", "c66"], talk: "outbox", refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] }
+            { id: "w9-mon-3", text: "Transactional outbox: запись события в той же транзакции, что и перевод", links: ["c52", "q42", "p-outbox", "c66"], talk: "outbox", refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] },
+            { id: "w9-mon-4", text: "Ката Д5.1 (25 мин): outbox на database/sql — событие в транзакции перевода, relay помечает после публикации; задача W9-5", links: ["d5-1", "p-outboxsql", "c52", "q42"] },
+            { id: "w9-mon-5", text: "Ката Д5.2 (25 мин, локально на PostgreSQL): пачка outbox и два relay — SELECT … FOR UPDATE SKIP LOCKED, каждое событие один раз", links: ["d5-2", "g-data-pg-outboxbatch", "c66", "c52"] }
           ]
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w9-tue-3", text: "Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи", links: ["p-outbox", "c52", "c12", "c22", "c63", "c66"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] }
+            { id: "w9-tue-3", text: "Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи", links: ["p-outbox", "c52", "c12", "c22", "c63", "c66"], refs: [{ t: "Pinkponies Bank: платёжный сервис (GitHub)", u: "https://github.com/aleksbeloushkin-srb/go-payments-reference" }] },
+            { id: "w9-tue-4", text: "Ката Д5.3 (25 мин, локально на PostgreSQL): аренда вместо открытой транзакции — claimed_until, публикация вне транзакции, Release", links: ["d5-3", "g-data-pg-lease", "c66"] },
+            { id: "w9-tue-5", text: "Ката Д3.2 (15 мин): итог после ухода клиента — WithoutCancel и свой таймаут: статус записан, зависшая база не держит запись вечно", links: ["d3-2", "p-detached", "c68", "q10"] }
           ]
         },
         {
@@ -589,7 +609,8 @@ const PLAN = {
         {
           label: "Чт", minutes: 90, tasks: [
             { id: "w9-thu-6", text: "Kafka для собеседования (≈30 мин): порядок и партиции, consumer group и ребаланс, коммит offset, гарантии доставки, acks и реплики, DLQ, лаг, retention и compaction — сначала ответ вслух, потом сверка", links: ["g-kafka-interview", "c53"] },
-            { id: "w9-thu-5", text: "Docker Compose: добавить Kafka" }
+            { id: "w9-thu-5", text: "Docker Compose: добавить Kafka" },
+            { id: "w9-thu-7", text: "Ката Д5.5 (10 мин, устно): будильник после COMMIT, уборка опубликованного и когда переходить на CDC", links: ["d5-5", "c66", "c52"] }
           ]
         },
         {
@@ -599,10 +620,11 @@ const PLAN = {
         },
         {
           label: "Сб", minutes: 180, tasks: [
-            { id: "w9-sat-9", text: "W9-3 Потребитель с DLQ (≈45 мин): временная ошибка — повтор с паузой, постоянная — сразу в DLQ, ключ паркуется, offset — только после исхода, отказ DLQ — без коммита. Вариация (≈10 мин, в своём go-prep, без проверки на сервере): та же логика у relay W9-1 — у события attempts, после N неудачных Publish — dead, порядок по ключу сохраняется. Проговор", links: ["p-dlq", "p-outbox", "c53", "q43"], talk: "dlq" },
+            { id: "w9-sat-9", text: "W9-3 Потребитель с DLQ (≈45 мин): временная ошибка — повтор с паузой, постоянная — сразу в DLQ, ключ паркуется, offset — только после исхода, отказ DLQ — без коммита. Вариация (≈10 мин, в своём go-prep, без проверки на сервере): та же логика у relay W9-1 — у события attempts, после N неудачных Publish — dead, порядок по ключу сохраняется. Проговор", links: ["p-dlq", "d5-4", "p-outbox", "c53", "q43"], talk: "dlq" },
             { id: "w9-sat-7", text: "Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели", links: ["k3-2", "p-fanout"] },
             { id: "w9-sat-10", text: "Ката С7 (25 мин): sync.Pool без утечки данных — Reset до записи, копия до Put; задача W9-4. Бенчмарк sync.Map — локально", links: ["s5-1", "p-poolbuf"] },
             { id: "w9-sat-11", text: "Вариация В3 (≈10 мин, локально): найти вложенный RLock по дампу горутин после go test -timeout 5s", links: ["s7-3", "p-rwcache"] },
+            { id: "w9-sat-12", text: "«10 практик работы с данными» по памяти (≈10 мин): назвать каждую практику и кату, где она тренировалась, потом сверить со справкой", links: ["g-data-practices"] },
             { id: "w9-sat-8", text: "Проговор: «Why outbox instead of publishing after commit?»", links: ["c52", "q42"], talk: "outbox" }
           ]
         }
@@ -620,7 +642,7 @@ const PLAN = {
       ],
       gaps: [
         "Нет диаграммы «перевод → outbox → Kafka → потребитель»: путь события пока только в карточках c52, c53 и задаче W9-1.",
-        "Практикум недели работает в памяти; PostgreSQL и Kafka в Docker Compose проверяются только в своём проекте.",
+        "Практикум недели — в памяти и на фейковом драйвере database/sql; PostgreSQL (каты Д5.2, Д5.3) и Kafka в Docker Compose — только локально.",
         "Вариация W9-3 у relay проверяется только своими тестами в go-prep: на сервере её нет."
       ]
     },
@@ -1539,6 +1561,7 @@ const PLAN = {
 
     "w6-mon-1": { accept: "c22, q9, q10: ответ до раскрытия; объяснено, что отмена контекста не останавливает код, который ctx не проверяет." },
     "w6-mon-2": { accept: "Тесты: первая ошибка отменяет остальные; SetLimit соблюдается; к возврату все запущенные операции завершены; контекст группы не используется после Wait." },
+    "w6-mon-4": { accept: "Без подсказки: чем `*sql.DB` отличается от соединения, почему `rows.Close` и `rows.Err` обязательны, что вернёт `Scan` после `QueryRow`, если строки нет, и как прочитать колонку с `NULL`." },
     "w6-tue-1": { accept: "q16, q17, q11: ответ до вариантов; для q11 названо, что изменилось в Go 1.23 и почему важна версия в go.mod." },
     "w6-tue-2": { accept: "Тесты: отказ сверх лимита, burst, восстановление после паузы; отличие от x/time/rate описано." },
     "w6-wed-1": { accept: "c12: ответ и практика без подсказки. Изменённое условие: утечка при уходе потребителя." },
@@ -1551,6 +1574,7 @@ const PLAN = {
     "w6-sat-2": { accept: "c38: по одной фразе про GOMAXPROCS в контейнерах (Linux, Go 1.25) и про synctest, с версиями." },
     "w6-sat-4": { accept: "Все 14 задач: ответ до вариантов; результат первой попытки записан; ошибки — в повтор." },
     "w6-sat-5": { accept: "«Финальный босс» решён вслух за 40 минут, тест на утечки зелёный (что это значит — в шаге К2.6); получен разбор; три слабых места записаны." },
+    "w6-fri-1": { accept: "Названы практики, которые тренируют каты Д1.1 и Д1.2 этой недели, и одна практика, которой в катах нет." },
 
     "w7-mon-1": { accept: "ADR на английском: контекст, решение, альтернативы, последствия; что в scope и вне его." },
     "w7-mon-2": { accept: "Пакет ledger не импортирует net/http и драйвер БД; Money в int64 покрыт тестами." },
@@ -1577,6 +1601,7 @@ const PLAN = {
     "w9-thu-6": { accept: "Десять вопросов справки — ответ вслух по-английски до раскрытия, по 20–30 секунд; где ответ разошёлся со справкой, разница названа одной фразой." },
     "w9-sat-9": { accept: "Тесты W9-3 на сервере зелёные: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; до запуска сказано, почему K#2 уходит в DLQ, хотя сам по себе обработался бы; вариация у relay — в своём go-prep: после N попыток событие dead, порядок по ключу сохранён. По-английски одной фразой: почему offset фиксируют после исхода, а не при чтении." },
     "w9-sat-8": { accept: "Запись 2 минуты по-английски: outbox — двойная запись и почему она теряет событие, событие в той же транзакции, relay, at-least-once и дедупликация у потребителя." },
+    "w9-sat-12": { accept: "Восемь практик из десяти названы по памяти вместе с катой; по каждой забытой — одна фраза, почему она важна." },
     "w11-mon-3": { accept: "План изменений обоих пилотов на полстраницы: какие файлы, какие миграции, где решения банка повторяются; make test-integration на main зелёный до первой правки." },
     "w11-tue-2": { accept: "Миграция применяется поверх main, и старый бинарь с ней работает: request_hash допускает NULL. Свои тесты use case на фейках зелёные: перевод, нехватка средств, повтор с тем же ключом." },
     "w11-wed-3": { accept: "Пилот 1: данные тесты и свои зелёные под -race, make lint чистый; сказано, почему request_hash допускает NULL; запись 2 минуты по-английски — порядок блокировок, где ищется ключ и почему, кто проверяет баланс." },

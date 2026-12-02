@@ -1,0 +1,20 @@
+// Package detached: a practice task. Replace the TODO with your solution.
+// The tests use testing/synctest: Go 1.25+.
+package detached
+
+import (
+	"context"
+	"database/sql"
+	"time"
+)
+
+// SettleTimeout bounds writing an outcome after the request has ended.
+const SettleTimeout = 5 * time.Second
+
+// FinishPayment runs UPDATE payments SET status = $2 WHERE id = $1. The money has already moved, so
+// the outcome is written even when the client has gone and ctx is cancelled; the write keeps the
+// values of ctx and has its own deadline of SettleTimeout.
+func FinishPayment(ctx context.Context, db *sql.DB, id, status string) error {
+	// TODO
+	panic("TODO")
+}

@@ -1,0 +1,23 @@
+// Package rowsiter: a practice task. Replace the TODO with your solution. Needs Go 1.23+ (range over func).
+package rowsiter
+
+import (
+	"context"
+	"database/sql"
+	"iter"
+)
+
+type Transfer struct {
+	ID     string
+	Amount int64
+}
+
+// All streams SELECT id, amount FROM transfers ORDER BY id without loading every row into memory:
+// for t, err := range All(ctx, db). A failure comes as the last pair (Transfer{}, err).
+// A consumer that leaves the loop early (break) must not keep the connection busy.
+func All(ctx context.Context, db *sql.DB) iter.Seq2[Transfer, error] {
+	return func(yield func(Transfer, error) bool) {
+		// TODO
+		panic("TODO")
+	}
+}

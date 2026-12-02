@@ -1,0 +1,24 @@
+// Package withtx: a practice task. Replace each TODO with your solution.
+package withtx
+
+import (
+	"context"
+	"database/sql"
+)
+
+// WithTx runs fn in one transaction. If fn succeeds, it commits; if fn returns an error,
+// it rolls back and returns that error; if fn panics, it rolls back and the panic goes on
+// to the caller. A failed Commit is returned too. Inside fn, every statement runs on tx.
+func WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
+	// TODO
+	panic("not implemented")
+}
+
+// Transfer moves amount from one account to the other in one transaction, through WithTx:
+//
+//	UPDATE accounts SET balance = balance - $2 WHERE id = $1 -- from, amount
+//	UPDATE accounts SET balance = balance + $2 WHERE id = $1 -- to, amount
+func Transfer(ctx context.Context, db *sql.DB, from, to string, amount int64) error {
+	// TODO
+	panic("not implemented")
+}

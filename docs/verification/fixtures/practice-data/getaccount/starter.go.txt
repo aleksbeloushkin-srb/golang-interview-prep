@@ -1,0 +1,25 @@
+// Package getaccount: a practice task. Replace the TODO with your solution.
+package getaccount
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+)
+
+type Account struct {
+	ID      string
+	Owner   string
+	Balance int64
+}
+
+// ErrAccountNotFound means there is no account with this ID.
+var ErrAccountNotFound = errors.New("account not found")
+
+// GetAccount reads one account: SELECT id, owner, balance FROM accounts WHERE id = $1.
+// No row — the zero Account and an error that wraps ErrAccountNotFound and names the ID;
+// any other failure keeps its cause and is not reported as «not found».
+func GetAccount(ctx context.Context, db *sql.DB, id string) (Account, error) {
+	// TODO
+	panic("TODO")
+}

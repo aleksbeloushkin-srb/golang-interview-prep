@@ -672,6 +672,331 @@ const GUIDES = {
         ]
       }
     ]
+  },
+  "data-sql": {
+    title: "database/sql за 10 минут",
+    intro: [
+      "Минимум, чтобы писать каты трека «Данные в Go». На раннере каты идут на `database/sql` с фейковым драйвером; в проекте недели 7 и в катах на PostgreSQL — pgx, соответствие — в разделе 9.",
+      "Весь код ниже собран и проверен на Go 1.27.3: на фейковом драйвере кат и на PostgreSQL 16 через pgx v5.8.0."
+    ],
+    sections: [
+      {
+        id: "pool",
+        title: "1. Пул, а не соединение",
+        paragraphs: [
+          "`*sql.DB` — пул соединений, безопасный для многих горутин. `sql.Open` и `sql.OpenDB` не обязаны подключаться: неверный адрес или пароль видно только на `PingContext` или первом запросе. Поэтому пул открывают один раз при старте, проверяют `PingContext` и передают дальше; на каждый запрос `sql.Open` не вызывают.",
+          "Драйвер подключается импортом пакета. Без него `sql.Open(\"postgres\", …)` вернёт `sql: unknown driver \"postgres\" (forgotten import?)`. У pgx имя драйвера — `pgx`: `import _ \"github.com/jackc/pgx/v5/stdlib\"`.",
+          "Лимиты пула задают явно: по умолчанию число открытых соединений не ограничено, простаивающих держится 2. После `db.Close()` любой вызов возвращает `sql: database is closed`."
+        ],
+        code: { label: "Пул: открыть один раз и проверить", text: "// OpenPool opens the pool once at start-up and checks it: Open itself may not connect.\nfunc OpenPool(ctx context.Context, driverName, dsn string) (*sql.DB, error) {\n\tdb, err := sql.Open(driverName, dsn)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"open: %w\", err)\n\t}\n\tdb.SetMaxOpenConns(20) // example values: size them to the database\n\tdb.SetMaxIdleConns(20)\n\tdb.SetConnMaxLifetime(30 * time.Minute)\n\n\tctx, cancel := context.WithTimeout(ctx, 5*time.Second)\n\tdefer cancel()\n\tif err := db.PingContext(ctx); err != nil {\n\t\tdb.Close()\n\t\treturn nil, fmt.Errorf(\"ping: %w\", err)\n\t}\n\treturn db, nil\n}" },
+        links: [
+          { t: "go.dev: Managing connections", u: "https://go.dev/doc/database/manage-connections" },
+          { t: "Package database/sql (Go 1.27.3)", u: "https://pkg.go.dev/database/sql@go1.27.3" }
+        ]
+      },
+      {
+        id: "context",
+        title: "2. Контекст",
+        paragraphs: [
+          "У каждого метода есть вариант с `Context`: `QueryContext`, `QueryRowContext`, `ExecContext`, `BeginTx`, `PingContext`. Отмена или таймаут контекста прерывают ожидание свободного соединения и сам запрос, если драйвер это поддерживает (pgx поддерживает). Методы без `Context` берут `context.Background()`: такой запрос не отменить.",
+          "Таймаут ставят на запрос или операцию: `ctx, cancel := context.WithTimeout(ctx, 2*time.Second)` и сразу `defer cancel()`. Ката Д3.1."
+        ],
+        links: [
+          { t: "go.dev: Canceling in-progress operations", u: "https://go.dev/doc/database/cancel-operations" }
+        ]
+      },
+      {
+        id: "row",
+        title: "3. Одна строка",
+        paragraphs: [
+          "`QueryRowContext` всегда возвращает `*Row`; ошибка запроса откладывается до `Scan`. Нет строки — `Scan` возвращает `sql.ErrNoRows` (текст `sql: no rows in result set`). Проверяй через `errors.Is` и превращай в свою доменную ошибку, наружу не отдавай. Лишние строки `Scan` молча отбрасывает. Ката Д1.1."
+        ],
+        code: { label: "Одна строка: нет строки — своя ошибка", text: "// GetAccount reads one row; no row becomes the domain error.\nfunc GetAccount(ctx context.Context, db *sql.DB, id string) (Account, error) {\n\tvar a Account\n\terr := db.QueryRowContext(ctx,\n\t\t`SELECT id, owner, balance FROM accounts WHERE id = $1`, id,\n\t).Scan(&a.ID, &a.Owner, &a.Balance)\n\tif errors.Is(err, sql.ErrNoRows) {\n\t\treturn Account{}, fmt.Errorf(\"account %s: %w\", id, ErrAccountNotFound)\n\t}\n\tif err != nil {\n\t\treturn Account{}, fmt.Errorf(\"get account %s: %w\", id, err)\n\t}\n\treturn a, nil\n}" },
+        links: [
+          { t: "go.dev: Querying for data", u: "https://go.dev/doc/database/querying" }
+        ]
+      },
+      {
+        id: "rows",
+        title: "4. Много строк",
+        paragraphs: [
+          "`QueryContext` → проверить ошибку → сразу `defer rows.Close()`: незакрытые `Rows` держат соединение пула. Цикл `for rows.Next()`, в нём `Scan`. После цикла — `rows.Err()`: `Next` возвращает `false` и в конце данных, и при ошибке посреди чтения.",
+          "Пустой результат — решение API: здесь `[]Account{}`, чтобы JSON дал `[]`, а не `null`. Каты Д2.1, Д2.2, Д1.3."
+        ],
+        code: { label: "Много строк: Close на любом пути, Err после цикла", text: "// ListAccounts reads many rows: Close on every path, Err after the loop.\nfunc ListAccounts(ctx context.Context, db *sql.DB, owner string) ([]Account, error) {\n\trows, err := db.QueryContext(ctx,\n\t\t`SELECT id, owner, balance FROM accounts WHERE owner = $1 ORDER BY id`, owner)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"list accounts: %w\", err)\n\t}\n\tdefer rows.Close()\n\n\taccounts := []Account{}\n\tfor rows.Next() {\n\t\tvar a Account\n\t\tif err := rows.Scan(&a.ID, &a.Owner, &a.Balance); err != nil {\n\t\t\treturn nil, fmt.Errorf(\"scan account: %w\", err)\n\t\t}\n\t\taccounts = append(accounts, a)\n\t}\n\tif err := rows.Err(); err != nil {\n\t\treturn nil, fmt.Errorf(\"list accounts: %w\", err)\n\t}\n\treturn accounts, nil\n}" },
+        links: [
+          { t: "go.dev: Querying for data", u: "https://go.dev/doc/database/querying" },
+          { t: "100 Go Mistakes: #79 Not closing transient resources", u: "https://100go.co/#not-closing-transient-resources-http-body-sqlrows-and-osfile-79" }
+        ]
+      },
+      {
+        id: "null",
+        title: "5. NULL",
+        paragraphs: [
+          "`NULL` не помещается в `string` или `int64`: `Scan` вернёт ошибку `converting NULL to string is unsupported`. Читай в указатель (`NULL` → `nil`) или в `sql.Null[T]` (Go 1.22; раньше — `sql.NullString` и подобные): у `NULL` поле `Valid` равно `false`. Где пустоты не бывает, ставь `NOT NULL` в схеме. Ката Д1.2."
+        ],
+        code: { label: "NULL: указатель или sql.Null[T]", text: "// Profile has columns that may be NULL.\ntype Profile struct {\n\tID       string\n\tNickname sql.Null[string] // NULL → Valid == false\n\tClosedAt *time.Time       // NULL → nil\n}\n\n// GetProfile scans nullable columns.\nfunc GetProfile(ctx context.Context, db *sql.DB, id string) (Profile, error) {\n\tvar p Profile\n\terr := db.QueryRowContext(ctx,\n\t\t`SELECT id, nickname, closed_at FROM profiles WHERE id = $1`, id,\n\t).Scan(&p.ID, &p.Nickname, &p.ClosedAt)\n\tif err != nil {\n\t\treturn Profile{}, fmt.Errorf(\"get profile %s: %w\", id, err)\n\t}\n\treturn p, nil\n}" },
+        links: [
+          { t: "go.dev: Handling nullable column values", u: "https://go.dev/doc/database/querying#nullable_columns" }
+        ]
+      },
+      {
+        id: "exec",
+        title: "6. Без результата",
+        paragraphs: [
+          "`ExecContext` — для `INSERT`, `UPDATE`, `DELETE` без возвращаемых строк; `QueryContext` держал бы соединение до `Close`. `RowsAffected()` говорит, сколько строк изменилось: 0 — нет такой записи. `LastInsertId()` у PostgreSQL не работает (`LastInsertId is not supported by this driver`): нужен `INSERT … RETURNING id` через `QueryRowContext`."
+        ],
+        code: { label: "Без результата: RowsAffected", text: "// Rename changes a row; zero affected rows means there was no such account.\nfunc Rename(ctx context.Context, db *sql.DB, id, owner string) error {\n\tres, err := db.ExecContext(ctx, `UPDATE accounts SET owner = $1 WHERE id = $2`, owner, id)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"rename %s: %w\", id, err)\n\t}\n\tn, err := res.RowsAffected()\n\tif err != nil {\n\t\treturn fmt.Errorf(\"rename %s: %w\", id, err)\n\t}\n\tif n == 0 {\n\t\treturn fmt.Errorf(\"account %s: %w\", id, ErrAccountNotFound)\n\t}\n\treturn nil\n}" },
+        links: [
+          { t: "Package database/sql (Go 1.27.3)", u: "https://pkg.go.dev/database/sql@go1.27.3" }
+        ]
+      },
+      {
+        id: "tx",
+        title: "7. Транзакция",
+        paragraphs: [
+          "`BeginTx`, сразу `defer tx.Rollback()`, в конце `tx.Commit()` с проверкой ошибки. Отложенный `Rollback` после успешного `Commit` возвращает `sql.ErrTxDone` и ничего не меняет — его ошибку не проверяют. Отмена контекста `BeginTx` откатывает транзакцию.",
+          "Внутри — только методы `tx`: запрос через `db` идёт в другом соединении, мимо транзакции, а при пуле на одно соединение ждёт вечно. `BEGIN` и `COMMIT` текстом не пишут. Ошибку сериализации (`40001`) и взаимоблокировку (`40P01`) лечат повтором всей транзакции. Каты Д4.1, Д4.2."
+        ],
+        code: { label: "Транзакция: defer Rollback, Commit в конце", text: "// Move shows the transaction API only: balance checks and lock order are week 8.\nfunc Move(ctx context.Context, db *sql.DB, from, to string, amount int64) error {\n\ttx, err := db.BeginTx(ctx, nil)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"begin: %w\", err)\n\t}\n\tdefer tx.Rollback() // after Commit it returns sql.ErrTxDone and changes nothing\n\n\tif _, err := tx.ExecContext(ctx,\n\t\t`UPDATE accounts SET balance = balance - $1 WHERE id = $2`, amount, from); err != nil {\n\t\treturn fmt.Errorf(\"debit %s: %w\", from, err)\n\t}\n\tif _, err := tx.ExecContext(ctx,\n\t\t`UPDATE accounts SET balance = balance + $1 WHERE id = $2`, amount, to); err != nil {\n\t\treturn fmt.Errorf(\"credit %s: %w\", to, err)\n\t}\n\tif err := tx.Commit(); err != nil {\n\t\treturn fmt.Errorf(\"commit: %w\", err)\n\t}\n\treturn nil\n}" },
+        links: [
+          { t: "go.dev: Executing transactions", u: "https://go.dev/doc/database/execute-transactions" },
+          { t: "PostgreSQL 16: Transaction Isolation", u: "https://www.postgresql.org/docs/16/transaction-iso.html" }
+        ]
+      },
+      {
+        id: "params",
+        title: "8. Параметры",
+        paragraphs: [
+          "Значения — только плейсхолдерами: у PostgreSQL `$1`, `$2`, у MySQL и SQLite `?`. Склейка через `fmt.Sprintf` открывает SQL-инъекцию. Плейсхолдер подставляет значение, но не имя таблицы или колонки — их выбирают из своего белого списка."
+        ],
+        links: [
+          { t: "go.dev: Avoiding SQL injection risk", u: "https://go.dev/doc/database/sql-injection" }
+        ]
+      },
+      {
+        id: "pgx",
+        title: "9. database/sql и pgx",
+        paragraphs: [
+          "В проекте и катах на PostgreSQL — pgx v5 (`pgxpool`). Правила те же, отличаются имена:"
+        ],
+        rows: [
+          { cmd: "sql.Open(\"pgx\", url) + PingContext", what: "pgxpool.New(ctx, url) и pool.Ping(ctx). Размер пула по умолчанию — max(4, число CPU), задаётся pool_max_conns в адресе или MaxConns в конфиге." },
+          { cmd: "db.QueryRowContext(ctx, q, args...)", what: "pool.QueryRow(ctx, q, args...): контекст — всегда первый аргумент, методов без него нет." },
+          { cmd: "sql.ErrNoRows", what: "pgx.ErrNoRows; с pgx 5.7.0 он оборачивает sql.ErrNoRows, так что errors.Is(err, sql.ErrNoRows) верно и здесь." },
+          { cmd: "for rows.Next() { … } + rows.Err()", what: "pgx.CollectRows(rows, pgx.RowToStructByName[T]) — сам закрывает rows и проверяет ошибку; пустой результат — []T{}, не nil." },
+          { cmd: "sql.Null[T] или указатель", what: "то же: указатель или любой sql.Scanner, в том числе sql.Null[T]; у pgx есть и свои типы pgtype." },
+          { cmd: "db.ExecContext → RowsAffected()", what: "pool.Exec(ctx, …) возвращает pgconn.CommandTag, у него RowsAffected()." },
+          { cmd: "db.BeginTx(ctx, nil)", what: "pool.BeginTx(ctx, pgx.TxOptions{}) или pgx.BeginFunc(ctx, pool, fn); приём тот же: defer tx.Rollback(ctx)." },
+          { cmd: "подготовленные запросы", what: "pgx по умолчанию готовит и кэширует запрос сам (QueryExecModeCacheStatement)." }
+        ],
+        code: { label: "Те же чтения на pgx", text: "// GetAccount: the same QueryRow and Scan; pgx.ErrNoRows also matches sql.ErrNoRows.\nfunc GetAccount(ctx context.Context, pool *pgxpool.Pool, id string) (Account, error) {\n\tvar a Account\n\terr := pool.QueryRow(ctx,\n\t\t`SELECT id, owner, balance FROM accounts WHERE id = $1`, id,\n\t).Scan(&a.ID, &a.Owner, &a.Balance)\n\tif errors.Is(err, pgx.ErrNoRows) {\n\t\treturn Account{}, fmt.Errorf(\"account %s: %w\", id, ErrAccountNotFound)\n\t}\n\tif err != nil {\n\t\treturn Account{}, fmt.Errorf(\"get account %s: %w\", id, err)\n\t}\n\treturn a, nil\n}\n\n// ListAccounts: CollectRows closes rows and checks their error itself; an empty result is []Account{}.\nfunc ListAccounts(ctx context.Context, pool *pgxpool.Pool, owner string) ([]Account, error) {\n\trows, err := pool.Query(ctx,\n\t\t`SELECT id, owner, balance FROM accounts WHERE owner = $1 ORDER BY id`, owner)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"list accounts: %w\", err)\n\t}\n\treturn pgx.CollectRows(rows, pgx.RowToStructByName[Account])\n}" },
+        links: [
+          { t: "Package pgx v5", u: "https://pkg.go.dev/github.com/jackc/pgx/v5" },
+          { t: "Package pgxpool", u: "https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool" }
+        ]
+      },
+      {
+        id: "dont",
+        title: "10. Чего не делать",
+        rows: [
+          { cmd: "sql.Open на каждый запрос", what: "пул каждый раз новый, соединения не переиспользуются; открыть один раз при старте" },
+          { cmd: "метод без Context", what: "запрос не отменить и не ограничить по времени" },
+          { cmd: "rows без Close", what: "соединение не вернётся в пул; при лимите следующие запросы встанут" },
+          { cmd: "цикл без rows.Err()", what: "ошибку посреди чтения примешь за конец данных" },
+          { cmd: "fmt.Sprintf со значениями", what: "SQL-инъекция; значения — плейсхолдерами" },
+          { cmd: "db внутри транзакции", what: "запрос идёт мимо транзакции; при пуле на одно соединение — ожидание навсегда" },
+          { cmd: "Commit без проверки ошибки", what: "транзакция могла не зафиксироваться" },
+          { cmd: "QueryContext для INSERT или UPDATE", what: "соединение держится до Close; нужен ExecContext" }
+        ],
+        links: [
+          { t: "100 Go Mistakes: #78 Common SQL mistakes", u: "https://100go.co/#common-sql-mistakes-78" }
+        ],
+        check: "Готово, когда без подсказки: почему sql.Open не заметил недоступную базу; что вернёт Scan без строки и как это стало своей ошибкой; зачем rows.Err() после цикла; во что читать NULL; почему defer tx.Rollback() безопасен после Commit."
+      }
+    ]
+  },
+  "data-practices": {
+    title: "10 практик работы с данными в Go",
+    intro: [
+      "Десять правил, на которых стоят каты трека «Данные в Go». Прочитай в пятницу недели 6, а в субботу недели 9 вспомни по памяти: правило, зачем оно и какая ката его тренирует, — потом сверься."
+    ],
+    sections: [
+      {
+        id: "pool-once",
+        title: "1. Один пул на процесс",
+        paragraphs: [
+          "`sql.Open` или `pgxpool.New` — один раз при старте, проверка — `PingContext`: `Open` не обязан подключаться. Документация `sql.Open`: «the Open function should be called just once». В катах не тренируется: пул открывает тест; в своём проекте — неделя 7."
+        ],
+        links: [
+          { t: "Package database/sql (Go 1.27.3)", u: "https://pkg.go.dev/database/sql@go1.27.3" },
+          { t: "go.dev: Managing connections", u: "https://go.dev/doc/database/manage-connections" }
+        ]
+      },
+      {
+        id: "pool-limits",
+        title: "2. Пул настроен",
+        paragraphs: [
+          "`SetMaxOpenConns`, `SetMaxIdleConns` (по умолчанию 2), `SetConnMaxLifetime`, `SetConnMaxIdleTime`; у `pgxpool` — `MaxConns` (по умолчанию max(4, число CPU)), `MaxConnLifetime`, `MaxConnIdleTime`. Без лимита пул под нагрузкой откроет больше соединений, чем выдержит база. В катах не тренируется: пул открывает тест; в своём проекте — неделя 7."
+        ],
+        links: [
+          { t: "go.dev: Managing connections", u: "https://go.dev/doc/database/manage-connections" },
+          { t: "Package pgxpool", u: "https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool" }
+        ]
+      },
+      {
+        id: "context",
+        title: "3. Только методы с Context",
+        paragraphs: [
+          "Таймаут на запрос и `defer cancel()`; ушёл клиент — запрос отменяется, а работа, которую нужно довести до конца, получает свой контекст. Каты Д3.1, Д3.2."
+        ],
+        links: [
+          { t: "go.dev: Canceling in-progress operations", u: "https://go.dev/doc/database/cancel-operations" }
+        ]
+      },
+      {
+        id: "params",
+        title: "4. Параметры — плейсхолдерами",
+        paragraphs: [
+          "Не `fmt.Sprintf`: склейка открывает SQL-инъекцию. pgx по умолчанию ещё и готовит и кэширует запрос (`QueryExecModeCacheStatement`). Ката Д1.1."
+        ],
+        links: [
+          { t: "go.dev: Avoiding SQL injection risk", u: "https://go.dev/doc/database/sql-injection" },
+          { t: "100 Go Mistakes: #78 Common SQL mistakes", u: "https://100go.co/#common-sql-mistakes-78" }
+        ]
+      },
+      {
+        id: "rows",
+        title: "5. rows: Close и Err",
+        paragraphs: [
+          "`defer rows.Close()` — сразу после проверки ошибки запроса, `rows.Err()` — после цикла. Иначе соединение не вернётся в пул, а ошибка посреди чтения сойдёт за конец данных. Каты Д2.1, Д2.2, Д2.4."
+        ],
+        links: [
+          { t: "go.dev: Querying for data", u: "https://go.dev/doc/database/querying" },
+          { t: "100 Go Mistakes: #79 Not closing transient resources", u: "https://100go.co/#not-closing-transient-resources-http-body-sqlrows-and-osfile-79" }
+        ]
+      },
+      {
+        id: "no-rows",
+        title: "6. Нет строки — своя ошибка",
+        paragraphs: [
+          "`sql.ErrNoRows` (или `pgx.ErrNoRows`) через `errors.Is` превращается в доменную ошибку и наружу не уходит. Ката Д1.1."
+        ],
+        links: [
+          { t: "go.dev: Querying for data", u: "https://go.dev/doc/database/querying" }
+        ]
+      },
+      {
+        id: "null",
+        title: "7. NULL — явно",
+        paragraphs: [
+          "Указатель или `sql.Null[T]`; `NOT NULL` в схеме там, где пустоты не бывает. Пустой список — тоже решение: `[]T{}` или `nil`. Каты Д1.2, Д1.3."
+        ],
+        links: [
+          { t: "go.dev: Handling nullable column values", u: "https://go.dev/doc/database/querying#nullable_columns" }
+        ]
+      },
+      {
+        id: "tx",
+        title: "8. Транзакция через API",
+        paragraphs: [
+          "`BeginTx`, `defer Rollback`, `Commit`; внутри — только методы `tx`, `BEGIN` и `COMMIT` текстом не пишем. Ошибка сериализации (`40001`) — повтор всей транзакции: PostgreSQL прямо требует быть к этому готовым. Каты Д4.1, Д4.2."
+        ],
+        links: [
+          { t: "go.dev: Executing transactions", u: "https://go.dev/doc/database/execute-transactions" },
+          { t: "PostgreSQL 16: Transaction Isolation", u: "https://www.postgresql.org/docs/16/transaction-iso.html" }
+        ]
+      },
+      {
+        id: "keyset",
+        title: "9. Страницы — keyset, не OFFSET",
+        paragraphs: [
+          "Следующая страница — `WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT n`. Строки, пропущенные `OFFSET`, сервер всё равно вычисляет, поэтому большой `OFFSET` медленный. Ката Д2.3."
+        ],
+        links: [
+          { t: "PostgreSQL 16: LIMIT and OFFSET", u: "https://www.postgresql.org/docs/16/queries-limit.html" },
+          { t: "Use The Index, Luke: no offset", u: "https://use-the-index-luke.com/no-offset" }
+        ]
+      },
+      {
+        id: "outbox",
+        title: "10. Событие — через outbox",
+        paragraphs: [
+          "Событие пишется в таблицу outbox в той же транзакции, что и изменение; relay публикует его и может опубликовать дважды, поэтому потребитель идемпотентный. Очередь в таблице разбирают через `FOR UPDATE SKIP LOCKED`. Каты Д5.1–Д5.5."
+        ],
+        links: [
+          { t: "microservices.io: Transactional outbox", u: "https://microservices.io/patterns/data/transactional-outbox.html" },
+          { t: "PostgreSQL 16: SELECT, the locking clause", u: "https://www.postgresql.org/docs/16/sql-select.html#SQL-FOR-UPDATE-SHARE" }
+        ],
+        check: "Суббота недели 9: закрой справку и назови все десять — правило, зачем оно, какая ката его тренирует. Потом сверься и допиши то, что забыл."
+      }
+    ]
+  },
+  "data-pg": {
+    title: "Каты на PostgreSQL: Д2.3, Д5.2, Д5.3",
+    intro: [
+      "Три каты трека «Данные в Go», которым нужна настоящая база: keyset-курсор, пачка outbox с двумя relay и аренда вместо открытой транзакции. Проверки на сервере у них нет — заготовка, тест и `compose.yaml` ниже, запуск у себя.",
+      "Тесты — под тегом `pgdb`: без базы и без тега они не запускаются, с тегом и без `DATABASE_URL` падают с подсказкой — незапущенная ката не выглядит решённой."
+    ],
+    sections: [
+      {
+        id: "run",
+        title: "Как запустить",
+        paragraphs: [
+          "Один раз в go-prep добавь драйвер, потом для каждой каты: поднять PostgreSQL из её `compose.yaml`, запустить тест с `DATABASE_URL`, убрать базу. Порт 55432 не мешает локальному PostgreSQL.",
+          "Тесты этих кат собираются только с тегом `pgdb`: обычный `go test ./...` и CI go-prep их не видят и не краснеют без базы. С тегом и без `DATABASE_URL` тест падает с подсказкой — пропуск выглядел бы зелёным."
+        ],
+        code: { label: "Команды из корня go-prep", text: "go get github.com/jackc/pgx/v5@v5.8.0\ndocker compose -f week8/keyset/compose.yaml up -d --wait\nDATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race -count=1 ./week8/keyset/\ndocker compose -f week8/keyset/compose.yaml down -v" }
+      },
+      {
+        id: "keyset",
+        title: "Д2.3. Keyset-курсор вместо OFFSET — неделя 8",
+        paragraphs: [
+          "Keyset-курсор по истории переводов — без OFFSET, страница не повторяет и не теряет строк. Положи файлы в `week8/keyset` своего go-prep, подними базу и запусти тест: он падает на заготовке.",
+          "Вариация: сортировка по возрастанию; после пункта об индексах — `EXPLAIN` запроса страницы без узла `Sort` на индексе `(account_id, created_at DESC, id DESC)`"
+        ],
+        files: [
+          { name: "keyset.go", code: "// Package keyset: a practice task. Replace each TODO with your solution.\npackage keyset\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n// Transfer is one row of the account's history.\n//\n//\ttransfers(id uuid, account_id text, amount bigint, created_at timestamptz),\n//\tindex (account_id, created_at DESC, id DESC)\ntype Transfer struct {\n\tID        string\n\tAccountID string\n\tAmount    int64\n\tCreatedAt time.Time\n}\n\n// ErrBadCursor means the cursor was not made by Page.\nvar ErrBadCursor = errors.New(\"bad cursor\")\n\n// Page returns up to limit transfers of the account, newest first: by created_at, then by id,\n// both descending. An empty cursor starts at the newest; next is the cursor of the following\n// page, empty when there are no more rows. The cursor is opaque to the caller; a cursor Page\n// did not make returns an error that wraps ErrBadCursor. A row inserted between two pages\n// must not make the second page repeat or skip a row — no OFFSET.\nfunc Page(ctx context.Context, pool *pgxpool.Pool, accountID, cursor string, limit int) ([]Transfer, string, error) {\n\t// TODO\n\tpanic(\"not implemented\")\n}" },
+          { name: "keyset_test.go", code: "//go:build pgdb\n\npackage keyset\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n\t\"slices\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5\"\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n// testPool gives the test its own schema in the database from DATABASE_URL; the schema is dropped\n// at the end. The tests build only with -tags pgdb, so go-prep's CI without a database skips the package;\n// with the tag and without DATABASE_URL the test fails with a hint: see compose.yaml.\nfunc testPool(t *testing.T) *pgxpool.Pool {\n\tt.Helper()\n\turl := os.Getenv(\"DATABASE_URL\")\n\tif url == \"\" {\n\t\tt.Fatal(\"DATABASE_URL is not set, the test needs PostgreSQL: docker compose -f <this kata>/compose.yaml up -d --wait, \" +\n\t\t\t\"then DATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race ./<this kata>/\")\n\t}\n\tctx := context.Background()\n\tadmin, err := pgx.Connect(ctx, url)\n\tif err != nil {\n\t\tt.Fatalf(\"connect: %v\", err)\n\t}\n\tschema := fmt.Sprintf(\"kata_%d\", time.Now().UnixNano())\n\tif _, err := admin.Exec(ctx, \"CREATE SCHEMA \"+schema); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcfg, err := pgxpool.ParseConfig(url)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcfg.ConnConfig.RuntimeParams[\"search_path\"] = schema\n\tpool, err := pgxpool.NewWithConfig(ctx, cfg)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tt.Cleanup(func() {\n\t\tpool.Close()\n\t\tadmin.Exec(ctx, \"DROP SCHEMA \"+schema+\" CASCADE\")\n\t\tadmin.Close(ctx)\n\t})\n\tif _, err := pool.Exec(ctx, `CREATE TABLE transfers (\n\t\tid uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n\t\taccount_id text NOT NULL,\n\t\tamount bigint NOT NULL,\n\t\tcreated_at timestamptz NOT NULL\n\t);\n\tCREATE INDEX transfers_account_time ON transfers (account_id, created_at DESC, id DESC)`); err != nil {\n\t\tt.Fatal(err)\n\t}\n\treturn pool\n}\n\nvar base = time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)\n\n// insert adds n transfers of the account: the i-th at base + step·i; amount is i.\nfunc insert(t *testing.T, pool *pgxpool.Pool, account string, n int, step time.Duration) {\n\tt.Helper()\n\tfor i := range n {\n\t\tif _, err := pool.Exec(context.Background(), `INSERT INTO transfers (account_id, amount, created_at) VALUES ($1, $2, $3)`,\n\t\t\taccount, i, base.Add(step*time.Duration(i))); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n}\n\n// all reads every page and returns the ids in order and the page sizes.\nfunc all(t *testing.T, pool *pgxpool.Pool, account string, limit int) ([]string, []int) {\n\tt.Helper()\n\tvar ids []string\n\tvar sizes []int\n\tcursor := \"\"\n\tfor range 100 {\n\t\titems, next, err := Page(context.Background(), pool, account, cursor, limit)\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tsizes = append(sizes, len(items))\n\t\tfor _, it := range items {\n\t\t\tids = append(ids, it.ID)\n\t\t}\n\t\tif next == \"\" {\n\t\t\treturn ids, sizes\n\t\t}\n\t\tcursor = next\n\t}\n\tt.Fatal(\"more than 100 pages: the cursor does not move\")\n\treturn nil, nil\n}\n\n// want returns the account's ids in the expected order, read straight from the table.\nfunc want(t *testing.T, pool *pgxpool.Pool, account string) []string {\n\tt.Helper()\n\trows, _ := pool.Query(context.Background(), `SELECT id::text FROM transfers WHERE account_id = $1 ORDER BY created_at DESC, id DESC`, account)\n\tids, err := pgx.CollectRows(rows, pgx.RowTo[string])\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\treturn ids\n}\n\nfunc TestPages(t *testing.T) {\n\tpool := testPool(t)\n\tinsert(t, pool, \"A\", 25, time.Minute)\n\tinsert(t, pool, \"B\", 7, time.Minute)\n\tids, sizes := all(t, pool, \"A\", 10)\n\tif fmt.Sprint(sizes) != \"[10 10 5]\" || !slices.Equal(ids, want(t, pool, \"A\")) {\n\t\tt.Fatalf(\"25 rows by 10: pages %v; want [10 10 5], every row of A once, newest first\", sizes)\n\t}\n}\n\nfunc TestExactMultipleHasNoEmptyPage(t *testing.T) {\n\tpool := testPool(t)\n\tinsert(t, pool, \"A\", 20, time.Minute)\n\t_, sizes := all(t, pool, \"A\", 10)\n\tif fmt.Sprint(sizes) != \"[10 10]\" {\n\t\tt.Fatalf(\"20 rows by 10: pages %v; want [10 10] — the second page already says there is no next\", sizes)\n\t}\n}\n\nfunc TestInsertBetweenPages(t *testing.T) {\n\tpool := testPool(t)\n\tinsert(t, pool, \"A\", 25, time.Minute)\n\torder := want(t, pool, \"A\")\n\tfirst, next, err := Page(context.Background(), pool, \"A\", \"\", 10)\n\tif err != nil || len(first) != 10 {\n\t\tt.Fatalf(\"first page: %d rows, %v\", len(first), err)\n\t}\n\t// A new transfer arrives while the user reads the first page.\n\tif _, err := pool.Exec(context.Background(), `INSERT INTO transfers (account_id, amount, created_at) VALUES ('A', 999, $1)`, base.Add(time.Hour)); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tsecond, _, err := Page(context.Background(), pool, \"A\", next, 10)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tvar got []string\n\tfor _, it := range second {\n\t\tgot = append(got, it.ID)\n\t}\n\tif !slices.Equal(got, order[10:20]) {\n\t\tt.Fatalf(\"after an insert the second page must go on exactly after the first: no repeat and no skip\")\n\t}\n}\n\nfunc TestSameTimeGoesOnByID(t *testing.T) {\n\tpool := testPool(t)\n\tinsert(t, pool, \"A\", 12, 0) // twelve transfers in the same microsecond\n\tids, sizes := all(t, pool, \"A\", 5)\n\tif fmt.Sprint(sizes) != \"[5 5 2]\" || !slices.Equal(ids, want(t, pool, \"A\")) {\n\t\tt.Fatalf(\"12 rows with one created_at by 5: pages %v; want [5 5 2] and nothing lost — ties go on by id\", sizes)\n\t}\n}\n\nfunc TestBadCursor(t *testing.T) {\n\tpool := testPool(t)\n\tinsert(t, pool, \"A\", 3, time.Minute)\n\tfor _, c := range []string{\"not-a-cursor\", \"MTIzfGFiYw\"} { // garbage; base64 of \"123|abc\"\n\t\tif _, _, err := Page(context.Background(), pool, \"A\", c, 10); !errors.Is(err, ErrBadCursor) {\n\t\t\tt.Fatalf(\"cursor %q: %v, want an error that wraps ErrBadCursor\", c, err)\n\t\t}\n\t}\n}" },
+          { name: "compose.yaml", code: "# PostgreSQL for this kata, on port 55432 so that it does not clash with a local one. From go-prep:\n#   docker compose -f weekN/<kata>/compose.yaml up -d --wait\n#   DATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race -count=1 ./weekN/<kata>/\n#   docker compose -f weekN/<kata>/compose.yaml down -v\nservices:\n  postgres:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: prep\n      POSTGRES_PASSWORD: prep\n      POSTGRES_DB: prep\n    ports:\n      - \"55432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U prep -d prep\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30" }
+        ],
+        links: [
+          { t: "Эталон keyset.go — после своей попытки (GitHub)", u: "https://github.com/aleksbeloushkin-srb/golang-interview-prep/blob/main/docs/verification/fixtures/data-pg/keyset/keyset.go" }
+        ]
+      },
+      {
+        id: "outboxbatch",
+        title: "Д5.2. Пачка и два relay: FOR UPDATE SKIP LOCKED — неделя 9",
+        paragraphs: [
+          "Пачка outbox и два relay — SELECT … FOR UPDATE SKIP LOCKED, каждое событие один раз. Положи файлы в `week9/outboxbatch` своего go-prep, подними базу и запусти тест: он падает на заготовке.",
+          "Вариация: два relay берут соседние пачки: почему события одного счёта могут уйти не по порядку и чем это лечат — ключ сообщения, один relay на ключ или порядок у потребителя"
+        ],
+        files: [
+          { name: "outboxbatch.go", code: "// Package outboxbatch: a practice task. Replace the TODO with your solution.\npackage outboxbatch\n\nimport (\n\t\"context\"\n\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n// Publisher sends one event to the broker.\ntype Publisher interface {\n\tPublish(ctx context.Context, id int64, payload string) error\n}\n\n// RelayBatch publishes up to limit of the oldest unpublished events, in id order, and marks\n// them published, all in one transaction; it returns how many it sent, 0 when there is nothing.\n//\n//\toutbox(id bigserial PRIMARY KEY, payload text, published_at timestamptz)\n//\n// Two relays run at once: each event must go out once, and a relay must not wait for the other\n// one's batch — take the batch with SELECT … FOR UPDATE SKIP LOCKED. If the broker fails, return\n// the error: nothing of the batch is marked, and the events go out again later.\nfunc RelayBatch(ctx context.Context, pool *pgxpool.Pool, pub Publisher, limit int) (int, error) {\n\t// TODO\n\tpanic(\"not implemented\")\n}" },
+          { name: "outboxbatch_test.go", code: "//go:build pgdb\n\npackage outboxbatch\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n\t\"sort\"\n\t\"sync\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5\"\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n// testPool gives the test its own schema in the database from DATABASE_URL; the schema is dropped\n// at the end. The tests build only with -tags pgdb, so go-prep's CI without a database skips the package;\n// with the tag and without DATABASE_URL the test fails with a hint: see compose.yaml.\nfunc testPool(t *testing.T) *pgxpool.Pool {\n\tt.Helper()\n\turl := os.Getenv(\"DATABASE_URL\")\n\tif url == \"\" {\n\t\tt.Fatal(\"DATABASE_URL is not set, the test needs PostgreSQL: docker compose -f <this kata>/compose.yaml up -d --wait, \" +\n\t\t\t\"then DATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race ./<this kata>/\")\n\t}\n\tctx := context.Background()\n\tadmin, err := pgx.Connect(ctx, url)\n\tif err != nil {\n\t\tt.Fatalf(\"connect: %v\", err)\n\t}\n\tschema := fmt.Sprintf(\"kata_%d\", time.Now().UnixNano())\n\tif _, err := admin.Exec(ctx, \"CREATE SCHEMA \"+schema); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcfg, err := pgxpool.ParseConfig(url)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcfg.ConnConfig.RuntimeParams[\"search_path\"] = schema\n\tpool, err := pgxpool.NewWithConfig(ctx, cfg)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tt.Cleanup(func() {\n\t\tpool.Close()\n\t\tadmin.Exec(ctx, \"DROP SCHEMA \"+schema+\" CASCADE\")\n\t\tadmin.Close(ctx)\n\t})\n\tif _, err := pool.Exec(ctx, `CREATE TABLE outbox (\n\t\tid bigserial PRIMARY KEY,\n\t\tpayload text NOT NULL,\n\t\tpublished_at timestamptz\n\t)`); err != nil {\n\t\tt.Fatal(err)\n\t}\n\treturn pool\n}\n\nfunc fill(t *testing.T, pool *pgxpool.Pool, n int) {\n\tt.Helper()\n\tif _, err := pool.Exec(context.Background(), `INSERT INTO outbox (payload) SELECT 'event ' || g FROM generate_series(1, $1) g`, n); err != nil {\n\t\tt.Fatal(err)\n\t}\n}\n\n// broker records what it got; a slow Publish widens the window in which two relays meet.\ntype broker struct {\n\tmu   sync.Mutex\n\tgot  []int64\n\tslow time.Duration\n\tfail map[int64]bool\n}\n\nfunc (b *broker) Publish(_ context.Context, id int64, _ string) error {\n\ttime.Sleep(b.slow)\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\tif b.fail[id] {\n\t\tdelete(b.fail, id) // fails once\n\t\treturn errors.New(\"broker unavailable\")\n\t}\n\tb.got = append(b.got, id)\n\treturn nil\n}\n\n// drain runs RelayBatch until the outbox is empty.\nfunc drain(ctx context.Context, pool *pgxpool.Pool, pub Publisher, limit int) error {\n\tfor {\n\t\tn, err := RelayBatch(ctx, pool, pub, limit)\n\t\tif err != nil || n == 0 {\n\t\t\treturn err\n\t\t}\n\t}\n}\n\nfunc TestTwoRelaysSendEachEventOnce(t *testing.T) {\n\tpool := testPool(t)\n\tfill(t, pool, 100)\n\tb := &broker{slow: time.Millisecond}\n\tctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)\n\tdefer cancel()\n\tvar wg sync.WaitGroup\n\terrs := make([]error, 2)\n\tfor i := range 2 {\n\t\twg.Go(func() { errs[i] = drain(ctx, pool, b, 10) })\n\t}\n\twg.Wait()\n\tif err := errors.Join(errs...); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tsort.Slice(b.got, func(i, j int) bool { return b.got[i] < b.got[j] })\n\tfor i, id := range b.got {\n\t\tif id != int64(i+1) {\n\t\t\tt.Fatalf(\"the broker got %d events, want ids 1…100 once each; first wrong at position %d: %d\", len(b.got), i, id)\n\t\t}\n\t}\n\tif len(b.got) != 100 {\n\t\tt.Fatalf(\"the broker got %d events, want 100\", len(b.got))\n\t}\n}\n\n// meeting holds each relay's first Publish, up to 3 s, until the other relay publishes too:\n// both are inside a batch at once only if the second one did not wait for the first one's locks.\ntype meeting struct {\n\tmu   sync.Mutex\n\tn    int\n\tboth chan struct{}\n}\n\nfunc (m *meeting) arrive() {\n\tm.mu.Lock()\n\tm.n++\n\tif m.n == 2 {\n\t\tclose(m.both)\n\t}\n\tm.mu.Unlock()\n\tselect {\n\tcase <-m.both:\n\tcase <-time.After(3 * time.Second):\n\t}\n}\n\ntype relay struct {\n\tm     *meeting\n\tfirst sync.Once\n\tb     *broker\n}\n\nfunc (r *relay) Publish(ctx context.Context, id int64, payload string) error {\n\tr.first.Do(r.m.arrive)\n\treturn r.b.Publish(ctx, id, payload)\n}\n\nfunc TestRelaysDoNotWaitForEachOther(t *testing.T) {\n\tpool := testPool(t)\n\tfill(t, pool, 20)\n\tb := &broker{}\n\tm := &meeting{both: make(chan struct{})}\n\tctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)\n\tdefer cancel()\n\tstart := time.Now()\n\tvar wg sync.WaitGroup\n\tfor range 2 {\n\t\tr := &relay{m: m, b: b}\n\t\twg.Go(func() {\n\t\t\tif _, err := RelayBatch(ctx, pool, r, 10); err != nil {\n\t\t\t\tt.Error(err)\n\t\t\t}\n\t\t})\n\t}\n\twg.Wait()\n\tif took := time.Since(start); took > 2*time.Second {\n\t\tt.Fatalf(\"two batches of 10 took %v: the second relay waited for the first one's locked rows\", took)\n\t}\n\tif len(b.got) != 20 {\n\t\tt.Fatalf(\"the broker got %d events, want 20 from two batches\", len(b.got))\n\t}\n}\n\nfunc TestBrokerFailureMarksNothing(t *testing.T) {\n\tpool := testPool(t)\n\tfill(t, pool, 5)\n\tb := &broker{fail: map[int64]bool{3: true}}\n\tctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)\n\tdefer cancel()\n\tif _, err := RelayBatch(ctx, pool, b, 10); err == nil {\n\t\tt.Fatal(\"the broker failed on event 3: want an error\")\n\t}\n\tvar marked int\n\tpool.QueryRow(ctx, `SELECT count(*) FROM outbox WHERE published_at IS NOT NULL`).Scan(&marked)\n\tif marked != 0 {\n\t\tt.Fatalf(\"%d events marked after a failed batch, want 0: the batch is one transaction\", marked)\n\t}\n\t// The next run sends everything: 1 and 2 again — at-least-once.\n\tif err := drain(ctx, pool, b, 10); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif fmt.Sprint(b.got) != \"[1 2 1 2 3 4 5]\" {\n\t\tt.Fatalf(\"published %v, want [1 2 1 2 3 4 5]: the first batch stopped at 3, the second sent all in id order\", b.got)\n\t}\n}" },
+          { name: "compose.yaml", code: "# PostgreSQL for this kata, on port 55432 so that it does not clash with a local one. From go-prep:\n#   docker compose -f weekN/<kata>/compose.yaml up -d --wait\n#   DATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race -count=1 ./weekN/<kata>/\n#   docker compose -f weekN/<kata>/compose.yaml down -v\nservices:\n  postgres:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: prep\n      POSTGRES_PASSWORD: prep\n      POSTGRES_DB: prep\n    ports:\n      - \"55432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U prep -d prep\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30" }
+        ],
+        links: [
+          { t: "Эталон outboxbatch.go — после своей попытки (GitHub)", u: "https://github.com/aleksbeloushkin-srb/golang-interview-prep/blob/main/docs/verification/fixtures/data-pg/outboxbatch/outboxbatch.go" }
+        ]
+      },
+      {
+        id: "lease",
+        title: "Д5.3. Аренда вместо открытой транзакции — неделя 9",
+        paragraphs: [
+          "Аренда вместо открытой транзакции — claimed_until, публикация вне транзакции, Release. Положи файлы в `week9/lease` своего go-prep, подними базу и запусти тест: он падает на заготовке.",
+          "Вариация: fencing: `MarkPublished` помечает событие, только если аренда ещё своя (`claimed_until` совпадает с выданным); что без этого сломает relay, который уснул дольше аренды"
+        ],
+        files: [
+          { name: "lease.go", code: "// Package lease: a practice task. Replace each TODO with your solution.\npackage lease\n\nimport (\n\t\"context\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n// Event is one outbox row handed to a relay.\n//\n//\toutbox(id bigserial PRIMARY KEY, payload text, published_at timestamptz, claimed_until timestamptz)\ntype Event struct {\n\tID      int64\n\tPayload string\n}\n\n// Claim leases up to limit of the oldest unpublished events that nobody holds at now — never\n// leased, or the lease ran out — until now+lease, and returns them in id order. Do it with one\n// UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED) RETURNING: the lease is committed at once,\n// and the relay publishes outside any transaction. Time comes from the caller (now), not from the\n// database's now().\nfunc Claim(ctx context.Context, pool *pgxpool.Pool, now time.Time, limit int, lease time.Duration) ([]Event, error) {\n\t// TODO\n\tpanic(\"not implemented\")\n}\n\n// MarkPublished records that the broker accepted the event at the caller's time at.\nfunc MarkPublished(ctx context.Context, pool *pgxpool.Pool, id int64, at time.Time) error {\n\t// TODO\n\tpanic(\"not implemented\")\n}\n\n// Release gives an unpublished event back at once, without waiting for its lease to run out.\nfunc Release(ctx context.Context, pool *pgxpool.Pool, id int64) error {\n\t// TODO\n\tpanic(\"not implemented\")\n}" },
+          { name: "lease_test.go", code: "//go:build pgdb\n\npackage lease\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\t\"sort\"\n\t\"sync\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5\"\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n// testPool gives the test its own schema in the database from DATABASE_URL; the schema is dropped\n// at the end. The tests build only with -tags pgdb, so go-prep's CI without a database skips the package;\n// with the tag and without DATABASE_URL the test fails with a hint: see compose.yaml.\nfunc testPool(t *testing.T) *pgxpool.Pool {\n\tt.Helper()\n\turl := os.Getenv(\"DATABASE_URL\")\n\tif url == \"\" {\n\t\tt.Fatal(\"DATABASE_URL is not set, the test needs PostgreSQL: docker compose -f <this kata>/compose.yaml up -d --wait, \" +\n\t\t\t\"then DATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race ./<this kata>/\")\n\t}\n\tctx := context.Background()\n\tadmin, err := pgx.Connect(ctx, url)\n\tif err != nil {\n\t\tt.Fatalf(\"connect: %v\", err)\n\t}\n\tschema := fmt.Sprintf(\"kata_%d\", time.Now().UnixNano())\n\tif _, err := admin.Exec(ctx, \"CREATE SCHEMA \"+schema); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcfg, err := pgxpool.ParseConfig(url)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tcfg.ConnConfig.RuntimeParams[\"search_path\"] = schema\n\tpool, err := pgxpool.NewWithConfig(ctx, cfg)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tt.Cleanup(func() {\n\t\tpool.Close()\n\t\tadmin.Exec(ctx, \"DROP SCHEMA \"+schema+\" CASCADE\")\n\t\tadmin.Close(ctx)\n\t})\n\tif _, err := pool.Exec(ctx, `CREATE TABLE outbox (\n\t\tid bigserial PRIMARY KEY,\n\t\tpayload text NOT NULL,\n\t\tpublished_at timestamptz,\n\t\tclaimed_until timestamptz\n\t)`); err != nil {\n\t\tt.Fatal(err)\n\t}\n\treturn pool\n}\n\nfunc fill(t *testing.T, pool *pgxpool.Pool, n int) {\n\tt.Helper()\n\tif _, err := pool.Exec(context.Background(), `INSERT INTO outbox (payload) SELECT 'event ' || g FROM generate_series(1, $1) g`, n); err != nil {\n\t\tt.Fatal(err)\n\t}\n}\n\n// The caller's clock is far from the database's: a lease computed with now() of the database\n// would look long expired.\nvar t0 = time.Date(2030, 1, 1, 12, 0, 0, 0, time.UTC)\n\n// idsOf returns a function that lists the IDs of a Claim result and fails the test on its error.\nfunc idsOf(t *testing.T) func([]Event, error) string {\n\treturn func(events []Event, err error) string {\n\t\tt.Helper()\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tout := make([]int64, len(events))\n\t\tfor i, e := range events {\n\t\t\tout[i] = e.ID\n\t\t}\n\t\treturn fmt.Sprint(out)\n\t}\n}\n\nfunc TestLeaseHidesEventsUntilItRunsOut(t *testing.T) {\n\tpool := testPool(t)\n\tids := idsOf(t)\n\tfill(t, pool, 5)\n\tctx := context.Background()\n\tif got := ids(Claim(ctx, pool, t0, 3, time.Minute)); got != \"[1 2 3]\" {\n\t\tt.Fatalf(\"first relay claimed %s, want [1 2 3]\", got)\n\t}\n\tif got := ids(Claim(ctx, pool, t0.Add(30*time.Second), 10, time.Minute)); got != \"[4 5]\" {\n\t\tt.Fatalf(\"second relay 30s later claimed %s, want [4 5]: 1–3 are leased for a minute\", got)\n\t}\n\tif got := ids(Claim(ctx, pool, t0.Add(61*time.Second), 10, time.Minute)); got != \"[1 2 3]\" {\n\t\tt.Fatalf(\"61s later claimed %s, want [1 2 3]: the first relay's lease ran out and nobody published them\", got)\n\t}\n}\n\nfunc TestPublishedEventsAreNotClaimedAgain(t *testing.T) {\n\tpool := testPool(t)\n\tids := idsOf(t)\n\tfill(t, pool, 5)\n\tctx := context.Background()\n\tids(Claim(ctx, pool, t0, 3, time.Minute))\n\tfor _, id := range []int64{1, 2} {\n\t\tif err := MarkPublished(ctx, pool, id, t0.Add(time.Second)); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t}\n\tif got := ids(Claim(ctx, pool, t0.Add(2*time.Minute), 10, time.Minute)); got != \"[3 4 5]\" {\n\t\tt.Fatalf(\"after 1 and 2 were published and the leases ran out, claimed %s, want [3 4 5]\", got)\n\t}\n}\n\nfunc TestReleaseGivesTheEventBackAtOnce(t *testing.T) {\n\tpool := testPool(t)\n\tids := idsOf(t)\n\tfill(t, pool, 3)\n\tctx := context.Background()\n\tids(Claim(ctx, pool, t0, 2, time.Minute))\n\tif err := Release(ctx, pool, 2); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif got := ids(Claim(ctx, pool, t0, 10, time.Minute)); got != \"[2 3]\" {\n\t\tt.Fatalf(\"after Release(2) claimed %s, want [2 3] without waiting for the lease\", got)\n\t}\n}\n\nfunc TestTwoRelaysGetDisjointBatches(t *testing.T) {\n\tpool := testPool(t)\n\tfill(t, pool, 100)\n\tctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)\n\tdefer cancel()\n\tvar mu sync.Mutex\n\tvar got []int64\n\tvar wg sync.WaitGroup\n\tfor range 2 {\n\t\twg.Go(func() {\n\t\t\tfor {\n\t\t\t\tevents, err := Claim(ctx, pool, t0, 7, time.Minute)\n\t\t\t\tif err != nil {\n\t\t\t\t\tt.Error(err)\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tif len(events) == 0 {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tmu.Lock()\n\t\t\t\tfor _, e := range events {\n\t\t\t\t\tgot = append(got, e.ID)\n\t\t\t\t}\n\t\t\t\tmu.Unlock()\n\t\t\t}\n\t\t})\n\t}\n\twg.Wait()\n\tsort.Slice(got, func(i, j int) bool { return got[i] < got[j] })\n\tfor i, id := range got {\n\t\tif id != int64(i+1) {\n\t\t\tt.Fatalf(\"two relays claimed %d events, want 1…100 once each; first wrong at position %d: %d\", len(got), i, id)\n\t\t}\n\t}\n\tif len(got) != 100 {\n\t\tt.Fatalf(\"two relays claimed %d events, want 100\", len(got))\n\t}\n}" },
+          { name: "compose.yaml", code: "# PostgreSQL for this kata, on port 55432 so that it does not clash with a local one. From go-prep:\n#   docker compose -f weekN/<kata>/compose.yaml up -d --wait\n#   DATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race -count=1 ./weekN/<kata>/\n#   docker compose -f weekN/<kata>/compose.yaml down -v\nservices:\n  postgres:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: prep\n      POSTGRES_PASSWORD: prep\n      POSTGRES_DB: prep\n    ports:\n      - \"55432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U prep -d prep\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30" }
+        ],
+        links: [
+          { t: "Эталон lease.go — после своей попытки (GitHub)", u: "https://github.com/aleksbeloushkin-srb/golang-interview-prep/blob/main/docs/verification/fixtures/data-pg/lease/lease.go" }
+        ]
+      }
+    ]
   }
 };
 
@@ -693,5 +1018,14 @@ const GUIDE_LINKS = {
   "g-week3-review-2": { guide: "week3-reviews", section: "reference", label: "Разбор 2: эталон W1-2 и альтернативы" },
   "g-go-bits-types": { guide: "go-bits", section: "types", label: "Биты в Go: типы, переполнение и отрицательные числа" },
   "g-go-bits-mathbits": { guide: "go-bits", section: "mathbits", label: "Биты в Go: пакет math/bits" },
-  "g-kafka-interview": { guide: "kafka-interview", section: null, label: "Kafka на собеседовании: 10 вопросов" }
+  "g-kafka-interview": { guide: "kafka-interview", section: null, label: "Kafka на собеседовании: 10 вопросов" },
+  "g-data-sql": { guide: "data-sql", section: null, label: "database/sql за 10 минут" },
+  "g-data-sql-rows": { guide: "data-sql", section: "rows", label: "database/sql: много строк — Close и Err" },
+  "g-data-sql-null": { guide: "data-sql", section: "null", label: "database/sql: NULL — указатель или sql.Null[T]" },
+  "g-data-sql-tx": { guide: "data-sql", section: "tx", label: "database/sql: транзакция" },
+  "g-data-sql-pgx": { guide: "data-sql", section: "pgx", label: "database/sql и pgx: соответствие" },
+  "g-data-practices": { guide: "data-practices", section: null, label: "10 практик работы с данными" },
+  "g-data-pg-keyset": { guide: "data-pg", section: "keyset", label: "Д2.3 на PostgreSQL: файлы и запуск" },
+  "g-data-pg-outboxbatch": { guide: "data-pg", section: "outboxbatch", label: "Д5.2 на PostgreSQL: файлы и запуск" },
+  "g-data-pg-lease": { guide: "data-pg", section: "lease", label: "Д5.3 на PostgreSQL: файлы и запуск" }
 };

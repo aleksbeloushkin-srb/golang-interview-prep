@@ -3,7 +3,7 @@
 // на неё (links: ["k2-5"]), полные задачи с фикстурами — в data/practice.js. Отметки — у задач
 // плана; шаг показывает ✓, если отмечена задача плана, которая на него ссылается. Шаг, которого
 // нет в днях плана, называет свой резерв (whenRU). Ссылка на блок ("k1") только ведёт к нему. Код review — дословно из
-// проверенной фикстуры трека (reviewFixture); там же тесты, которые показывают ошибку. Шаги: k — каналы, s — sync.
+// проверенной фикстуры трека (reviewFixture); там же тесты, которые показывают ошибку. Шаги: k — каналы, s — sync, d — данные.
 const TRACKS = {
   "track-channels": {
     title: "Трек: каналы и context",
@@ -529,6 +529,189 @@ const TRACKS = {
                 answer: "`sync.OnceValues` вызывает функцию один раз и дальше возвращает те же значения — вместе с ошибкой. Второй `Get` вернёт ту же ошибку «provider down», хотя провайдер уже работает, и так будет до перезапуска процесса. Для загрузки, которая может не получиться временно, нужен свой `Get` под мьютексом: флаг `loaded` ставится только после успеха, после ошибки следующий вызов загружает снова — как в С4. `OnceValues` уместен, когда ошибка окончательная: например, конфигурация при старте, без которой сервис всё равно не работает."
               }
             ]
+          }
+        ]
+      }
+    ]
+  },
+  "track-data": {
+    title: "Трек: данные в Go",
+    katasAreTasks: true,
+    intro: [
+      "Как Go-сервис читает и пишет данные: пустые значения и `NULL`, обход строк без утечки соединения, курсор, `context` в запросах, транзакции с повтором и outbox по ступеням. Те же каты стоят в днях плана недель 6–9; здесь они подряд, чтобы пройти тему целиком или вспомнить её перед собеседованием.",
+      "Каты на `database/sql` с фейковым драйвером — задачи практикума с проверкой на сервере и запуском у себя в go-prep. Каты на PostgreSQL — только локально: `docker compose up -d` и `DATABASE_URL`. Перед первой катой — справка «`database/sql` за 10 минут», итог трека — «10 практик работы с данными»."
+    ],
+    rules: [
+      ["Без подсказок", "пиши с чистого листа; подсказки задачи — после своей попытки"],
+      ["На время", "10–25 минут на кату"],
+      ["Вслух по-английски", "одна-две фразы: что было сломано и почему исправление верное"],
+      ["Готово, когда", "`go test -race` зелёный; на вопрос «что будет с соединением и транзакцией на каждом пути выхода» есть по одному предложению"],
+      ["Фейковый драйвер", "в конце теста — блок `fakedb`, его не редактируют: он отвечает на запросы по сценарию и пишет журнал `begin/exec/query/commit/rollback`; пул из одного соединения делает незакрытые `rows` и незавершённую транзакцию видимыми сразу"],
+      ["PostgreSQL локально", "`compose.yaml` лежит в кате; тесты собираются только с `-tags pgdb`, поэтому CI go-prep без базы не краснеет; с тегом и без `DATABASE_URL` тест падает с подсказкой — пропуск выглядел бы зелёным"],
+      ["Вариация", "после решения — одно изменённое условие из шага"]
+    ],
+    versions: [
+      ["`sql.Null[T]`", "с 1.22; до него — `sql.NullString`, `sql.NullInt64` и другие типы по одному на тип"],
+      ["`range` по функции, пакет `iter`", "с 1.23: обход строк можно отдать как `iter.Seq2`"],
+      ["`context.WithoutCancel`", "с 1.21: работа переживает отмену запроса, но сохраняет его значения"],
+      ["`testing/synctest`", "с 1.25; каты с таймаутами проверяются без настоящего ожидания"]
+    ],
+    blocks: [
+      {
+        id: "d1",
+        title: "Блок 1. Чтение и пустые значения",
+        refs: [
+          { t: "Package database/sql", u: "https://pkg.go.dev/database/sql" },
+          { t: "Go: Querying for data", u: "https://go.dev/doc/database/querying" }
+        ],
+        steps: [
+          {
+            id: "d1-1", label: "Д1.1", title: "`GetAccount`: строки нет — доменная ошибка", minutes: 15,
+            doneWhen: "тесты задачи зелёные; по-английски одной фразой: почему наверх уходит доменная `ErrAccountNotFound`, а не `sql.ErrNoRows`, — обработчик отвечает 404, не зная о базе; обрыв соединения при этом остаётся сбоем, а не «не найдено»",
+            variation: "pgx: `pgx.ErrNoRows` оборачивает `sql.ErrNoRows` — `errors.Is(err, sql.ErrNoRows)` находит его, а `err == sql.ErrNoRows` — нет",
+            links: ["p-getaccount", "c47", "c60"],
+            refs: [{ t: "database/sql: ErrNoRows", u: "https://pkg.go.dev/database/sql@go1.27.3#ErrNoRows" }]
+          },
+          {
+            id: "d1-2", label: "Д1.2", title: "Колонки с `NULL`: указатели и `sql.Null[T]`", minutes: 15,
+            doneWhen: "тесты зелёные; названо, что выбрать для JSON-ответа: указатель даёт `null`, а `sql.Null[int64]` без своего `MarshalJSON` — объект `{\"V\":0,\"Valid\":false}`",
+            variation: "`COALESCE(nickname, '')` в SQL — когда допустимо и что теряется: пустая строка становится неотличимой от отсутствия",
+            links: ["p-nullcols", "c47"],
+            refs: [{ t: "database/sql: Null[T]", u: "https://pkg.go.dev/database/sql@go1.27.3#Null" }]
+          },
+          {
+            id: "d1-3", label: "Д1.3", title: "Пустой список: `[]` в JSON, а не `null`", minutes: 10,
+            doneWhen: "тесты зелёные; объяснено, почему пустой результат — `[]Transfer{}`, а ошибка — `nil` и ошибка, и чем «нет счёта» (404) отличается от «нет переводов» (200 и `[]`)",
+            variation: "«нет счёта» против «нет переводов»: 404 против `[]` — в каком слое это различие",
+            links: ["p-emptylist", "c47", "c60"],
+            refs: [{ t: "Go wiki: Declaring empty slices", u: "https://go.dev/wiki/CodeReviewComments#declaring-empty-slices" }]
+          }
+        ]
+      },
+      {
+        id: "d2",
+        title: "Блок 2. Обход строк и курсор",
+        refs: [
+          { t: "sql.Rows", u: "https://pkg.go.dev/database/sql#Rows" }
+        ],
+        steps: [
+          {
+            id: "d2-1", label: "Д2.1", title: "Ошибка посреди обхода: `rows.Err()` после цикла", minutes: 15,
+            doneWhen: "тесты зелёные, в том числе обрыв на 3-й строке и `InUse == 0` после него; сказано, почему без `rows.Err()` обрыв выглядит как короткий, но полный список",
+            variation: "соединение рвётся на первой строке: без `rows.Err()` функция вернула бы пустой список — «переводов нет» вместо сбоя",
+            links: ["p-midrows", "q18", "c47"],
+            refs: [{ t: "database/sql: Rows.Err", u: "https://pkg.go.dev/database/sql@go1.27.3#Rows.Err" }]
+          },
+          {
+            id: "d2-2", label: "Д2.2", title: "Ранний `return` из цикла по `rows`", minutes: 15,
+            doneWhen: "тесты зелёные при пуле из одного соединения: после трёх ранних выходов подряд `InUse == 0`; объяснено, почему `rows.Close()` после цикла не спасает",
+            variation: "`QueryRow`: почему там закрывать нечего — `Scan` закрывает строки сам",
+            links: ["p-earlyreturn", "q19", "c47"],
+            refs: [{ t: "database/sql: Rows.Close", u: "https://pkg.go.dev/database/sql@go1.27.3#Rows.Close" }]
+          },
+          {
+            id: "d2-3", label: "Д2.3", title: "Keyset-курсор вместо `OFFSET`", minutes: 25,
+            doneWhen: "тесты каты зелёные на PostgreSQL — запуск и база — в справке «Каты на PostgreSQL»; тесты собираются только с `-tags pgdb`; объяснено, почему `OFFSET` при вставке между страницами повторяет строку, а сравнение `(created_at, id) < ($2, $3)` — нет, и зачем `id` в курсоре при одинаковом `created_at`",
+            variation: "сортировка по возрастанию; после пункта об индексах — `EXPLAIN` запроса страницы без узла `Sort` на индексе `(account_id, created_at DESC, id DESC)`",
+            links: ["g-data-pg-keyset", "c54"],
+            refs: [{ t: "PostgreSQL 16: Row constructor comparison", u: "https://www.postgresql.org/docs/16/functions-comparisons.html#ROW-WISE-COMPARISON" }, { t: "Use The Index, Luke: paging through results", u: "https://use-the-index-luke.com/no-offset" }]
+          },
+          {
+            id: "d2-4", label: "Д2.4", title: "Итератор `iter.Seq2`: строки потоком", minutes: 20, optional: true,
+            doneWhen: "тесты зелёные: `break` после первой строки освобождает соединение, обрыв на 2-й даёт `[t1]` и ошибку последней парой; объяснено, что после `break` вызов `yield` возвращает `false` и запускает `defer rows.Close()` итератора",
+            variation: "против `pgx.CollectRows`: когда грузить всё в срез, а когда идти потоком — и что дольше держит соединение",
+            links: ["p-rowsiter", "c47"],
+            refs: [{ t: "iter: Seq2", u: "https://pkg.go.dev/iter@go1.27.3#Seq2" }]
+          }
+        ]
+      },
+      {
+        id: "d3",
+        title: "Блок 3. Context в запросах",
+        refs: [
+          { t: "Go: Canceling in-progress operations", u: "https://go.dev/doc/database/cancel-operations" }
+        ],
+        steps: [
+          {
+            id: "d3-1", label: "Д3.1", title: "Таймаут запроса от `ctx` вызывающего", minutes: 15,
+            doneWhen: "тесты зелёные: медленная база — ровно `QueryTimeout`, отмена вызывающим через 500 мс — ровно 500 мс и `context.Canceled`; сказано, почему таймаут выводится из `ctx` вызывающего, а не из `context.Background()`",
+            variation: "та же функция с `db.QueryRow` без `ctx`: `synctest` сообщает, что все горутины пузыря заблокированы, — в обычном тесте это был бы зависший тест до `-timeout`",
+            links: ["p-querytimeout", "c22", "c72", "q9"],
+            refs: [{ t: "Go: Canceling in-progress database operations", u: "https://go.dev/doc/database/cancel-operations" }]
+          },
+          {
+            id: "d3-2", label: "Д3.2", title: "Итог после ухода клиента: `WithoutCancel` и свой таймаут", minutes: 15,
+            doneWhen: "тесты зелёные: при отменённом `ctx` статус записан и у записи есть дедлайн, зависшая база — `DeadlineExceeded` ровно через `SettleTimeout`; объяснено, что `context.WithoutCancel` оставляет значения и убирает отмену, а `context.Background()` теряет и значения",
+            variation: "запись из горутины после ответа: чем `go FinishPayment(...)` хуже синхронной записи с `WithoutCancel` — кто дождётся её при остановке сервиса",
+            links: ["p-detached", "c22", "c68", "q10"],
+            refs: [{ t: "context: WithoutCancel", u: "https://pkg.go.dev/context@go1.27.3#WithoutCancel" }]
+          }
+        ]
+      },
+      {
+        id: "d4",
+        title: "Блок 4. Транзакции",
+        refs: [
+          { t: "Go: Executing transactions", u: "https://go.dev/doc/database/execute-transactions" },
+          { t: "PostgreSQL: Serialization Failure Handling", u: "https://www.postgresql.org/docs/16/mvcc-serialization-failure-handling.html" }
+        ],
+        steps: [
+          {
+            id: "d4-1", label: "Д4.1", title: "`WithTx`: одна транзакция на работу", minutes: 20,
+            doneWhen: "тесты W8-5 зелёные; объяснено, почему `defer tx.Rollback()` сразу после `BeginTx` покрывает и ошибку, и панику, и почему запрос через `db` внутри работы при пуле из одного соединения ждёт вечно",
+            variation: "транзакция в `context`, как `txctx` в банке Pinkponies: вложенный вызов присоединяется к внешней транзакции — плюсы и цена по сравнению с замыканием",
+            links: ["p-withtx", "c47", "c67"],
+            refs: [{ t: "Go: Executing transactions", u: "https://go.dev/doc/database/execute-transactions" }]
+          },
+          {
+            id: "d4-2", label: "Д4.2", title: "Повтор при 40001 и 40P01", minutes: 20,
+            doneWhen: "тесты W8-6 зелёные; сказано, почему повторяется вся транзакция, а не один запрос, почему 23505 не повторяют в общем помощнике и почему пауза — `select` с `ctx.Done()`, а не `time.Sleep`",
+            variation: "локально: настоящий 40001 — две транзакции `SERIALIZABLE` читают и обновляют одни строки; `RetryTx` доводит одну из них до конца",
+            links: ["p-retrytx", "c49", "c50"],
+            refs: [{ t: "PostgreSQL 16: Serialization Failure Handling", u: "https://www.postgresql.org/docs/16/mvcc-serialization-failure-handling.html" }]
+          }
+        ]
+      },
+      {
+        id: "d5",
+        title: "Блок 5. Outbox по ступеням",
+        refs: [
+          { t: "PostgreSQL: SELECT … FOR UPDATE SKIP LOCKED", u: "https://www.postgresql.org/docs/16/sql-select.html#SQL-FOR-UPDATE-SHARE" }
+        ],
+        steps: [
+          {
+            id: "d5-1", label: "Д5.1", title: "Outbox: минимум на `database/sql`", minutes: 25,
+            doneWhen: "тесты W9-5 зелёные; сказано, почему событие — в транзакции перевода, почему пометка — после `Publish` и что значит at-least-once для потребителя",
+            variation: "relay читает пачку из 10 событий одним запросом и публикует их по порядку: что делать, если брокер отказал на шестом",
+            links: ["p-outboxsql", "c52", "q42"],
+            refs: [{ t: "microservices.io: Transactional outbox", u: "https://microservices.io/patterns/data/transactional-outbox.html" }]
+          },
+          {
+            id: "d5-2", label: "Д5.2", title: "Пачка и два relay: `FOR UPDATE SKIP LOCKED`", minutes: 25,
+            doneWhen: "тесты каты зелёные на PostgreSQL — запуск и база — в справке «Каты на PostgreSQL»; тесты собираются только с `-tags pgdb`; объяснено, что без `FOR UPDATE` два relay отправляют одни и те же события, а без `SKIP LOCKED` второй ждёт, пока первый не закончит пачку; почему пачка — одна транзакция и что случится с ней при отказе брокера",
+            variation: "два relay берут соседние пачки: почему события одного счёта могут уйти не по порядку и чем это лечат — ключ сообщения, один relay на ключ или порядок у потребителя",
+            links: ["g-data-pg-outboxbatch", "c66", "c52"],
+            refs: [{ t: "PostgreSQL 16: The Locking Clause", u: "https://www.postgresql.org/docs/16/sql-select.html#SQL-FOR-UPDATE-SHARE" }]
+          },
+          {
+            id: "d5-3", label: "Д5.3", title: "Аренда вместо открытой транзакции", minutes: 25,
+            doneWhen: "тесты каты зелёные на PostgreSQL — запуск и база — в справке «Каты на PostgreSQL»; тесты собираются только с `-tags pgdb`; объяснено, почему аренда коммитится сразу, а публикация идёт вне транзакции, что происходит с событиями упавшего relay и почему время берётся у вызывающего, а не `now()` базы",
+            variation: "fencing: `MarkPublished` помечает событие, только если аренда ещё своя (`claimed_until` совпадает с выданным); что без этого сломает relay, который уснул дольше аренды",
+            links: ["g-data-pg-lease", "c66"],
+            refs: [{ t: "PostgreSQL 16: UPDATE … RETURNING", u: "https://www.postgresql.org/docs/16/sql-update.html" }]
+          },
+          {
+            id: "d5-4", label: "Д5.4", title: "Попытки и ядовитое событие — вариация W9-3", minutes: 10,
+            doneWhen: "вариация задачи W9-3 сделана в своём `go-prep`: у события `attempts`, после N неудачных `Publish` — `dead`, а более позднее событие того же ключа ждёт раннее; сказано, чем отличается парковка ключа у relay от парковки у потребителя",
+            variation: "после `dead` продолжать ключ или держать его, как в W9-3: чем платим в каждом случае",
+            links: ["p-dlq", "c66"]
+          },
+          {
+            id: "d5-5", label: "Д5.5", title: "Будильник, уборка, CDC", minutes: 10, oral: true,
+            doneWhen: "вслух по-английски: опрос раз в 200 мс грузит базу — будильник после `COMMIT` (канал на 1 или `LISTEN/NOTIFY`), опрос остаётся страховкой; опубликованное убирают пачками или партициями; на CDC (логическая репликация, Debezium) переходят, когда событий много или их читают несколько систем",
+            variation: "что теряется, если `NOTIFY` послан, а relay в этот момент перезапускался, — и почему опрос всё равно нужен",
+            links: ["c66", "c52"],
+            refs: [{ t: "PostgreSQL 16: NOTIFY", u: "https://www.postgresql.org/docs/16/sql-notify.html" }]
           }
         ]
       }

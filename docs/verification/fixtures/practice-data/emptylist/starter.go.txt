@@ -1,0 +1,20 @@
+// Package emptylist: a practice task. Replace the TODO with your solution.
+package emptylist
+
+import (
+	"context"
+	"database/sql"
+)
+
+type Transfer struct {
+	ID     string `json:"id"`
+	Amount int64  `json:"amount"`
+}
+
+// ListTransfers reads SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id.
+// No transfers — an empty, non-nil slice: the API promises [] in JSON, not null.
+// An error — nil and the error with its cause.
+func ListTransfers(ctx context.Context, db *sql.DB, accountID string) ([]Transfer, error) {
+	// TODO
+	panic("TODO")
+}

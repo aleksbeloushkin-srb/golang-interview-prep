@@ -1,0 +1,39 @@
+// Package lease: a practice task. Replace each TODO with your solution.
+package lease
+
+import (
+	"context"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// Event is one outbox row handed to a relay.
+//
+//	outbox(id bigserial PRIMARY KEY, payload text, published_at timestamptz, claimed_until timestamptz)
+type Event struct {
+	ID      int64
+	Payload string
+}
+
+// Claim leases up to limit of the oldest unpublished events that nobody holds at now — never
+// leased, or the lease ran out — until now+lease, and returns them in id order. Do it with one
+// UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED) RETURNING: the lease is committed at once,
+// and the relay publishes outside any transaction. Time comes from the caller (now), not from the
+// database's now().
+func Claim(ctx context.Context, pool *pgxpool.Pool, now time.Time, limit int, lease time.Duration) ([]Event, error) {
+	// TODO
+	panic("not implemented")
+}
+
+// MarkPublished records that the broker accepted the event at the caller's time at.
+func MarkPublished(ctx context.Context, pool *pgxpool.Pool, id int64, at time.Time) error {
+	// TODO
+	panic("not implemented")
+}
+
+// Release gives an unpublished event back at once, without waiting for its lease to run out.
+func Release(ctx context.Context, pool *pgxpool.Pool, id int64) error {
+	// TODO
+	panic("not implemented")
+}

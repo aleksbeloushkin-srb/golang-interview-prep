@@ -1,6 +1,6 @@
 # Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из `data/audio.js` (212 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
+Сгенерировано из `data/audio.js` (223 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -337,16 +337,30 @@
 | [practice:p-bitset:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-bitset) | Heart | 38.9 |  |  |  |  |  |  |  |
 | [practice:p-condqueue:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-condqueue) | Michael | 53.9 |  |  |  |  |  |  |  |
 | [practice:p-condqueue:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-condqueue) | Heart | 55.5 |  |  |  |  |  |  |  |
+| [practice:p-detached:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-detached) | Michael | 44.3 |  |  |  |  |  |  |  |
+| [practice:p-detached:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-detached) | Heart | 46.1 |  |  |  |  |  |  |  |
 | [practice:p-dlq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq) | Michael | 52.7 |  |  |  |  |  |  |  |
 | [practice:p-dlq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq) | Heart | 53.8 |  |  |  |  |  |  |  |
+| [practice:p-earlyreturn:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-earlyreturn) | Michael | 42.2 |  |  |  |  |  |  |  |
+| [practice:p-earlyreturn:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-earlyreturn) | Heart | 42.9 |  |  |  |  |  |  |  |
+| [practice:p-emptylist:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-emptylist) | Michael | 35.7 |  |  |  |  |  |  |  |
+| [practice:p-emptylist:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-emptylist) | Heart | 36.5 |  |  |  |  |  |  |  |
 | [practice:p-fanin:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin) | Michael | 29.2 |  |  |  |  |  |  |  |
 | [practice:p-fanin:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin) | Heart | 29.4 |  |  |  |  |  |  |  |
 | [practice:p-generics:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics) | Michael | 39.4 |  |  |  |  |  |  |  |
 | [practice:p-generics:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics) | Heart | 40.3 |  |  |  |  |  |  |  |
+| [practice:p-getaccount:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-getaccount) | Michael | 48.2 |  |  |  |  |  |  |  |
+| [practice:p-getaccount:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-getaccount) | Heart | 48.4 |  |  |  |  |  |  |  |
 | [practice:p-lazyload:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload) | Michael | 44.1 |  |  |  |  |  |  |  |
 | [practice:p-lazyload:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload) | Heart | 45.0 |  |  |  |  |  |  |  |
+| [practice:p-midrows:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-midrows) | Michael | 36.1 |  |  |  |  |  |  |  |
+| [practice:p-midrows:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-midrows) | Heart | 37.3 |  |  |  |  |  |  |  |
 | [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Michael | 75.9 |  |  |  |  |  |  |  |
 | [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Heart | 79.2 |  |  |  |  |  |  |  |
+| [practice:p-nullcols:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-nullcols) | Michael | 43.5 |  |  |  |  |  |  |  |
+| [practice:p-nullcols:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-nullcols) | Heart | 44.3 |  |  |  |  |  |  |  |
+| [practice:p-outboxsql:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outboxsql) | Michael | 47.7 |  |  |  |  |  |  |  |
+| [practice:p-outboxsql:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outboxsql) | Heart | 49.2 |  |  |  |  |  |  |  |
 | [practice:p-overflow:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow) | Michael | 49.9 |  |  |  |  |  |  |  |
 | [practice:p-overflow:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow) | Heart | 50.9 |  |  |  |  |  |  |  |
 | [practice:p-paybatch:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch) | Michael | 37.9 |  |  |  |  |  |  |  |
@@ -361,6 +375,8 @@
 | [practice:p-pipeline:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline) | Heart | 45.3 |  |  |  |  |  |  |  |
 | [practice:p-poolbuf:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-poolbuf) | Michael | 59.8 |  |  |  |  |  |  |  |
 | [practice:p-poolbuf:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-poolbuf) | Heart | 60.5 |  |  |  |  |  |  |  |
+| [practice:p-querytimeout:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-querytimeout) | Michael | 48.7 |  |  |  |  |  |  |  |
+| [practice:p-querytimeout:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-querytimeout) | Heart | 49.9 |  |  |  |  |  |  |  |
 | [practice:p-quotebook:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-quotebook) | Michael | 56.5 |  |  |  |  |  |  |  |
 | [practice:p-quotebook:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-quotebook) | Heart | 58.1 |  |  |  |  |  |  |  |
 | [practice:p-reconcile:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile) | Michael | 61.0 |  |  |  |  |  |  |  |
@@ -369,6 +385,10 @@
 | [practice:p-registry:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-registry) | Heart | 44.6 |  |  |  |  |  |  |  |
 | [practice:p-removeslice:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice) | Michael | 35.3 |  |  |  |  |  |  |  |
 | [practice:p-removeslice:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice) | Heart | 36.3 |  |  |  |  |  |  |  |
+| [practice:p-retrytx:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-retrytx) | Michael | 56.3 |  |  |  |  |  |  |  |
+| [practice:p-retrytx:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-retrytx) | Heart | 57.6 |  |  |  |  |  |  |  |
+| [practice:p-rowsiter:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rowsiter) | Michael | 46.2 |  |  |  |  |  |  |  |
+| [practice:p-rowsiter:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rowsiter) | Heart | 46.9 |  |  |  |  |  |  |  |
 | [practice:p-rwcache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache) | Michael | 44.6 |  |  |  |  |  |  |  |
 | [practice:p-rwcache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache) | Heart | 45.1 |  |  |  |  |  |  |  |
 | [practice:p-safecache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache) | Michael | 36.7 |  |  |  |  |  |  |  |
@@ -379,6 +399,8 @@
 | [practice:p-txsum:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-txsum) | Heart | 41.6 |  |  |  |  |  |  |  |
 | [practice:p-validation:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-validation) | Michael | 29.6 |  |  |  |  |  |  |  |
 | [practice:p-validation:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-validation) | Heart | 30.2 |  |  |  |  |  |  |  |
+| [practice:p-withtx:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-withtx) | Michael | 48.9 |  |  |  |  |  |  |  |
+| [practice:p-withtx:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-withtx) | Heart | 50.4 |  |  |  |  |  |  |  |
 | [practice:p-workerpool:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool) | Michael | 42.0 |  |  |  |  |  |  |  |
 | [practice:p-workerpool:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool) | Heart | 43.5 |  |  |  |  |  |  |  |
 | [quiz:q56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q56) | Michael | 16.3 |  |  |  |  |  |  |  |
@@ -1090,9 +1112,21 @@
 
 > Get waits on a sync dot Cond tied to the queue's mutex. Wait releases the lock while the goroutine sleeps and takes it back before returning, so the state can change in between: another consumer may already have taken the item. That is why the wait sits in a for loop that checks the queue again, never in an if. Put appends under the lock and calls Broadcast, which wakes every waiter; each one checks again, one takes the item, the rest go back to sleep. Signal would also work here, because only consumers wait, but if producers and consumers shared one condition, Signal could wake the wrong side. In tests I use sync test: a goroutine asleep on a Cond is durably blocked, so sync test dot Wait tells me exactly when the consumers are waiting. In real code a buffered channel is usually simpler; a Cond is for conditions richer than an item being there.
 
+**practice:p-detached:talk** (хеш текста `235c7159`)
+
+> When a payment has already moved money, its final status must be written even if the client disconnected and the request context is cancelled. Using the request context would cancel the write and leave the payment in progress. So I derive the write's context with context dot Without Cancel, which keeps the request values such as the trace I-D but drops the cancellation and the deadline. Then I add my own timeout, five seconds, because a write without any deadline would wait for a stuck database forever. The error wraps the context error, so a stuck database shows up as Deadline Exceeded. Context dot Background would also ignore the cancellation, but it loses the values.
+
 **practice:p-dlq:talk** (хеш текста `8018092d`)
 
 > The consumer reads a partition in order and commits an offset only after the message has an outcome: handled, or published to the dead-letter queue. A temporary error is retried with a growing pause, and the pause listens to ctx, so a shutdown does not wait for it. An error that wraps Err Permanent is not retried, because a retry cannot fix bad data. When the attempts run out or the error is permanent, the message goes to the D-L-Q with its reason, and its key is parked: later messages of that key go to the D-L-Q too, because processing them would apply events out of order. Other keys keep flowing. If the D-L-Q itself fails, I return without a commit, so the message is read again after a restart: at least once, never lost. Duplicates are the job of the idempotent consumer, as in the outbox task.
+
+**practice:p-earlyreturn:talk** (хеш текста `b15dae56`)
+
+> First Large stops reading at the first matching transfer and returns from the middle of the loop. That early return is exactly where rows leak: an open rows object keeps its connection busy, and with a pool of one connection the next query waits forever. So I defer rows dot Close right after the query succeeded; then every return path closes it. Closing only after the loop would not help, because the early return skips that line. After the loop I still check rows dot Err, so a broken connection is reported as an error and not as nothing found. Query Row has nothing to close: its Scan closes the rows itself.
+
+**practice:p-emptylist:talk** (хеш текста `8fc91a03`)
+
+> An account with no transfers is a normal answer, and the A-P-I promises an empty array in Jason. A nil slice marshals to null, so I start from an empty slice literal, which marshals to an empty array. On an error I return nil and the error, never an empty list: a client that sees an empty list next to an error might show no transfers instead of a failure. The difference between no account and no transfers belongs here too: the first is a 404, the second is a 200 with an empty array.
 
 **practice:p-fanin:talk** (хеш текста `a8be1fb9`)
 
@@ -1102,13 +1136,29 @@
 
 > The task compares generic helpers with an interface. Map, Filter, Reduce and Max are the same algorithm for many types, so type parameters fit: the compiler checks the types and the caller gets its own type back, for example Max of Celsius values returns a Celsius. Set needs a comparable constraint because its elements are map keys. Best is the interface version: the slice holds different types, and each type decides what its score is, chosen at run time. Same algorithm over types means generics; different behaviour behind one method means an interface.
 
+**practice:p-getaccount:talk** (хеш текста `1a673963`)
+
+> Get Account reads one row with Query Row and Scan. When there is no row, Scan returns sql dot Err No Rows, and I translate it into the domain error Err Account Not Found, wrapped with the account I-D. The H-T-T-P layer can then answer 404 without knowing anything about the database. Every other error keeps its own cause: a broken connection must not turn into not found, because the client would think the account does not exist. The I-D goes as a query parameter, never glued into the S-Q-L text, which also rules out S-Q-L injection. In P-G-X the same pattern works: the P-G-X Err No Rows wraps sql Err No Rows, so errors dot Is finds it either way.
+
 **practice:p-lazyload:talk** (хеш текста `2294a22a`)
 
 > Get loads the config on first use, and concurrent callers share that one load. I hold a mutex across the check, the load and the store, so while one goroutine loads, the others wait and then read the stored result. The loaded flag is set only after a successful load: a failed load is not remembered, and the next call tries again. sync dot Once would not fit as it is: once Do has run, it never runs again, even if the function failed, so a config server that was down for a minute would break the service until a restart. Holding the lock during the load is fine at startup; for a slow load under traffic I would let callers stop waiting, with a single-flight group.
 
+**practice:p-midrows:talk** (хеш текста `af6d8d10`)
+
+> The loop over rows ends when Next returns false, and that happens both after the last row and when the connection breaks. Without checking rows dot Err after the loop, two rows out of five look like a complete answer, and the client sees a shorter history without any error. So after the loop I check Err, and if it is not nil I return nil and the error, never the partial list. I defer rows dot Close right after the query succeeded, so the connection goes back to the pool on every path, including an early return from a failed Scan.
+
 **practice:p-moneyjson:talk** (хеш текста `fa458b90`)
 
 > Marshal JSON gets a value receiver: then it is in the method set of both Money and pointer to Money, so json dot Marshal uses it even for a Money passed by value or kept in a field of a struct passed by value, which is not addressable. Unmarshal JSON gets a pointer receiver, because it must change the caller's value; with a value receiver it would fill a copy. I decode into a helper struct whose minor field is a pointer, so a missing field stays nil and differs from an explicit zero. I check the currency and assign to the receiver only after every check, so a failed decode leaves the value unchanged, and the error wraps Err Bad Money. The tests run through both encoding/json and encoding/json/v2. The new A-P-I is stricter about the Jason text: it rejects repeated names and invalid U-T-F-8 before my method runs, and it wraps my error, so callers check it with errors dot Is. It also calls a pointer-receiver Marshal JSON even for values that are not addressable, so a receiver mistake only shows up in encoding/json, and I choose the receivers for that one.
+
+**practice:p-nullcols:talk** (хеш текста `f970566e`)
+
+> Some columns of a customer may be null, and a null is not the same as an empty string or a zero. Scanning a null into a plain string or int sixty-four fails, so the type has to say that the value may be absent. I scan the nickname and the closing time into pointers, which become nil for null, and the score into sql dot Null of int sixty-four, which has a value and a Valid flag. A stored zero is then Valid with a zero value, while a null is simply not valid. For a Jason response the choice matters: a pointer becomes null, while sql dot Null without its own Marshal JSON becomes an object with V and Valid.
+
+**practice:p-outboxsql:talk** (хеш текста `4851a12c`)
+
+> The transfer and its event are written in one transaction: two updates and an insert into the outbox table. If the credit fails, the whole transaction rolls back, so there is never an event about a transfer that did not happen. The relay reads the oldest unpublished event, gives it to the broker, and only then marks it published. If the broker refuses, I return its error and the event stays for the next run. If the process dies after publishing but before the update, the event goes out again later, so delivery is at least once and the consumer must deduplicate by the event I-D. This is the minimal outbox: one event per run and one relay; batches with row locks for several relays and leases are the next steps.
 
 **practice:p-overflow:talk** (хеш текста `75806869`)
 
@@ -1138,6 +1188,10 @@
 
 > Render borrows a bytes dot Buffer from a sync dot Pool, so a busy service does not allocate a new buffer for every call. Two rules make it safe. First, a pooled buffer may still hold an earlier caller's bytes, so I reset it before writing. Second, the result must not point into the buffer: after Put, the next caller writes into the same memory and would change a result I already returned. So I return a copy made with bytes dot Clone, and only then the buffer goes back. The pool may drop any object at any time, so it is a cache of spare memory, not a place to keep state. sync dot Map is the other specialised type here: its documentation says it pays off when keys are written once and read many times, or when goroutines work on disjoint sets of keys. For frequent overwrites of the same keys a plain map with a mutex is the default, and I would measure before switching.
 
+**practice:p-querytimeout:talk** (хеш текста `306d7fdc`)
+
+> Balance must not wait for the database forever, and it must not outlive the caller either. So I derive a context from the caller's one with a two-second timeout and pass it to the query. The derived context ends at whichever comes first: the caller cancelling or the timeout. I defer cancel right away, which releases the timer when the answer is fast. The error wraps the context error, so the caller can tell a timeout from a cancellation with errors dot Is. The tests use a fake database that waits until the context is done, inside a sync test bubble, so exactly two seconds pass on a virtual clock. If I called Query Row without the context, nothing could stop the wait, and sync test reports that every goroutine in the bubble is blocked.
+
 **practice:p-quotebook:talk** (хеш текста `f46548ad`)
 
 > A quote is two numbers that must stay consistent: the bid never above the ask. Two atomic integers are each safe, but a reader can load the bid of one update and the ask of the next, so the pair is not atomic. Instead I treat a quote as an immutable value: Update builds a new one, checks it, and publishes it with a single Store on an atomic dot Pointer. A reader loads the pointer once and gets either the old quote or the new one, never a mix, and nobody writes to a quote after it is published. The rule that the bid must not exceed the ask is checked before the Store, so a crossed quote never becomes visible. The fallback quote is computed lazily with sync dot Once Value: the first caller runs the function, the others wait and get the same result. A mutex would also work; atomic dot Pointer pays off when reads vastly outnumber writes.
@@ -1153,6 +1207,14 @@
 **practice:p-removeslice:talk** (хеш текста `d65c9afb`)
 
 > A slice element can be removed in place or with a copy. Removing with append of the part before i and the tail after it is cheap because it shifts the tail inside the same backing array, but the caller's slice shares that array, so it now sees shifted values and a stale duplicate at the end. If the caller's data must stay intact, I allocate a new slice and copy the two parts. slices dot Delete also works in place, and since Go one 22 it zeroes the tail, which helps the garbage collector when elements are pointers.
+
+**practice:p-retrytx:talk** (хеш текста `bd0c919d`)
+
+> Under concurrent load Postgres can abort a transaction with a serialization failure, code four zero zero zero one, or a deadlock, code four zero P zero one. The documentation says to retry the whole transaction, including the logic that decides what to write, so Retry Tx starts each attempt with a fresh transaction. I find the code through errors dot As on an interface with a SQL State method, so the helper works with any driver that exposes it. Other errors, like a unique violation, are returned at once, because repeating them would fail again or hide a bug. Between attempts the pause grows by ten milliseconds, and the wait listens to the context, so a cancelled request stops retrying immediately. When the attempts run out, I return the last error wrapped, so the caller can still see its code.
+
+**practice:p-rowsiter:talk** (хеш текста `53aa5dae`)
+
+> All returns an iterator over two values, so the consumer writes a plain range loop and gets one transfer at a time without loading everything into memory. The query runs inside the iterator when the loop starts. I defer rows dot Close inside the iterator, and I check what yield returns: false means the consumer broke out of the loop, so I return at once, the deferred Close runs and the connection goes back to the pool. Calling yield again after it returned false makes the runtime panic. An error comes as one last pair with the zero transfer. Compared with collecting all rows into a slice, a stream keeps memory flat for big results, but the connection stays busy while the consumer works.
 
 **practice:p-rwcache:talk** (хеш текста `d7dc6e04`)
 
@@ -1173,6 +1235,10 @@
 **practice:p-validation:talk** (хеш текста `e40edb65`)
 
 > I return a typed error when the caller needs data, here the name of the invalid field. Validation Error implements error on a pointer receiver, so I return a pointer and the caller uses errors dot As with a pointer to Validation Error target. Register wraps it with percent w, so errors dot As still finds it, even through errors dot Join. When the user is valid I return a literal nil, because a nil pointer stored in an error interface is not a nil error.
+
+**practice:p-withtx:talk** (хеш текста `8962c565`)
+
+> With Tx begins a transaction and defers Rollback right away. That one line covers every way out: if the work returns an error, the deferred Rollback undoes it; if the work panics, the deferred call runs while the panic unwinds, so the connection goes back to the pool and the panic still reaches the caller. After a successful Commit, Rollback does nothing. I check the error of Commit, because a commit can fail too, for example when the connection drops, and then the caller must not report success: the outcome is unknown and has to be read again. Inside the closure every statement uses the transaction, never the pool: a statement on the pool takes a second connection, sees none of the uncommitted changes, and with a pool of one it waits forever.
 
 **practice:p-workerpool:talk** (хеш текста `5de6c05b`)
 
