@@ -1,0 +1,32 @@
+// Package loader: a practice task. Replace the TODO with your solution.
+// The tests use testing/synctest (Go 1.25 or newer) and need golang.org/x/sync:
+//
+//	go get golang.org/x/sync@v0.18.0
+package loader
+
+import (
+	"context"
+
+	"golang.org/x/sync/singleflight"
+)
+
+// Fetch loads the value of a key, for example from a slow backend.
+type Fetch func(key string) (string, error)
+
+// Loader runs at most one fetch per key at a time. It does not cache: a call made after a load
+// has finished loads again.
+type Loader struct {
+	g     singleflight.Group
+	fetch Fetch
+}
+
+// New returns a Loader that loads with f.
+func New(f Fetch) *Loader { return &Loader{fetch: f} }
+
+// Get returns the value of key. Concurrent calls with the same key share one fetch and its
+// result, an error included. A caller whose ctx ends stops waiting at once and gets ctx.Err();
+// the fetch goes on for the others.
+func (l *Loader) Get(ctx context.Context, key string) (string, error) {
+	// TODO
+	panic("TODO")
+}

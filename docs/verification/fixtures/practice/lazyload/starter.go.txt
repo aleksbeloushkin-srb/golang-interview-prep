@@ -1,0 +1,21 @@
+// Package lazyload: a practice task. Replace each TODO with your solution.
+package lazyload
+
+// Config is what the loader returns.
+type Config struct{ Name string }
+
+// Lazy loads the config on the first Get. It must be safe for concurrent use.
+type Lazy struct {
+	load func() (Config, error)
+	// TODO: what Get needs to load once and to retry after a failed load
+}
+
+func New(load func() (Config, error)) *Lazy { return &Lazy{load: load} }
+
+// Get returns the config, loading it if no load has succeeded yet. Concurrent
+// callers wait for one load. If the load fails, the error goes to the caller
+// and the next Get tries again.
+func (l *Lazy) Get() (Config, error) {
+	// TODO
+	panic("TODO")
+}

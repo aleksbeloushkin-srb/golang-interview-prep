@@ -1,0 +1,16 @@
+// Package poolbuf: a practice task. Replace the TODO with your solution.
+package poolbuf
+
+import (
+	"bytes"
+	"sync"
+)
+
+var bufs = sync.Pool{New: func() any { return new(bytes.Buffer) }}
+
+// Render formats rows as "0:a;1:b;" — index, colon, row, semicolon — using a buffer from bufs.
+// The result belongs to the caller: later calls must not change it. Safe from many goroutines.
+func Render(rows []string) []byte {
+	// TODO
+	panic("TODO")
+}

@@ -1,0 +1,22 @@
+// Package once is variation В1 of the sync track: a Once of one's own.
+package once
+
+import (
+	"sync"
+	"sync/atomic"
+)
+
+// Once runs f once.
+type Once struct {
+	done atomic.Bool
+	mu   sync.Mutex
+}
+
+// Do calls f if no call of Do has run it yet. The flag is set before f runs,
+// so a second caller sees it and returns while f is still working.
+func (o *Once) Do(f func()) {
+	if !o.done.Load() {
+		o.done.Store(true)
+		f()
+	}
+}

@@ -178,11 +178,11 @@ function planEl(tag, attrs, children) {
 }
 
 function planSiteItem(id) {
-  if (/^k\d+$/.test(id)) {
+  if (/^[ksd]\d+$/.test(id)) {
     const found = typeof trackFindBlock === "function" ? trackFindBlock(id) : null;
     return found ? { href: `#/practice/${found.trackId}/${id}`, label: `${found.track.title}: ${found.block.title}`, kind: "Ката", reviewed: true } : null;
   }
-  if (/^k\d/.test(id)) {
+  if (/^[ksd]\d/.test(id)) {
     const found = typeof trackFindStep === "function" ? trackFindStep(id) : null;
     return found ? { href: `#/practice/${found.trackId}/${id}`, label: `${found.step.label} · ${found.step.title.replace(/`/g, "")}`, kind: "Ката", reviewed: true } : null;
   }
@@ -334,7 +334,7 @@ function planAcceptBlock(task) {
 }
 
 function planKataDoneWhen(task) {
-  const katas = (task.links || []).filter(id => /^k\d+-/.test(id));
+  const katas = (task.links || []).filter(id => /^[ksd]\d+-/.test(id));
   const found = katas.length === 1 && typeof trackFindStep === "function" ? trackFindStep(katas[0]) : null;
   return found ? found.step.doneWhen : "";
 }

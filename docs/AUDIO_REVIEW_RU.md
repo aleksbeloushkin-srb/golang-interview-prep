@@ -1,6 +1,6 @@
 # Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из `data/audio.js` (202 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
+Сгенерировано из `data/audio.js` (212 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -271,6 +271,10 @@
 | [card:c73:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c73) | Heart | 39.5 |  |  |  |  |  |  |  |
 | [card:c73:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c73) | Michael | 39.9 |  |  |  |  |  |  |  |
 | [card:c73:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c73) | Heart | 40.5 |  |  |  |  |  |  |  |
+| [card:c74:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Michael | 43.5 |  |  |  |  |  |  |  |
+| [card:c74:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Heart | 44.8 |  |  |  |  |  |  |  |
+| [card:c74:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Michael | 44.0 |  |  |  |  |  |  |  |
+| [card:c74:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Heart | 44.9 |  |  |  |  |  |  |  |
 | [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 27.4 |  |  |  |  |  |  |  |
 | [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 28.4 |  |  |  |  |  |  |  |
 | [plan:w1-sat-10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 47.5 |  |  |  |  |  |  |  |
@@ -331,12 +335,16 @@
 | [practice:p-allocate:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-allocate) | Heart | 33.7 |  |  |  |  |  |  |  |
 | [practice:p-bitset:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-bitset) | Michael | 38.0 |  |  |  |  |  |  |  |
 | [practice:p-bitset:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-bitset) | Heart | 38.9 |  |  |  |  |  |  |  |
+| [practice:p-condqueue:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-condqueue) | Michael | 53.9 |  |  |  |  |  |  |  |
+| [practice:p-condqueue:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-condqueue) | Heart | 55.5 |  |  |  |  |  |  |  |
 | [practice:p-dlq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq) | Michael | 52.7 |  |  |  |  |  |  |  |
 | [practice:p-dlq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq) | Heart | 53.8 |  |  |  |  |  |  |  |
 | [practice:p-fanin:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin) | Michael | 29.2 |  |  |  |  |  |  |  |
 | [practice:p-fanin:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin) | Heart | 29.4 |  |  |  |  |  |  |  |
 | [practice:p-generics:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics) | Michael | 39.4 |  |  |  |  |  |  |  |
 | [practice:p-generics:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics) | Heart | 40.3 |  |  |  |  |  |  |  |
+| [practice:p-lazyload:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload) | Michael | 44.1 |  |  |  |  |  |  |  |
+| [practice:p-lazyload:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload) | Heart | 45.0 |  |  |  |  |  |  |  |
 | [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Michael | 75.9 |  |  |  |  |  |  |  |
 | [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Heart | 79.2 |  |  |  |  |  |  |  |
 | [practice:p-overflow:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow) | Michael | 49.9 |  |  |  |  |  |  |  |
@@ -345,16 +353,28 @@
 | [practice:p-paybatch:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch) | Heart | 39.0 |  |  |  |  |  |  |  |
 | [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Michael | 40.6 |  |  |  |  |  |  |  |
 | [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Heart | 41.6 |  |  |  |  |  |  |  |
+| [practice:p-peak:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-peak) | Michael | 50.6 |  |  |  |  |  |  |  |
+| [practice:p-peak:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-peak) | Heart | 51.5 |  |  |  |  |  |  |  |
 | [practice:p-perm:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-perm) | Michael | 38.1 |  |  |  |  |  |  |  |
 | [practice:p-perm:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-perm) | Heart | 38.4 |  |  |  |  |  |  |  |
 | [practice:p-pipeline:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline) | Michael | 43.9 |  |  |  |  |  |  |  |
 | [practice:p-pipeline:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline) | Heart | 45.3 |  |  |  |  |  |  |  |
+| [practice:p-poolbuf:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-poolbuf) | Michael | 59.8 |  |  |  |  |  |  |  |
+| [practice:p-poolbuf:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-poolbuf) | Heart | 60.5 |  |  |  |  |  |  |  |
+| [practice:p-quotebook:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-quotebook) | Michael | 56.5 |  |  |  |  |  |  |  |
+| [practice:p-quotebook:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-quotebook) | Heart | 58.1 |  |  |  |  |  |  |  |
 | [practice:p-reconcile:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile) | Michael | 61.0 |  |  |  |  |  |  |  |
 | [practice:p-reconcile:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile) | Heart | 63.4 |  |  |  |  |  |  |  |
+| [practice:p-registry:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-registry) | Michael | 43.0 |  |  |  |  |  |  |  |
+| [practice:p-registry:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-registry) | Heart | 44.6 |  |  |  |  |  |  |  |
 | [practice:p-removeslice:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice) | Michael | 35.3 |  |  |  |  |  |  |  |
 | [practice:p-removeslice:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice) | Heart | 36.3 |  |  |  |  |  |  |  |
+| [practice:p-rwcache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache) | Michael | 44.6 |  |  |  |  |  |  |  |
+| [practice:p-rwcache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache) | Heart | 45.1 |  |  |  |  |  |  |  |
 | [practice:p-safecache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache) | Michael | 36.7 |  |  |  |  |  |  |  |
 | [practice:p-safecache:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache) | Heart | 37.5 |  |  |  |  |  |  |  |
+| [practice:p-singleflight:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-singleflight) | Michael | 52.7 |  |  |  |  |  |  |  |
+| [practice:p-singleflight:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-singleflight) | Heart | 54.3 |  |  |  |  |  |  |  |
 | [practice:p-txsum:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-txsum) | Michael | 41.3 |  |  |  |  |  |  |  |
 | [practice:p-txsum:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-txsum) | Heart | 41.6 |  |  |  |  |  |  |  |
 | [practice:p-validation:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-validation) | Michael | 29.6 |  |  |  |  |  |  |  |
@@ -938,6 +958,14 @@
 
 > Bitwise operators let you pack flags and small fields into one integer and test them cheaply. Go works on each bit position: and keeps common bits, or merges them, x-or keeps the differing ones, and the and-not operator clears the bits of the right operand. A mask picks positions: x or one shifted left by k sets bit k, x and-not that mask clears it, and x and the mask, not equal to zero, tests it. A left shift multiplies by two; a signed right shift copies the sign bit, so minus seven shifted right by one is minus four. Overflow wraps silently.
 
+**card:c74:jvm** (хеш текста `471116a2`)
+
+> The Java toolbox maps closely: synchronized or Reentrant Lock for Mutex, Reentrant Read Write Lock for the read-write mutex, Atomic Long and Atomic Reference for atomic, a lazy holder for Once, Condition for Cond, Semaphore for semaphore dot Weighted, and Concurrent Hash Map dot compute If Absent for one load per key, though the value then stays in the map as a cache. Two differences bite Java developers. Go's Mutex is not reentrant, so a method that holds the lock must not call another method that takes it again. And sync dot Map is a specialized type, not Go's Concurrent Hash Map: a plain map with a Mutex is the usual choice.
+
+**card:c74:short** (хеш текста `d61f5058`)
+
+> Goroutines in a service share state, and Go gives one tool per shape of that sharing. Start with who owns the data. If one goroutine owns it and others send it work, use a channel. If several goroutines update a few fields together, use a Mutex; a read-write mutex helps only when long reads dominate. A single counter or a pointer to an immutable snapshot fits atomic. Once or Once Value runs initialization once, Cond waits for state that keeps changing, Pool reuses temporary buffers, and single flight collapses duplicate loads. A plain map with a Mutex stays the default: sync dot Map wins only in two narrow cases.
+
 **plan:w1-sat-1** (хеш текста `125e4582`)
 
 > It comes down to method sets: var underscore Notifier equals a Service literal fails to compile when Notify has a pointer receiver, because the method set of Service does not include it; address of a Service literal works. The rule comes from the spec. The usual motivation: an interface stores a copy, and that copy is not addressable, so a pointer method would have nothing to point to and could not modify the caller's value.
@@ -1058,6 +1086,10 @@
 
 > A bit set stores number i as one bit: word i shifted right by six, bit i and sixty-three. Add grows the slice when needed and sets the bit with or; Remove clears it with and-not, so removing an absent number does nothing. Has is a mask test and returns false beyond the slice instead of panicking. Len sums bits dot Ones Count64 over the words, and Elems walks each word with Trailing Zeros64 and clears the lowest bit with w and w minus one. It costs one bit per possible number instead of a map entry per element.
 
+**practice:p-condqueue:talk** (хеш текста `322f120e`)
+
+> Get waits on a sync dot Cond tied to the queue's mutex. Wait releases the lock while the goroutine sleeps and takes it back before returning, so the state can change in between: another consumer may already have taken the item. That is why the wait sits in a for loop that checks the queue again, never in an if. Put appends under the lock and calls Broadcast, which wakes every waiter; each one checks again, one takes the item, the rest go back to sleep. Signal would also work here, because only consumers wait, but if producers and consumers shared one condition, Signal could wake the wrong side. In tests I use sync test: a goroutine asleep on a Cond is durably blocked, so sync test dot Wait tells me exactly when the consumers are waiting. In real code a buffered channel is usually simpler; a Cond is for conditions richer than an item being there.
+
 **practice:p-dlq:talk** (хеш текста `8018092d`)
 
 > The consumer reads a partition in order and commits an offset only after the message has an outcome: handled, or published to the dead-letter queue. A temporary error is retried with a growing pause, and the pause listens to ctx, so a shutdown does not wait for it. An error that wraps Err Permanent is not retried, because a retry cannot fix bad data. When the attempts run out or the error is permanent, the message goes to the D-L-Q with its reason, and its key is parked: later messages of that key go to the D-L-Q too, because processing them would apply events out of order. Other keys keep flowing. If the D-L-Q itself fails, I return without a commit, so the message is read again after a restart: at least once, never lost. Duplicates are the job of the idempotent consumer, as in the outbox task.
@@ -1069,6 +1101,10 @@
 **practice:p-generics:talk** (хеш текста `d0a2c487`)
 
 > The task compares generic helpers with an interface. Map, Filter, Reduce and Max are the same algorithm for many types, so type parameters fit: the compiler checks the types and the caller gets its own type back, for example Max of Celsius values returns a Celsius. Set needs a comparable constraint because its elements are map keys. Best is the interface version: the slice holds different types, and each type decides what its score is, chosen at run time. Same algorithm over types means generics; different behaviour behind one method means an interface.
+
+**practice:p-lazyload:talk** (хеш текста `2294a22a`)
+
+> Get loads the config on first use, and concurrent callers share that one load. I hold a mutex across the check, the load and the store, so while one goroutine loads, the others wait and then read the stored result. The loaded flag is set only after a successful load: a failed load is not remembered, and the next call tries again. sync dot Once would not fit as it is: once Do has run, it never runs again, even if the function failed, so a config server that was down for a minute would break the service until a restart. Holding the lock during the load is fine at startup; for a slow load under traffic I would let callers stop waiting, with a single-flight group.
 
 **practice:p-moneyjson:talk** (хеш текста `fa458b90`)
 
@@ -1086,6 +1122,10 @@
 
 > Cmp returns minus one, zero or one, like strings dot Compare, but amounts in different currencies are not comparable, so it returns an error that wraps Err Currency Mismatch instead of a misleading answer. By Amount is a named slice type that implements sort dot Interface: Len, Less and Swap. Less orders by currency code and then by amount, because Less cannot return an error. Value receivers are enough: a copy of a slice shares the backing array, so Swap changes the caller's elements. I sort with sort dot Stable, because equal payments must keep their input order.
 
+**practice:p-peak:talk** (хеш текста `49e67ba3`)
+
+> Observe raises a shared maximum from many goroutines without a mutex. Loading the value, comparing and storing are three separate steps: two goroutines can both read five, one stores nine, the other stores seven, and nine is lost. The race detector stays silent, because every access is atomic; the bug is a lost update, not a data race. A compare-and-swap loop fixes it: read the current value, return if x is not larger, otherwise swap only if the value is still the one I read. If another goroutine got there first, I read again. An atomic operation is indivisible on one variable and orders memory like a lock, but it cannot make several variables change together; for that I need a mutex, or one atomic pointer to an immutable value.
+
 **practice:p-perm:talk** (хеш текста `fab2f15f`)
 
 > Rights are bits in one byte, as in chmod: read is 4, write is 2, execute is 1, and one shifted left by iota gives these values without typing them. A set of rights is a bitwise or. Has checks that p and q equals q, so every right of q must be present, not just one. Remove uses and-not, which clears those bits and keeps the rest; x-or would add a right that was missing. String walks a fixed order, r, w, x, and Parse reads the same three positions back and wraps Err Bad Perm with the input when a character is wrong.
@@ -1094,17 +1134,37 @@
 
 > This pipeline has three stages, Generate, Square and Sum, and must stop cleanly when the consumer cancels. Generate and Square each start one goroutine that owns its output channel and defers closing it; Sum runs in the caller's goroutine. Every send and receive sits in a select with ctx dot Done, so on cancel every stage returns and nothing stays blocked. Closing flows downstream; cancellation reaches all stages through the shared context. Because cancellation also closes the channels, Sum checks ctx dot Err when its input closes: a live context means the stream finished, otherwise the run was aborted.
 
+**practice:p-poolbuf:talk** (хеш текста `6a1646dd`)
+
+> Render borrows a bytes dot Buffer from a sync dot Pool, so a busy service does not allocate a new buffer for every call. Two rules make it safe. First, a pooled buffer may still hold an earlier caller's bytes, so I reset it before writing. Second, the result must not point into the buffer: after Put, the next caller writes into the same memory and would change a result I already returned. So I return a copy made with bytes dot Clone, and only then the buffer goes back. The pool may drop any object at any time, so it is a cache of spare memory, not a place to keep state. sync dot Map is the other specialised type here: its documentation says it pays off when keys are written once and read many times, or when goroutines work on disjoint sets of keys. For frequent overwrites of the same keys a plain map with a mutex is the default, and I would measure before switching.
+
+**practice:p-quotebook:talk** (хеш текста `f46548ad`)
+
+> A quote is two numbers that must stay consistent: the bid never above the ask. Two atomic integers are each safe, but a reader can load the bid of one update and the ask of the next, so the pair is not atomic. Instead I treat a quote as an immutable value: Update builds a new one, checks it, and publishes it with a single Store on an atomic dot Pointer. A reader loads the pointer once and gets either the old quote or the new one, never a mix, and nobody writes to a quote after it is published. The rule that the bid must not exceed the ask is checked before the Store, so a crossed quote never becomes visible. The fallback quote is computed lazily with sync dot Once Value: the first caller runs the function, the others wait and get the same result. A mutex would also work; atomic dot Pointer pays off when reads vastly outnumber writes.
+
 **practice:p-reconcile:talk** (хеш текста `8697d331`)
 
 > Reconciliation compares two records of the same money: the stored balances and the double-entry lines. It works on a snapshot that copies both under one lock, so no transfer falls between them; two separate reads would show a transfer in the entries but not in the balances and report a mismatch that does not exist. The copy is deep, so nobody changes the ledger through it. One pass over the entries sums them per account and per transfer: an account whose stored balance differs from its sum is a mismatch, and a transfer whose lines do not add up to zero is unbalanced. An account with lines but no balance row counts as stored zero. The report is sorted, and reconciliation never fixes anything: a mismatch is corrected by a person or a correcting entry, not by a silent overwrite. In Postgres the same rule means one repeatable read transaction, not two queries under read committed.
+
+**practice:p-registry:talk** (хеш текста `aa8b47b2`)
+
+> The registry is a map guarded by one mutex. Add locks and immediately defers the unlock, so the early return for a duplicate name cannot leave the mutex locked; otherwise the next caller waits forever. The methods have pointer receivers: a value receiver copies the struct with its mutex, every call locks its own copy, and the map underneath is still shared, so the protection is gone. The race detector shows it at run time, and go vet catches the copy before that. A duplicate is an error that wraps a sentinel, so callers can branch with errors dot Is. Under the lock I only touch the map: no logging, no network calls, nothing slow.
 
 **practice:p-removeslice:talk** (хеш текста `d65c9afb`)
 
 > A slice element can be removed in place or with a copy. Removing with append of the part before i and the tail after it is cheap because it shifts the tail inside the same backing array, but the caller's slice shares that array, so it now sees shifted values and a stale duplicate at the end. If the caller's data must stay intact, I allocate a new slice and copy the two parts. slices dot Delete also works in place, and since Go one 22 it zeroes the tail, which helps the garbage collector when elements are pointers.
 
+**practice:p-rwcache:talk** (хеш текста `d7dc6e04`)
+
+> A read-write mutex lets many readers in at once and gives a writer exclusive access. Its documentation forbids recursive read locking: once a writer is waiting, new read locks wait for it, so that writers are not starved. If Get Or Default holds a read lock and calls Get, which takes another one, and a writer arrives between the two, the reader waits for the writer and the writer waits for the reader. So I keep an unexported get that expects the caller to hold the lock: public methods lock, internal ones do not. A read-write mutex is not always faster than a plain one; with short critical sections its extra bookkeeping can cost more, so I measure before choosing it.
+
 **practice:p-safecache:talk** (хеш текста `ac610564`)
 
 > Safe Cache keeps a map and a byte total that must always agree. So both change under the same write lock, and readers take a read lock. The subtle part is aliasing: an item holds slices, and a slice shares its backing array. If Get returned the stored item, a caller could change cache memory without any lock, which is a data race. So I copy on the way in and on the way out. RW Mutex pays off only when reads dominate and read sections are long; otherwise a plain Mutex is as fast or faster, so I'd benchmark.
+
+**practice:p-singleflight:talk** (хеш текста `ce131cfc`)
+
+> When a popular key expires, a hundred requests can hit the backend at once. single flight collapses them: the first caller starts the load, and callers with the same key that arrive while it runs wait for that one result instead of starting their own. I use Do Chan rather than Do, so each caller waits in a select on the result channel and on its own context: a caller that times out leaves at once, and the load goes on for the others. The error of a shared load is returned to everyone who waited, and it is not remembered: single flight only holds a key while the load is in flight, so the next call loads again. That also means it is not a cache; in a service it sits behind the cache, in front of the backend, to stop a stampede on a miss. Forget lets me drop a key early, so new callers start a fresh load instead of joining a slow one.
 
 **practice:p-txsum:talk** (хеш текста `e5f6925d`)
 

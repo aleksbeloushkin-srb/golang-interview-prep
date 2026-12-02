@@ -166,7 +166,7 @@ const trackFailures = [
   ['review code changed after verification', t => { trackStep(t, 'k3-7').review[0].code += '\n// edited'; }, /review code "Or-done" is not part of/],
   ['unpaired backtick', t => { trackStep(t, 'k2-2').doneWhen += ' `ctx'; }, /doneWhen must be text with paired backticks/],
   ['reference without https', t => { t['track-channels'].blocks[0].refs[0].u = 'http://go.dev'; }, /https URL/],
-  ['block ID not k<N>', t => { t['track-channels'].blocks[0].id = 'b1'; }, /unique k<N> id/],
+  ['block ID not k<N>, s<N> or d<N>', t => { t['track-channels'].blocks[0].id = 'b1'; }, /unique k<N>, s<N> or d<N> id/],
 ];
 for (const [name, mutate, expected] of trackFailures) {
   test('tracks: rejects ' + name, () => {

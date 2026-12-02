@@ -6,7 +6,7 @@
 // Пометка optional: true — глубокий runtime, полезен, но не нужен для прохождения EU-интервью.
 
 const PLAN = {
-  revision: "2026-12-01",
+  revision: "2026-12-02",
   defaultStart: "2026-12-07",
   hoursPerWeek: 10,
   target: "Senior Backend Engineer (Go) · EU-компании с офисом в Сербии или remote CET",
@@ -335,15 +335,19 @@ const PLAN = {
           ]
         },
         {
-          label: "Чт", minutes: 90, tasks: [
-            { id: "w5-thu-1", text: "sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух", links: ["c15", "c20", "c21", "c22", "c56", "sim12", "sim5", "sim8"] },
+          label: "Чт", minutes: 110, tasks: [
+            { id: "w5-thu-1", text: "sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух", links: ["c15", "c20", "c21", "c22", "c56", "c74", "sim12", "sim5", "sim8"] },
             { id: "w5-thu-2", text: "W5-4 Счётчик тремя способами (Mutex, atomic, канал) + бенчмарк. W5-5 SafeCache на map + RWMutex", talk: "w5-4", links: ["p-counter", "p-safecache"] },
-            { id: "w5-thu-3", text: "Ловушки sync: копия WaitGroup, повторный Lock, double-checked locking, указатель из защищённой map; deadlock, livelock и starvation (диаграмма 11); Cond: Signal вместо Broadcast, if вместо for", links: ["q7", "q8", "q13", "q14", "c55", "sim11", "q44", "q46", "q47"] }
+            { id: "w5-thu-3", text: "Ловушки sync по задачам quiz: копия WaitGroup, повторный Lock (q8), double-checked locking, указатель из защищённой map; deadlock, livelock и starvation (диаграмма 11); Cond: Signal вместо Broadcast, if вместо for. В коде повторный Lock и забытый Unlock — в кате С2", links: ["q7", "q8", "q13", "q14", "c55", "sim11", "q44", "q46", "q47"] },
+            { id: "w5-thu-5", text: "Ката С1 (15 мин): максимум из многих горутин — CAS-цикл на atomic.Int64; -race молчит, ошибку ловит итог", links: ["s1-1", "p-peak", "c20", "sim5"] },
+            { id: "w5-thu-6", text: "Ката С2 (20 мин): реестр под мьютексом — Unlock на пути ошибки, ресивер-указатель, ошибка с %w", links: ["s1-2", "p-registry", "c21", "q8"] }
           ]
         },
         {
-          label: "Сб", minutes: 240, tasks: [
+          label: "Сб", minutes: 285, tasks: [
             { id: "w5-sat-1", text: "Прогнать W5-1…W5-5 в go-prep: go test -race ./week5/...; для каждой горутины записать владельца и путь завершения", links: ["p-workerpool", "p-pipeline", "p-fanin", "p-counter", "p-safecache"] },
+            { id: "w5-sat-6", text: "Ката С3 (20 мин): кэш под RWMutex — без повторного RLock: ждущий писатель не пускает новых читателей", links: ["s2-1", "p-rwcache", "p-safecache", "c21"] },
+            { id: "w5-sat-7", text: "Ката С4 (25 мин): ленивая загрузка — одна на всех, повтор после ошибки; почему не sync.Once", links: ["s2-2", "p-lazyload", "c22"] },
             { id: "w5-sat-2", text: "Дополнительно: 100 Go Mistakes — Concurrency Foundations", optional: true, refs: [{ t: "100go.co", u: "https://100go.co/" }] },
             { id: "w5-sat-3", text: "LeetCode 150. Evaluate Reverse Polish Notation + проговор", lc: 150 },
             { id: "w5-sat-4", text: "Проговор worker pool и «channel vs mutex» по-английски, записать", talk: "w5-1" },
@@ -406,9 +410,10 @@ const PLAN = {
           ]
         },
         {
-          label: "Сб", minutes: 240, tasks: [
+          label: "Сб", minutes: 265, tasks: [
             { id: "w6-sat-1", text: "W6-6 Бенчмарк + CPU-профиль на txsum: go test -bench, pprof top/list", links: ["p-profile"], refs: [{ t: "Go Diagnostics", u: "https://go.dev/doc/diagnostics" }] },
             { id: "w6-sat-2", text: "Новое в 1.25+: container-aware GOMAXPROCS, testing/synctest — одна фраза на каждое", links: ["c38"] },
+            { id: "w6-sat-7", text: "Ката С5 (25 мин): очередь на sync.Cond — Get ждёт в цикле for, Put будит всех; задача W6-7, нужен Go 1.25+", links: ["s3-1", "p-condqueue", "c56"] },
             { id: "w6-sat-3", text: "LeetCode 98. Validate Binary Search Tree + проговор", lc: 98 },
             { id: "w6-sat-4", text: "Контрольная точка: квиз по конкурентности в режиме «сначала ответ без вариантов»", links: ["q5", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q21", "q22"] },
             { id: "w6-sat-5", text: "Виртуальный live coding (Claude как интервьюер): «финальный босс» — processParallel(in, out, 5) за 5 с с тестом на утечки; проговор по-английски, разбор. В воскресный резерв — каты блоков 1–2 трека (К1.2, К2.2, К2.4 обязательно)", links: ["k2-6", "p-workerpool", "k1", "k2"] }
@@ -537,7 +542,10 @@ const PLAN = {
           label: "Сб", minutes: 180, tasks: [
             { id: "w8-sat-7", text: "W8-3 Сверка ledger (≈45 мин): Snapshot — балансы и проводки одного момента под одной блокировкой, глубокая копия; Reconcile находит счёт, чей баланс не равен сумме проводок, и перевод, чьи проводки не дают 0, — и ничего не чинит. Проговор", links: ["p-reconcile", "p-transfers", "c50", "q41"], talk: "reconcile" },
             { id: "w8-sat-3", text: "LeetCode 435. Non-overlapping Intervals + проговор", lc: 435 },
-            { id: "w8-sat-5", text: "Ката К3.1 (10 мин): fan-in на время — Merge(ctx, ins...) с чистого листа", links: ["k3-1", "p-fanin"] }
+            { id: "w8-sat-5", text: "Ката К3.1 (10 мин): fan-in на время — Merge(ctx, ins...) с чистого листа", links: ["k3-1", "p-fanin"] },
+            { id: "w8-sat-8", text: "Ката С6 (25 мин): котировка {Bid, Ask} целиком через atomic.Pointer, запасная — через sync.OnceValue; задача W8-4", links: ["s4-1", "p-quotebook", "c20"] },
+            { id: "w8-sat-9", text: "Вариация В1 (≈10 мин, локально): свой Once на atomic.Bool — почему второй вызов не ждёт инициализацию; тест пишешь сам", links: ["s7-1", "p-lazyload"] },
+            { id: "w8-sat-10", text: "Вариация В2 (≈15 мин, локально): два мьютекса и встречные переводы A→B и B→A — порядок блокировок, как в W8-1; тест пишешь сам", links: ["s7-2", "p-registry", "p-transfers"] }
           ]
         }
       ],
@@ -593,6 +601,8 @@ const PLAN = {
           label: "Сб", minutes: 180, tasks: [
             { id: "w9-sat-9", text: "W9-3 Потребитель с DLQ (≈45 мин): временная ошибка — повтор с паузой, постоянная — сразу в DLQ, ключ паркуется, offset — только после исхода, отказ DLQ — без коммита. Вариация (≈10 мин, в своём go-prep, без проверки на сервере): та же логика у relay W9-1 — у события attempts, после N неудачных Publish — dead, порядок по ключу сохраняется. Проговор", links: ["p-dlq", "p-outbox", "c53", "q43"], talk: "dlq" },
             { id: "w9-sat-7", text: "Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели", links: ["k3-2", "p-fanout"] },
+            { id: "w9-sat-10", text: "Ката С7 (25 мин): sync.Pool без утечки данных — Reset до записи, копия до Put; задача W9-4. Бенчмарк sync.Map — локально", links: ["s5-1", "p-poolbuf"] },
+            { id: "w9-sat-11", text: "Вариация В3 (≈10 мин, локально): найти вложенный RLock по дампу горутин после go test -timeout 5s", links: ["s7-3", "p-rwcache"] },
             { id: "w9-sat-8", text: "Проговор: «Why outbox instead of publishing after commit?»", links: ["c52", "q42"], talk: "outbox" }
           ]
         }
@@ -652,11 +662,14 @@ const PLAN = {
           ]
         },
         {
-          label: "Сб", minutes: 240, tasks: [
+          label: "Сб", minutes: 280, tasks: [
             { id: "w10-sat-1", text: "Бенчмарк горячего пути + allocs/op; если есть аллокации — escape analysis", links: ["c24"] },
             { id: "w10-sat-2", text: "Покрытие: где тестов нет намеренно и почему (записать в README)" },
             { id: "w10-sat-4", text: "Ката К3.5 (30 мин): ограничение работы в полёте — задача W5-1 пулом, семафором и errgroup.SetLimit", links: ["k3-5", "p-workerpool"] },
-            { id: "w10-sat-5", text: "Ката К3.8 (25 мин): errgroup на каналах и sync.Once; сравнить с x/sync/errgroup", links: ["k3-8", "p-parallelfetch"] }
+            { id: "w10-sat-5", text: "Ката К3.8 (25 мин): errgroup на каналах и sync.Once; сравнить с x/sync/errgroup", links: ["k3-8", "p-parallelfetch"] },
+            { id: "w10-sat-7", text: "Ката С8 (25 мин): singleflight — одна загрузка на много вызывающих, уход по ctx, ошибка всем ждавшим; задача W10-1", links: ["s6-1", "p-singleflight", "c69"] },
+            { id: "w10-sat-8", text: "Шаг С8+ (10 мин): semaphore.Weighted рядом с К3.5 — вес вместо счёта, Acquire(ctx, n) и запрос больше ёмкости", links: ["s6-2"], optional: true },
+            { id: "w10-sat-9", text: "Вариация В4 (≈10 мин, локально): sync.OnceValues с ошибкой — повтора нет; когда это нормально, а когда нужен свой повтор (С4)", links: ["s7-4", "p-lazyload"] }
           ]
         }
       ],

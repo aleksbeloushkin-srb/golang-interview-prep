@@ -30,6 +30,21 @@ export const VOICES = {
 // Точечные правки произношения, когда общих правил не хватает: [было в тексте для речи, стало].
 // Каждая правка меняет только чтение, не смысл: сверяется с экранным текстом при ревью.
 const SPEECH_FIXES = {
+  'card:c74:short': [
+    ["an RW Mutex helps only", "a read-write mutex helps only"],
+    ["and singleflight collapses", "and single flight collapses"]
+  ],
+  'card:c74:jvm': [
+    ["for RW Mutex", "for the read-write mutex"]
+  ],
+  'practice:p-singleflight:talk': [
+    ["singleflight collapses them", "single flight collapses them"],
+    ["singleflight only holds a key", "single flight only holds a key"]
+  ],
+  'practice:p-condqueue:talk': [
+    ["In tests I use synctest:", "In tests I use sync test:"],
+    ["so synctest dot Wait tells me", "so sync test dot Wait tells me"]
+  ],
   'talk:money-overflow:followUp': [
     ["How would you check Mul without math/bits?", "How would you check Mul without the math bits package?"]
   ],

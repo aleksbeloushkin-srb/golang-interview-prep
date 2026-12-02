@@ -1,0 +1,15 @@
+// Package v4 is the sync track variation В4: a list of currencies loaded on first use with
+// sync.OnceValues.
+package v4
+
+import "sync"
+
+type Currencies struct {
+	get func() ([]string, error)
+}
+
+func New(load func() ([]string, error)) *Currencies {
+	return &Currencies{get: sync.OnceValues(load)}
+}
+
+func (c *Currencies) Get() ([]string, error) { return c.get() }

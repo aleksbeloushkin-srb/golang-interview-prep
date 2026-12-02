@@ -1,0 +1,30 @@
+// Package lockorder is variation В2 of the sync track: a transfer between two
+// accounts, each with its own mutex.
+package lockorder
+
+import "sync"
+
+// Account is a balance with its own mutex.
+type Account struct {
+	ID      int
+	mu      sync.Mutex
+	balance int64
+}
+
+// Balance returns the current balance.
+func (a *Account) Balance() int64 {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.balance
+}
+
+// Transfer moves amount from one account to another. It locks the source
+// first, then the destination.
+func Transfer(from, to *Account, amount int64) {
+	from.mu.Lock()
+	defer from.mu.Unlock()
+	to.mu.Lock()
+	defer to.mu.Unlock()
+	from.balance -= amount
+	to.balance += amount
+}

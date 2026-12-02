@@ -3,7 +3,7 @@
 // на неё (links: ["k2-5"]), полные задачи с фикстурами — в data/practice.js. Отметки — у задач
 // плана; шаг показывает ✓, если отмечена задача плана, которая на него ссылается. Шаг, которого
 // нет в днях плана, называет свой резерв (whenRU). Ссылка на блок ("k1") только ведёт к нему. Код review — дословно из
-// docs/verification/fixtures/channels/review/review.go; там же тесты, которые показывают ошибку.
+// проверенной фикстуры трека (reviewFixture); там же тесты, которые показывают ошибку. Шаги: k — каналы, s — sync.
 const TRACKS = {
   "track-channels": {
     title: "Трек: каналы и context",
@@ -316,6 +316,219 @@ const TRACKS = {
             id: "k5-1", label: "К5", title: "Обязательные каты подряд, вслух",
             doneWhen: "К2.5, К2.6, К3.1, К3.2, К3.3, К3.4, К3.5, К3.6, К3.8, К3.9 — по 20–30 минут (К3.1 — 10), вслух по-английски, без подсказок; две первые — в субботу недели 16, остальные — в воскресный резерв до мока 1",
             variation: "тренажёр с готовыми тестами — loong/go-concurrency-exercises"
+          }
+        ]
+      }
+    ]
+  },
+  "track-sync": {
+    title: "Трек: sync",
+    katasAreTasks: true,
+    reviewFixture: ["docs/verification/fixtures/sync-track/v1/wrong.go.txt", "docs/verification/fixtures/sync-track/v2/wrong.go.txt", "docs/verification/fixtures/sync-track/v3/wrong.go.txt", "docs/verification/fixtures/sync-track/v4/wrong.go.txt"],
+    intro: [
+      "Пакет `sync`, `sync/atomic` и `golang.org/x/sync` — по одному примитиву на кату: неправильный код, тест, который делает его последствие воспроизводимым, исправление. Те же каты стоят в днях плана недель 5–10; здесь они подряд, чтобы пройти тему целиком или вспомнить её перед собеседованием.",
+      "Каждая ката С1–С8 — задача практикума с проверкой на сервере и запуском у себя в go-prep. Вариации В1–В4 — только локально: в шаге — неправильный код, тест, который его ловит, пишешь сам. Какой примитив когда выбирать — карточка C74."
+    ],
+    rules: [
+      ["Без подсказок", "пиши с чистого листа; подсказки задачи — после своей попытки"],
+      ["На время", "15–25 минут на кату, 10–15 — на вариацию"],
+      ["Вслух по-английски", "Clarify → Approach → Complexity → Edge cases & tests"],
+      ["Готово, когда", "`go test -race` зелёный; на вопрос «что защищает этот примитив и что он не защищает» есть по одному предложению"],
+      ["`-race` молчит", "гонка данных — не всё: потерянное обновление на атомиках и неатомарную группу операций ловит только итог теста, взаимную блокировку — таймаут"],
+      ["synctest и мьютекс", "`synctest` видит сон на `Cond`, на канале и `select` — если канал создан в пузыре, на `WaitGroup` — если `Add` вызван в пузыре; на `sync.Mutex` — нет: взаимную блокировку мьютексов ловит таймаут теста (`-timeout`)"],
+      ["Вариация", "после решения — одно изменённое условие из шага"]
+    ],
+    versions: [
+      ["`Mutex.TryLock`", "с 1.18; нужен редко — чаще это признак, что блокировку держат слишком долго"],
+      ["Типы `atomic.Int64`, `atomic.Bool`, `atomic.Pointer[T]`", "с 1.19; до них — функции `atomic.AddInt64` и `atomic.Value` без типа"],
+      ["`sync.OnceFunc`, `OnceValue`, `OnceValues`", "с 1.21"],
+      ["`sync.Map.Clear`, `atomic.AndInt32`…`OrUintptr` и методы `And`/`Or` у целочисленных типов", "с 1.23"],
+      ["`sync.WaitGroup.Go`, `testing/synctest`", "с 1.25; на 1.24 — `Add(1)` и `defer Done()`, `synctest` — только как эксперимент"],
+      ["`golang.org/x/sync`", "не стандартная библиотека: `singleflight` и `semaphore` — модуль `x/sync`, версия в `go.mod` (в катах — v0.18.0)"]
+    ],
+    blocks: [
+      {
+        id: "s1",
+        title: "Блок 1. atomic и Mutex",
+        refs: [
+          { t: "Package sync/atomic", u: "https://pkg.go.dev/sync/atomic" },
+          { t: "The Go Memory Model", u: "https://go.dev/ref/mem" }
+        ],
+        steps: [
+          {
+            id: "s1-1", label: "С1", title: "atomic: максимум через CAS-цикл", minutes: 15,
+            doneWhen: "тест зелёный под `-race`; объяснено, почему `Load`, сравнение и `Store` теряют обновление, а `-race` молчит: гонки данных нет, есть потерянное обновление; сказано, что atomic делает неделимой операцию над одной переменной и даёт happens-before, но несколько переменных вместе не меняет — это С6",
+            variation: "счётчик событий на обычном `int64`: `n++` из 100 горутин — `-race` показывает DATA RACE; `atomic.Int64.Add` обходится без цикла, потому что прибавить можно к любому текущему значению",
+            links: ["p-peak", "c20", "c2", "sim5", "c74"],
+            refs: [{ t: "The Go Memory Model: Atomic Values", u: "https://go.dev/ref/mem#atomic" }]
+          },
+          {
+            id: "s1-2", label: "С2", title: "Mutex: Unlock на каждом пути, ресивер-указатель", minutes: 20,
+            doneWhen: "тесты зелёные под `-race`, `Add` после ошибки не висит; сказано, что копию мьютекса ловит `go vet` (copylocks), а `go test` этой проверки не делает; устно — почему ввод-вывод и внешние вызовы под блокировкой плохи",
+            variation: "`Add` проверяет лимит через `Len()` под той же блокировкой — второй `Lock` в той же горутине: `sync.Mutex` не реентерабельный, всё стоит",
+            links: ["p-registry", "c21", "c55", "q8", "c74"],
+            refs: [{ t: "sync: Mutex", u: "https://pkg.go.dev/sync@go1.27.3#Mutex" }]
+          }
+        ]
+      },
+      {
+        id: "s2",
+        title: "Блок 2. RWMutex и Once",
+        refs: [
+          { t: "Package sync", u: "https://pkg.go.dev/sync" }
+        ],
+        steps: [
+          {
+            id: "s2-1", label: "С3", title: "RWMutex: кэш без повторного RLock", minutes: 20,
+            doneWhen: "тесты зелёные: читатели и писатель не встают; объяснено по документации `RWMutex`, почему повторный `RLock` блокирует при ждущем писателе; бенчмарк Mutex против RWMutex при 90% чтений — локально, без вывода «всегда быстрее»",
+            variation: "верни в `GetOrDefault` вызов `Get`, запусти тест с `-timeout 5s` и найди в дампе горутин читателя, который ждёт второй `RLock`",
+            links: ["p-rwcache", "p-safecache", "c21", "c55", "c74"],
+            refs: [{ t: "sync: RWMutex", u: "https://pkg.go.dev/sync@go1.27.3#RWMutex" }]
+          },
+          {
+            id: "s2-2", label: "С4", title: "Once и ленивая загрузка с повтором после ошибки", minutes: 25,
+            doneWhen: "тесты зелёные: одна загрузка на 50 вызовов, повтор после ошибки; одной фразой — почему `sync.Once` здесь не подходит; названо, как он устроен: быстрый путь на `atomic.Bool`, медленный — под мьютексом (В1)",
+            variation: "то же на `sync.OnceValues` — тест «повтор после ошибки» падает: ошибка запомнена навсегда",
+            links: ["p-lazyload", "c22", "q13", "c74"],
+            refs: [{ t: "sync: Once", u: "https://pkg.go.dev/sync@go1.27.3#Once" }]
+          }
+        ]
+      },
+      {
+        id: "s3",
+        title: "Блок 3. Cond: ждать условия в цикле",
+        refs: [
+          { t: "sync.Cond", u: "https://pkg.go.dev/sync#Cond" },
+          { t: "Package testing/synctest", u: "https://pkg.go.dev/testing/synctest" }
+        ],
+        steps: [
+          {
+            id: "s3-1", label: "С5", title: "`sync.Cond`: ждать условия в цикле", minutes: 25,
+            doneWhen: "тесты W6-7 зелёные; объяснено, почему `Wait` стоит в цикле `for`, и почему `Signal` здесь не ошибка — ждут только потребители, — а при общем `Cond` для производителей и потребителей может разбудить не того",
+            variation: "добавь `Close`: после него `Get` на пустой очереди возвращает `(0, false)` — здесь нужен уже `Broadcast`",
+            links: ["p-condqueue", "c56", "q47", "q46", "c74"],
+            refs: [{ t: "sync: Cond", u: "https://pkg.go.dev/sync#Cond" }, { t: "testing/synctest", u: "https://pkg.go.dev/testing/synctest" }]
+          }
+        ]
+      },
+      {
+        id: "s4",
+        title: "Блок 4. Снимки и ленивые значения",
+        refs: [
+          { t: "atomic.Pointer", u: "https://pkg.go.dev/sync/atomic#Pointer" },
+          { t: "sync.OnceValue", u: "https://pkg.go.dev/sync#OnceValue" }
+        ],
+        steps: [
+          {
+            id: "s4-1", label: "С6", title: "Снимок целиком: `atomic.Pointer` и `sync.OnceValue`", minutes: 25,
+            doneWhen: "тесты W8-4 зелёные под `-race`; сказано, почему два поля `atomic.Int64` не делают пару атомарной и почему котировку нельзя менять после `Store`",
+            variation: "новая котировка вычисляется из текущей — сдвиг обеих цен: `Load` и `Store` снова гонка, нужен цикл `CompareAndSwap`, как в С1",
+            links: ["p-quotebook", "c20", "c2", "c74"],
+            refs: [{ t: "sync/atomic: Pointer", u: "https://pkg.go.dev/sync/atomic#Pointer" }, { t: "sync: OnceValue", u: "https://pkg.go.dev/sync#OnceValue" }]
+          }
+        ]
+      },
+      {
+        id: "s5",
+        title: "Блок 5. sync.Map и Pool: когда нет",
+        refs: [
+          { t: "sync.Map", u: "https://pkg.go.dev/sync#Map" },
+          { t: "sync.Pool", u: "https://pkg.go.dev/sync#Pool" }
+        ],
+        steps: [
+          {
+            id: "s5-1", label: "С7", title: "`sync.Map` и `Pool`: когда нет", minutes: 25,
+            doneWhen: "тесты W9-4 зелёные; названы два случая, для которых оптимизирован `sync.Map` (по документации): ключ пишется один раз и много раз читается; горутины работают с непересекающимися наборами ключей; и сказано, что `Pool` может выбросить объект в любой момент",
+            variation: "локально: бенчмарк `sync.Map` против `map` с `RWMutex` — чтение одних и тех же ключей и частая перезапись; в выводах — что быстрее у тебя и почему, без чужих чисел",
+            links: ["p-poolbuf", "c24", "c15", "c74"],
+            refs: [{ t: "sync: Map", u: "https://pkg.go.dev/sync#Map" }, { t: "sync: Pool", u: "https://pkg.go.dev/sync#Pool" }]
+          }
+        ]
+      },
+      {
+        id: "s6",
+        title: "Блок 6. Схлопывание запросов и вес",
+        refs: [
+          { t: "Package singleflight", u: "https://pkg.go.dev/golang.org/x/sync/singleflight" },
+          { t: "Package semaphore", u: "https://pkg.go.dev/golang.org/x/sync/semaphore" }
+        ],
+        steps: [
+          {
+            id: "s6-1", label: "С8", title: "`singleflight`: одна загрузка на много вызывающих", minutes: 25,
+            doneWhen: "тесты W10-1 зелёные; устно: когда звать `Forget` — сбросить ключ раньше конца загрузки, чтобы новые вызовы не присоединялись к зависшей",
+            variation: "вызов после конца загрузки загружает снова: поставь `singleflight` за кэшем (c69) и объясни, что даёт каждый слой",
+            links: ["p-singleflight", "c69", "c72", "c74"],
+            refs: [{ t: "golang.org/x/sync/singleflight", u: "https://pkg.go.dev/golang.org/x/sync/singleflight" }]
+          },
+          {
+            id: "s6-2", label: "С8+", title: "`semaphore.Weighted`: вес вместо счёта", minutes: 10, optional: true,
+            doneWhen: "по исходнику `x/sync/semaphore` сказано: `Acquire(ctx, n)` ждёт, пока не освободится `n`, или до отмены `ctx` — тогда возвращает `ctx.Err()` и оставляет семафор как был; запрос больше ёмкости сразу уходит ждать отмены и не держит очередь; ожидающие обслуживаются по порядку — большой запрос впереди задерживает маленькие позади, зато сам не голодает; `TryAcquire` не встаёт в очередь и не обгоняет ждущих",
+            variation: "семафор на `chan struct{}` из К3.5: как взять сразу `n` слотов и не застрять с частью из них, если `ctx` отменили на середине",
+            links: ["p-workerpool"],
+            refs: [{ t: "golang.org/x/sync/semaphore", u: "https://pkg.go.dev/golang.org/x/sync/semaphore" }, { t: "x/sync v0.18.0: semaphore.go", u: "https://github.com/golang/sync/blob/v0.18.0/semaphore/semaphore.go" }]
+          }
+        ]
+      },
+      {
+        id: "s7",
+        title: "Блок 7. Повторение: вариации",
+        steps: [
+          {
+            id: "s7-1", label: "В1", title: "Свой Once на atomic.Bool", minutes: 10,
+            doneWhen: "написан тест «второй вызов ждёт конца `f`» — медленная `f` и два вызова параллельно: на неправильном коде он падает, на своём `Once` зелёный; объяснено, зачем в `sync.Once` медленный путь под мьютексом и почему флаг ставится только после `f`",
+            variation: "флаг через `CompareAndSwap(false, true)` и вызов `f` — именно такую реализацию комментарий в `sync/once.go` называет неверной: второй вызов не ждёт конца `f`",
+            links: ["p-lazyload", "c22", "c20"],
+            refs: [{ t: "Go 1.27.3: src/sync/once.go", u: "https://go.googlesource.com/go/+/refs/tags/go1.27.3/src/sync/once.go" }],
+            review: [
+              {
+                title: "Once на одном флаге",
+                question: "Две горутины вызывают `Do(f)` одновременно; `f` готовит значение, которым пользуются после `Do`. Что увидит вторая горутина и как это исправить?",
+                code: "// Once runs f once.\ntype Once struct {\n\tdone atomic.Bool\n\tmu   sync.Mutex\n}\n\n// Do calls f if no call of Do has run it yet. The flag is set before f runs,\n// so a second caller sees it and returns while f is still working.\nfunc (o *Once) Do(f func()) {\n\tif !o.done.Load() {\n\t\to.done.Store(true)\n\t\tf()\n\t}\n}",
+                answer: "Флаг ставится до `f`: вторая горутина видит `done == true` и возвращается сразу, пока первая ещё внутри `f`, — значение не готово. К тому же между `Load` и `Store` обе могут увидеть `false` и вызвать `f` дважды. Исправление — как в `sync.Once`: быстрый путь `if o.done.Load() { return }`, медленный под `o.mu`: снова проверить флаг, вызвать `f` и только потом `o.done.Store(true)` (через `defer`, чтобы флаг встал и при панике)."
+              }
+            ]
+          },
+          {
+            id: "s7-2", label: "В2", title: "Два мьютекса: перевод A→B и B→A", minutes: 15,
+            doneWhen: "написан тест: 5000 встречных переводов в каждую сторону под `-race` с таймаутом 2 с — на неправильном коде виснет до таймаута, после исправления зелёный, сумма балансов прежняя; блокировки берутся по возрастанию ID, как в W8-1",
+            variation: "перевод самому себе: с порядком по ID второй `Lock` того же мьютекса — взаимная блокировка; проверка `from == to` в начале",
+            links: ["p-transfers", "c55", "q41"],
+            review: [
+              {
+                title: "Встречные переводы",
+                question: "Одна горутина переводит A→B, другая B→A, тысячи раз. Почему тест виснет, и почему `-race` ничего не сообщает?",
+                code: "func Transfer(from, to *Account, amount int64) {\n\tfrom.mu.Lock()\n\tdefer from.mu.Unlock()\n\tto.mu.Lock()\n\tdefer to.mu.Unlock()\n\tfrom.balance -= amount\n\tto.balance += amount\n}",
+                answer: "Первая горутина держит A и ждёт B, вторая держит B и ждёт A — взаимная блокировка: порядок захвата зависит от направления перевода. Гонки данных нет — все обращения под мьютексами, поэтому `-race` молчит; виснет тест, ожидание на `sync.Mutex` synctest не видит, его ловит таймаут. Исправление — брать мьютексы в одном порядке для любой пары: сначала счёт с меньшим ID."
+              }
+            ]
+          },
+          {
+            id: "s7-3", label: "В3", title: "Найти вложенный `RLock` по дампу горутин", minutes: 10,
+            doneWhen: "написан тест: `Convert` из нескольких горутин и писатель параллельно; в дампе `go test -timeout 5s` на неправильном коде найдена горутина, у которой `sync.(*RWMutex).RLock` вызван из `Rate`, а `Rate` — из `Convert`; названы строка и исправление: `Convert` читает оба курса через `rate`, который мьютекс не берёт",
+            links: ["p-rwcache", "c55"],
+            refs: [{ t: "sync: RWMutex", u: "https://pkg.go.dev/sync#RWMutex" }],
+            review: [
+              {
+                title: "Курсы валют под `RWMutex`",
+                question: "Читатели зовут `Convert`, писатель — `Set`. Тест завис, `go test -timeout 5s` напечатал дамп: три горутины стоят в `RLock` прямо в `Convert`, одна — в `RLock` внутри `Rate`, вызванном из `Convert`, писатель — в `Lock` внутри `Set`. Кто кого ждёт и какая строка виновата?",
+                code: "func (r *Rates) Rate(cur string) (int64, bool) {\n\tr.mu.RLock()\n\tdefer r.mu.RUnlock()\n\tv, ok := r.m[cur]\n\treturn v, ok\n}\n\nfunc (r *Rates) Convert(amount int64, from, to string) (int64, error) {\n\tr.mu.RLock()\n\tdefer r.mu.RUnlock()\n\tf, ok1 := r.Rate(from)\n\tt, ok2 := r.Rate(to)\n\tif !ok1 || !ok2 || t == 0 {\n\t\treturn 0, fmt.Errorf(\"convert %s to %s: no rate\", from, to)\n\t}\n\treturn amount * f / t, nil\n}",
+                answer: "Виновата горутина, у которой `RLock` вызван из `Rate`, а `Rate` — из `Convert`: `Convert` уже держит чтение и просит его второй раз. Между двумя `RLock` пришёл писатель. `Lock` ждёт, пока читатели отпустят мьютекс, а пока он ждёт, `RWMutex` не пускает новых читателей — так писатель не голодает. Второй `RLock` ждёт писателя, писатель ждёт первый `RLock` той же горутины — круг. Остальные читатели стоят в первом `RLock` за писателем. Исправление — читать оба курса под одной блокировкой через `rate`, который мьютекс не берёт. `-race` такую взаимную блокировку не видит, `synctest` — тоже: `RWMutex` для него не «прочная» блокировка; остаётся таймаут теста и его дамп."
+              }
+            ]
+          },
+          {
+            id: "s7-4", label: "В4", title: "`sync.OnceValues` с ошибкой", minutes: 10,
+            doneWhen: "написан тест «загрузка после ошибки»: падает на `OnceValues` и проходит на мьютексе с флагом `loaded`; сказано, когда запомненная ошибка — нормально (конфигурация при старте: без неё сервис всё равно не поднимется) и когда нет (справочник из сети, как в С4: следующий вызов должен попробовать снова)",
+            links: ["p-lazyload", "p-quotebook", "c22"],
+            refs: [{ t: "sync: OnceValues", u: "https://pkg.go.dev/sync#OnceValues" }],
+            review: [
+              {
+                title: "Список валют через `OnceValues`",
+                question: "Провайдер справочника был недоступен на первом вызове и поднялся ко второму. Что вернёт второй `Get` и почему?",
+                code: "type Currencies struct {\n\tget func() ([]string, error)\n}\n\nfunc New(load func() ([]string, error)) *Currencies {\n\treturn &Currencies{get: sync.OnceValues(load)}\n}\n\nfunc (c *Currencies) Get() ([]string, error) { return c.get() }",
+                answer: "`sync.OnceValues` вызывает функцию один раз и дальше возвращает те же значения — вместе с ошибкой. Второй `Get` вернёт ту же ошибку «provider down», хотя провайдер уже работает, и так будет до перезапуска процесса. Для загрузки, которая может не получиться временно, нужен свой `Get` под мьютексом: флаг `loaded` ставится только после успеха, после ошибки следующий вызов загружает снова — как в С4. `OnceValues` уместен, когда ошибка окончательная: например, конфигурация при старте, без которой сервис всё равно не работает."
+              }
+            ]
           }
         ]
       }

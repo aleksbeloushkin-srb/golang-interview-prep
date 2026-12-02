@@ -36,7 +36,7 @@ function kata(id) {
 
 // A site link: short label for a task line, long label for the week's material list.
 function siteItem(id) {
-  if (/^k\d/.test(id)) {
+  if (/^[ksd]\d/.test(id)) { // track steps and blocks: k — channels, s — sync, d — data
     const found = kata(id);
     const url = `${SITE}#/practice/${found.trackId}/${id}`;
     return found.step
@@ -64,7 +64,7 @@ function siteItem(id) {
 }
 
 function kataDoneWhen(task) {
-  const katas = (task.links || []).filter(id => /^k\d+-/.test(id));
+  const katas = (task.links || []).filter(id => /^[ksd]\d+-/.test(id));
   return katas.length === 1 ? kata(katas[0]).step.doneWhen : '';
 }
 

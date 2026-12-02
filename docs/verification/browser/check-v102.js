@@ -27,7 +27,7 @@ const base = "http://127.0.0.1:8765/";
     let x = await week(p);
     ok(`${w}: 17 week chips`, x.chips === 17, x.chips);
     ok(`${w}: week 8 — transactions and idempotency, 25.01–31.01`, x.title === "Неделя 8. Проект II-а: транзакции и идемпотентность" && x.days[0][0].includes("25.01"), x.title);
-    ok(`${w}: week 8 by days`, layout(x) === "Пн 90 мин: w8-mon-1 | Вт 90 мин: w8-tue-1,w8-tue-2 | Ср 90 мин: w8-sat-1,w8-sat-2 | Чт 90 мин: w8-sat-4 | Пт 45 мин: w8-mon-2 | Сб 180 мин: w8-sat-7,w8-sat-3,w8-sat-5", layout(x));
+    ok(`${w}: week 8 by days`, layout(x) === "Пн 90 мин: w8-mon-1 | Вт 90 мин: w8-tue-1,w8-tue-2 | Ср 90 мин: w8-sat-1,w8-sat-2 | Чт 90 мин: w8-sat-4 | Пт 45 мин: w8-mon-2 | Сб 180 мин: w8-sat-7,w8-sat-3,w8-sat-5,w8-sat-8,w8-sat-9,w8-sat-10", layout(x));
     ok(`${w}: week 8 — W8-3 and the double spending talk, no outbox or Kafka`, ["#/practice/p-reconcile", "#/practice/p-transfers", "#/practice/p-idempotency"].every(h => x.links.includes(h)) && !x.links.includes("#/practice/p-outbox") && /double spending/.test(x.text) && !/Why outbox/.test(x.text), JSON.stringify(x.links));
     ok(`${w}: week 8 — every required task has «Готово, когда»`, x.noAccept.length === 0, x.noAccept.join());
     ok(`${w}: week 8 — no horizontal overflow`, x.overflow <= 0, x.overflow);
@@ -35,7 +35,7 @@ const base = "http://127.0.0.1:8765/";
     await p.goto(base + "#/plan/w9"); await p.waitForSelector("#plan-task-w9-sat-9");
     x = await week(p);
     ok(`${w}: week 9 — outbox → Kafka, 01.02–07.02`, x.title === "Неделя 9. Проект II-б: outbox → Kafka" && x.days[0][0].includes("01.02"), x.title);
-    ok(`${w}: week 9 by days`, layout(x) === "Пн 90 мин: w9-mon-3 | Вт 90 мин: w9-tue-3 | Ср 90 мин: w9-wed-4,w9-wed-5 | Чт 90 мин: w9-thu-6,w9-thu-5 | Пт 45 мин: w9-fri-1 | Сб 180 мин: w9-sat-9,w9-sat-7,w9-sat-8", layout(x));
+    ok(`${w}: week 9 by days`, layout(x) === "Пн 90 мин: w9-mon-3 | Вт 90 мин: w9-tue-3 | Ср 90 мин: w9-wed-4,w9-wed-5 | Чт 90 мин: w9-thu-6,w9-thu-5 | Пт 45 мин: w9-fri-1 | Сб 180 мин: w9-sat-9,w9-sat-7,w9-sat-10,w9-sat-11,w9-sat-8", layout(x));
     ok(`${w}: week 9 — W9-1, W9-2, W9-3, the Kafka guide and LC 23`, ["#/practice/p-outbox", "#/practice/p-fanout", "#/practice/p-dlq", "#/practice/kafka-interview", "https://leetcode.com/problems/merge-k-sorted-lists/"].every(h => x.links.includes(h)), JSON.stringify(x.links));
     ok(`${w}: week 9 — every required task has «Готово, когда»`, x.noAccept.length === 0, x.noAccept.join());
     ok(`${w}: week 9 — no horizontal overflow`, x.overflow <= 0, x.overflow);
@@ -55,7 +55,7 @@ const base = "http://127.0.0.1:8765/";
 
     await p.goto(base + "#/practice"); await p.waitForSelector(".practice-index-item");
     const idx = await p.evaluate(() => ({ text: document.getElementById("view-practice").innerText, weeks: [...document.querySelectorAll(".practice-week h3")].map(h => h.textContent) }));
-    ok(`${w}: practice index — W8-3 in week 8, W9-1…W9-3 in week 9, W13-1 in week 13`, ["W8-3. Сверка ledger", "W9-1.", "W9-2.", "W9-3. Потребитель с DLQ", "W13-1."].every(s => idx.text.includes(s)) && !/W8-4|W11-1/.test(idx.text) && idx.weeks.join() === "Неделя 1,Неделя 2,Неделя 3,Неделя 4,Неделя 5,Неделя 6,Неделя 7,Неделя 8,Неделя 9,Неделя 13", idx.weeks.join());
+    ok(`${w}: practice index — W8-3 in week 8, W9-1…W9-3 in week 9, W13-1 in week 13`, ["W8-3. Сверка ledger", "W9-1.", "W9-2.", "W9-3. Потребитель с DLQ", "W13-1."].every(s => idx.text.includes(s)) && !/W11-1/.test(idx.text) && idx.weeks.join() === "Неделя 1,Неделя 2,Неделя 3,Неделя 4,Неделя 5,Неделя 6,Неделя 7,Неделя 8,Неделя 9,Неделя 10,Неделя 13", idx.weeks.join());
     for (const [id, code, plan] of [["p-reconcile", "W8-3", "#/plan/w8"], ["p-dlq", "W9-3", "#/plan/w9"], ["p-outbox", "W9-1", "#/plan/w9"], ["p-tee", "W13-1", "#/plan/w13"]]) {
       await p.goto(base + `#/practice/${id}`); await p.waitForSelector("#practice-title");
       const t = await p.evaluate(() => ({ title: document.getElementById("practice-title").textContent, plan: [...document.querySelectorAll('a[href^="#/plan/"]')].map(a => a.getAttribute("href")), overflow: document.documentElement.scrollWidth - innerWidth }));
@@ -81,7 +81,7 @@ const base = "http://127.0.0.1:8765/";
 
     await p.goto(base + "#/practice/go-prep"); await p.waitForSelector("#practice-title");
     const tree = await p.evaluate(() => [...document.querySelectorAll("pre")].map(e => e.textContent).find(t => t.startsWith("go-prep/")) || "");
-    ok(`${w}: go-prep tree — week8 holds reconcile, week9 outbox, fanout and dlq, week13 tee`, /├── week8\/\n(│   .*\n)*│   └── reconcile\/\s+← W8-3/.test(tree) && /├── week9\/\n│   ├── outbox\/\s+← W9-1\n│   ├── fanout\/\s+← W9-2\n│   └── dlq\/\s+← W9-3/.test(tree) && /└── week13\/\n    └── tee\/\s+← W13-1/.test(tree), tree.slice(-400));
+    ok(`${w}: go-prep tree — week8 holds reconcile, week9 outbox, fanout and dlq, week13 tee`, /├── week8\/\n(│   .*\n)*│   [├└]── reconcile\/\s+← W8-3/.test(tree) && /├── week9\/\n│   ├── outbox\/\s+← W9-1\n│   ├── fanout\/\s+← W9-2\n│   [├└]── dlq\/\s+← W9-3/.test(tree) && /└── week13\/\n    └── tee\/\s+← W13-1/.test(tree), tree.slice(-400));
   }
 
   // Calendar: 17 weeks from 07.12.2026 to 04.04.2027.

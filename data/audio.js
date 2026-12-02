@@ -537,6 +537,16 @@ const AUDIO = {
       "michael": "audio/en/card-c73-short-michael-9a0e6f08.mp3",
       "heart": "audio/en/card-c73-short-heart-913a313e.mp3"
     },
+    "card:c74:jvm": {
+      "hash": "471116a2",
+      "michael": "audio/en/card-c74-jvm-michael-0bf7aa9d.mp3",
+      "heart": "audio/en/card-c74-jvm-heart-1ae2eeb3.mp3"
+    },
+    "card:c74:short": {
+      "hash": "d61f5058",
+      "michael": "audio/en/card-c74-short-michael-c18d5e54.mp3",
+      "heart": "audio/en/card-c74-short-heart-051eab6a.mp3"
+    },
     "plan:w1-mon-1": {
       "hash": "851cb195",
       "michael": "audio/en/plan-w1-mon-1-michael-9cc6d79b.mp3",
@@ -742,6 +752,11 @@ const AUDIO = {
       "michael": "audio/en/practice-p-bitset-talk-michael-773f9c93.mp3",
       "heart": "audio/en/practice-p-bitset-talk-heart-f27f2e09.mp3"
     },
+    "practice:p-condqueue:talk": {
+      "hash": "322f120e",
+      "michael": "audio/en/practice-p-condqueue-talk-michael-fecafd46.mp3",
+      "heart": "audio/en/practice-p-condqueue-talk-heart-acc67a80.mp3"
+    },
     "practice:p-counter:talk": {
       "hash": "abfee62a",
       "michael": "audio/en/practice-p-counter-talk-michael-66eab8ee.mp3",
@@ -766,6 +781,11 @@ const AUDIO = {
       "hash": "d0a2c487",
       "michael": "audio/en/practice-p-generics-talk-michael-ff537421.mp3",
       "heart": "audio/en/practice-p-generics-talk-heart-19c030df.mp3"
+    },
+    "practice:p-lazyload:talk": {
+      "hash": "2294a22a",
+      "michael": "audio/en/practice-p-lazyload-talk-michael-83b7b920.mp3",
+      "heart": "audio/en/practice-p-lazyload-talk-heart-3ea72a02.mp3"
     },
     "practice:p-money:talk": {
       "hash": "b61d10ca",
@@ -792,6 +812,11 @@ const AUDIO = {
       "michael": "audio/en/practice-p-paysort-talk-michael-4af4903c.mp3",
       "heart": "audio/en/practice-p-paysort-talk-heart-7a86087e.mp3"
     },
+    "practice:p-peak:talk": {
+      "hash": "49e67ba3",
+      "michael": "audio/en/practice-p-peak-talk-michael-340116fd.mp3",
+      "heart": "audio/en/practice-p-peak-talk-heart-02b2b8ab.mp3"
+    },
     "practice:p-perm:talk": {
       "hash": "fab2f15f",
       "michael": "audio/en/practice-p-perm-talk-michael-956e9d79.mp3",
@@ -802,20 +827,45 @@ const AUDIO = {
       "michael": "audio/en/practice-p-pipeline-talk-michael-6ef89978.mp3",
       "heart": "audio/en/practice-p-pipeline-talk-heart-42d5a10a.mp3"
     },
+    "practice:p-poolbuf:talk": {
+      "hash": "6a1646dd",
+      "michael": "audio/en/practice-p-poolbuf-talk-michael-7f0659c7.mp3",
+      "heart": "audio/en/practice-p-poolbuf-talk-heart-3d845819.mp3"
+    },
+    "practice:p-quotebook:talk": {
+      "hash": "f46548ad",
+      "michael": "audio/en/practice-p-quotebook-talk-michael-0152735a.mp3",
+      "heart": "audio/en/practice-p-quotebook-talk-heart-11850a38.mp3"
+    },
     "practice:p-reconcile:talk": {
       "hash": "8697d331",
       "michael": "audio/en/practice-p-reconcile-talk-michael-e5b522d8.mp3",
       "heart": "audio/en/practice-p-reconcile-talk-heart-076e4e72.mp3"
+    },
+    "practice:p-registry:talk": {
+      "hash": "aa8b47b2",
+      "michael": "audio/en/practice-p-registry-talk-michael-622b9458.mp3",
+      "heart": "audio/en/practice-p-registry-talk-heart-c10cee6a.mp3"
     },
     "practice:p-removeslice:talk": {
       "hash": "d65c9afb",
       "michael": "audio/en/practice-p-removeslice-talk-michael-4a97c2f6.mp3",
       "heart": "audio/en/practice-p-removeslice-talk-heart-63b54c18.mp3"
     },
+    "practice:p-rwcache:talk": {
+      "hash": "d7dc6e04",
+      "michael": "audio/en/practice-p-rwcache-talk-michael-97f1aadc.mp3",
+      "heart": "audio/en/practice-p-rwcache-talk-heart-f1a8fcf6.mp3"
+    },
     "practice:p-safecache:talk": {
       "hash": "ac610564",
       "michael": "audio/en/practice-p-safecache-talk-michael-9a0114da.mp3",
       "heart": "audio/en/practice-p-safecache-talk-heart-4676eb48.mp3"
+    },
+    "practice:p-singleflight:talk": {
+      "hash": "ce131cfc",
+      "michael": "audio/en/practice-p-singleflight-talk-michael-bcf6d66c.mp3",
+      "heart": "audio/en/practice-p-singleflight-talk-heart-94e1ad4a.mp3"
     },
     "practice:p-txsum:talk": {
       "hash": "e5f6925d",
