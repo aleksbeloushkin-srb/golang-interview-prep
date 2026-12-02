@@ -1,0 +1,34 @@
+// Package keyset: a practice task. Replace each TODO with your solution.
+package keyset
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// Transfer is one row of the account's history.
+//
+//	transfers(id uuid, account_id text, amount bigint, created_at timestamptz),
+//	index (account_id, created_at DESC, id DESC)
+type Transfer struct {
+	ID        string
+	AccountID string
+	Amount    int64
+	CreatedAt time.Time
+}
+
+// ErrBadCursor means the cursor was not made by Page.
+var ErrBadCursor = errors.New("bad cursor")
+
+// Page returns up to limit transfers of the account, newest first: by created_at, then by id,
+// both descending. An empty cursor starts at the newest; next is the cursor of the following
+// page, empty when there are no more rows. The cursor is opaque to the caller; a cursor Page
+// did not make returns an error that wraps ErrBadCursor. A row inserted between two pages
+// must not make the second page repeat or skip a row — no OFFSET.
+func Page(ctx context.Context, pool *pgxpool.Pool, accountID, cursor string, limit int) ([]Transfer, string, error) {
+	// TODO
+	panic("not implemented")
+}

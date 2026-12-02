@@ -1,0 +1,20 @@
+// Package earlyreturn: a practice task. Replace the TODO with your solution.
+package earlyreturn
+
+import (
+	"context"
+	"database/sql"
+)
+
+type Transfer struct {
+	ID     string
+	Amount int64
+}
+
+// FirstLarge reads SELECT id, amount FROM transfers ORDER BY id and returns the first transfer of
+// at least min, with true; none — the zero Transfer and false. It stops reading as soon as it
+// finds one, and after any return the connection is free again.
+func FirstLarge(ctx context.Context, db *sql.DB, min int64) (Transfer, bool, error) {
+	// TODO
+	panic("TODO")
+}

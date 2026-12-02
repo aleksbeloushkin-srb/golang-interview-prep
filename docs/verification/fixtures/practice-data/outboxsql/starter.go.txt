@@ -1,0 +1,52 @@
+// Package outboxsql: a practice task. Replace each TODO with your solution.
+package outboxsql
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+)
+
+// WithTx runs fn in one transaction: Commit if fn succeeds, Rollback otherwise, also on panic.
+// It is the WithTx of the transactions task.
+func WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin: %w", err)
+	}
+	defer tx.Rollback() // after Commit it does nothing
+	if err := fn(tx); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit: %w", err)
+	}
+	return nil
+}
+
+// TransferWithEvent moves money and writes the event to the outbox in the same transaction:
+// either both are there, or neither is.
+//
+//	UPDATE accounts SET balance = balance - $2 WHERE id = $1 -- from, amount
+//	UPDATE accounts SET balance = balance + $2 WHERE id = $1 -- to, amount
+//	INSERT INTO outbox (topic, payload) VALUES ($1, $2)      -- "transfers", {"from":…,"to":…,"amount":…}
+func TransferWithEvent(ctx context.Context, db *sql.DB, from, to string, amount int64) error {
+	// TODO
+	panic("not implemented")
+}
+
+// Publisher sends one event to the broker.
+type Publisher interface {
+	Publish(ctx context.Context, id int64, payload string) error
+}
+
+// RelayOnce publishes the oldest unpublished event and marks it; false — nothing to publish.
+// A mark that fails after Publish returns (false, err): the event went out, stays unmarked and goes out again.
+// It marks the event only after the broker accepted it: a crash in between publishes it again.
+//
+//	SELECT id, payload FROM outbox WHERE published_at IS NULL ORDER BY id LIMIT 1
+//	UPDATE outbox SET published_at = now() WHERE id = $1
+func RelayOnce(ctx context.Context, db *sql.DB, pub Publisher) (bool, error) {
+	// TODO
+	panic("not implemented")
+}

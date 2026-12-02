@@ -767,10 +767,25 @@ const AUDIO = {
       "michael": "audio/en/practice-p-deferpanic-talk-michael-cfe8573a.mp3",
       "heart": "audio/en/practice-p-deferpanic-talk-heart-60c139c4.mp3"
     },
+    "practice:p-detached:talk": {
+      "hash": "235c7159",
+      "michael": "audio/en/practice-p-detached-talk-michael-b7913d72.mp3",
+      "heart": "audio/en/practice-p-detached-talk-heart-79586634.mp3"
+    },
     "practice:p-dlq:talk": {
       "hash": "8018092d",
       "michael": "audio/en/practice-p-dlq-talk-michael-432eb1c2.mp3",
       "heart": "audio/en/practice-p-dlq-talk-heart-13af41c0.mp3"
+    },
+    "practice:p-earlyreturn:talk": {
+      "hash": "b15dae56",
+      "michael": "audio/en/practice-p-earlyreturn-talk-michael-f55f50c0.mp3",
+      "heart": "audio/en/practice-p-earlyreturn-talk-heart-ac07dbf6.mp3"
+    },
+    "practice:p-emptylist:talk": {
+      "hash": "8fc91a03",
+      "michael": "audio/en/practice-p-emptylist-talk-michael-31ef4018.mp3",
+      "heart": "audio/en/practice-p-emptylist-talk-heart-0e21d95a.mp3"
     },
     "practice:p-fanin:talk": {
       "hash": "a8be1fb9",
@@ -782,10 +797,20 @@ const AUDIO = {
       "michael": "audio/en/practice-p-generics-talk-michael-ff537421.mp3",
       "heart": "audio/en/practice-p-generics-talk-heart-19c030df.mp3"
     },
+    "practice:p-getaccount:talk": {
+      "hash": "1a673963",
+      "michael": "audio/en/practice-p-getaccount-talk-michael-ec2ba397.mp3",
+      "heart": "audio/en/practice-p-getaccount-talk-heart-df4bbc19.mp3"
+    },
     "practice:p-lazyload:talk": {
       "hash": "2294a22a",
       "michael": "audio/en/practice-p-lazyload-talk-michael-83b7b920.mp3",
       "heart": "audio/en/practice-p-lazyload-talk-heart-3ea72a02.mp3"
+    },
+    "practice:p-midrows:talk": {
+      "hash": "af6d8d10",
+      "michael": "audio/en/practice-p-midrows-talk-michael-15c1e056.mp3",
+      "heart": "audio/en/practice-p-midrows-talk-heart-130bed28.mp3"
     },
     "practice:p-money:talk": {
       "hash": "b61d10ca",
@@ -796,6 +821,16 @@ const AUDIO = {
       "hash": "fa458b90",
       "michael": "audio/en/practice-p-moneyjson-talk-michael-2987cbd9.mp3",
       "heart": "audio/en/practice-p-moneyjson-talk-heart-371b03ab.mp3"
+    },
+    "practice:p-nullcols:talk": {
+      "hash": "f970566e",
+      "michael": "audio/en/practice-p-nullcols-talk-michael-c64cba19.mp3",
+      "heart": "audio/en/practice-p-nullcols-talk-heart-91794e93.mp3"
+    },
+    "practice:p-outboxsql:talk": {
+      "hash": "4851a12c",
+      "michael": "audio/en/practice-p-outboxsql-talk-michael-1ed49389.mp3",
+      "heart": "audio/en/practice-p-outboxsql-talk-heart-444346bb.mp3"
     },
     "practice:p-overflow:talk": {
       "hash": "75806869",
@@ -832,6 +867,11 @@ const AUDIO = {
       "michael": "audio/en/practice-p-poolbuf-talk-michael-7f0659c7.mp3",
       "heart": "audio/en/practice-p-poolbuf-talk-heart-3d845819.mp3"
     },
+    "practice:p-querytimeout:talk": {
+      "hash": "306d7fdc",
+      "michael": "audio/en/practice-p-querytimeout-talk-michael-056b7df4.mp3",
+      "heart": "audio/en/practice-p-querytimeout-talk-heart-051cbbf2.mp3"
+    },
     "practice:p-quotebook:talk": {
       "hash": "f46548ad",
       "michael": "audio/en/practice-p-quotebook-talk-michael-0152735a.mp3",
@@ -851,6 +891,16 @@ const AUDIO = {
       "hash": "d65c9afb",
       "michael": "audio/en/practice-p-removeslice-talk-michael-4a97c2f6.mp3",
       "heart": "audio/en/practice-p-removeslice-talk-heart-63b54c18.mp3"
+    },
+    "practice:p-retrytx:talk": {
+      "hash": "bd0c919d",
+      "michael": "audio/en/practice-p-retrytx-talk-michael-d9cfec69.mp3",
+      "heart": "audio/en/practice-p-retrytx-talk-heart-7376286b.mp3"
+    },
+    "practice:p-rowsiter:talk": {
+      "hash": "53aa5dae",
+      "michael": "audio/en/practice-p-rowsiter-talk-michael-a8e8f1ec.mp3",
+      "heart": "audio/en/practice-p-rowsiter-talk-heart-eb337b96.mp3"
     },
     "practice:p-rwcache:talk": {
       "hash": "d7dc6e04",
@@ -876,6 +926,11 @@ const AUDIO = {
       "hash": "e40edb65",
       "michael": "audio/en/practice-p-validation-talk-michael-5de6f4e6.mp3",
       "heart": "audio/en/practice-p-validation-talk-heart-475173a0.mp3"
+    },
+    "practice:p-withtx:talk": {
+      "hash": "8962c565",
+      "michael": "audio/en/practice-p-withtx-talk-michael-f881d911.mp3",
+      "heart": "audio/en/practice-p-withtx-talk-heart-347ff733.mp3"
     },
     "practice:p-workerpool:talk": {
       "hash": "5de6c05b",

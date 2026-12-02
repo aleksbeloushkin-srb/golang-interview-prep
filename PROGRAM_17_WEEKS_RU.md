@@ -10,7 +10,7 @@
 
 «Готово, когда» — самостоятельная попытка до ответа и перенос на изменённое условие; у каты — критерий из трека; «На сайте пока нет» — упражнение, которое ещё предстоит добавить. Задачи LeetCode без своего критерия: Решено самостоятельно за 30 минут вслух по 4 шагам; названа сложность; подсказка открыта только после попытки; follow-up или изменённое условие объяснено словами.
 
-Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-02.
+Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-03.
 
 ## Фазы
 
@@ -574,13 +574,17 @@
 
 **Готово, когда:** 6 эталонных решений пишутся за 20–30 мин; найдена утечка горутины через pprof; пройдены контрольный квиз и виртуальный live coding («финальный босс» с тестом на утечки); go test -race ./week6/... в go-prep зелёный.
 
-### Пн · 90 мин
+### Пн · 115 мин
 
 - [ ] context: отмена, таймауты, WithoutCancel; передача ctx в I/O — [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [Q9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q9), [Q10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q10), [C72](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c72), [package context](https://pkg.go.dev/context)
   - Готово, когда: c22, q9, q10: ответ до раскрытия; объяснено, что отмена контекста не останавливает код, который ctx не проверяет.
 - [ ] W6-1 ParallelFetch: errgroup.WithContext + SetLimit, первая ошибка отменяет остальных — [W6-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-parallelfetch), [Q16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q16), [C63](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63), [errgroup](https://pkg.go.dev/golang.org/x/sync/errgroup), проговор: «W6-1. ParallelFetch with errgroup»
   - Готово, когда: Тесты: первая ошибка отменяет остальные; SetLimit соблюдается; к возврату все запущенные операции завершены; контекст группы не используется после Wait.
 - [ ] LeetCode 200. Number of Islands + проговор — [LC 200. Number of Islands](https://leetcode.com/problems/number-of-islands/)
+- [ ] Справка «database/sql за 10 минут» (≈10 мин): пул, QueryRow и Scan, обход Rows, NULL, транзакция — перед первой катой трека данных — [Справка: database/sql за 10 минут](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql)
+  - Готово, когда: Без подсказки: чем `*sql.DB` отличается от соединения, почему `rows.Close` и `rows.Err` обязательны, что вернёт `Scan` после `QueryRow`, если строки нет, и как прочитать колонку с `NULL`.
+- [ ] Ката Д3.1 (15 мин): таймаут запроса — WithTimeout от ctx вызывающего: медленная база — ровно QueryTimeout, отмена раньше — сразу Canceled — [Д3.1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d3-1), [W6-8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-querytimeout), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [Q9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q9)
+  - Готово, когда: тесты зелёные: медленная база — ровно `QueryTimeout`, отмена вызывающим через 500 мс — ровно 500 мс и `context.Canceled`; сказано, почему таймаут выводится из `ctx` вызывающего, а не из `context.Background()`
 
 ### Вт · 90 мин
 
@@ -608,6 +612,15 @@
 - [ ] W6-5 Escape analysis: go build -gcflags=-m для трёх функций, объяснить каждую строку вывода — [W6-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-escape)
   - Готово, когда: Для трёх функций объяснена каждая строка вывода -gcflags=-m; одна функция изменена так, чтобы переменная осталась на стеке, и это проверено повторно.
 - [ ] По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, итераторы *(по желанию)* — [C3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c3), [C4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c4), [C5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c5), [C6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6), [C9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c9), [C11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c11), [C16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c16), [C17](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c17), [C19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c19), [C25](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c25), [C28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c28), [C36](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c36), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [SIM1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1), [SIM4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4)
+
+### Пт · 35 мин
+
+- [ ] «10 практик работы с данными» (≈5 мин): пробежать — к ним вернёшься по памяти в субботу недели 9 — [Справка: 10 практик работы с данными](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-practices)
+  - Готово, когда: Названы практики, которые тренируют каты Д1.1 и Д1.2 этой недели, и одна практика, которой в катах нет.
+- [ ] Ката Д1.1 (15 мин): GetAccount — нет строки → доменная ErrAccountNotFound с ID, другие ошибки с причиной, ID параметром $1 — [Д1.1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d1-1), [W6-9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-getaccount), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
+  - Готово, когда: тесты задачи зелёные; по-английски одной фразой: почему наверх уходит доменная `ErrAccountNotFound`, а не `sql.ErrNoRows`, — обработчик отвечает 404, не зная о базе; обрыв соединения при этом остаётся сбоем, а не «не найдено»
+- [ ] Ката Д1.2 (15 мин): колонки с NULL — указатели и sql.Null[T]; хранимый 0 — значение, а не отсутствие — [Д1.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d1-2), [W6-10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-nullcols), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47), [Справка: database/sql: NULL — указатель или sql.Null[T]](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/null)
+  - Готово, когда: тесты зелёные; названо, что выбрать для JSON-ответа: указатель даёт `null`, а `sql.Null[int64]` без своего `MarshalJSON` — объект `{"V":0,"Valid":false}`
 
 ### Сб · 265 мин
 
@@ -650,6 +663,9 @@
 - [Практикум W6-1 ParallelFetch: errgroup с лимитом](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-parallelfetch)
 - [Q16 Контекст errgroup после успешного Wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q16)
 - [C63 Which channel patterns do you actually use in a Go service, and who closes each channel?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63)
+- [Справка: database/sql за 10 минут](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql)
+- [Ката Д3.1 · Таймаут запроса от ctx вызывающего](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d3-1)
+- [Практикум W6-8 Таймаут запроса: ждать базу не дольше QueryTimeout](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-querytimeout)
 - [Q17 Заполненный канал и сигнал остановки](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q17)
 - [Q11 Ожидание следующего сообщения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q11)
 - [Практикум W6-2 Rate limiter: token bucket](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-ratelimit)
@@ -681,6 +697,13 @@
 - [C37 How do push iterators differ from iter.Pull, and when must you call stop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) *(Deep Dive)*
 - [SIM1 Диаграмма 1: Кто выполняется, где стек, откуда продолжить](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1)
 - [SIM4 Диаграмма 4: select — от компилятора до пробуждения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4)
+- [Справка: 10 практик работы с данными](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-practices)
+- [Ката Д1.1 · GetAccount: строки нет — доменная ошибка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d1-1)
+- [Практикум W6-9 GetAccount: строки нет — доменная ошибка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-getaccount)
+- [C47 What is *sql.DB, and how do you keep connections and transactions from leaking?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
+- [Ката Д1.2 · Колонки с NULL: указатели и sql.Null[T]](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d1-2)
+- [Практикум W6-10 Колонки с NULL: указатели и sql.Null[T]](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-nullcols)
+- [Справка: database/sql: NULL — указатель или sql.Null[T]](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/null)
 - [Практикум W6-6 Бенчмарк и профиль: txsum под pprof](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-profile)
 - [C38 What do container-aware GOMAXPROCS, synctest and FlightRecorder actually guarantee?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c38)
 - [Ката С5 · sync.Cond: ждать условия в цикле](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s3-1)
@@ -726,13 +749,17 @@
 - [ ] Валидация входа и ошибки → HTTP-коды через errors.As (из W2-1) — [W7-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-httperr), [C46](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c46), [Q39](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q39)
   - Готово, когда: Ошибка валидации → 400 с полем; нехватка средств → выбранный код с записанным обоснованием; неизвестная ошибка → 500 без деталей наружу; тест на каждый случай. c46 — ответ до раскрытия; q39 — до вариантов.
 
-### Ср · 90 мин
+### Ср · 120 мин
 
 - [ ] PostgreSQL через pgx/v5 и pgxpool; миграции (goose или golang-migrate) — [C64](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c64), [pgx](https://pkg.go.dev/github.com/jackc/pgx/v5)
   - Готово, когда: Миграции применяются на чистой БД; у пула заданы лимиты и таймаут подключения.
 - [ ] Управление ресурсами SQL: defer Rollback, rows.Close, rows.Err, пул соединений — [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47), [Q18](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q18), [Q19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q19)
   - Готово, когда: q18 и q19: ответ до вариантов; в коде проверяются rows.Close и rows.Err, Rollback безопасен после Commit; тест на ошибку посреди итерации. c47 — ответ до раскрытия.
 - [ ] LeetCode 236. Lowest Common Ancestor of a Binary Tree + проговор — [LC 236. Lowest Common Ancestor of a Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)
+- [ ] Ката Д2.1 (15 мин): ошибка посреди обхода — rows.Err после цикла, частичный список не выглядит полным — [Д2.1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-1), [W7-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-midrows), [Q18](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q18), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47), [Справка: database/sql: много строк — Close и Err](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/rows)
+  - Готово, когда: тесты зелёные, в том числе обрыв на 3-й строке и `InUse == 0` после него; сказано, почему без `rows.Err()` обрыв выглядит как короткий, но полный список
+- [ ] Ката Д2.2 (15 мин): ранний return из цикла по rows — defer rows.Close, соединение возвращается в пул — [Д2.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-2), [W7-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-earlyreturn), [Q19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q19), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
+  - Готово, когда: тесты зелёные при пуле из одного соединения: после трёх ранних выходов подряд `InUse == 0`; объяснено, почему `rows.Close()` после цикла не спасает
 
 ### Чт · 90 мин
 
@@ -740,6 +767,8 @@
   - Готово, когда: JSON-логи с request id; секреты не логируются; конфиг из окружения с понятной ошибкой при отсутствии значения. c48 — ответ до раскрытия; q38 — до вариантов.
 - [ ] Docker Compose: postgres + сервис; healthcheck
   - Готово, когда: docker compose up поднимает сервис после healthcheck БД.
+- [ ] Ката Д2.4 (20 мин, по желанию): строки потоком через iter.Seq2 — break закрывает rows, ошибка последней парой *(по желанию)* — [Д2.4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-4), [W7-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rowsiter), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
+  - Готово, когда: тесты зелёные: `break` после первой строки освобождает соединение, обрыв на 2-й даёт `[t1]` и ошибку последней парой; объяснено, что после `break` вызов `yield` возвращает `false` и запускает `defer rows.Close()` итератора
 
 ### Пт · 45 мин
 
@@ -787,9 +816,16 @@
 - [C47 What is *sql.DB, and how do you keep connections and transactions from leaking?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
 - [Q18 Ошибка запроса и отложенная очистка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q18)
 - [Q19 Ранний break, defer и занятые соединения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q19)
+- [Ката Д2.1 · Ошибка посреди обхода: rows.Err() после цикла](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-1)
+- [Практикум W7-4 Ошибка посреди обхода: rows.Err после цикла](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-midrows)
+- [Справка: database/sql: много строк — Close и Err](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/rows)
+- [Ката Д2.2 · Ранний return из цикла по rows](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-2)
+- [Практикум W7-5 Ранний return из цикла по rows](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-earlyreturn)
 - [C48 How do you log with log/slog in a service, and how do you keep secrets out of logs?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c48)
 - [Q38 Пароль в структурном логе](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q38)
 - [C71 Where do you redact sensitive data in a Go service's logs, so that a new field or a new route cannot leak it?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c71)
+- [Ката Д2.4 · Итератор iter.Seq2: строки потоком](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-4)
+- [Практикум W7-6 Строки потоком: итератор iter.Seq2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rowsiter)
 - [Ката К2.5 · Обёртка с таймаутом: три версии](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k2-5)
 - [Практикум W7-3 Обёртка с таймаутом](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-timeout)
 - [Ката К2.7 · Одна утечка — три детектора](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k2-7)
@@ -809,6 +845,10 @@
 
 - [ ] Уровни изоляции PostgreSQL; перевод в одной транзакции: SELECT … FOR UPDATE в стабильном порядке ID против дедлока — [C49](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c49), [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50), [W8-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-transfers), [C67](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67), [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
   - Готово, когда: Перевод — одна транзакция: обе строки блокируются SELECT … FOR UPDATE по возрастанию ID, баланс проверяется под блокировкой, 40001 и 40P01 повторяются с BEGIN. c49 и c50 — ответ до раскрытия; W8-1 проходит go test -race.
+- [ ] Ката Д4.1 (20 мин): WithTx — Commit, Rollback на ошибке и панике, все запросы через tx; задача W8-5 — [Д4.1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d4-1), [W8-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-withtx), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47), [C67](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67), [Справка: database/sql: транзакция](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/tx)
+  - Готово, когда: тесты W8-5 зелёные; объяснено, почему `defer tx.Rollback()` сразу после `BeginTx` покрывает и ошибку, и панику, и почему запрос через `db` внутри работы при пуле из одного соединения ждёт вечно
+- [ ] Ката Д4.2 (20 мин): повтор всей транзакции при 40001 и 40P01 — растущая пауза и выход по ctx; задача W8-6 — [Д4.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d4-2), [W8-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-retrytx), [C49](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c49)
+  - Готово, когда: тесты W8-6 зелёные; сказано, почему повторяется вся транзакция, а не один запрос, почему 23505 не повторяют в общем помощнике и почему пауза — `select` с `ctx.Done()`, а не `time.Sleep`
 
 ### Вт · 90 мин
 
@@ -828,6 +868,10 @@
 
 - [ ] Индексы PostgreSQL (≈45 мин): B-tree и составной индекс, EXPLAIN ANALYZE на запросе истории переводов счёта; найти и убрать N+1 — [C54](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c54), [PostgreSQL: Indexes](https://www.postgresql.org/docs/current/indexes.html), [PostgreSQL: Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
   - Готово, когда: Для запроса истории счёта — EXPLAIN ANALYZE до и после составного индекса (account_id, created_at); найден и убран N+1. c54 — ответ до раскрытия.
+- [ ] Ката Д2.3 (25 мин, локально на PostgreSQL): keyset-курсор по истории переводов — без OFFSET, страница не повторяет и не теряет строк — [Д2.3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-3), [Справка: Д2.3 на PostgreSQL: файлы и запуск](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-pg/keyset), [C54](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c54), [Справка: database/sql и pgx: соответствие](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/pgx)
+  - Готово, когда: тесты каты зелёные на PostgreSQL — запуск и база — в справке «Каты на PostgreSQL»; тесты собираются только с `-tags pgdb`; объяснено, почему `OFFSET` при вставке между страницами повторяет строку, а сравнение `(created_at, id) < ($2, $3)` — нет, и зачем `id` в курсоре при одинаковом `created_at`
+- [ ] Ката Д1.3 (10 мин): пустой список — [] в JSON, а не null; ошибка — nil и причина — [Д1.3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d1-3), [W8-7](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-emptylist), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
+  - Готово, когда: тесты зелёные; объяснено, почему пустой результат — `[]Transfer{}`, а ошибка — `nil` и ошибка, и чем «нет счёта» (404) отличается от «нет переводов» (200 и `[]`)
 
 ### Пт · 45 мин
 
@@ -866,6 +910,12 @@
 - [C50 How do you transfer money between two accounts safely under concurrency, without deadlocks?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50)
 - [Практикум W8-1 Параллельные переводы: порядок блокировок и инвариант](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-transfers)
 - [C67 How do you run one transaction across several repositories in Go, and what breaks with a connection pooler and advisory locks?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67)
+- [Ката Д4.1 · WithTx: одна транзакция на работу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d4-1)
+- [Практикум W8-5 WithTx: одна транзакция — Commit, Rollback и паника](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-withtx)
+- [C47 What is *sql.DB, and how do you keep connections and transactions from leaking?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
+- [Справка: database/sql: транзакция](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/tx)
+- [Ката Д4.2 · Повтор при 40001 и 40P01](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d4-2)
+- [Практикум W8-6 Повтор транзакции при 40001 и 40P01](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-retrytx)
 - [C51 How do you make a payment API idempotent?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51)
 - [Практикум W8-2 Идемпотентный перевод: ключ, отпечаток и сохранённый ответ](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-idempotency)
 - [C68 A call to a payment provider timed out. Did the payment fail, and how do you make such a call safe to repeat?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c68)
@@ -873,6 +923,11 @@
 - [C2 Can a program have a race condition without a data race?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c2)
 - [Q41 встречные переводы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q41)
 - [C54 How do you find and fix a slow query: indexes, EXPLAIN ANALYZE and N+1?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c54)
+- [Ката Д2.3 · Keyset-курсор вместо OFFSET](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-3)
+- [Справка: Д2.3 на PostgreSQL: файлы и запуск](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-pg/keyset)
+- [Справка: database/sql и pgx: соответствие](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-sql/pgx)
+- [Ката Д1.3 · Пустой список: [] в JSON, а не null](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d1-3)
+- [Практикум W8-7 Пустой список: [] в JSON, а не null](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-emptylist)
 - [Практикум W8-3 Сверка ledger: снимок одного момента и отчёт о расхождениях](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-reconcile)
 - [Ката К3.1 · Fan-in на время](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-1)
 - [Практикум W5-3 Fan-in: слияние каналов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
@@ -886,7 +941,7 @@
 
 **Чего пока нет на сайте:**
 
-- Практикум недели работает в памяти; PostgreSQL проверяется только в своём проекте.
+- Практикум недели — в памяти и на фейковом драйвере database/sql; настоящий PostgreSQL — в своём проекте и в кате Д2.3, только локально.
 
 ## Неделя 9. Проект II-б: outbox → Kafka (01.02–07.02)
 
@@ -898,11 +953,19 @@
 
 - [ ] Transactional outbox: запись события в той же транзакции, что и перевод — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [Q42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42), [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [Pinkponies Bank: платёжный сервис (GitHub)](https://github.com/aleksbeloushkin-srb/go-payments-reference), проговор: «Transactional outbox»
   - Готово, когда: Событие пишется в outbox в той же транзакции, что и перевод; при откате нет ни перевода, ни события. c52 — ответ до раскрытия; q42 — до вариантов.
+- [ ] Ката Д5.1 (25 мин): outbox на database/sql — событие в транзакции перевода, relay помечает после публикации; задача W9-5 — [Д5.1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-1), [W9-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outboxsql), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [Q42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42)
+  - Готово, когда: тесты W9-5 зелёные; сказано, почему событие — в транзакции перевода, почему пометка — после `Publish` и что значит at-least-once для потребителя
+- [ ] Ката Д5.2 (25 мин, локально на PostgreSQL): пачка outbox и два relay — SELECT … FOR UPDATE SKIP LOCKED, каждое событие один раз — [Д5.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-2), [Справка: Д5.2 на PostgreSQL: файлы и запуск](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-pg/outboxbatch), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52)
+  - Готово, когда: тесты каты зелёные на PostgreSQL — запуск и база — в справке «Каты на PostgreSQL»; тесты собираются только с `-tags pgdb`; объяснено, что без `FOR UPDATE` два relay отправляют одни и те же события, а без `SKIP LOCKED` второй ждёт, пока первый не закончит пачку; почему пачка — одна транзакция и что случится с ней при отказе брокера
 
 ### Вт · 90 мин
 
 - [ ] Relay-воркер публикует в Kafka (at-least-once): владелец горутины, остановка, ретраи — [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [C12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c12), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [C63](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [Pinkponies Bank: платёжный сервис (GitHub)](https://github.com/aleksbeloushkin-srb/go-payments-reference)
   - Готово, когда: Relay — одна горутина с владельцем: останавливается по ctx, после ошибки повторяет то же событие, отправленным помечает только после подтверждения; при остановке сервиса её дожидаются. W9-1 проходит go test -race.
+- [ ] Ката Д5.3 (25 мин, локально на PostgreSQL): аренда вместо открытой транзакции — claimed_until, публикация вне транзакции, Release — [Д5.3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-3), [Справка: Д5.3 на PostgreSQL: файлы и запуск](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-pg/lease), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
+  - Готово, когда: тесты каты зелёные на PostgreSQL — запуск и база — в справке «Каты на PostgreSQL»; тесты собираются только с `-tags pgdb`; объяснено, почему аренда коммитится сразу, а публикация идёт вне транзакции, что происходит с событиями упавшего relay и почему время берётся у вызывающего, а не `now()` базы
+- [ ] Ката Д3.2 (15 мин): итог после ухода клиента — WithoutCancel и свой таймаут: статус записан, зависшая база не держит запись вечно — [Д3.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d3-2), [W9-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-detached), [C68](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c68), [Q10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q10)
+  - Готово, когда: тесты зелёные: при отменённом `ctx` статус записан и у записи есть дедлайн, зависшая база — `DeadlineExceeded` ровно через `SettleTimeout`; объяснено, что `context.WithoutCancel` оставляет значения и убирает отмену, а `context.Background()` теряет и значения
 
 ### Ср · 90 мин
 
@@ -916,6 +979,8 @@
   - Готово, когда: Десять вопросов справки — ответ вслух по-английски до раскрытия, по 20–30 секунд; где ответ разошёлся со справкой, разница названа одной фразой.
 - [ ] Docker Compose: добавить Kafka
   - Готово, когда: docker compose up поднимает Kafka и сервис; relay публикует событие перевода, потребитель его читает.
+- [ ] Ката Д5.5 (10 мин, устно): будильник после COMMIT, уборка опубликованного и когда переходить на CDC — [Д5.5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-5), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52)
+  - Готово, когда: вслух по-английски: опрос раз в 200 мс грузит базу — будильник после `COMMIT` (канал на 1 или `LISTEN/NOTIFY`), опрос остаётся страховкой; опубликованное убирают пачками или партициями; на CDC (логическая репликация, Debezium) переходят, когда событий много или их читают несколько систем
 
 ### Пт · 45 мин
 
@@ -923,7 +988,7 @@
 
 ### Сб · 180 мин
 
-- [ ] W9-3 Потребитель с DLQ (≈45 мин): временная ошибка — повтор с паузой, постоянная — сразу в DLQ, ключ паркуется, offset — только после исхода, отказ DLQ — без коммита. Вариация (≈10 мин, в своём go-prep, без проверки на сервере): та же логика у relay W9-1 — у события attempts, после N неудачных Publish — dead, порядок по ключу сохраняется. Проговор — [W9-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq), [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53), [Q43](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q43), проговор: «W9-3. A consumer with a DLQ»
+- [ ] W9-3 Потребитель с DLQ (≈45 мин): временная ошибка — повтор с паузой, постоянная — сразу в DLQ, ключ паркуется, offset — только после исхода, отказ DLQ — без коммита. Вариация (≈10 мин, в своём go-prep, без проверки на сервере): та же логика у relay W9-1 — у события attempts, после N неудачных Publish — dead, порядок по ключу сохраняется. Проговор — [W9-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq), [Д5.4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-4), [W9-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox), [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53), [Q43](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q43), проговор: «W9-3. A consumer with a DLQ»
   - Готово, когда: Тесты W9-3 на сервере зелёные: ретраи, ядовитое сообщение, парковка ключа, отказ DLQ без коммита; до запуска сказано, почему K#2 уходит в DLQ, хотя сам по себе обработался бы; вариация у relay — в своём go-prep: после N попыток событие dead, порядок по ключу сохранён. По-английски одной фразой: почему offset фиксируют после исхода, а не при чтении.
 - [ ] Ката К3.2 (25 мин): fan-out по ключу — как партиции Kafka этой недели — [К3.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-2), [W9-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
   - Готово, когда: значения с одним ключом всегда идут в один выход и в порядке поступления (как партиции Kafka); медленный получатель тормозит всех — или отбрасывается, по выбору. Термин: у Балуна fan-out — маршрутизация в один из N каналов, у skill issue и Cox-Buday — N стадий читают один вход; на собеседовании уточни, о каком смысле речь
@@ -931,6 +996,8 @@
   - Готово, когда: тесты W9-4 зелёные; названы два случая, для которых оптимизирован `sync.Map` (по документации): ключ пишется один раз и много раз читается; горутины работают с непересекающимися наборами ключей; и сказано, что `Pool` может выбросить объект в любой момент
 - [ ] Вариация В3 (≈10 мин, локально): найти вложенный RLock по дампу горутин после go test -timeout 5s — [В3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-3), [W5-8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache)
   - Готово, когда: написан тест: `Convert` из нескольких горутин и писатель параллельно; в дампе `go test -timeout 5s` на неправильном коде найдена горутина, у которой `sync.(*RWMutex).RLock` вызван из `Rate`, а `Rate` — из `Convert`; названы строка и исправление: `Convert` читает оба курса через `rate`, который мьютекс не берёт
+- [ ] «10 практик работы с данными» по памяти (≈10 мин): назвать каждую практику и кату, где она тренировалась, потом сверить со справкой — [Справка: 10 практик работы с данными](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-practices)
+  - Готово, когда: Восемь практик из десяти названы по памяти вместе с катой; по каждой забытой — одна фраза, почему она важна.
 - [ ] Проговор: «Why outbox instead of publishing after commit?» — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [Q42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42), проговор: «Transactional outbox»
   - Готово, когда: Запись 2 минуты по-английски: outbox — двойная запись и почему она теряет событие, событие в той же транзакции, relay, at-least-once и дедупликация у потребителя.
 
@@ -954,24 +1021,37 @@
 - [Q42 публикация после commit](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q42)
 - [Практикум W9-1 Outbox и relay: at-least-once и идемпотентный потребитель](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outbox)
 - [C66 How do you build a task queue on PostgreSQL for a Go service, and when do you move to Kafka?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
+- [Ката Д5.1 · Outbox: минимум на database/sql](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-1)
+- [Практикум W9-5 Outbox на database/sql: событие в транзакции перевода](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outboxsql)
+- [Ката Д5.2 · Пачка и два relay: FOR UPDATE SKIP LOCKED](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-2)
+- [Справка: Д5.2 на PostgreSQL: файлы и запуск](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-pg/outboxbatch)
 - [C12 How would you find and prevent a goroutine leak?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c12)
 - [C22 WaitGroup, Once and Context — which one waits, publishes initialization or requests cancellation?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22)
 - [C63 Which channel patterns do you actually use in a Go service, and who closes each channel?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63)
+- [Ката Д5.3 · Аренда вместо открытой транзакции](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-3)
+- [Справка: Д5.3 на PostgreSQL: файлы и запуск](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-pg/lease)
+- [Ката Д3.2 · Итог после ухода клиента: WithoutCancel и свой таймаут](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d3-2)
+- [Практикум W9-6 Итог после ухода клиента: WithoutCancel и свой таймаут](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-detached)
+- [C68 A call to a payment provider timed out. Did the payment fail, and how do you make such a call safe to repeat?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c68)
+- [Q10 Время жизни запроса и фоновой работы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q10)
 - [C53 What delivery guarantee does a Kafka consumer give, and how do you handle duplicates and ordering?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53)
 - [Q43 offset зафиксирован до обработки](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q43)
 - [Справка: Kafka на собеседовании: 10 вопросов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/kafka-interview)
+- [Ката Д5.5 · Будильник, уборка, CDC](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-5)
 - [Практикум W9-3 Потребитель с DLQ: ретраи, ядовитое сообщение, парковка ключа](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-dlq)
+- [Ката Д5.4 · Попытки и ядовитое событие — вариация W9-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d5-4)
 - [Ката К3.2 · Fan-out по ключу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-2)
 - [Практикум W9-2 Fan-out по ключу](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanout)
 - [Ката С7 · sync.Map и Pool: когда нет](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s5-1)
 - [Практикум W9-4 sync.Pool без утечки данных: буфер на повтор](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-poolbuf)
 - [Ката В3 · Найти вложенный RLock по дампу горутин](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-sync/s7-3)
 - [Практикум W5-8 Кэш под RWMutex: без повторного RLock](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rwcache)
+- [Справка: 10 практик работы с данными](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-practices)
 
 **Чего пока нет на сайте:**
 
 - Нет диаграммы «перевод → outbox → Kafka → потребитель»: путь события пока только в карточках c52, c53 и задаче W9-1.
-- Практикум недели работает в памяти; PostgreSQL и Kafka в Docker Compose проверяются только в своём проекте.
+- Практикум недели — в памяти и на фейковом драйвере database/sql; PostgreSQL (каты Д5.2, Д5.3) и Kafka в Docker Compose — только локально.
 - Вариация W9-3 у relay проверяется только своими тестами в go-prep: на сервере её нет.
 
 ## Неделя 10. Проект III: gRPC, тесты, бенчмарки (08.02–14.02)

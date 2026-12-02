@@ -1,0 +1,20 @@
+// Package querytimeout: a practice task. Replace the TODO with your solution.
+// The tests use testing/synctest: Go 1.25+.
+package querytimeout
+
+import (
+	"context"
+	"database/sql"
+	"time"
+)
+
+// QueryTimeout bounds one balance query.
+const QueryTimeout = 2 * time.Second
+
+// Balance reads SELECT balance FROM accounts WHERE id = $1. A slow database: give up after exactly
+// QueryTimeout with an error that wraps context.DeadlineExceeded. The caller cancels first: return at
+// once with an error that wraps context.Canceled.
+func Balance(ctx context.Context, db *sql.DB, id string) (int64, error) {
+	// TODO
+	panic("TODO")
+}

@@ -86,8 +86,8 @@ const shots = process.argv[2];
     ok(`${w}: w5 has Friday 45 min with LC 215 (same task ID)`, / 45 мин/.test(w5.fri) && w5.friLc && w5.order === "Пн,Вт,Ср,Чт,Пт,Сб", JSON.stringify([w5.fri, w5.order]));
     ok(`${w}: w5 Saturday kata task links the kata and the practice`, w5.kataLink && w5.practiceLink, "");
     ok(`${w}: «Готово, когда» of a kata task comes from the track, with code`, /close\(done\)/.test(w5.accept) && w5.acceptCode >= 3, w5.accept);
-    ok(`${w}: week hours from day minutes; reserve is Sunday only`, /~10 ч 45 мин/.test(w5.hours) && /~10 ч 45 мин/.test(w5.reserve) && /в резерв \(Вс\)/.test(w5.reserve), JSON.stringify([w5.hours, w5.reserve]));
-    ok(`${w}: materials of the week have a «Ката» group`, /Ката \(2\)/.test(w5.materials), w5.materials);
+    ok(`${w}: week hours from day minutes; reserve is Sunday only`, /~11 ч 15 мин/.test(w5.hours) && /~11 ч 15 мин/.test(w5.reserve) && /в резерв \(Вс\)/.test(w5.reserve), JSON.stringify([w5.hours, w5.reserve]));
+    ok(`${w}: materials of the week have a «Ката» group`, /Ката \(5\)/.test(w5.materials), w5.materials);
     ok(`${w}: plan no overflow`, (await overflow()) <= 0, await overflow());
 
     // Недели без пятницы: резерв по-прежнему «Пт/Вс».
@@ -114,7 +114,7 @@ const shots = process.argv[2];
     // Практикум: оглавление, новые задачи, «Вариация».
     await p.goto(`${base}#/practice`); await p.waitForSelector("#practice-title");
     const idx = await p.evaluate(() => ({ track: !!document.querySelector('#view-practice a.btn[href="#/practice/track-channels"]'), weeks: [...document.querySelectorAll(".practice-week h3")].map(h => h.textContent).join(), tasks: document.querySelectorAll(".practice-index-item").length }));
-    ok(`${w}: practice index: track button, 43 tasks, week 13`, idx.track && idx.tasks === 43 && /Неделя 13/.test(idx.weeks), JSON.stringify(idx));
+    ok(`${w}: practice index: track button, 54 tasks, week 13`, idx.track && idx.tasks === 54 && /Неделя 13/.test(idx.weeks), JSON.stringify(idx));
     for (const [id, code] of [["p-timeout", "W7-3"], ["p-fanout", "W9-2"], ["p-tee", "W13-1"]]) {
       await p.goto(`${base}#/practice/${id}`); await p.waitForSelector("#practice-title");
       const task = await p.evaluate(() => ({ title: document.getElementById("practice-title").textContent, variation: [...document.querySelectorAll(".track-variation a")].map(a => a.getAttribute("href")), plan: [...document.querySelectorAll(".practice-section a")].some(a => /^#\/plan\//.test(a.getAttribute("href"))) }));

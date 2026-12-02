@@ -153,7 +153,7 @@ test('practice: katas need data/tracks.js', () => {
 
 test('current tracks pass validation; review code is part of its fixture', () => {
   assert.ok(tracks && tracks['track-channels'], 'data/tracks.js should load');
-  assert.deepEqual(validateTracks(tracks, current, practice, plan, readFixture), []);
+  assert.deepEqual(validateTracks(tracks, current, practice, plan, readFixture, guides), []);
 });
 
 const trackStep = (t, id) => t['track-channels'].blocks.flatMap(b => b.steps).find(s => s.id === id);
@@ -166,13 +166,14 @@ const trackFailures = [
   ['review code changed after verification', t => { trackStep(t, 'k3-7').review[0].code += '\n// edited'; }, /review code "Or-done" is not part of/],
   ['unpaired backtick', t => { trackStep(t, 'k2-2').doneWhen += ' `ctx'; }, /doneWhen must be text with paired backticks/],
   ['reference without https', t => { t['track-channels'].blocks[0].refs[0].u = 'http://go.dev'; }, /https URL/],
+  ['link to an unknown guide page', t => { trackStep(t, 'k2-5').links = ['g-nope']; }, /unknown site ID g-nope/],
   ['block ID not k<N>, s<N> or d<N>', t => { t['track-channels'].blocks[0].id = 'b1'; }, /unique k<N>, s<N> or d<N> id/],
 ];
 for (const [name, mutate, expected] of trackFailures) {
   test('tracks: rejects ' + name, () => {
     const data = structuredClone(tracks);
     mutate(data);
-    assert.match(validateTracks(data, current, practice, plan, readFixture).join('\n'), expected);
+    assert.match(validateTracks(data, current, practice, plan, readFixture, guides).join('\n'), expected);
   });
 }
 

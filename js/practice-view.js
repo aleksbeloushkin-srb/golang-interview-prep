@@ -41,6 +41,10 @@ function practiceSiteLink(id) {
     const sim = SIMULATORS.find(s => s.id === id);
     return sim ? { href: `#/simulators/${id}`, label: `${id.toUpperCase()} · ${sim.title}` } : null;
   }
+  if (id.startsWith("g-") && typeof GUIDE_LINKS !== "undefined") {
+    const link = GUIDE_LINKS[id];
+    return link ? { href: `#/practice/${link.guide}${link.section ? `/${link.section}` : ""}`, label: link.label } : null;
+  }
   if (id.startsWith("c") && typeof CARDS !== "undefined") {
     const card = CARDS.find(c => c.id === id);
     return card ? { href: `#/cards/${id}`, label: `${id.toUpperCase()} · ${card.qEN}` } : null;

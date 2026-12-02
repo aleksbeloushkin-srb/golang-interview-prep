@@ -2139,6 +2139,252 @@ const PRACTICE = [
     }
   },
   {
+    "id": "p-querytimeout",
+    "code": "W6-8",
+    "week": 6,
+    "goMin": "1.25",
+    "title": "Таймаут запроса: ждать базу не дольше QueryTimeout",
+    "titleEN": "A query timeout: wait for the database at most QueryTimeout",
+    "goalRU": "Ограничить ожидание базы сверху и при этом не потерять отмену вызывающего: таймаут выводится из его ctx, и выход происходит в тот момент, что наступит раньше.",
+    "contractRU": [
+      "Balance(ctx, db, id) читает SELECT balance FROM accounts WHERE id = $1 и ждёт базу не дольше QueryTimeout = 2 с.",
+      "База молчит — выход ровно через QueryTimeout с ошибкой, которая оборачивает context.DeadlineExceeded.",
+      "Вызывающий отменил ctx раньше — выход сразу, ошибка оборачивает context.Canceled.",
+      "Быстрый ответ — баланс и nil; у запроса есть дедлайн, ID передаётся параметром $1.",
+      "Тесты в testing/synctest: время виртуальное, «ровно 2 с» проверяется без настоящего ожидания. Нужен Go 1.25+."
+    ],
+    "contractEN": [
+      "Balance(ctx, db, id) reads SELECT balance FROM accounts WHERE id = $1 and waits for the database at most QueryTimeout = 2 s.",
+      "A silent database: return after exactly QueryTimeout with an error that wraps context.DeadlineExceeded.",
+      "The caller cancels ctx earlier: return at once with an error that wraps context.Canceled.",
+      "A fast answer: the balance and nil; the query has a deadline, and the ID goes as the $1 parameter.",
+      "The tests run in testing/synctest: time is virtual, so «exactly 2 s» is checked without real waiting. Needs Go 1.25+."
+    ],
+    "planTasks": [
+      "w6-mon-5"
+    ],
+    "links": [
+      "c22",
+      "c72",
+      "q9",
+      "c47"
+    ],
+    "refs": [
+      {
+        "t": "context: WithTimeout",
+        "u": "https://pkg.go.dev/context@go1.27.3#WithTimeout"
+      },
+      {
+        "t": "database/sql: DB.QueryRowContext",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#DB.QueryRowContext"
+      },
+      {
+        "t": "Go: Canceling in-progress database operations",
+        "u": "https://go.dev/doc/database/cancel-operations"
+      }
+    ],
+    "hints": [
+      "context.WithTimeout(ctx, QueryTimeout) от ctx вызывающего: дедлайн нового контекста — раньший из двух, а отмена родителя доходит до него сама.",
+      "defer cancel() сразу после WithTimeout: таймер освобождается и при быстром ответе.",
+      "Запрос — только через QueryRowContext с новым ctx: QueryRow без ctx ждёт базу бесконечно, и никакой таймаут его не остановит.",
+      "Ошибку оборачивай через %w: вызывающему нужно отличить DeadlineExceeded от Canceled через errors.Is."
+    ],
+    "talkEN": "Balance must not wait for the database forever, and it must not outlive the caller either. So I derive a context from the caller's one with a two-second timeout and pass it to the query. The derived context ends at whichever comes first: the caller cancelling or the timeout. I defer cancel right away, which releases the timer when the answer is fast. The error wraps the context error, so the caller can tell a timeout from a cancellation with errors dot Is. The tests use a fake database that waits until the context is done, inside a synctest bubble, so exactly two seconds pass on a virtual clock. If I called QueryRow without the context, nothing could stop the wait, and synctest reports that every goroutine in the bubble is blocked.",
+    "invariantsRU": [
+      "Таймаут выводится из ctx вызывающего, а не из context.Background(): отмена вызывающего остаётся в силе.",
+      "cancel вызывается на каждом пути — через defer сразу после WithTimeout.",
+      "Ошибка сохраняет причину через %w: DeadlineExceeded и Canceled различимы через errors.Is."
+    ],
+    "pitfalls": [
+      "db.QueryRow без ctx → запрос ждёт базу бесконечно; в тесте synctest сообщает, что все горутины пузыря заблокированы.",
+      "context.WithTimeout(context.Background(), …) → отмена вызывающего игнорируется: клиент ушёл, а запрос ждёт до 2 с от начала.",
+      "Таймаут не задан вовсе → медленная база держит запрос, сколько захочет.",
+      "Ошибка через %v → вызывающий видит текст, но errors.Is(err, context.DeadlineExceeded) — false."
+    ],
+    "followUps": [
+      "Где ставить таймаут: в каждом запросе, на весь обработчик или в обоих местах — и что будет, если внутренний длиннее внешнего?",
+      "Вариация: та же функция с db.QueryRow без ctx — что покажет synctest и почему в обычном тесте это был бы зависший тест до -timeout?",
+      "Что видит PostgreSQL, когда контекст запроса отменён: драйвер pgx отправляет отмену серверу — зачем это нужно?"
+    ],
+    "katas": [
+      "d3-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/querytimeout",
+    "files": {
+      "starter": {
+        "name": "querytimeout.go",
+        "code": "// Package querytimeout: a practice task. Replace the TODO with your solution.\n// The tests use testing/synctest: Go 1.25+.\npackage querytimeout\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"time\"\n)\n\n// QueryTimeout bounds one balance query.\nconst QueryTimeout = 2 * time.Second\n\n// Balance reads SELECT balance FROM accounts WHERE id = $1. A slow database: give up after exactly\n// QueryTimeout with an error that wraps context.DeadlineExceeded. The caller cancels first: return at\n// once with an error that wraps context.Canceled.\nfunc Balance(ctx context.Context, db *sql.DB, id string) (int64, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "querytimeout_test.go",
+        "code": "package querytimeout\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"io\"\n\t\"sync\"\n\t\"testing\"\n\t\"testing/synctest\"\n\t\"time\"\n)\n\nfunc slow(string, string, []any) fakeAnswer { return fakeAnswer{block: true} }\n\nfunc TestSlowDatabaseTimesOut(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tdb, _ := newFakeDB(t, slow)\n\t\tstart := time.Now()\n\t\t_, err := Balance(context.Background(), db, \"A\")\n\t\tif !errors.Is(err, context.DeadlineExceeded) {\n\t\t\tt.Fatalf(\"slow database: error %v, want one that wraps context.DeadlineExceeded\", err)\n\t\t}\n\t\tif d := time.Since(start); d != QueryTimeout {\n\t\t\tt.Fatalf(\"gave up after %v, want exactly %v\", d, QueryTimeout)\n\t\t}\n\t})\n}\n\nfunc TestCallerCancelsFirst(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tdb, _ := newFakeDB(t, slow)\n\t\tctx, cancel := context.WithCancel(context.Background())\n\t\ttime.AfterFunc(500*time.Millisecond, cancel)\n\t\tstart := time.Now()\n\t\t_, err := Balance(ctx, db, \"A\")\n\t\tif !errors.Is(err, context.Canceled) || time.Since(start) != 500*time.Millisecond {\n\t\t\tt.Fatalf(\"caller cancelled at 500ms: error %v after %v — derive the timeout from the caller's ctx\", err, time.Since(start))\n\t\t}\n\t})\n}\n\nfunc TestFastAnswer(t *testing.T) {\n\tdb, f := newFakeDB(t, func(string, string, []any) fakeAnswer {\n\t\treturn fakeAnswer{cols: []string{\"balance\"}, rows: [][]driver.Value{{int64(1250)}}}\n\t})\n\tif b, err := Balance(context.Background(), db, \"A\"); err != nil || b != 1250 {\n\t\tt.Fatalf(\"Balance = %d, %v\", b, err)\n\t}\n\tif q := f.log()[0]; !q.deadline || len(q.args) != 1 || q.args[0] != \"A\" {\n\t\tt.Errorf(\"query %+v: want the ID as $1 and a deadline on its context\", q)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "querytimeout.go",
+        "code": "// Package querytimeout is the reference solution for a practice task: a query waits for the\n// database at most QueryTimeout, and less if the caller gives up first.\npackage querytimeout\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n\t\"time\"\n)\n\n// QueryTimeout bounds one balance query.\nconst QueryTimeout = 2 * time.Second\n\n// Balance reads a balance; it waits for the database at most QueryTimeout, and less if ctx ends first.\nfunc Balance(ctx context.Context, db *sql.DB, id string) (int64, error) {\n\tctx, cancel := context.WithTimeout(ctx, QueryTimeout)\n\tdefer cancel()\n\tvar b int64\n\tif err := db.QueryRowContext(ctx, `SELECT balance FROM accounts WHERE id = $1`, id).Scan(&b); err != nil {\n\t\treturn 0, fmt.Errorf(\"balance of %s: %w\", id, err)\n\t}\n\treturn b, nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-getaccount",
+    "code": "W6-9",
+    "week": 6,
+    "title": "GetAccount: строки нет — доменная ошибка",
+    "titleEN": "GetAccount: no row is a domain error",
+    "goalRU": "Прочитать одну строку по ID так, чтобы «нет строки» стало доменной ошибкой с ID, а любой другой сбой базы сохранил причину и не выглядел как «не найдено».",
+    "contractRU": [
+      "GetAccount(ctx, db, id) читает SELECT id, owner, balance FROM accounts WHERE id = $1.",
+      "Нет строки — нулевой Account и ошибка, которая оборачивает ErrAccountNotFound через %w и называет ID.",
+      "Другие ошибки базы сохраняют причину (errors.Is находит её) и не превращаются в «не найдено».",
+      "ID передаётся параметром $1, а не вклеивается в текст запроса."
+    ],
+    "contractEN": [
+      "GetAccount(ctx, db, id) reads SELECT id, owner, balance FROM accounts WHERE id = $1.",
+      "No row: the zero Account and an error that wraps ErrAccountNotFound with %w and names the ID.",
+      "Other database failures keep their cause (errors.Is finds it) and are not reported as «not found».",
+      "The ID goes as the $1 parameter, never glued into the SQL text."
+    ],
+    "planTasks": [
+      "w6-fri-2"
+    ],
+    "links": [
+      "c47",
+      "c60"
+    ],
+    "refs": [
+      {
+        "t": "database/sql: ErrNoRows",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#ErrNoRows"
+      },
+      {
+        "t": "database/sql: Row.Scan",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#Row.Scan"
+      },
+      {
+        "t": "Go: Querying for data",
+        "u": "https://go.dev/doc/database/querying"
+      }
+    ],
+    "hints": [
+      "QueryRowContext(...).Scan(...) сообщает об отсутствии строки ошибкой sql.ErrNoRows — именно её и нужно превратить в ErrAccountNotFound.",
+      "Сравнивай через errors.Is(err, sql.ErrNoRows): обёртка появляется в своих слоях или в pgx (pgx.ErrNoRows оборачивает sql.ErrNoRows), и == на ней ломается.",
+      "fmt.Errorf(\"get account %s: %w\", id, ErrAccountNotFound) — и ID в тексте, и sentinel в цепочке.",
+      "Остальные ошибки — тоже с %w, но со своей причиной: «соединение оборвалось» — не 404."
+    ],
+    "talkEN": "GetAccount reads one row with QueryRow and Scan. When there is no row, Scan returns sql dot ErrNoRows, and I translate it into the domain error ErrAccountNotFound, wrapped with the account ID. The HTTP layer can then answer 404 without knowing anything about the database. Every other error keeps its own cause: a broken connection must not turn into not found, because the client would think the account does not exist. The ID goes as a query parameter, never glued into the SQL text, which also rules out SQL injection. In pgx the same pattern works: pgx ErrNoRows wraps sql ErrNoRows, so errors dot Is finds it either way.",
+    "invariantsRU": [
+      "«Нет строки» и «сбой базы» — разные ошибки: первая оборачивает ErrAccountNotFound, вторая сохраняет свою причину.",
+      "Ошибка называет ID и оборачивает причину через %w — errors.Is работает по всей цепочке.",
+      "Значение передаётся параметром $1: текст запроса не зависит от данных."
+    ],
+    "pitfalls": [
+      "sql.ErrNoRows уходит наверх как есть → HTTP-слою приходится знать про базу, чтобы ответить 404.",
+      "if err != nil → «не найдено» → обрыв соединения выглядит как отсутствие счёта.",
+      "Голый ErrAccountNotFound без ID → в логе не видно, какой счёт искали.",
+      "fmt.Sprintf(\"… WHERE id = '%s'\", id) → SQL-инъекция и запрос, который нельзя подготовить заранее."
+    ],
+    "followUps": [
+      "Вариация: в pgx — pgx.ErrNoRows. Он оборачивает sql.ErrNoRows: errors.Is(err, sql.ErrNoRows) — true, а err == sql.ErrNoRows — false. Почему сравнение через == ломается при любой обёртке?",
+      "Где переводить ErrAccountNotFound в HTTP 404: в хранилище, в сервисе или в обработчике — и почему?",
+      "Нужен ли ErrAccountNotFound, если в сервисе одна таблица? Что изменится, когда хранилище переедет на другой драйвер?"
+    ],
+    "katas": [
+      "d1-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/getaccount",
+    "files": {
+      "starter": {
+        "name": "getaccount.go",
+        "code": "// Package getaccount: a practice task. Replace the TODO with your solution.\npackage getaccount\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"errors\"\n)\n\ntype Account struct {\n\tID      string\n\tOwner   string\n\tBalance int64\n}\n\n// ErrAccountNotFound means there is no account with this ID.\nvar ErrAccountNotFound = errors.New(\"account not found\")\n\n// GetAccount reads one account: SELECT id, owner, balance FROM accounts WHERE id = $1.\n// No row — the zero Account and an error that wraps ErrAccountNotFound and names the ID;\n// any other failure keeps its cause and is not reported as «not found».\nfunc GetAccount(ctx context.Context, db *sql.DB, id string) (Account, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "getaccount_test.go",
+        "code": "package getaccount\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"io\"\n\t\"strings\"\n\t\"sync\"\n\t\"testing\"\n)\n\nvar errBoom = errors.New(\"connection reset\")\n\nfunc accountRows(rows ...[]driver.Value) func(string, string, []any) fakeAnswer {\n\treturn func(string, string, []any) fakeAnswer {\n\t\treturn fakeAnswer{cols: []string{\"id\", \"owner\", \"balance\"}, rows: rows}\n\t}\n}\n\nfunc TestFound(t *testing.T) {\n\tdb, f := newFakeDB(t, accountRows([]driver.Value{\"A\", \"Ann\", int64(1250)}))\n\tgot, err := GetAccount(context.Background(), db, \"A\")\n\tif err != nil {\n\t\tt.Fatalf(\"GetAccount: %v\", err)\n\t}\n\tif want := (Account{\"A\", \"Ann\", 1250}); got != want {\n\t\tt.Errorf(\"GetAccount = %+v, want %+v\", got, want)\n\t}\n\tq := f.log()[0]\n\tif len(q.args) != 1 || q.args[0] != \"A\" || strings.Contains(q.query, \"'A'\") {\n\t\tt.Errorf(\"query %q with args %v: pass the ID as a parameter ($1), not inside the text\", q.query, q.args)\n\t}\n}\n\nfunc TestNotFound(t *testing.T) {\n\tdb, _ := newFakeDB(t, accountRows())\n\tgot, err := GetAccount(context.Background(), db, \"Z\")\n\tif !errors.Is(err, ErrAccountNotFound) {\n\t\tt.Fatalf(\"no row: error %v, want one that wraps ErrAccountNotFound\", err)\n\t}\n\tif err == ErrAccountNotFound || !strings.Contains(err.Error(), \"Z\") {\n\t\tt.Errorf(\"error %q: add the account ID as context and wrap with %%w\", err)\n\t}\n\tif got != (Account{}) {\n\t\tt.Errorf(\"no row: got %+v, want the zero Account\", got)\n\t}\n}\n\nfunc TestOtherErrorKeepsItsCause(t *testing.T) {\n\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer { return fakeAnswer{err: errBoom} })\n\t_, err := GetAccount(context.Background(), db, \"A\")\n\tif !errors.Is(err, errBoom) || errors.Is(err, ErrAccountNotFound) {\n\t\tt.Fatalf(\"database failure: error %v, want the cause kept and not «not found»\", err)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "getaccount.go",
+        "code": "// Package getaccount is the reference solution for a practice task: one row by ID, where a missing\n// row becomes a domain error and every other failure keeps its cause.\npackage getaccount\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype Account struct {\n\tID      string\n\tOwner   string\n\tBalance int64\n}\n\n// ErrAccountNotFound means there is no account with this ID.\nvar ErrAccountNotFound = errors.New(\"account not found\")\n\n// GetAccount reads one account. No row — the zero Account and an error that wraps ErrAccountNotFound;\n// other errors keep their cause and are not reported as «not found».\nfunc GetAccount(ctx context.Context, db *sql.DB, id string) (Account, error) {\n\tvar a Account\n\terr := db.QueryRowContext(ctx, `SELECT id, owner, balance FROM accounts WHERE id = $1`, id).Scan(&a.ID, &a.Owner, &a.Balance)\n\tif errors.Is(err, sql.ErrNoRows) {\n\t\treturn Account{}, fmt.Errorf(\"get account %s: %w\", id, ErrAccountNotFound)\n\t}\n\tif err != nil {\n\t\treturn Account{}, fmt.Errorf(\"get account %s: %w\", id, err)\n\t}\n\treturn a, nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-nullcols",
+    "code": "W6-10",
+    "week": 6,
+    "title": "Колонки с NULL: указатели и sql.Null[T]",
+    "titleEN": "NULL columns: pointers and sql.Null[T]",
+    "goalRU": "Прочитать строку, где часть колонок может быть NULL, так, чтобы отсутствие значения отличалось от нуля, и не потерять ошибку чтения.",
+    "contractRU": [
+      "GetCustomer(ctx, db, id) читает SELECT id, nickname, closed_at, score FROM customers WHERE id = $1 в Customer{ID string; Nickname *string; ClosedAt *time.Time; Score sql.Null[int64]}.",
+      "NULL → nil у Nickname и ClosedAt и Valid == false у Score.",
+      "Хранимый 0 у Score — значение (Valid == true), а не отсутствие.",
+      "Ошибка базы возвращается с причиной, а не прячется."
+    ],
+    "contractEN": [
+      "GetCustomer(ctx, db, id) reads SELECT id, nickname, closed_at, score FROM customers WHERE id = $1 into Customer{ID string; Nickname *string; ClosedAt *time.Time; Score sql.Null[int64]}.",
+      "NULL becomes nil for Nickname and ClosedAt and Valid == false for Score.",
+      "A stored 0 in Score is a value (Valid == true), not an absence.",
+      "A database error comes back with its cause, not hidden."
+    ],
+    "planTasks": [
+      "w6-fri-3"
+    ],
+    "links": [
+      "c47"
+    ],
+    "refs": [
+      {
+        "t": "database/sql: Null[T]",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#Null"
+      },
+      {
+        "t": "Go: Handling nullable column values",
+        "u": "https://go.dev/doc/database/querying#nullable_columns"
+      }
+    ],
+    "hints": [
+      "Scan в *string или *time.Time: для NULL драйвер ставит nil, для значения — указатель на него.",
+      "sql.Null[int64] (Go 1.22) хранит V и Valid: Valid == false — NULL, Valid == true и V == 0 — настоящий ноль.",
+      "Scan в обычные string, time.Time или int64 падает на NULL ошибкой — так тест и находит неверный тип.",
+      "Сканируй прямо в поля структуры: &c.Nickname, &c.ClosedAt, &c.Score."
+    ],
+    "talkEN": "Some columns of a customer may be null, and a null is not the same as an empty string or a zero. Scanning a null into a plain string or int64 fails, so the type has to say that the value may be absent. I scan the nickname and the closing time into pointers, which become nil for null, and the score into sql dot Null of int64, which has a value and a Valid flag. A stored zero is then Valid with a zero value, while a null is simply not valid. For a JSON response the choice matters: a pointer becomes null, while sql dot Null without its own MarshalJSON becomes an object with V and Valid.",
+    "invariantsRU": [
+      "У каждой колонки, которая может быть NULL, тип с «отсутствием»: *T или sql.Null[T].",
+      "Ноль и NULL различимы: Valid == true при V == 0 — настоящее значение.",
+      "Ошибка чтения возвращается с причиной через %w."
+    ],
+    "pitfalls": [
+      "nickname в string → sql: Scan error on column index 1, name \"nickname\": converting NULL to string is unsupported.",
+      "closed_at в time.Time → unsupported Scan, storing driver.Value type <nil> into type *time.Time.",
+      "Scan в &c.Score.V → NULL не помещается в int64, а Valid остаётся false даже у настоящего значения.",
+      "COALESCE(score, 0) в запросе → ошибка исчезла, но «нет оценки» и «оценка 0» стали одним и тем же."
+    ],
+    "followUps": [
+      "Что вернуть в JSON-ответе: указатель даёт null, а sql.Null[int64] без своего MarshalJSON — объект {\"V\":0,\"Valid\":false}. Что выберешь для API?",
+      "Вариация: COALESCE(nickname, '') в SQL — когда это допустимо и что теряется?",
+      "Чем sql.Null[T] (Go 1.22) удобнее старых sql.NullString и sql.NullInt64?"
+    ],
+    "katas": [
+      "d1-2"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/nullcols",
+    "files": {
+      "starter": {
+        "name": "nullcols.go",
+        "code": "// Package nullcols: a practice task. Replace the TODO with your solution.\npackage nullcols\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"time\"\n)\n\n// Customer: nickname, closed_at and score may be NULL in the database.\ntype Customer struct {\n\tID       string\n\tNickname *string\n\tClosedAt *time.Time\n\tScore    sql.Null[int64]\n}\n\n// GetCustomer reads SELECT id, nickname, closed_at, score FROM customers WHERE id = $1.\n// NULL becomes nil for the pointers and Valid == false for Score; a stored 0 is a value.\n// A failure is returned with its cause.\nfunc GetCustomer(ctx context.Context, db *sql.DB, id string) (Customer, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "nullcols_test.go",
+        "code": "package nullcols\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"io\"\n\t\"sync\"\n\t\"testing\"\n\t\"time\"\n)\n\nvar errBoom = errors.New(\"connection reset\")\n\nfunc customer(row []driver.Value) func(string, string, []any) fakeAnswer {\n\treturn func(string, string, []any) fakeAnswer {\n\t\treturn fakeAnswer{cols: []string{\"id\", \"nickname\", \"closed_at\", \"score\"}, rows: [][]driver.Value{row}}\n\t}\n}\n\nfunc TestNullsBecomeNil(t *testing.T) {\n\tdb, _ := newFakeDB(t, customer([]driver.Value{\"C1\", nil, nil, nil}))\n\tgot, err := GetCustomer(context.Background(), db, \"C1\")\n\tif err != nil {\n\t\tt.Fatalf(\"NULL columns: %v\", err)\n\t}\n\tif got.ID != \"C1\" || got.Nickname != nil || got.ClosedAt != nil || got.Score.Valid {\n\t\tt.Errorf(\"NULL columns gave %+v, want nil, nil and an invalid Score\", got)\n\t}\n}\n\nfunc TestValues(t *testing.T) {\n\tclosed := time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC)\n\tdb, _ := newFakeDB(t, customer([]driver.Value{\"C2\", \"ann\", closed, int64(0)}))\n\tgot, err := GetCustomer(context.Background(), db, \"C2\")\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif got.Nickname == nil || *got.Nickname != \"ann\" || got.ClosedAt == nil || !got.ClosedAt.Equal(closed) {\n\t\tt.Errorf(\"values: %+v\", got)\n\t}\n\t// A stored zero is a value, not an absence.\n\tif !got.Score.Valid || got.Score.V != 0 {\n\t\tt.Errorf(\"score 0: %+v, want Valid and 0\", got.Score)\n\t}\n}\n\nfunc TestErrorKeepsItsCause(t *testing.T) {\n\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer { return fakeAnswer{err: errBoom} })\n\tif _, err := GetCustomer(context.Background(), db, \"C3\"); !errors.Is(err, errBoom) {\n\t\tt.Fatalf(\"database failure: error %v, want one that keeps the cause\", err)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "nullcols.go",
+        "code": "// Package nullcols is the reference solution for a practice task: NULL columns become nil pointers\n// or an invalid sql.Null, and a stored zero stays a value.\npackage nullcols\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n\t\"time\"\n)\n\ntype Customer struct {\n\tID       string\n\tNickname *string\n\tClosedAt *time.Time\n\tScore    sql.Null[int64]\n}\n\n// GetCustomer reads one customer; NULL columns become nil or an invalid Score.\nfunc GetCustomer(ctx context.Context, db *sql.DB, id string) (Customer, error) {\n\tvar c Customer\n\terr := db.QueryRowContext(ctx, `SELECT id, nickname, closed_at, score FROM customers WHERE id = $1`, id).\n\t\tScan(&c.ID, &c.Nickname, &c.ClosedAt, &c.Score)\n\tif err != nil {\n\t\treturn Customer{}, fmt.Errorf(\"get customer %s: %w\", id, err)\n\t}\n\treturn c, nil\n}"
+      }
+    }
+  },
+  {
     "id": "p-accountsapi",
     "code": "W7-1",
     "week": 7,
@@ -2348,6 +2594,249 @@ const PRACTICE = [
       "solution": {
         "name": "timeout.go",
         "code": "// Package timeout is the reference solution for practice task W7-3:\n// wait for a function's result at most a given time, without leaking it.\npackage timeout\n\nimport (\n\t\"context\"\n\t\"time\"\n)\n\n// Call runs f and waits at most d for its result. f receives a context with\n// that deadline, cancelled when Call returns, so a cooperative f can stop\n// early. After the deadline Call returns the zero value and\n// context.DeadlineExceeded; if the parent ctx is done first, its error.\n// Call does not wait for an f that ignores its context.\nfunc Call[T any](ctx context.Context, d time.Duration, f func(context.Context) (T, error)) (T, error) {\n\tctx, cancel := context.WithTimeout(ctx, d)\n\tdefer cancel()\n\ttype result struct {\n\t\tv   T\n\t\terr error\n\t}\n\t// Buffer 1: a late f can still send its result and exit after Call has returned.\n\tres := make(chan result, 1)\n\tgo func() {\n\t\tv, err := f(ctx)\n\t\tres <- result{v, err}\n\t}()\n\tselect {\n\tcase r := <-res:\n\t\treturn r.v, r.err\n\tcase <-ctx.Done():\n\t\tvar zero T\n\t\treturn zero, ctx.Err()\n\t}\n}"
+      }
+    }
+  },
+  {
+    "id": "p-midrows",
+    "code": "W7-4",
+    "week": 7,
+    "title": "Ошибка посреди обхода: rows.Err после цикла",
+    "titleEN": "An error in the middle of the rows: rows.Err after the loop",
+    "goalRU": "Обойти строки так, чтобы обрыв соединения на середине стал ошибкой, а не коротким списком, который выглядит полным, — и вернуть соединение в пул.",
+    "contractRU": [
+      "ListTransfers(ctx, db, accountID) читает SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id.",
+      "После цикла — rows.Err(): цикл rows.Next() заканчивается и на последней строке, и на ошибке.",
+      "Обрыв на середине — nil и ошибка с причиной: частичный список не должен выглядеть полным.",
+      "После любого выхода соединение возвращается в пул."
+    ],
+    "contractEN": [
+      "ListTransfers(ctx, db, accountID) reads SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id.",
+      "After the loop, rows.Err(): the rows.Next() loop ends both after the last row and on an error.",
+      "A break in the middle gives nil and an error with the cause: a partial list must not look complete.",
+      "After any return the connection goes back to the pool."
+    ],
+    "planTasks": [
+      "w7-wed-4"
+    ],
+    "links": [
+      "c47",
+      "q18"
+    ],
+    "refs": [
+      {
+        "t": "database/sql: Rows.Err",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#Rows.Err"
+      },
+      {
+        "t": "database/sql: Rows.Next",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#Rows.Next"
+      },
+      {
+        "t": "Go: Querying for data — multiple rows",
+        "u": "https://go.dev/doc/database/querying#multiple_rows"
+      }
+    ],
+    "hints": [
+      "rows.Next() возвращает false и в конце строк, и при ошибке — различить их можно только через rows.Err() после цикла.",
+      "При ошибке верни nil, а не накопленные строки: вызывающий не должен показать половину истории как всю.",
+      "defer rows.Close() сразу после проверки ошибки QueryContext — соединение вернётся в пул на любом пути.",
+      "Оборачивай ошибку с %w и accountID: так её найдут и errors.Is, и человек в логе."
+    ],
+    "talkEN": "The loop over rows ends when Next returns false, and that happens both after the last row and when the connection breaks. Without checking rows dot Err after the loop, two rows out of five look like a complete answer, and the client sees a shorter history without any error. So after the loop I check Err, and if it is not nil I return nil and the error, never the partial list. I defer rows dot Close right after the query succeeded, so the connection goes back to the pool on every path, including an early return from a failed Scan.",
+    "invariantsRU": [
+      "rows.Err() проверяется после каждого цикла rows.Next().",
+      "При ошибке — nil и ошибка: частичный список не возвращается.",
+      "rows.Close() вызывается на любом пути выхода через defer."
+    ],
+    "pitfalls": [
+      "Нет rows.Err() после цикла → обрыв на 3-й строке даёт две строки и nil: «короткий, но полный» ответ.",
+      "return out, err → вызывающий видит строки рядом с ошибкой и может их показать.",
+      "Проверка rows.Err() внутри цикла вместо после него → ошибку Next никто не увидит."
+    ],
+    "followUps": [
+      "Вариация: соединение рвётся на первой строке — что без rows.Err() вернула бы функция и как это выглядело бы для клиента?",
+      "Почему database/sql закрывает rows сам, когда Next вернул false, и зачем тогда всё равно писать defer rows.Close()?",
+      "Как сделать то же в pgx: pgx.CollectRows и rows.Err — что из этого проверяет ошибку за тебя?"
+    ],
+    "katas": [
+      "d2-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/midrows",
+    "files": {
+      "starter": {
+        "name": "midrows.go",
+        "code": "// Package midrows: a practice task. Replace the TODO with your solution.\npackage midrows\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n)\n\ntype Transfer struct {\n\tID     string `json:\"id\"`\n\tAmount int64  `json:\"amount\"`\n}\n\n// ListTransfers reads SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id.\n// A connection broken in the middle of the rows — nil and the error: a partial list must not\n// look complete. After any return the connection goes back to the pool.\nfunc ListTransfers(ctx context.Context, db *sql.DB, accountID string) ([]Transfer, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "midrows_test.go",
+        "code": "package midrows\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"sync\"\n\t\"testing\"\n)\n\nvar errBoom = errors.New(\"connection reset\")\n\n// transfers answers with n rows; failAt > 0 breaks the connection on that row.\nfunc transfers(n, failAt int) func(string, string, []any) fakeAnswer {\n\treturn func(string, string, []any) fakeAnswer {\n\t\ta := fakeAnswer{cols: []string{\"id\", \"amount\"}, failAt: failAt}\n\t\tif failAt > 0 {\n\t\t\ta.err = errBoom\n\t\t}\n\t\tfor i := 1; i <= n; i++ {\n\t\t\ta.rows = append(a.rows, []driver.Value{fmt.Sprintf(\"t%d\", i), int64(100 * i)})\n\t\t}\n\t\treturn a\n\t}\n}\n\nfunc TestAllRows(t *testing.T) {\n\tdb, _ := newFakeDB(t, transfers(5, 0))\n\tgot, err := ListTransfers(context.Background(), db, \"A\")\n\tif err != nil || len(got) != 5 || got[4] != (Transfer{\"t5\", 500}) {\n\t\tt.Fatalf(\"five rows: %+v, %v\", got, err)\n\t}\n}\n\nfunc TestErrorInTheMiddle(t *testing.T) {\n\t// Rows 1 and 2 arrive, then the connection breaks on row 3.\n\tdb, _ := newFakeDB(t, transfers(5, 3))\n\tgot, err := ListTransfers(context.Background(), db, \"A\")\n\tif !errors.Is(err, errBoom) {\n\t\tt.Fatalf(\"broken on row 3: %d rows and error %v — two rows look like a complete answer; check rows.Err after the loop\", len(got), err)\n\t}\n\tif got != nil {\n\t\tt.Errorf(\"broken on row 3: returned %d rows with the error, want nil — a partial list must not look complete\", len(got))\n\t}\n}\n\nfunc TestConnectionReturned(t *testing.T) {\n\tdb, _ := newFakeDB(t, transfers(5, 3))\n\tdb.SetMaxOpenConns(1)\n\tListTransfers(context.Background(), db, \"A\")\n\tif n := db.Stats().InUse; n != 0 {\n\t\tt.Errorf(\"after the call %d connection(s) still in use: close rows with defer\", n)\n\t}\n}\n\n// A Scan error returns from the middle of the loop: only a deferred rows.Close gives the connection back then\n// (Next closes rows by itself at the end and on a broken connection, so the test above does not see it).\nfunc TestConnectionReturnedAfterScanError(t *testing.T) {\n\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer {\n\t\treturn fakeAnswer{cols: []string{\"id\", \"amount\"}, rows: [][]driver.Value{{\"t1\", int64(100)}, {\"t2\", \"not a number\"}, {\"t3\", int64(300)}}}\n\t})\n\tdb.SetMaxOpenConns(1)\n\tif _, err := ListTransfers(context.Background(), db, \"A\"); err == nil {\n\t\tt.Fatal(\"a row with a bad amount: want a Scan error, got nil\")\n\t}\n\tif n := db.Stats().InUse; n != 0 {\n\t\tt.Errorf(\"after a Scan error %d connection(s) still in use: close rows with defer right after the query\", n)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "midrows.go",
+        "code": "// Package midrows is the reference solution for a practice task: the loop over rows ends with\n// rows.Err, so a connection broken in the middle is an error, not a shorter list.\npackage midrows\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n)\n\ntype Transfer struct {\n\tID     string `json:\"id\"`\n\tAmount int64  `json:\"amount\"`\n}\n\n// ListTransfers returns the transfers of an account; none — an empty, non-nil slice;\n// an error — nil and the error, so a partial list never looks complete.\nfunc ListTransfers(ctx context.Context, db *sql.DB, accountID string) ([]Transfer, error) {\n\trows, err := db.QueryContext(ctx, `SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id`, accountID)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"list transfers of %s: %w\", accountID, err)\n\t}\n\tdefer rows.Close()\n\tout := []Transfer{}\n\tfor rows.Next() {\n\t\tvar t Transfer\n\t\tif err := rows.Scan(&t.ID, &t.Amount); err != nil {\n\t\t\treturn nil, fmt.Errorf(\"list transfers of %s: %w\", accountID, err)\n\t\t}\n\t\tout = append(out, t)\n\t}\n\tif err := rows.Err(); err != nil {\n\t\treturn nil, fmt.Errorf(\"list transfers of %s: %w\", accountID, err)\n\t}\n\treturn out, nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-earlyreturn",
+    "code": "W7-5",
+    "week": 7,
+    "title": "Ранний return из цикла по rows",
+    "titleEN": "An early return from a loop over rows",
+    "goalRU": "Выйти из цикла по строкам на первой подходящей и при этом вернуть соединение в пул: незакрытые rows при пуле из одного соединения останавливают следующий запрос навсегда.",
+    "contractRU": [
+      "FirstLarge(ctx, db, min) читает SELECT id, amount FROM transfers ORDER BY id и возвращает первый перевод не меньше min и true.",
+      "Чтение прекращается сразу, как перевод найден; ничего не нашли — нулевой Transfer, false и nil.",
+      "После любого выхода — раннего, обычного или с ошибкой — соединение свободно.",
+      "Обрыв соединения — ошибка с причиной, а не «ничего не нашли»."
+    ],
+    "contractEN": [
+      "FirstLarge(ctx, db, min) reads SELECT id, amount FROM transfers ORDER BY id and returns the first transfer of at least min, and true.",
+      "Reading stops as soon as it is found; nothing found gives the zero Transfer, false and nil.",
+      "After any return — early, normal or with an error — the connection is free.",
+      "A broken connection is an error with its cause, not «nothing found»."
+    ],
+    "planTasks": [
+      "w7-wed-5"
+    ],
+    "links": [
+      "c47",
+      "q19"
+    ],
+    "refs": [
+      {
+        "t": "database/sql: Rows.Close",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#Rows.Close"
+      },
+      {
+        "t": "database/sql: DB.SetMaxOpenConns",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#DB.SetMaxOpenConns"
+      }
+    ],
+    "hints": [
+      "defer rows.Close() сразу после успешного QueryContext — и только так: return из середины цикла иначе оставляет rows открытыми.",
+      "Пока rows не закрыты, соединение занято; при SetMaxOpenConns(1) следующий запрос ждёт его вечно.",
+      "После цикла — rows.Err(): «дочитали до конца» и «соединение оборвалось» выглядят одинаково.",
+      "db.Stats().InUse показывает, сколько соединений занято прямо сейчас — так тест и видит утечку."
+    ],
+    "talkEN": "FirstLarge stops reading at the first matching transfer and returns from the middle of the loop. That early return is exactly where rows leak: an open rows object keeps its connection busy, and with a pool of one connection the next query waits forever. So I defer rows dot Close right after the query succeeded; then every return path closes it. Closing only after the loop would not help, because the early return skips that line. After the loop I still check rows dot Err, so a broken connection is reported as an error and not as nothing found. QueryRow has nothing to close: its Scan closes the rows itself.",
+    "invariantsRU": [
+      "defer rows.Close() стоит сразу после проверки ошибки запроса.",
+      "После любого выхода db.Stats().InUse == 0.",
+      "Ошибка обрыва различима с «ничего не нашли» через rows.Err()."
+    ],
+    "pitfalls": [
+      "Нет defer rows.Close() → после раннего return соединение занято; при пуле из одного следующий вызов ждёт вечно.",
+      "rows.Close() только после цикла → ранний return его пропускает.",
+      "Нет rows.Err() → обрыв на середине выглядит как «ничего не нашли»."
+    ],
+    "followUps": [
+      "Вариация: QueryRow — почему там закрывать нечего? (Scan закрывает строки сам.)",
+      "Что лучше для «первого подходящего»: фильтр в цикле или WHERE amount >= $1 ORDER BY id LIMIT 1 — и почему?",
+      "Как найти утечку rows в работающем сервисе: какие метрики пула смотреть?"
+    ],
+    "katas": [
+      "d2-2"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/earlyreturn",
+    "files": {
+      "starter": {
+        "name": "earlyreturn.go",
+        "code": "// Package earlyreturn: a practice task. Replace the TODO with your solution.\npackage earlyreturn\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n)\n\ntype Transfer struct {\n\tID     string\n\tAmount int64\n}\n\n// FirstLarge reads SELECT id, amount FROM transfers ORDER BY id and returns the first transfer of\n// at least min, with true; none — the zero Transfer and false. It stops reading as soon as it\n// finds one, and after any return the connection is free again.\nfunc FirstLarge(ctx context.Context, db *sql.DB, min int64) (Transfer, bool, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "earlyreturn_test.go",
+        "code": "package earlyreturn\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"sync\"\n\t\"testing\"\n)\n\nvar errBoom = errors.New(\"connection reset\")\n\nfunc amounts(values ...int64) func(string, string, []any) fakeAnswer {\n\treturn func(string, string, []any) fakeAnswer {\n\t\ta := fakeAnswer{cols: []string{\"id\", \"amount\"}}\n\t\tfor i, v := range values {\n\t\t\ta.rows = append(a.rows, []driver.Value{fmt.Sprintf(\"t%d\", i+1), v})\n\t\t}\n\t\treturn a\n\t}\n}\n\nfunc TestEarlyReturnFreesTheConnection(t *testing.T) {\n\tdb, _ := newFakeDB(t, amounts(10, 500, 20, 900, 30))\n\tdb.SetMaxOpenConns(1)\n\tfor i := range 3 {\n\t\tgot, ok, err := FirstLarge(context.Background(), db, 400)\n\t\tif err != nil || !ok || got != (Transfer{\"t2\", 500}) {\n\t\t\tt.Fatalf(\"call %d: %+v, %v, %v\", i+1, got, ok, err)\n\t\t}\n\t\t// With one connection in the pool, a leaked rows would block the next call forever.\n\t\tif n := db.Stats().InUse; n != 0 {\n\t\t\tt.Fatalf(\"after call %d: %d connection(s) still in use — rows not closed on the early return\", i+1, n)\n\t\t}\n\t}\n}\n\nfunc TestNothingFound(t *testing.T) {\n\tdb, _ := newFakeDB(t, amounts(10, 20))\n\tdb.SetMaxOpenConns(1)\n\tgot, ok, err := FirstLarge(context.Background(), db, 400)\n\tif ok || err != nil || got != (Transfer{}) || db.Stats().InUse != 0 {\n\t\tt.Fatalf(\"nothing found: %+v, %v, %v, in use %d\", got, ok, err, db.Stats().InUse)\n\t}\n}\n\nfunc TestBrokenConnection(t *testing.T) {\n\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer {\n\t\treturn fakeAnswer{cols: []string{\"id\", \"amount\"}, rows: [][]driver.Value{{\"t1\", int64(10)}, {\"t2\", int64(20)}}, failAt: 2, err: errBoom}\n\t})\n\tdb.SetMaxOpenConns(1)\n\tif _, ok, err := FirstLarge(context.Background(), db, 400); ok || !errors.Is(err, errBoom) || db.Stats().InUse != 0 {\n\t\tt.Fatalf(\"broken on row 2: %v, %v, in use %d — check rows.Err after the loop\", ok, err, db.Stats().InUse)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "earlyreturn.go",
+        "code": "// Package earlyreturn is the reference solution for a practice task: a loop over rows that returns\n// early still gives the connection back to the pool.\npackage earlyreturn\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n)\n\ntype Transfer struct {\n\tID     string\n\tAmount int64\n}\n\n// FirstLarge returns the first transfer of at least min; it stops reading as soon as it finds one.\nfunc FirstLarge(ctx context.Context, db *sql.DB, min int64) (Transfer, bool, error) {\n\trows, err := db.QueryContext(ctx, `SELECT id, amount FROM transfers ORDER BY id`)\n\tif err != nil {\n\t\treturn Transfer{}, false, fmt.Errorf(\"first large transfer: %w\", err)\n\t}\n\tdefer rows.Close()\n\tfor rows.Next() {\n\t\tvar t Transfer\n\t\tif err := rows.Scan(&t.ID, &t.Amount); err != nil {\n\t\t\treturn Transfer{}, false, fmt.Errorf(\"first large transfer: %w\", err)\n\t\t}\n\t\tif t.Amount >= min {\n\t\t\treturn t, true, nil\n\t\t}\n\t}\n\tif err := rows.Err(); err != nil {\n\t\treturn Transfer{}, false, fmt.Errorf(\"first large transfer: %w\", err)\n\t}\n\treturn Transfer{}, false, nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-rowsiter",
+    "code": "W7-6",
+    "week": 7,
+    "goMin": "1.23",
+    "title": "Строки потоком: итератор iter.Seq2",
+    "titleEN": "Rows as a stream: an iter.Seq2 iterator",
+    "goalRU": "Отдать строки потоком через range по функции, не загружая всё в память, так, чтобы ранний break потребителя закрыл rows, а ошибка пришла последней парой.",
+    "contractRU": [
+      "All(ctx, db) возвращает iter.Seq2[Transfer, error] по SELECT id, amount FROM transfers ORDER BY id: for t, err := range All(ctx, db).",
+      "Строки идут по одной, без загрузки всех в память.",
+      "break у потребителя закрывает rows: соединение свободно.",
+      "Ошибка запроса, Scan или обрыв — последней парой (Transfer{}, err), после неё пар нет.",
+      "range по функции — Go 1.23+."
+    ],
+    "contractEN": [
+      "All(ctx, db) returns an iter.Seq2[Transfer, error] over SELECT id, amount FROM transfers ORDER BY id: for t, err := range All(ctx, db).",
+      "Rows come one at a time, without loading them all into memory.",
+      "A break in the consumer closes the rows: the connection is free.",
+      "A query error, a Scan error or a broken connection comes as the last pair (Transfer{}, err), with no pairs after it.",
+      "Range over a function needs Go 1.23+."
+    ],
+    "planTasks": [
+      "w7-thu-3"
+    ],
+    "links": [
+      "c47",
+      "q19"
+    ],
+    "refs": [
+      {
+        "t": "iter: Seq2",
+        "u": "https://pkg.go.dev/iter@go1.27.3#Seq2"
+      },
+      {
+        "t": "The Go Programming Language Specification: For statements with range clause",
+        "u": "https://go.dev/ref/spec#For_range"
+      },
+      {
+        "t": "database/sql: Rows",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#Rows"
+      }
+    ],
+    "hints": [
+      "Тело итератора — func(yield func(Transfer, error) bool); запрос выполняется внутри него, когда потребитель начинает цикл.",
+      "yield вернул false — потребитель сделал break: сразу return; продолжать звать yield — паника рантайма.",
+      "defer rows.Close() внутри итератора: return после break его и запустит.",
+      "Ошибку отдай одной последней парой yield(Transfer{}, err) и выйди."
+    ],
+    "talkEN": "All returns an iterator over two values, so the consumer writes a plain range loop and gets one transfer at a time without loading everything into memory. The query runs inside the iterator when the loop starts. I defer rows dot Close inside the iterator, and I check what yield returns: false means the consumer broke out of the loop, so I return at once, the deferred Close runs and the connection goes back to the pool. Calling yield again after it returned false makes the runtime panic. An error comes as one last pair with the zero transfer. Compared with collecting all rows into a slice, a stream keeps memory flat for big results, but the connection stays busy while the consumer works.",
+    "invariantsRU": [
+      "Ответ false от yield завершает итератор сразу.",
+      "rows закрываются внутри итератора на любом пути через defer.",
+      "Ошибка — одна последняя пара; после неё yield не вызывается."
+    ],
+    "pitfalls": [
+      "Результат yield проигнорирован → break потребителя даёт panic: range function continued iteration after function for loop body returned false.",
+      "Нет defer rows.Close() → после break соединение занято.",
+      "rows.Err() не отдан → обрыв на середине выглядит как конец данных.",
+      "Ошибка запроса без yield → цикл потребителя молча пустой."
+    ],
+    "followUps": [
+      "Вариация: против pgx.CollectRows — когда грузить всё в срез, а когда идти потоком? Что держит соединение дольше?",
+      "Что если потребитель внутри цикла делает долгую работу: чем это опасно для пула?",
+      "Почему ошибка — последней парой, а не отдельным методом Err, как у sql.Rows?"
+    ],
+    "katas": [
+      "d2-4"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/rowsiter",
+    "files": {
+      "starter": {
+        "name": "rowsiter.go",
+        "code": "// Package rowsiter: a practice task. Replace the TODO with your solution. Needs Go 1.23+ (range over func).\npackage rowsiter\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"iter\"\n)\n\ntype Transfer struct {\n\tID     string\n\tAmount int64\n}\n\n// All streams SELECT id, amount FROM transfers ORDER BY id without loading every row into memory:\n// for t, err := range All(ctx, db). A failure comes as the last pair (Transfer{}, err).\n// A consumer that leaves the loop early (break) must not keep the connection busy.\nfunc All(ctx context.Context, db *sql.DB) iter.Seq2[Transfer, error] {\n\treturn func(yield func(Transfer, error) bool) {\n\t\t// TODO\n\t\tpanic(\"TODO\")\n\t}\n}"
+      },
+      "tests": {
+        "name": "rowsiter_test.go",
+        "code": "package rowsiter\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"sync\"\n\t\"testing\"\n)\n\nvar errBoom = errors.New(\"connection reset\")\n\n// transfers answers with n rows; failAt > 0 breaks the connection on that row.\nfunc transfers(n, failAt int) func(string, string, []any) fakeAnswer {\n\treturn func(string, string, []any) fakeAnswer {\n\t\ta := fakeAnswer{cols: []string{\"id\", \"amount\"}, failAt: failAt}\n\t\tif failAt > 0 {\n\t\t\ta.err = errBoom\n\t\t}\n\t\tfor i := 1; i <= n; i++ {\n\t\t\ta.rows = append(a.rows, []driver.Value{fmt.Sprintf(\"t%d\", i), int64(100 * i)})\n\t\t}\n\t\treturn a\n\t}\n}\n\nfunc TestAll(t *testing.T) {\n\tdb, _ := newFakeDB(t, transfers(3, 0))\n\tvar ids []string\n\tfor tr, err := range All(context.Background(), db) {\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tids = append(ids, tr.ID)\n\t}\n\tif fmt.Sprint(ids) != \"[t1 t2 t3]\" {\n\t\tt.Fatalf(\"got %v, want [t1 t2 t3]\", ids)\n\t}\n}\n\nfunc TestBreakClosesRows(t *testing.T) {\n\tdb, _ := newFakeDB(t, transfers(5, 0))\n\tdb.SetMaxOpenConns(1)\n\tfor range All(context.Background(), db) {\n\t\tbreak\n\t}\n\tif n := db.Stats().InUse; n != 0 {\n\t\tt.Fatalf(\"after break %d connection(s) still in use: close rows inside the iterator\", n)\n\t}\n}\n\nfunc TestErrorComesLast(t *testing.T) {\n\tdb, _ := newFakeDB(t, transfers(5, 2))\n\tvar seen []string\n\tvar last error\n\tpairs := 0\n\tfor tr, err := range All(context.Background(), db) {\n\t\tpairs++\n\t\tif err != nil {\n\t\t\tlast = err\n\t\t\tcontinue\n\t\t}\n\t\tseen = append(seen, tr.ID)\n\t}\n\tif fmt.Sprint(seen) != \"[t1]\" || !errors.Is(last, errBoom) || pairs != 2 {\n\t\tt.Fatalf(\"broken on row 2: rows %v, error %v, %d pairs; want [t1], the cause, and the error as the last of 2 pairs\", seen, last, pairs)\n\t}\n}\n\nfunc TestQueryError(t *testing.T) {\n\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer { return fakeAnswer{err: errBoom} })\n\tpairs := 0\n\tfor tr, err := range All(context.Background(), db) {\n\t\tpairs++\n\t\tif tr != (Transfer{}) || !errors.Is(err, errBoom) {\n\t\t\tt.Fatalf(\"query error: got %+v, %v; want the zero Transfer and the cause\", tr, err)\n\t\t}\n\t}\n\tif pairs != 1 {\n\t\tt.Fatalf(\"query error: %d pairs, want exactly one with the error\", pairs)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "rowsiter.go",
+        "code": "// Package rowsiter is the reference solution for a practice task: rows as an iter.Seq2 stream that\n// closes them when the consumer stops early and reports an error as the last pair.\npackage rowsiter\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n\t\"iter\"\n)\n\ntype Transfer struct {\n\tID     string\n\tAmount int64\n}\n\n// All streams transfers without loading them all; an error comes as the last pair.\n// Leaving the loop early (break) closes the rows.\nfunc All(ctx context.Context, db *sql.DB) iter.Seq2[Transfer, error] {\n\treturn func(yield func(Transfer, error) bool) {\n\t\trows, err := db.QueryContext(ctx, `SELECT id, amount FROM transfers ORDER BY id`)\n\t\tif err != nil {\n\t\t\tyield(Transfer{}, fmt.Errorf(\"all transfers: %w\", err))\n\t\t\treturn\n\t\t}\n\t\tdefer rows.Close()\n\t\tfor rows.Next() {\n\t\t\tvar t Transfer\n\t\t\tif err := rows.Scan(&t.ID, &t.Amount); err != nil {\n\t\t\t\tyield(Transfer{}, fmt.Errorf(\"all transfers: %w\", err))\n\t\t\t\treturn\n\t\t\t}\n\t\t\tif !yield(t, nil) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t\tif err := rows.Err(); err != nil {\n\t\t\tyield(Transfer{}, fmt.Errorf(\"all transfers: %w\", err))\n\t\t}\n\t}\n}"
       }
     }
   },
@@ -2684,6 +3173,252 @@ const PRACTICE = [
     }
   },
   {
+    "id": "p-withtx",
+    "code": "W8-5",
+    "week": 8,
+    "goMin": "1.25",
+    "title": "WithTx: одна транзакция — Commit, Rollback и паника",
+    "titleEN": "WithTx: one transaction — Commit, Rollback and a panic",
+    "goalRU": "Написать обёртку транзакции на database/sql: успех — Commit, ошибка или паника — Rollback, ошибка Commit не теряется, а все запросы работы идут через tx, а не через пул.",
+    "contractRU": [
+      "WithTx(ctx, db, fn) открывает транзакцию BeginTx и передаёт её в fn. fn вернула nil — Commit; если Commit не прошёл, вернуть его ошибку так, чтобы errors.Is её находил.",
+      "fn вернула ошибку — Rollback, и вызывающий получает ту же ошибку: errors.Is находит её.",
+      "fn запаниковала — Rollback, и паника идёт дальше к вызывающему; соединение возвращается в пул.",
+      "Transfer(ctx, db, from, to, amount) — два UPDATE через WithTx: списание и зачисление; ошибка любого откатывает оба.",
+      "Внутри fn — только методы tx. Запрос через db при пуле из одного соединения ждёт вечно: тест ловит это в testing/synctest, нужен Go 1.25+."
+    ],
+    "contractEN": [
+      "WithTx(ctx, db, fn) begins a transaction with BeginTx and passes it to fn. If fn returns nil, it commits; if Commit fails, it returns that error so that errors.Is finds it.",
+      "If fn returns an error, it rolls back and the caller gets the same error: errors.Is finds it.",
+      "If fn panics, it rolls back and the panic goes on to the caller; the connection goes back to the pool.",
+      "Transfer(ctx, db, from, to, amount) runs two UPDATEs through WithTx, a debit and a credit; an error in either rolls back both.",
+      "Inside fn, only tx's methods. A statement through db with a pool of one connection waits forever: the test catches it in testing/synctest, Go 1.25+ is needed."
+    ],
+    "planTasks": [
+      "w8-mon-3"
+    ],
+    "links": [
+      "c47",
+      "c67",
+      "c50",
+      "q18"
+    ],
+    "refs": [
+      {
+        "t": "database/sql: DB.BeginTx",
+        "u": "https://pkg.go.dev/database/sql#DB.BeginTx"
+      },
+      {
+        "t": "Go: Executing transactions",
+        "u": "https://go.dev/doc/database/execute-transactions"
+      }
+    ],
+    "hints": [
+      "defer tx.Rollback() — сразу после BeginTx: после успешного Commit он ничего не делает (вернёт sql.ErrTxDone), а на любом другом пути — ошибке или панике — откатит транзакцию.",
+      "Паника из fn проходит через defer сама: recover не нужен — Rollback в defer выполнится, пока паника идёт дальше.",
+      "Ошибку Commit оборачивай через %w: fmt.Errorf(\"commit: %w\", err).",
+      "В Transfer — tx.ExecContext(ctx, …), а не db: db возьмёт другое соединение, не увидит незакоммиченного и при пуле из одного будет ждать вечно."
+    ],
+    "talkEN": "WithTx begins a transaction and defers Rollback right away. That one line covers every way out: if the work returns an error, the deferred Rollback undoes it; if the work panics, the deferred call runs while the panic unwinds, so the connection goes back to the pool and the panic still reaches the caller. After a successful Commit, Rollback does nothing. I check the error of Commit, because a commit can fail too, for example when the connection drops, and then the caller must not report success: the outcome is unknown and has to be read again. Inside the closure every statement uses the transaction, never the pool: a statement on the pool takes a second connection, sees none of the uncommitted changes, and with a pool of one it waits forever.",
+    "invariantsRU": [
+      "`defer tx.Rollback()` — сразу после `BeginTx`: откат на любом пути, кроме успешного `Commit`.",
+      "Ошибка `fn` и ошибка `Commit` доходят до вызывающего, `errors.Is` находит их.",
+      "Внутри `fn` все запросы — через `tx`: пул не видит изменений до `Commit`."
+    ],
+    "pitfalls": [
+      "Нет defer tx.Rollback() → после ошибки или паники транзакция остаётся открытой, соединение не возвращается в пул.",
+      "tx.Commit() без проверки ошибки → вызывающий считает перевод сделанным, хотя Commit не прошёл.",
+      "Зачисление через db.ExecContext → запрос идёт мимо транзакции, на другом соединении; с пулом из одного — взаимная блокировка.",
+      "Commit и при ошибке fn → в базе остаётся половина перевода."
+    ],
+    "followUps": [
+      "Транзакция в context, как txctx в банке Pinkponies, против замыкания: что удобнее, когда работу делают несколько репозиториев, и чем за это платим (c67)?",
+      "Как передать в WithTx уровень изоляции — sql.TxOptions{Isolation: sql.LevelSerializable} — и что тогда нужно вызывающему (следующая задача)?",
+      "Что вернёт Rollback после успешного Commit и почему его ошибку в defer можно не проверять?"
+    ],
+    "katas": [
+      "d4-1"
+    ],
+    "note": "Нужен Go 1.25 или новее: тесты используют testing/synctest. Проверено на Go 1.27.3.",
+    "fixture": "docs/verification/fixtures/practice-data/withtx",
+    "files": {
+      "starter": {
+        "name": "withtx.go",
+        "code": "// Package withtx: a practice task. Replace each TODO with your solution.\npackage withtx\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n)\n\n// WithTx runs fn in one transaction. If fn succeeds, it commits; if fn returns an error,\n// it rolls back and returns that error; if fn panics, it rolls back and the panic goes on\n// to the caller. A failed Commit is returned too. Inside fn, every statement runs on tx.\nfunc WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {\n\t// TODO\n\tpanic(\"not implemented\")\n}\n\n// Transfer moves amount from one account to the other in one transaction, through WithTx:\n//\n//\tUPDATE accounts SET balance = balance - $2 WHERE id = $1 -- from, amount\n//\tUPDATE accounts SET balance = balance + $2 WHERE id = $1 -- to, amount\nfunc Transfer(ctx context.Context, db *sql.DB, from, to string, amount int64) error {\n\t// TODO\n\tpanic(\"not implemented\")\n}"
+      },
+      "tests": {
+        "name": "withtx_test.go",
+        "code": "package withtx\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"strings\"\n\t\"sync\"\n\t\"testing\"\n\t\"testing/synctest\"\n)\n\nfunc ok(string, string, []any) fakeAnswer { return fakeAnswer{} }\n\nfunc kinds(ev []fakeEvent) string {\n\tout := \"\"\n\tfor _, e := range ev {\n\t\tout += fmt.Sprintf(\"%s/%d \", e.kind, e.tx)\n\t}\n\treturn out\n}\n\nfunc TestCommit(t *testing.T) {\n\tdb, f := newFakeDB(t, ok)\n\terr := WithTx(context.Background(), db, func(tx *sql.Tx) error {\n\t\t_, err := tx.Exec(`UPDATE accounts SET balance = 1`)\n\t\treturn err\n\t})\n\tif err != nil || kinds(f.log()) != \"begin/1 exec/1 commit/1 \" {\n\t\tt.Fatalf(\"success: %v, events %s, want begin, exec and commit in transaction 1\", err, kinds(f.log()))\n\t}\n\tif db.Stats().InUse != 0 {\n\t\tt.Fatal(\"the connection is still in use after WithTx returned\")\n\t}\n}\n\nfunc TestRollbackOnError(t *testing.T) {\n\tdb, f := newFakeDB(t, ok)\n\tboom := errors.New(\"insufficient funds\")\n\terr := WithTx(context.Background(), db, func(*sql.Tx) error { return boom })\n\tif !errors.Is(err, boom) || kinds(f.log()) != \"begin/1 rollback/1 \" || db.Stats().InUse != 0 {\n\t\tt.Fatalf(\"fn failed: %v, events %s, in use %d; want the same error, a rollback and a free connection\", err, kinds(f.log()), db.Stats().InUse)\n\t}\n}\n\nfunc TestRollbackOnPanic(t *testing.T) {\n\tdb, f := newFakeDB(t, ok)\n\tdefer func() {\n\t\tif r := recover(); r != \"bug\" {\n\t\t\tt.Fatalf(\"the panic must reach the caller, got %v\", r)\n\t\t}\n\t\tif kinds(f.log()) != \"begin/1 rollback/1 \" || db.Stats().InUse != 0 {\n\t\t\tt.Fatalf(\"after a panic: events %s, in use %d; want a rollback and a free connection\", kinds(f.log()), db.Stats().InUse)\n\t\t}\n\t}()\n\tWithTx(context.Background(), db, func(*sql.Tx) error { panic(\"bug\") })\n}\n\nfunc TestCommitError(t *testing.T) {\n\tdb, f := newFakeDB(t, ok)\n\tlost := errors.New(\"connection lost during commit\")\n\tf.commitErr = func(int) error { return lost }\n\tif err := WithTx(context.Background(), db, func(*sql.Tx) error { return nil }); !errors.Is(err, lost) {\n\t\tt.Fatalf(\"a failed Commit must be returned, got %v\", err)\n\t}\n}\n\nfunc TestTransferStaysInTheTransaction(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tdb, f := newFakeDB(t, ok)\n\t\tdb.SetMaxOpenConns(1) // a statement through db while the transaction holds the only connection waits forever\n\t\tif err := Transfer(context.Background(), db, \"A\", \"B\", 300); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tif got := kinds(f.log()); got != \"begin/1 exec/1 exec/1 commit/1 \" {\n\t\t\tt.Fatalf(\"events %s: both updates must run on tx\", got)\n\t\t}\n\t})\n}\n\nfunc TestTransferFailsAsAWhole(t *testing.T) {\n\tboom := errors.New(\"account B is closed\")\n\tdb, f := newFakeDB(t, func(kind, q string, _ []any) fakeAnswer {\n\t\tif strings.Contains(q, \"balance + \") {\n\t\t\treturn fakeAnswer{err: boom}\n\t\t}\n\t\treturn fakeAnswer{}\n\t})\n\terr := Transfer(context.Background(), db, \"A\", \"B\", 300)\n\tif !errors.Is(err, boom) || kinds(f.log()) != \"begin/1 exec/1 exec/1 rollback/1 \" {\n\t\tt.Fatalf(\"credit failed: %v, events %s; want the credit error and a rollback of the debit\", err, kinds(f.log()))\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "withtx.go",
+        "code": "// Package withtx is the reference solution for the practice task: one transaction per call —\n// Commit when the work succeeds, Rollback on an error or a panic, and every statement on the transaction.\npackage withtx\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n)\n\n// WithTx runs fn in one transaction: Commit if fn succeeds, Rollback otherwise, also on panic.\nfunc WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {\n\ttx, err := db.BeginTx(ctx, nil)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"begin: %w\", err)\n\t}\n\tdefer tx.Rollback() // after Commit it does nothing\n\tif err := fn(tx); err != nil {\n\t\treturn err\n\t}\n\tif err := tx.Commit(); err != nil {\n\t\treturn fmt.Errorf(\"commit: %w\", err)\n\t}\n\treturn nil\n}\n\n// Transfer moves amount between accounts in one transaction.\nfunc Transfer(ctx context.Context, db *sql.DB, from, to string, amount int64) error {\n\treturn WithTx(ctx, db, func(tx *sql.Tx) error {\n\t\tif _, err := tx.ExecContext(ctx, `UPDATE accounts SET balance = balance - $2 WHERE id = $1`, from, amount); err != nil {\n\t\t\treturn fmt.Errorf(\"debit %s: %w\", from, err)\n\t\t}\n\t\tif _, err := tx.ExecContext(ctx, `UPDATE accounts SET balance = balance + $2 WHERE id = $1`, to, amount); err != nil {\n\t\t\treturn fmt.Errorf(\"credit %s: %w\", to, err)\n\t\t}\n\t\treturn nil\n\t})\n}"
+      }
+    }
+  },
+  {
+    "id": "p-retrytx",
+    "code": "W8-6",
+    "week": 8,
+    "goMin": "1.25",
+    "title": "Повтор транзакции при 40001 и 40P01",
+    "titleEN": "Retrying a transaction on 40001 and 40P01",
+    "goalRU": "Повторять транзакцию целиком, когда PostgreSQL отвечает serialization failure (40001) или deadlock (40P01), — с растущей паузой и выходом по ctx, — а остальные ошибки возвращать сразу.",
+    "contractRU": [
+      "RetryTx(ctx, db, attempts, fn) запускает fn в новой транзакции через WithTx — его код дан в заготовке — не больше attempts раз.",
+      "Повтор — только когда ошибка несёт SQLSTATE 40001 или 40P01: у неё есть метод SQLState() string, ищи его через errors.As. Код может прийти и из запроса внутри fn, и из Commit.",
+      "Любая другая ошибка, например 23505, возвращается сразу и как есть: errors.As по-прежнему находит её код.",
+      "Перед попыткой i+1 — пауза i×10 мс: 10, 20, 30 мс… Кончился ctx во время паузы — вернуть ошибку контекста и новую транзакцию не начинать.",
+      "После последней попытки — ошибка «after N attempts: …», последняя причина обёрнута через %w.",
+      "Тесты используют testing/synctest: время виртуальное, паузы проверяются точно; нужен Go 1.25+."
+    ],
+    "contractEN": [
+      "RetryTx(ctx, db, attempts, fn) runs fn in a fresh transaction through WithTx, given in the starter, at most attempts times.",
+      "It retries only when the error carries SQLSTATE 40001 or 40P01: the error has a method SQLState() string, find it with errors.As. The code can come from a statement inside fn or from Commit.",
+      "Any other error, for example 23505, is returned at once and as it is: errors.As still finds its code.",
+      "Before attempt i+1 it waits i×10ms: 10, 20, 30ms… If ctx ends during the pause, it returns the context's error and starts no new transaction.",
+      "After the last attempt it returns «after N attempts: …» with the last cause wrapped with %w.",
+      "The tests use testing/synctest: time is virtual and the pauses are checked exactly; Go 1.25+ is needed."
+    ],
+    "planTasks": [
+      "w8-mon-4"
+    ],
+    "links": [
+      "c49",
+      "c50",
+      "c47"
+    ],
+    "refs": [
+      {
+        "t": "PostgreSQL 16: Serialization Failure Handling",
+        "u": "https://www.postgresql.org/docs/16/mvcc-serialization-failure-handling.html"
+      },
+      {
+        "t": "PostgreSQL 16: Error Codes",
+        "u": "https://www.postgresql.org/docs/16/errcodes-appendix.html"
+      }
+    ],
+    "hints": [
+      "Повторяется вся транзакция с новым BeginTx — так требует документация PostgreSQL: заново и запросы, и решения, которые от них зависят.",
+      "Тип ошибки драйвера знать не нужно: var s interface{ SQLState() string } и errors.As(err, &s) — так работают и pgx (*pgconn.PgError), и lib/pq.",
+      "Пауза с выходом по ctx — select из time.After и ctx.Done(); time.Sleep отмену не заметит.",
+      "Счёт попыток: for i := range attempts, пауза перед каждой, кроме первой."
+    ],
+    "talkEN": "Under concurrent load PostgreSQL can abort a transaction with a serialization failure, code 40001, or a deadlock, code 40P01. The documentation says to retry the whole transaction, including the logic that decides what to write, so RetryTx starts each attempt with a fresh transaction. I find the code through errors.As on an interface with a SQLState method, so the helper works with any driver that exposes it. Other errors, like a unique violation, are returned at once, because repeating them would fail again or hide a bug. Between attempts the pause grows by ten milliseconds, and the wait listens to the context, so a cancelled request stops retrying immediately. When the attempts run out, I return the last error wrapped, so the caller can still see its code.",
+    "invariantsRU": [
+      "Каждая попытка — новая транзакция: `WithTx` заново, а не повтор одного запроса.",
+      "Повтор — только при 40001 и 40P01; остальные ошибки — сразу и с кодом.",
+      "Пауза растёт и слушает `ctx`; после последней попытки причина обёрнута."
+    ],
+    "pitfalls": [
+      "Повтор любой ошибки → нарушение уникальности 23505 или ошибка в коде повторяется attempts раз, и причина теряется во времени.",
+      "Повтор только 40001 → взаимная блокировка 40P01 сразу уходит пользователю, хотя повтор её обычно лечит.",
+      "Последняя ошибка через %v → вызывающий не найдёт её код через errors.As.",
+      "time.Sleep вместо select → отменённый запрос всё равно ждёт паузу и начинает новую транзакцию.",
+      "Лишняя попытка: for i := 0; i <= attempts; i++."
+    ],
+    "followUps": [
+      "Документация PostgreSQL допускает повтор и 23505, и 23P01 — например, когда приложение само выбрало новый ключ по прочитанным данным. Почему в общем помощнике их лучше не повторять?",
+      "В банке Pinkponies IsTransient повторяет ещё 55P03 (lock_not_available), 57014 (query_canceled) и ошибки соединения. Какие из них безопасно повторять для перевода и при каком условии?",
+      "Локально: получи настоящий 40001 двумя транзакциями SERIALIZABLE, которые читают и обновляют одни и те же строки, и проверь RetryTx на базе."
+    ],
+    "katas": [
+      "d4-2"
+    ],
+    "note": "Нужен Go 1.25 или новее: тесты используют testing/synctest. Проверено на Go 1.27.3.",
+    "fixture": "docs/verification/fixtures/practice-data/retrytx",
+    "files": {
+      "starter": {
+        "name": "retrytx.go",
+        "code": "// Package retrytx: a practice task. Replace the TODO with your solution.\npackage retrytx\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n)\n\n// WithTx runs fn in one transaction: Commit if fn succeeds, Rollback otherwise, also on panic.\n// It is the WithTx of the previous task.\nfunc WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {\n\ttx, err := db.BeginTx(ctx, nil)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"begin: %w\", err)\n\t}\n\tdefer tx.Rollback() // after Commit it does nothing\n\tif err := fn(tx); err != nil {\n\t\treturn err\n\t}\n\tif err := tx.Commit(); err != nil {\n\t\treturn fmt.Errorf(\"commit: %w\", err)\n\t}\n\treturn nil\n}\n\n// RetryTx runs fn in a fresh transaction (WithTx) up to attempts times. It tries again only\n// when the failure carries SQLSTATE 40001 (serialization failure) or 40P01 (deadlock): the\n// error has a method SQLState() string — find it with errors.As. Any other error, for example\n// 23505, is returned at once and as it is. Before attempt i+1 it waits i×10ms (10ms, 20ms, …)\n// and returns the context's error if ctx ends during the pause. After the last attempt it\n// returns \"after N attempts: <last error>\", with the last error wrapped.\nfunc RetryTx(ctx context.Context, db *sql.DB, attempts int, fn func(*sql.Tx) error) error {\n\t// TODO\n\tpanic(\"not implemented\")\n}"
+      },
+      "tests": {
+        "name": "retrytx_test.go",
+        "code": "package retrytx\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"io\"\n\t\"strings\"\n\t\"sync\"\n\t\"testing\"\n\t\"testing/synctest\"\n\t\"time\"\n)\n\n// pgError carries a SQLSTATE code the way PostgreSQL drivers do: pgx's *pgconn.PgError and lib/pq's\n// *pq.Error both have SQLState() string.\ntype pgError struct{ code string }\n\nfunc (e pgError) Error() string    { return \"ERROR (SQLSTATE \" + e.code + \")\" }\nfunc (e pgError) SQLState() string { return e.code }\n\nfunc ok(string, string, []any) fakeAnswer { return fakeAnswer{} }\n\nfunc count(ev []fakeEvent, kind string) int {\n\tn := 0\n\tfor _, e := range ev {\n\t\tif e.kind == kind {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}\n\n// failCommits makes Commit of transaction i fail with codes[i-1]; later transactions commit.\nfunc failCommits(f *fakeDB, codes []string) {\n\tf.commitErr = func(tx int) error {\n\t\tif tx <= len(codes) {\n\t\t\treturn pgError{codes[tx-1]}\n\t\t}\n\t\treturn nil\n\t}\n}\n\nfunc debit(tx *sql.Tx) error {\n\t_, err := tx.Exec(`UPDATE accounts SET balance = balance - 1 WHERE id = 'A'`)\n\treturn err\n}\n\n// run calls RetryTx in a synctest bubble and returns its error, the events and the time it took.\nfunc run(t *testing.T, codes []string, attempts int) (error, []fakeEvent, time.Duration) {\n\tdb, f := newFakeDB(t, ok)\n\tfailCommits(f, codes)\n\tvar err error\n\tvar took time.Duration\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tstart := time.Now()\n\t\terr = RetryTx(context.Background(), db, attempts, debit)\n\t\ttook = time.Since(start)\n\t})\n\treturn err, f.log(), took\n}\n\nfunc TestRetriesSerializationAndDeadlock(t *testing.T) {\n\terr, ev, _ := run(t, []string{\"40001\", \"40P01\"}, 5)\n\tif err != nil || count(ev, \"begin\") != 3 {\n\t\tt.Fatalf(\"two retryable failures, then success: %v after %d transactions, want nil after 3\", err, count(ev, \"begin\"))\n\t}\n}\n\nfunc TestPausesGrow(t *testing.T) {\n\t_, _, took := run(t, []string{\"40001\", \"40001\"}, 5)\n\tif took != 30*time.Millisecond {\n\t\tt.Fatalf(\"pauses before attempts 2 and 3 took %v, want 10ms + 20ms = 30ms\", took)\n\t}\n}\n\nfunc TestRetriesWhenAStatementFails(t *testing.T) {\n\tdb, f := newFakeDB(t, func(kind, q string, _ []any) fakeAnswer { return fakeAnswer{} })\n\tcalls := 0\n\tvar err error\n\tsynctest.Test(t, func(t *testing.T) {\n\t\terr = RetryTx(context.Background(), db, 3, func(tx *sql.Tx) error {\n\t\t\tcalls++\n\t\t\tif calls == 1 {\n\t\t\t\treturn pgError{\"40P01\"} // the deadlock is reported by a statement, before Commit\n\t\t\t}\n\t\t\treturn debit(tx)\n\t\t})\n\t})\n\tif err != nil || count(f.log(), \"begin\") != 2 || count(f.log(), \"rollback\") != 1 {\n\t\tt.Fatalf(\"a statement failed with 40P01: %v, %d transactions, %d rollbacks; want success after 2, the first rolled back\", err, count(f.log(), \"begin\"), count(f.log(), \"rollback\"))\n\t}\n}\n\nfunc TestDoesNotRetryOtherErrors(t *testing.T) {\n\terr, ev, _ := run(t, []string{\"23505\"}, 5)\n\tvar s interface{ SQLState() string }\n\tif !errors.As(err, &s) || s.SQLState() != \"23505\" || count(ev, \"begin\") != 1 {\n\t\tt.Fatalf(\"unique violation: %v after %d transactions, want it as is after 1\", err, count(ev, \"begin\"))\n\t}\n}\n\nfunc TestGivesUp(t *testing.T) {\n\terr, ev, _ := run(t, []string{\"40001\", \"40001\", \"40001\", \"40001\"}, 3)\n\tvar s interface{ SQLState() string }\n\tif count(ev, \"begin\") != 3 || !errors.As(err, &s) || s.SQLState() != \"40001\" || err == nil || !strings.Contains(err.Error(), \"after 3 attempts\") {\n\t\tt.Fatalf(\"always failing: %v after %d transactions, want 3 and «after 3 attempts» with the last cause kept\", err, count(ev, \"begin\"))\n\t}\n}\n\nfunc TestStopsWhenTheContextEnds(t *testing.T) {\n\tdb, f := newFakeDB(t, ok)\n\tfailCommits(f, []string{\"40001\", \"40001\", \"40001\", \"40001\", \"40001\"})\n\tvar err error\n\tvar took time.Duration\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tctx, cancel := context.WithTimeout(context.Background(), 15*time.Millisecond)\n\t\tdefer cancel()\n\t\tstart := time.Now()\n\t\terr = RetryTx(ctx, db, 5, debit)\n\t\ttook = time.Since(start)\n\t})\n\tif !errors.Is(err, context.DeadlineExceeded) || took != 15*time.Millisecond || count(f.log(), \"begin\") != 2 {\n\t\tt.Fatalf(\"ctx ended during the pause before attempt 3: %v after %v and %d transactions; want the context's error at 15ms after 2\", err, took, count(f.log(), \"begin\"))\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "retrytx.go",
+        "code": "// Package retrytx is the reference solution for the practice task: retry the whole transaction\n// on a serialization failure or a deadlock, with a growing pause and a way out on ctx.\npackage retrytx\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"errors\"\n\t\"fmt\"\n\t\"time\"\n)\n\n// WithTx runs fn in one transaction: Commit if fn succeeds, Rollback otherwise, also on panic.\n// It is the WithTx of the previous task.\nfunc WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {\n\ttx, err := db.BeginTx(ctx, nil)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"begin: %w\", err)\n\t}\n\tdefer tx.Rollback() // after Commit it does nothing\n\tif err := fn(tx); err != nil {\n\t\treturn err\n\t}\n\tif err := tx.Commit(); err != nil {\n\t\treturn fmt.Errorf(\"commit: %w\", err)\n\t}\n\treturn nil\n}\n\n// retryable SQLSTATE codes: serialization failure and deadlock — the whole transaction may succeed on a retry.\nvar retryable = map[string]bool{\"40001\": true, \"40P01\": true}\n\nfunc isRetryable(err error) bool {\n\tvar s interface{ SQLState() string }\n\treturn errors.As(err, &s) && retryable[s.SQLState()]\n}\n\n// RetryTx runs fn in a fresh transaction up to attempts times while the failure is retryable,\n// waiting 10ms, 20ms, … between attempts.\nfunc RetryTx(ctx context.Context, db *sql.DB, attempts int, fn func(*sql.Tx) error) error {\n\tvar err error\n\tfor i := range attempts {\n\t\tif i > 0 {\n\t\t\tselect {\n\t\t\tcase <-time.After(time.Duration(i) * 10 * time.Millisecond):\n\t\t\tcase <-ctx.Done():\n\t\t\t\treturn fmt.Errorf(\"retry: %w\", ctx.Err())\n\t\t\t}\n\t\t}\n\t\tif err = WithTx(ctx, db, fn); err == nil || !isRetryable(err) {\n\t\t\treturn err\n\t\t}\n\t}\n\treturn fmt.Errorf(\"after %d attempts: %w\", attempts, err)\n}"
+      }
+    }
+  },
+  {
+    "id": "p-emptylist",
+    "code": "W8-7",
+    "week": 8,
+    "title": "Пустой список: [] в JSON, а не null",
+    "titleEN": "An empty list: [] in JSON, not null",
+    "goalRU": "Вернуть «нет переводов» пустым срезом, который JSON покажет как [], а ошибку — как nil и причину, чтобы клиент не путал пустой ответ со сбоем.",
+    "contractRU": [
+      "ListTransfers(ctx, db, accountID) читает SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id.",
+      "Нет переводов — пустой, но не nil срез: в JSON [], как обещает API.",
+      "Ошибка — nil и ошибка с причиной, а не пустой список.",
+      "Строки — в порядке запроса."
+    ],
+    "contractEN": [
+      "ListTransfers(ctx, db, accountID) reads SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id.",
+      "No transfers: an empty but non-nil slice, which JSON shows as [], as the API promises.",
+      "An error: nil and the error with its cause, not an empty list.",
+      "Rows come in the query order."
+    ],
+    "planTasks": [
+      "w8-thu-6"
+    ],
+    "links": [
+      "c47",
+      "c60"
+    ],
+    "refs": [
+      {
+        "t": "encoding/json: Marshal",
+        "u": "https://pkg.go.dev/encoding/json@go1.27.3#Marshal"
+      },
+      {
+        "t": "Go wiki: Declaring empty slices",
+        "u": "https://go.dev/wiki/CodeReviewComments#declaring-empty-slices"
+      }
+    ],
+    "hints": [
+      "var out []Transfer — nil-срез: json.Marshal даёт null. out := []Transfer{} — пустой: [].",
+      "Обычно nil-срез предпочтительнее, но здесь контракт API — [], и тест это проверяет.",
+      "При ошибке — return nil, err: пустой список рядом с ошибкой выглядит как «переводов нет».",
+      "После цикла — rows.Err(), как в W7-4."
+    ],
+    "talkEN": "An account with no transfers is a normal answer, and the API promises an empty array in JSON. A nil slice marshals to null, so I start from an empty slice literal, which marshals to an empty array. On an error I return nil and the error, never an empty list: a client that sees an empty list next to an error might show no transfers instead of a failure. The difference between no account and no transfers belongs here too: the first is a 404, the second is a 200 with an empty array.",
+    "invariantsRU": [
+      "Пустой результат — []Transfer{}, а не nil: JSON — [].",
+      "Ошибка — всегда nil и ошибка.",
+      "rows.Err() проверяется после цикла."
+    ],
+    "pitfalls": [
+      "var out []Transfer → JSON null вместо []: клиент на JavaScript падает на null.length.",
+      "return []Transfer{}, err → пустой список и ошибка вместе: легко показать «переводов нет» вместо сбоя."
+    ],
+    "followUps": [
+      "Вариация: «нет счёта» против «нет переводов» — 404 против []. Где в коде это различие?",
+      "Почему в Go-коде nil-срез обычно лучше пустого, а на границе API — нет?",
+      "Как сделать [] без особого случая в каждом обработчике: где лучше нормализовать?"
+    ],
+    "katas": [
+      "d1-3"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/emptylist",
+    "files": {
+      "starter": {
+        "name": "emptylist.go",
+        "code": "// Package emptylist: a practice task. Replace the TODO with your solution.\npackage emptylist\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n)\n\ntype Transfer struct {\n\tID     string `json:\"id\"`\n\tAmount int64  `json:\"amount\"`\n}\n\n// ListTransfers reads SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id.\n// No transfers — an empty, non-nil slice: the API promises [] in JSON, not null.\n// An error — nil and the error with its cause.\nfunc ListTransfers(ctx context.Context, db *sql.DB, accountID string) ([]Transfer, error) {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "emptylist_test.go",
+        "code": "package emptylist\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"sync\"\n\t\"testing\"\n)\n\nvar errBoom = errors.New(\"connection reset\")\n\n// transfers answers with n rows; failAt > 0 breaks the connection on that row.\nfunc transfers(n, failAt int) func(string, string, []any) fakeAnswer {\n\treturn func(string, string, []any) fakeAnswer {\n\t\ta := fakeAnswer{cols: []string{\"id\", \"amount\"}, failAt: failAt}\n\t\tif failAt > 0 {\n\t\t\ta.err = errBoom\n\t\t}\n\t\tfor i := 1; i <= n; i++ {\n\t\t\ta.rows = append(a.rows, []driver.Value{fmt.Sprintf(\"t%d\", i), int64(100 * i)})\n\t\t}\n\t\treturn a\n\t}\n}\n\nfunc TestEmptyIsAnEmptyList(t *testing.T) {\n\tdb, _ := newFakeDB(t, transfers(0, 0))\n\tgot, err := ListTransfers(context.Background(), db, \"A\")\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tb, _ := json.Marshal(got)\n\tif got == nil || string(b) != \"[]\" {\n\t\tt.Errorf(\"no transfers: %#v, JSON %s; the API promises [] — start from []Transfer{}\", got, b)\n\t}\n}\n\nfunc TestTwo(t *testing.T) {\n\tdb, _ := newFakeDB(t, transfers(2, 0))\n\tgot, err := ListTransfers(context.Background(), db, \"A\")\n\tif err != nil || len(got) != 2 || got[1] != (Transfer{\"t2\", 200}) {\n\t\tt.Fatalf(\"two transfers: %+v, %v\", got, err)\n\t}\n}\n\nfunc TestErrorGivesNil(t *testing.T) {\n\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer { return fakeAnswer{err: errBoom} })\n\tgot, err := ListTransfers(context.Background(), db, \"A\")\n\tif got != nil || !errors.Is(err, errBoom) {\n\t\tt.Fatalf(\"query error: %#v, %v; want nil and the cause\", got, err)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "emptylist.go",
+        "code": "// Package emptylist is the reference solution for a practice task: no rows is an empty list,\n// which JSON shows as [], and an error is nil plus the error.\npackage emptylist\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n)\n\ntype Transfer struct {\n\tID     string `json:\"id\"`\n\tAmount int64  `json:\"amount\"`\n}\n\n// ListTransfers returns the transfers of an account; none — an empty, non-nil slice;\n// an error — nil and the error, so a partial list never looks complete.\nfunc ListTransfers(ctx context.Context, db *sql.DB, accountID string) ([]Transfer, error) {\n\trows, err := db.QueryContext(ctx, `SELECT id, amount FROM transfers WHERE account_id = $1 ORDER BY id`, accountID)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"list transfers of %s: %w\", accountID, err)\n\t}\n\tdefer rows.Close()\n\tout := []Transfer{}\n\tfor rows.Next() {\n\t\tvar t Transfer\n\t\tif err := rows.Scan(&t.ID, &t.Amount); err != nil {\n\t\t\treturn nil, fmt.Errorf(\"list transfers of %s: %w\", accountID, err)\n\t\t}\n\t\tout = append(out, t)\n\t}\n\tif err := rows.Err(); err != nil {\n\t\treturn nil, fmt.Errorf(\"list transfers of %s: %w\", accountID, err)\n\t}\n\treturn out, nil\n}"
+      }
+    }
+  },
+  {
     "id": "p-outbox",
     "code": "W9-1",
     "week": 9,
@@ -3014,6 +3749,176 @@ const PRACTICE = [
       "solution": {
         "name": "poolbuf.go",
         "code": "// Package poolbuf is the reference solution for a practice task: reuse formatting buffers with\n// sync.Pool without leaking one call's bytes into another.\npackage poolbuf\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n\t\"sync\"\n)\n\nvar bufs = sync.Pool{New: func() any { return new(bytes.Buffer) }}\n\n// Render formats rows as \"0:a;1:b;\" into a new byte slice. The pooled buffer is reset before use,\n// and its bytes are copied out before it goes back: the next user overwrites them.\nfunc Render(rows []string) []byte {\n\tb := bufs.Get().(*bytes.Buffer)\n\tb.Reset()\n\tdefer bufs.Put(b)\n\tfor i, r := range rows {\n\t\tfmt.Fprintf(b, \"%d:%s;\", i, r)\n\t}\n\treturn bytes.Clone(b.Bytes())\n}"
+      }
+    }
+  },
+  {
+    "id": "p-outboxsql",
+    "code": "W9-5",
+    "week": 9,
+    "title": "Outbox на database/sql: событие в транзакции перевода",
+    "titleEN": "Outbox on database/sql: the event in the transfer's transaction",
+    "goalRU": "Записать событие перевода в outbox в той же транзакции, что и сам перевод, и сделать relay, который помечает событие опубликованным только после того, как брокер его принял.",
+    "contractRU": [
+      "TransferWithEvent(ctx, db, from, to, amount): списание, зачисление и INSERT INTO outbox — в одной транзакции через WithTx (дан в заготовке). Перевод не прошёл — события нет.",
+      "RelayOnce(ctx, db, pub): самое старое неопубликованное событие (ORDER BY id LIMIT 1) → pub.Publish → UPDATE outbox SET published_at. Пустой outbox — (false, nil).",
+      "Брокер отказал — вернуть его ошибку и событие не помечать: следующий вызов отправит его снова.",
+      "Пометка не прошла после Publish — вернуть (false, ошибку): событие уже ушло, но осталось непомеченным и уйдёт ещё раз — доставка at-least-once.",
+      "Тексты запросов — в комментариях заготовки: тест узнаёт запросы по началу."
+    ],
+    "contractEN": [
+      "TransferWithEvent(ctx, db, from, to, amount): the debit, the credit and INSERT INTO outbox run in one transaction through WithTx, given in the starter. If the transfer fails, there is no event.",
+      "RelayOnce(ctx, db, pub): the oldest unpublished event (ORDER BY id LIMIT 1) → pub.Publish → UPDATE outbox SET published_at. An empty outbox gives (false, nil).",
+      "If the broker refuses, return its error and do not mark the event: the next call sends it again.",
+      "If marking fails after Publish, return (false, the error): the event went out but stays unmarked and will go out again — at-least-once delivery.",
+      "The statements are in the starter's comments: the test recognises them by how they begin."
+    ],
+    "planTasks": [
+      "w9-mon-4"
+    ],
+    "links": [
+      "c52",
+      "q42",
+      "c66",
+      "c47"
+    ],
+    "refs": [
+      {
+        "t": "Go: Executing transactions",
+        "u": "https://go.dev/doc/database/execute-transactions"
+      },
+      {
+        "t": "microservices.io: Transactional outbox",
+        "u": "https://microservices.io/patterns/data/transactional-outbox.html"
+      }
+    ],
+    "hints": [
+      "INSERT INTO outbox — через tx.ExecContext в той же функции, что и два UPDATE: откат перевода откатит и событие.",
+      "QueryRowContext(…).Scan на пустой таблице возвращает sql.ErrNoRows: проверь errors.Is и верни (false, nil).",
+      "Порядок в relay — Publish, потом UPDATE. Наоборот — событие помечено, а брокер его не получил: потеря.",
+      "Ошибки Publish и UPDATE не глотай: relay зовут в цикле, и ошибка — единственный способ узнать, что событие не ушло или уйдёт ещё раз."
+    ],
+    "talkEN": "The transfer and its event are written in one transaction: two updates and an insert into the outbox table. If the credit fails, the whole transaction rolls back, so there is never an event about a transfer that did not happen. The relay reads the oldest unpublished event, gives it to the broker, and only then marks it published. If the broker refuses, I return its error and the event stays for the next run. If the process dies after publishing but before the update, the event goes out again later, so delivery is at least once and the consumer must deduplicate by the event ID. This is the minimal outbox: one event per run and one relay; batches with row locks for several relays and leases are the next steps.",
+    "invariantsRU": [
+      "Перевод и событие — одна транзакция: нет события без перевода и перевода без события.",
+      "Пометка — только после того, как брокер принял событие.",
+      "Ошибки брокера и пометки возвращаются: событие может уйти ещё раз, но не потеряется."
+    ],
+    "pitfalls": [
+      "INSERT через db, а не tx → событие сохраняется, даже когда перевод откатился.",
+      "Событие пишется отдельно, до транзакции перевода → при отказе зачисления остаётся событие о несостоявшемся переводе.",
+      "UPDATE до Publish → брокер отказал, а событие уже помечено: оно потеряно.",
+      "Ошибка Publish проглочена → relay помечает событие, которое никто не получил.",
+      "Ошибка пометки проглочена → relay докладывает успех, а событие уйдёт повторно — потребитель должен быть к этому готов."
+    ],
+    "followUps": [
+      "Два relay на одной базе: что случится с этим кодом и как это чинит SELECT … FOR UPDATE SKIP LOCKED (ката Д5.2)?",
+      "Relay держит транзакцию, пока брокер отвечает. Как обойтись арендой — claimed_until — и чем она лучше (ката Д5.3)?",
+      "Событие у брокера падает всегда. Что сделать, чтобы оно не держало остальные: попытки, dead и порядок по ключу (вариация задачи W9-3)?"
+    ],
+    "katas": [
+      "d5-1"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/outboxsql",
+    "files": {
+      "starter": {
+        "name": "outboxsql.go",
+        "code": "// Package outboxsql: a practice task. Replace each TODO with your solution.\npackage outboxsql\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n)\n\n// WithTx runs fn in one transaction: Commit if fn succeeds, Rollback otherwise, also on panic.\n// It is the WithTx of the transactions task.\nfunc WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {\n\ttx, err := db.BeginTx(ctx, nil)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"begin: %w\", err)\n\t}\n\tdefer tx.Rollback() // after Commit it does nothing\n\tif err := fn(tx); err != nil {\n\t\treturn err\n\t}\n\tif err := tx.Commit(); err != nil {\n\t\treturn fmt.Errorf(\"commit: %w\", err)\n\t}\n\treturn nil\n}\n\n// TransferWithEvent moves money and writes the event to the outbox in the same transaction:\n// either both are there, or neither is.\n//\n//\tUPDATE accounts SET balance = balance - $2 WHERE id = $1 -- from, amount\n//\tUPDATE accounts SET balance = balance + $2 WHERE id = $1 -- to, amount\n//\tINSERT INTO outbox (topic, payload) VALUES ($1, $2)      -- \"transfers\", {\"from\":…,\"to\":…,\"amount\":…}\nfunc TransferWithEvent(ctx context.Context, db *sql.DB, from, to string, amount int64) error {\n\t// TODO\n\tpanic(\"not implemented\")\n}\n\n// Publisher sends one event to the broker.\ntype Publisher interface {\n\tPublish(ctx context.Context, id int64, payload string) error\n}\n\n// RelayOnce publishes the oldest unpublished event and marks it; false — nothing to publish.\n// A mark that fails after Publish returns (false, err): the event went out, stays unmarked and goes out again.\n// It marks the event only after the broker accepted it: a crash in between publishes it again.\n//\n//\tSELECT id, payload FROM outbox WHERE published_at IS NULL ORDER BY id LIMIT 1\n//\tUPDATE outbox SET published_at = now() WHERE id = $1\nfunc RelayOnce(ctx context.Context, db *sql.DB, pub Publisher) (bool, error) {\n\t// TODO\n\tpanic(\"not implemented\")\n}"
+      },
+      "tests": {
+        "name": "outboxsql_test.go",
+        "code": "package outboxsql\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"strings\"\n\t\"sync\"\n\t\"testing\"\n)\n\nvar errBoom = errors.New(\"connection reset\")\n\n// committed returns the statements of committed transactions and those outside any transaction.\nfunc committed(ev []fakeEvent) []fakeEvent {\n\tdone := map[int]bool{}\n\tfor _, e := range ev {\n\t\tif e.kind == \"commit\" {\n\t\t\tdone[e.tx] = true\n\t\t}\n\t}\n\tvar out []fakeEvent\n\tfor _, e := range ev {\n\t\tif e.kind == \"exec\" && (e.tx == 0 || done[e.tx]) {\n\t\t\tout = append(out, e)\n\t\t}\n\t}\n\treturn out\n}\n\n// failCredit fails the credit statement, the one that adds to a balance.\nfunc failCredit(kind, q string, _ []any) fakeAnswer {\n\tif strings.HasPrefix(q, \"UPDATE accounts\") && strings.Contains(q, \"+\") {\n\t\treturn fakeAnswer{err: errBoom}\n\t}\n\treturn fakeAnswer{}\n}\n\nfunc TestEventInTheSameTransaction(t *testing.T) {\n\tdb, f := newFakeDB(t, func(string, string, []any) fakeAnswer { return fakeAnswer{} })\n\tif err := TransferWithEvent(context.Background(), db, \"A\", \"B\", 300); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tinserts := 0\n\tfor _, e := range f.log() {\n\t\tif strings.HasPrefix(e.query, \"INSERT INTO outbox\") {\n\t\t\tinserts++\n\t\t\tif e.tx == 0 {\n\t\t\t\tt.Fatalf(\"the outbox insert ran outside the transfer's transaction: %+v\", f.log())\n\t\t\t}\n\t\t}\n\t}\n\tif inserts != 1 {\n\t\tt.Fatalf(\"%d outbox inserts, want one event per transfer\", inserts)\n\t}\n}\n\nfunc TestNoEventWithoutTransfer(t *testing.T) {\n\tdb, f := newFakeDB(t, failCredit)\n\tif err := TransferWithEvent(context.Background(), db, \"A\", \"B\", 300); !errors.Is(err, errBoom) {\n\t\tt.Fatalf(\"credit failed: %v, want its error\", err)\n\t}\n\tfor _, e := range committed(f.log()) {\n\t\tif strings.HasPrefix(e.query, \"INSERT INTO outbox\") {\n\t\t\tt.Fatal(\"an event was stored for a transfer that did not happen\")\n\t\t}\n\t}\n}\n\ntype broker struct {\n\tfail bool\n\tgot  []int64\n}\n\nfunc (b *broker) Publish(_ context.Context, id int64, _ string) error {\n\tif b.fail {\n\t\treturn errBoom\n\t}\n\tb.got = append(b.got, id)\n\treturn nil\n}\n\n// outboxRow answers the relay's query with event 7; markErr fails the marking update.\nfunc outboxRow(markErr error) func(string, string, []any) fakeAnswer {\n\treturn func(kind, q string, _ []any) fakeAnswer {\n\t\tif strings.HasPrefix(q, \"UPDATE outbox\") {\n\t\t\treturn fakeAnswer{err: markErr}\n\t\t}\n\t\treturn fakeAnswer{cols: []string{\"id\", \"payload\"}, rows: [][]driver.Value{{int64(7), `{\"amount\":300}`}}}\n\t}\n}\n\nfunc TestRelayMarksAfterPublish(t *testing.T) {\n\tdb, f := newFakeDB(t, outboxRow(nil))\n\tb := &broker{}\n\tif sent, err := RelayOnce(context.Background(), db, b); !sent || err != nil || fmt.Sprint(b.got) != \"[7]\" {\n\t\tt.Fatalf(\"relay: %v, %v, published %v; want true, nil, [7]\", sent, err, b.got)\n\t}\n\tlast := f.log()[len(f.log())-1]\n\tif !strings.HasPrefix(last.query, \"UPDATE outbox\") || fmt.Sprint(last.args) != \"[7]\" {\n\t\tt.Fatalf(\"the last statement %q %v must mark event 7\", last.query, last.args)\n\t}\n}\n\nfunc TestRelayKeepsEventWhenBrokerFails(t *testing.T) {\n\tdb, f := newFakeDB(t, outboxRow(nil))\n\tif _, err := RelayOnce(context.Background(), db, &broker{fail: true}); !errors.Is(err, errBoom) {\n\t\tt.Fatalf(\"broker failed: %v, want its error\", err)\n\t}\n\tfor _, e := range f.log() {\n\t\tif strings.HasPrefix(e.query, \"UPDATE outbox\") {\n\t\t\tt.Fatal(\"the event was marked although the broker did not accept it — it is lost\")\n\t\t}\n\t}\n}\n\n// A crash between Publish and the update: the event went out but stays unmarked, and the next\n// RelayOnce sends it again — at-least-once, so consumers deduplicate by the event ID.\nfunc TestRelayReportsAFailedMark(t *testing.T) {\n\tdb, _ := newFakeDB(t, outboxRow(errBoom))\n\tb := &broker{}\n\tsent, err := RelayOnce(context.Background(), db, b)\n\tif sent || !errors.Is(err, errBoom) || fmt.Sprint(b.got) != \"[7]\" {\n\t\tt.Fatalf(\"mark failed after publish: %v, %v, published %v; want false, the error and event 7 published\", sent, err, b.got)\n\t}\n}\n\nfunc TestRelayNothingToDo(t *testing.T) {\n\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer { return fakeAnswer{cols: []string{\"id\", \"payload\"}} })\n\tb := &broker{}\n\tif sent, err := RelayOnce(context.Background(), db, b); sent || err != nil || len(b.got) != 0 {\n\t\tt.Fatalf(\"empty outbox: %v, %v, %v; want false, nil and nothing published\", sent, err, b.got)\n\t}\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "outboxsql.go",
+        "code": "// Package outboxsql is the reference solution for the practice task: a transfer and its event\n// in one transaction, and a relay that marks an event only after the broker took it.\npackage outboxsql\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"errors\"\n\t\"fmt\"\n)\n\n// WithTx runs fn in one transaction: Commit if fn succeeds, Rollback otherwise, also on panic.\n// It is the WithTx of the transactions task.\nfunc WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {\n\ttx, err := db.BeginTx(ctx, nil)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"begin: %w\", err)\n\t}\n\tdefer tx.Rollback() // after Commit it does nothing\n\tif err := fn(tx); err != nil {\n\t\treturn err\n\t}\n\tif err := tx.Commit(); err != nil {\n\t\treturn fmt.Errorf(\"commit: %w\", err)\n\t}\n\treturn nil\n}\n\n// TransferWithEvent moves money and writes the event to the outbox in the same transaction:\n// either both are there, or neither is.\nfunc TransferWithEvent(ctx context.Context, db *sql.DB, from, to string, amount int64) error {\n\treturn WithTx(ctx, db, func(tx *sql.Tx) error {\n\t\tif _, err := tx.ExecContext(ctx, `UPDATE accounts SET balance = balance - $2 WHERE id = $1`, from, amount); err != nil {\n\t\t\treturn fmt.Errorf(\"debit %s: %w\", from, err)\n\t\t}\n\t\tif _, err := tx.ExecContext(ctx, `UPDATE accounts SET balance = balance + $2 WHERE id = $1`, to, amount); err != nil {\n\t\t\treturn fmt.Errorf(\"credit %s: %w\", to, err)\n\t\t}\n\t\tpayload := fmt.Sprintf(`{\"from\":%q,\"to\":%q,\"amount\":%d}`, from, to, amount)\n\t\tif _, err := tx.ExecContext(ctx, `INSERT INTO outbox (topic, payload) VALUES ($1, $2)`, \"transfers\", payload); err != nil {\n\t\t\treturn fmt.Errorf(\"outbox: %w\", err)\n\t\t}\n\t\treturn nil\n\t})\n}\n\n// Publisher sends one event to the broker.\ntype Publisher interface {\n\tPublish(ctx context.Context, id int64, payload string) error\n}\n\n// RelayOnce publishes the oldest unpublished event and marks it; false — nothing to publish.\n// A mark that fails after Publish returns (false, err): the event went out, stays unmarked and goes out again.\n// It marks only after the broker confirmed: a crash in between publishes the event again (at-least-once).\nfunc RelayOnce(ctx context.Context, db *sql.DB, pub Publisher) (bool, error) {\n\tvar id int64\n\tvar payload string\n\terr := db.QueryRowContext(ctx, `SELECT id, payload FROM outbox WHERE published_at IS NULL ORDER BY id LIMIT 1`).Scan(&id, &payload)\n\tif errors.Is(err, sql.ErrNoRows) {\n\t\treturn false, nil\n\t}\n\tif err != nil {\n\t\treturn false, fmt.Errorf(\"next event: %w\", err)\n\t}\n\tif err := pub.Publish(ctx, id, payload); err != nil {\n\t\treturn false, fmt.Errorf(\"publish event %d: %w\", id, err)\n\t}\n\tif _, err := db.ExecContext(ctx, `UPDATE outbox SET published_at = now() WHERE id = $1`, id); err != nil {\n\t\treturn false, fmt.Errorf(\"mark event %d: %w\", id, err)\n\t}\n\treturn true, nil\n}"
+      }
+    }
+  },
+  {
+    "id": "p-detached",
+    "code": "W9-6",
+    "week": 9,
+    "goMin": "1.25",
+    "title": "Итог после ухода клиента: WithoutCancel и свой таймаут",
+    "titleEN": "An outcome after the client has gone: WithoutCancel and its own timeout",
+    "goalRU": "Записать итог платежа, даже если клиент ушёл и контекст запроса отменён, — но с собственным дедлайном, чтобы зависшая база не держала запись вечно.",
+    "contractRU": [
+      "FinishPayment(ctx, db, id, status) выполняет UPDATE payments SET status = $2 WHERE id = $1.",
+      "Клиент ушёл, ctx отменён — статус всё равно записан: деньги уже перемещены, статус не должен остаться «в процессе».",
+      "Запись сохраняет значения ctx, но не его отмену, и имеет свой дедлайн SettleTimeout = 5 с. Тесты проверяют отмену и дедлайн; значения — в проговоре.",
+      "База зависла — ошибка, которая оборачивает context.DeadlineExceeded, ровно через SettleTimeout.",
+      "Тесты в testing/synctest: нужен Go 1.25+."
+    ],
+    "contractEN": [
+      "FinishPayment(ctx, db, id, status) runs UPDATE payments SET status = $2 WHERE id = $1.",
+      "The client has gone and ctx is cancelled: the status is still written, because the money has moved and the status must not stay «in progress».",
+      "The write keeps the values of ctx but not its cancellation, and has its own deadline, SettleTimeout = 5 s. The tests check cancellation and the deadline; the values are for the talk.",
+      "A stuck database: an error that wraps context.DeadlineExceeded after exactly SettleTimeout.",
+      "The tests run in testing/synctest: needs Go 1.25+."
+    ],
+    "planTasks": [
+      "w9-tue-5"
+    ],
+    "links": [
+      "c22",
+      "c68",
+      "c72",
+      "q10"
+    ],
+    "refs": [
+      {
+        "t": "context: WithoutCancel",
+        "u": "https://pkg.go.dev/context@go1.27.3#WithoutCancel"
+      },
+      {
+        "t": "context: WithTimeout",
+        "u": "https://pkg.go.dev/context@go1.27.3#WithTimeout"
+      },
+      {
+        "t": "database/sql: DB.ExecContext",
+        "u": "https://pkg.go.dev/database/sql@go1.27.3#DB.ExecContext"
+      }
+    ],
+    "hints": [
+      "context.WithoutCancel(ctx) (Go 1.21) оставляет значения ctx — trace ID, пользователя — но убирает отмену и дедлайн.",
+      "Без своего таймаута такая запись ждёт зависшую базу вечно: оберни её в context.WithTimeout(…, SettleTimeout) и defer cancel().",
+      "Запись с ctx запроса → клиент ушёл, запись отменена, статус остался «в процессе».",
+      "context.Background() тоже снимает отмену, но теряет значения ctx — trace ID записи пропадёт."
+    ],
+    "talkEN": "When a payment has already moved money, its final status must be written even if the client disconnected and the request context is cancelled. Using the request context would cancel the write and leave the payment in progress. So I derive the write's context with context dot WithoutCancel, which keeps the request values such as the trace ID but drops the cancellation and the deadline. Then I add my own timeout, five seconds, because a write without any deadline would wait for a stuck database forever. The error wraps the context error, so a stuck database shows up as DeadlineExceeded. Context dot Background would also ignore the cancellation, but it loses the values.",
+    "invariantsRU": [
+      "Запись не наследует отмену запроса: context.WithoutCancel(ctx).",
+      "У записи свой дедлайн SettleTimeout и defer cancel().",
+      "Ошибка оборачивает причину через %w: DeadlineExceeded различим через errors.Is."
+    ],
+    "pitfalls": [
+      "Запись с ctx запроса → клиент ушёл, UPDATE отменён, статус остался «в процессе».",
+      "WithoutCancel без таймаута → зависшая база держит запись вечно.",
+      "go FinishPayment(...) после ответа → при остановке сервиса горутину никто не ждёт, и запись теряется.",
+      "Ошибка через %v → errors.Is(err, context.DeadlineExceeded) — false."
+    ],
+    "followUps": [
+      "Вариация: запись из горутины после ответа клиенту — чем go FinishPayment(...) хуже синхронной записи с WithoutCancel? Кто ждёт её при остановке сервиса?",
+      "Что если и 5 секунд не хватило: как не потерять итог — повтор, очередь задач, outbox?",
+      "Какие значения из ctx нужны записи и почему не стоит класть в ctx сами данные платежа?"
+    ],
+    "katas": [
+      "d3-2"
+    ],
+    "fixture": "docs/verification/fixtures/practice-data/detached",
+    "files": {
+      "starter": {
+        "name": "detached.go",
+        "code": "// Package detached: a practice task. Replace the TODO with your solution.\n// The tests use testing/synctest: Go 1.25+.\npackage detached\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"time\"\n)\n\n// SettleTimeout bounds writing an outcome after the request has ended.\nconst SettleTimeout = 5 * time.Second\n\n// FinishPayment runs UPDATE payments SET status = $2 WHERE id = $1. The money has already moved, so\n// the outcome is written even when the client has gone and ctx is cancelled; the write keeps the\n// values of ctx and has its own deadline of SettleTimeout.\nfunc FinishPayment(ctx context.Context, db *sql.DB, id, status string) error {\n\t// TODO\n\tpanic(\"TODO\")\n}"
+      },
+      "tests": {
+        "name": "detached_test.go",
+        "code": "package detached\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"database/sql/driver\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"sync\"\n\t\"testing\"\n\t\"testing/synctest\"\n\t\"time\"\n)\n\nfunc ok(string, string, []any) fakeAnswer { return fakeAnswer{} }\n\nfunc TestClientAlreadyGone(t *testing.T) {\n\tdb, f := newFakeDB(t, ok)\n\tctx, cancel := context.WithCancel(context.Background())\n\tcancel()\n\tif err := FinishPayment(ctx, db, \"p1\", \"done\"); err != nil {\n\t\tt.Fatalf(\"client gone: %v — the outcome must still be written\", err)\n\t}\n\tev := f.log()\n\tif len(ev) != 1 || ev[0].kind != \"exec\" || fmt.Sprint(ev[0].args) != \"[p1 done]\" {\n\t\tt.Fatalf(\"statements: %+v, want one UPDATE with [p1 done]\", ev)\n\t}\n\tif !ev[0].deadline {\n\t\tt.Errorf(\"the write has no deadline: a stuck database would hold it forever\")\n\t}\n}\n\nfunc TestStuckDatabaseGivesUp(t *testing.T) {\n\tsynctest.Test(t, func(t *testing.T) {\n\t\tdb, _ := newFakeDB(t, func(string, string, []any) fakeAnswer { return fakeAnswer{block: true} })\n\t\tctx, cancel := context.WithCancel(context.Background())\n\t\tcancel()\n\t\tstart := time.Now()\n\t\terr := FinishPayment(ctx, db, \"p1\", \"done\")\n\t\tif !errors.Is(err, context.DeadlineExceeded) || time.Since(start) != SettleTimeout {\n\t\t\tt.Fatalf(\"stuck database: %v after %v, want DeadlineExceeded after %v\", err, time.Since(start), SettleTimeout)\n\t\t}\n\t})\n}\n\n// ---- fakedb: a scripted database/sql driver for these tests; standard library only. ----\n\n// fakeAnswer is what the fake database returns for one statement.\ntype fakeAnswer struct {\n\tcols   []string\n\trows   [][]driver.Value\n\tfailAt int   // 1-based row whose Next returns err; 0 — no row error\n\terr    error // statement error when failAt is 0\n\tblock  bool  // wait until the context is done\n}\n\n// fakeEvent is one call the fake saw; tx is 0 outside a transaction.\ntype fakeEvent struct {\n\ttx       int\n\tkind     string // query, exec, begin, commit, rollback\n\tquery    string\n\targs     []any\n\tdeadline bool // the statement's context had a deadline\n}\n\ntype fakeDB struct {\n\tmu        sync.Mutex\n\tanswer    func(kind, query string, args []any) fakeAnswer\n\tcommitErr func(tx int) error\n\tevents    []fakeEvent\n\ttxs       int\n}\n\nfunc newFakeDB(t *testing.T, answer func(kind, query string, args []any) fakeAnswer) (*sql.DB, *fakeDB) {\n\tf := &fakeDB{answer: answer}\n\tdb := sql.OpenDB(f)\n\tt.Cleanup(func() { db.Close() })\n\treturn db, f\n}\n\nfunc (f *fakeDB) Connect(context.Context) (driver.Conn, error) { return &fakeConn{db: f}, nil }\nfunc (f *fakeDB) Driver() driver.Driver                        { return fakeDriver{} }\n\nfunc (f *fakeDB) record(e fakeEvent) {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\tf.events = append(f.events, e)\n}\n\n// log returns a copy of the events seen so far.\nfunc (f *fakeDB) log() []fakeEvent {\n\tf.mu.Lock()\n\tdefer f.mu.Unlock()\n\treturn append([]fakeEvent(nil), f.events...)\n}\n\ntype fakeDriver struct{}\n\nfunc (fakeDriver) Open(string) (driver.Conn, error) { return nil, errors.New(\"fakedb: use sql.OpenDB\") }\n\ntype fakeConn struct {\n\tdb *fakeDB\n\ttx int\n}\n\nfunc (c *fakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New(\"fakedb: no Prepare\") }\nfunc (c *fakeConn) Close() error                        { return nil }\nfunc (c *fakeConn) Begin() (driver.Tx, error) {\n\treturn c.BeginTx(context.Background(), driver.TxOptions{})\n}\n\nfunc (c *fakeConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {\n\tc.db.mu.Lock()\n\tc.db.txs++\n\tc.tx = c.db.txs\n\tc.db.mu.Unlock()\n\tc.db.record(fakeEvent{tx: c.tx, kind: \"begin\"})\n\treturn fakeTx{c}, nil\n}\n\ntype fakeTx struct{ c *fakeConn }\n\nfunc (t fakeTx) Commit() error {\n\tid := t.c.tx\n\tt.c.tx = 0\n\tt.c.db.record(fakeEvent{tx: id, kind: \"commit\"})\n\tif t.c.db.commitErr != nil {\n\t\treturn t.c.db.commitErr(id)\n\t}\n\treturn nil\n}\n\nfunc (t fakeTx) Rollback() error {\n\tt.c.db.record(fakeEvent{tx: t.c.tx, kind: \"rollback\"})\n\tt.c.tx = 0\n\treturn nil\n}\n\nfunc (c *fakeConn) call(ctx context.Context, kind, query string, named []driver.NamedValue) (fakeAnswer, error) {\n\targs := make([]any, len(named))\n\tfor i, a := range named {\n\t\targs[i] = a.Value\n\t}\n\t_, deadline := ctx.Deadline()\n\tc.db.record(fakeEvent{tx: c.tx, kind: kind, query: query, args: args, deadline: deadline})\n\ta := c.db.answer(kind, query, args)\n\tif a.block {\n\t\t<-ctx.Done()\n\t\treturn a, ctx.Err()\n\t}\n\tif a.failAt == 0 && a.err != nil {\n\t\treturn a, a.err\n\t}\n\treturn a, nil\n}\n\nfunc (c *fakeConn) QueryContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {\n\ta, err := c.call(ctx, \"query\", query, args)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &fakeRows{a: a}, nil\n}\n\nfunc (c *fakeConn) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {\n\tif _, err := c.call(ctx, \"exec\", query, args); err != nil {\n\t\treturn nil, err\n\t}\n\treturn driver.RowsAffected(1), nil\n}\n\ntype fakeRows struct {\n\ta fakeAnswer\n\ti int\n}\n\nfunc (r *fakeRows) Columns() []string { return r.a.cols }\nfunc (r *fakeRows) Close() error      { return nil }\n\nfunc (r *fakeRows) Next(dest []driver.Value) error {\n\tif r.a.failAt > 0 && r.i == r.a.failAt-1 {\n\t\treturn r.a.err\n\t}\n\tif r.i >= len(r.a.rows) {\n\t\treturn io.EOF\n\t}\n\tcopy(dest, r.a.rows[r.i])\n\tr.i++\n\treturn nil\n}\n\n// ---- end of fakedb ----"
+      },
+      "solution": {
+        "name": "detached.go",
+        "code": "// Package detached is the reference solution for a practice task: an outcome is written even after\n// the client has gone, with its own deadline.\npackage detached\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n\t\"time\"\n)\n\n// SettleTimeout bounds writing an outcome after the request has ended.\nconst SettleTimeout = 5 * time.Second\n\n// FinishPayment records the outcome even when the client has already gone: the money has moved,\n// so the status must not stay «in progress». The write keeps ctx values but not its cancellation.\nfunc FinishPayment(ctx context.Context, db *sql.DB, id, status string) error {\n\tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), SettleTimeout)\n\tdefer cancel()\n\tif _, err := db.ExecContext(ctx, `UPDATE payments SET status = $2 WHERE id = $1`, id, status); err != nil {\n\t\treturn fmt.Errorf(\"finish payment %s: %w\", id, err)\n\t}\n\treturn nil\n}"
       }
     }
   },

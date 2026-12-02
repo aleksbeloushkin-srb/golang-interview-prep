@@ -1,0 +1,18 @@
+# PostgreSQL for this kata, on port 55432 so that it does not clash with a local one. From go-prep:
+#   docker compose -f weekN/<kata>/compose.yaml up -d --wait
+#   DATABASE_URL='postgres://prep:prep@localhost:55432/prep?sslmode=disable' go test -tags pgdb -race -count=1 ./weekN/<kata>/
+#   docker compose -f weekN/<kata>/compose.yaml down -v
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: prep
+      POSTGRES_PASSWORD: prep
+      POSTGRES_DB: prep
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prep -d prep"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

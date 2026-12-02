@@ -69,13 +69,14 @@ export function trackIds(tracks) {
 
 // A kata is described once, here. Every step is either linked from a plan day or names its reserve
 // (whenRU), never both; review code must be a verbatim part of the verified fixture.
-export function validateTracks(tracks, data, practice, plan, readFixture) {
+export function validateTracks(tracks, data, practice, plan, readFixture, guides = null) {
   const errors = [];
   if (!tracks) return errors;
   const require = (condition, message) => { if (!condition) errors.push(message); };
   const text = value => typeof value === 'string' && value.trim().length > 0;
   const balanced = value => (value.match(/`/g) || []).length % 2 === 0;
-  const site = new Set([...data.cards, ...data.quiz, ...data.simulators, ...(practice || [])].map(item => item?.id));
+  // A step links site material: cards, quiz, diagrams, practice tasks and guide pages (g-…).
+  const site = new Set([...[...data.cards, ...data.quiz, ...data.simulators, ...(practice || [])].map(item => item?.id), ...Object.keys(guides?.links || {})]);
   const planLinks = new Set((plan?.weeks || []).flatMap(w => (w?.days || []).flatMap(d => (d?.tasks || []).flatMap(t => t?.links || []))));
   const stepIds = new Set(), blockIds = new Set();
   for (const [id, track] of Object.entries(tracks)) {
@@ -477,7 +478,7 @@ function main() {
   errors.push(...validateGuides(guides));
   if (plan && !errors.length) errors.push(...validatePlan(plan, data, practice, guides, tracks));
   if (practice && !errors.length) errors.push(...validatePractice(practice, data, plan, readFixture, tracks));
-  if (tracks && !errors.length) errors.push(...validateTracks(tracks, data, practice, plan, readFixture));
+  if (tracks && !errors.length) errors.push(...validateTracks(tracks, data, practice, plan, readFixture, guides));
   const markdown = execFileSync('git', ['ls-files', '-z', '--', '*.md'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
   const hazards = liquidHazards(markdown.map(name => ({ name, text: read(name) })));
   if (hazards.length) errors.push(`markdown: Liquid syntax outside {% raw %} breaks GitHub Pages: ${hazards.join(', ')}`);

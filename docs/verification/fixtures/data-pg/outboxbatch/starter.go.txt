@@ -1,0 +1,26 @@
+// Package outboxbatch: a practice task. Replace the TODO with your solution.
+package outboxbatch
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// Publisher sends one event to the broker.
+type Publisher interface {
+	Publish(ctx context.Context, id int64, payload string) error
+}
+
+// RelayBatch publishes up to limit of the oldest unpublished events, in id order, and marks
+// them published, all in one transaction; it returns how many it sent, 0 when there is nothing.
+//
+//	outbox(id bigserial PRIMARY KEY, payload text, published_at timestamptz)
+//
+// Two relays run at once: each event must go out once, and a relay must not wait for the other
+// one's batch — take the batch with SELECT … FOR UPDATE SKIP LOCKED. If the broker fails, return
+// the error: nothing of the batch is marked, and the events go out again later.
+func RelayBatch(ctx context.Context, pool *pgxpool.Pool, pub Publisher, limit int) (int, error) {
+	// TODO
+	panic("not implemented")
+}

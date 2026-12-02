@@ -30,6 +30,16 @@ export const VOICES = {
 // Точечные правки произношения, когда общих правил не хватает: [было в тексте для речи, стало].
 // Каждая правка меняет только чтение, не смысл: сверяется с экранным текстом при ревью.
 const SPEECH_FIXES = {
+  'practice:p-querytimeout:talk': [
+    ["inside a synctest bubble", "inside a sync test bubble"],
+    ["and synctest reports that", "and sync test reports that"]
+  ],
+  'practice:p-getaccount:talk': [
+    ["In pgx the same pattern works: pgx Err No Rows wraps", "In P-G-X the same pattern works: the P-G-X Err No Rows wraps"]
+  ],
+  'practice:p-retrytx:talk': [
+    ["Under concurrent load Postgre SQL can abort a transaction with a serialization failure, code 40001, or a deadlock, code 40P01.", "Under concurrent load Postgres can abort a transaction with a serialization failure, code four zero zero zero one, or a deadlock, code four zero P zero one."]
+  ],
   'card:c74:short': [
     ["an RW Mutex helps only", "a read-write mutex helps only"],
     ["and singleflight collapses", "and single flight collapses"]
