@@ -239,8 +239,9 @@ const parse = s => JSON.parse(s || "null");
           localStorage.setItem("go_prep_plan_v1", JSON.stringify({ schema: 1, start: "2026-11-09", done: { "w1-mon-1": true } }));
         }, today);
         await p.reload(); await p.waitForFunction(() => state.shownCard === "c33");
-        const button = () => p.textContent("#view-cards [data-review-start]");
-        ok(`${w} ${mode}: setup — a session is saved`, /Продолжить занятие: осталось 2/.test(await button()), await button());
+        // Кнопка занятия короткая, остаток — рядом в панели: проверяем строку кнопки целиком.
+        const button = () => p.evaluate(() => document.querySelector("#study-panel .study-session").innerText.replace(/\s+/g, " "));
+        ok(`${w} ${mode}: setup — a session is saved`, /Продолжить занятие Осталось 2/.test(await button()), await button());
         await p.evaluate(failRemoves);
         if (mode === "write and remove fail") await p.evaluate(failWrites);
         await p.evaluate(() => { document.querySelector("#view-cards details.study-settings").open = true; });

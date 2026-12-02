@@ -144,13 +144,14 @@ const restoreWrites = () => { Storage.prototype.setItem = window.__realSetItem; 
         bar: document.getElementById("progress-text").textContent,
         pill: document.getElementById("card-status").textContent,
         button: document.querySelector("#view-cards [data-review-start]").textContent,
+        breakdown: document.getElementById("study-breakdown").textContent,
         notice: document.getElementById("storage-notice").classList.contains("hidden") ? "" : document.getElementById("storage-notice").textContent,
         disk: [localStorage.getItem("go_prep_progress_v2"), localStorage.getItem("go_prep_attempts_v1")],
         total: CARDS.length
       }));
       ok(`${w}: cards — three unsaved grades kept with statuses`, JSON.stringify(cards.progress) === JSON.stringify({ c33: "mastered", c34: "mastered", c35: "review", c36: "review" }), JSON.stringify(cards.progress));
       ok(`${w}: cards — three unsaved attempts kept`, cards.attempts.c34 === "2026-11-10:self" && cards.attempts.c35 === "2026-11-10:anchors" && cards.attempts.c36 === "2026-11-10:none", JSON.stringify(cards.attempts));
-      ok(`${w}: cards — counters see them`, cards.bar.startsWith(`ответил сам на последней проверке — 2 из ${cards.total}`) && /к повторению: 0$/.test(cards.bar) && cards.button.includes(`новых на неделе ${freshBefore - weekGraded}`), `${cards.bar} | ${cards.button} | fresh before ${freshBefore}, graded of the week ${weekGraded}`);
+      ok(`${w}: cards — counters see them`, cards.bar === `Сам на последней проверке: 2 из ${cards.total}` && cards.breakdown === `К повторению 0 · новых на неделе ${freshBefore - weekGraded}`, `${cards.bar} | ${cards.breakdown} | fresh before ${freshBefore}, graded of the week ${weekGraded}`);
       ok(`${w}: cards — status and schedule of the unsaved grade`, cards.pill === "На повторении · 10.11: не ответил · следующая проверка 11.11", cards.pill);
       ok(`${w}: cards — review filter has the unsaved marks`, (await p.evaluate(() => { setFilter("review"); const ids = getFilteredCards().map(c => c.id).join(); setFilter("all"); return ids; })) === "c35,c36");
       ok(`${w}: cards — notice tells what happens`, /не дал сохранить отметки карточек/.test(cards.notice) && /каждые 5 секунд/.test(cards.notice), cards.notice);
@@ -186,12 +187,13 @@ const restoreWrites = () => { Storage.prototype.setItem = window.__realSetItem; 
           plan: Object.keys(JSON.parse(localStorage.getItem("go_prep_plan_v1")).done).sort().join(),
           filter: state.filter, progress: Object.keys(state.progress).length, attempts: Object.keys(loadAttempts()).length,
           bar: document.getElementById("progress-text").textContent, button: document.querySelector("#view-cards [data-review-start]").textContent,
+          breakdown: document.getElementById("study-breakdown").textContent,
           weekCards: weekCards.size, total: CARDS.length
         };
       });
       ok(`${w}: reset — marks, attempts and session removed`, fresh.disk.every(v => v === null) && fresh.progress === 0 && fresh.attempts === 0, JSON.stringify(fresh));
       ok(`${w}: reset — plan ticks untouched`, fresh.plan === "w1-mon-1,w1-mon-3", fresh.plan);
-      ok(`${w}: reset — counters, queue and the session button start over`, fresh.bar === `ответил сам на последней проверке — 0 из ${fresh.total} (0%) · к повторению: 0` && fresh.button === `▶ Занятие до 10 карточек: к повторению 0, новых на неделе ${fresh.weekCards}` && fresh.filter === "all", `${fresh.bar} | ${fresh.button} | ${fresh.filter}`);
+      ok(`${w}: reset — counters, queue and the session button start over`, fresh.bar === `Сам на последней проверке: 0 из ${fresh.total}` && fresh.button === "Начать занятие" && fresh.breakdown === `К повторению 0 · новых на неделе ${fresh.weekCards}` && fresh.filter === "all", `${fresh.bar} | ${fresh.button} | ${fresh.breakdown} | ${fresh.filter}`);
       await p.evaluate(() => { location.hash = "#/cards/c33"; }); await p.waitForFunction(() => state.shownCard === "c33");
       ok(`${w}: reset — c33 is new again`, (await p.textContent("#card-status")) === "Новая");
       await p.reload(); await p.waitForTimeout(400);

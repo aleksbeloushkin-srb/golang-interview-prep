@@ -12,7 +12,8 @@ const { chromium } = require("playwright");
     p.on("pageerror", e => errors.push(e.message)); p.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
     await p.goto(base + "#/cards"); await p.waitForTimeout(300);
     const prompt = await p.textContent(".recall-prompt");
-    ok(`${w}: recall prompt asks for the first sentence`, prompt.includes("первую фразу"), prompt);
+    const help = await p.textContent(".recall-help");
+    ok(`${w}: short recall prompt, the first sentence method in the folded help`, prompt === "Ответь вслух. Если трудно — открой опоры." && help.includes("первую фразу") && !(await p.evaluate(() => document.querySelector(".recall-help").open)), `${prompt} | ${help}`);
     const bad = [];
     for (const id of ids) {
       await p.goto(base + `#/cards/${id}`); await p.waitForTimeout(120);
@@ -72,7 +73,7 @@ const { chromium } = require("playwright");
     await p.evaluate(() => { const d = document.querySelector("#search-input").closest("details"); if (d) d.open = true; });
     await p.fill("#search-input", "stackalloc"); await p.waitForTimeout(150);
     const found = await p.evaluate(() => document.getElementById("card-counter").textContent);
-    ok(`${w}: search by anchor finds c4`, /C4\)/.test(found), found);
+    ok(`${w}: search by anchor finds c4`, /^C4 ·/.test(found), found);
     await p.fill("#search-input", "");
     await p.close();
   }
@@ -111,7 +112,7 @@ const { chromium } = require("playwright");
     await p.goto("http://127.0.0.1:8767/#/cards/c5"); await p.waitForTimeout(300);
     await p.click("#reveal-btn"); await p.waitForTimeout(100);
     const hint = await p.evaluate(() => { const g = document.getElementById("grade-signin"); return { shown: !g.classList.contains("hidden"), text: g.textContent }; });
-    ok("RO: sign-in hint under the grades", hint.shown && hint.text.includes("после входа"), hint.text);
+    ok("RO: sign-in hint under the grades", hint.shown && hint.text.includes("Для сохранения отметок войди"), hint.text);
     await p.click('[data-result="self"]'); await p.waitForTimeout(100);
     const ro = await p.evaluate(() => ({ attempts: localStorage.getItem("go_prep_attempts_v1"), prog: state.progress.c5 || null, focus: Boolean(document.activeElement && document.activeElement.closest("#grade-signin")), top: !document.getElementById("signin-notice").classList.contains("hidden") }));
     ok("RO: grade saves nothing and focuses the hint", ro.attempts === null && ro.prog === null && ro.focus && !ro.top, JSON.stringify(ro));

@@ -249,11 +249,8 @@ function updateProgressBar() {
   if (typeof CARDS === "undefined") return;
   // Один ответ «сам» — ещё не удержание: показываем, как ответил на последней проверке, и сколько пора повторить.
   const counts = typeof reviewCounts === "function" ? reviewCounts() : { self: CARDS.filter(c => state.progress[c.id] === "mastered").length, due: 0 };
-  const pct = Math.round((counts.self / CARDS.length) * 100);
   const txt = document.getElementById("progress-text");
-  const fill = document.getElementById("progress-fill");
-  if (txt) txt.textContent = `ответил сам на последней проверке — ${counts.self} из ${CARDS.length} (${pct}%) · к повторению: ${counts.due}`;
-  if (fill) fill.style.width = `${pct}%`;
+  if (txt) txt.textContent = `Сам на последней проверке: ${counts.self} из ${CARDS.length}`;
   if (typeof updateReviewButton === "function") updateReviewButton();
 }
 
@@ -334,6 +331,9 @@ function renderCard() {
   const revealButton = document.getElementById("reveal-btn");
   revealButton.setAttribute("aria-expanded", String(!!list.length && state.revealed));
   revealButton.textContent = state.revealed && list.length ? "Скрыть ответ" : "Показать ответ";
+  renderFilterLine(list.length);
+  const stage = document.getElementById("card-stage");
+  stage.classList.toggle("card-stage-empty", list.length === 0);
   if (list.length === 0) {
     document.getElementById("card-module").textContent = "ПУСТО";
     document.getElementById("card-level").textContent = "0 карточек";
@@ -342,6 +342,7 @@ function renderCard() {
     const sessionEnd = state.filter === "session" && typeof reviewEmptyText === "function" ? reviewEmptyText() : null;
     document.getElementById("card-q-en").textContent = sessionEnd ? sessionEnd.title : "Нет карточек по выбранному сочетанию фильтров";
     document.getElementById("card-q-ru").textContent = sessionEnd ? sessionEnd.hint : state.filter === "review" ? "В этой подборке нет карточек на повторение. Можно выбрать другой уровень или открыть все карточки." : "Измени поиск, модуль или уровень в разделе «Настроить подборку».";
+    renderEmptyActions(sessionEnd || state.filter === "review" ? "all" : "reset");
     ansBox.classList.remove("visible");
     document.getElementById("card-status").textContent = "";
     document.getElementById("card-practice").innerHTML = "";
@@ -352,11 +353,13 @@ function renderCard() {
     document.querySelector("#card-controls .card-grades").classList.add("hidden");
     document.getElementById("grade-criteria").classList.add("hidden");
     document.getElementById("grade-signin").classList.add("hidden");
+    renderCardContext(null, 0);
     state.shownCard = null;
     syncCardUrl(null);
     fitCardControls();
     return;
   }
+  renderEmptyActions(null);
 
   if (state.index >= list.length) state.index = 0;
   if (state.index < 0) state.index = list.length - 1;
@@ -371,12 +374,12 @@ function renderCard() {
   document.getElementById("card-module").textContent = card.modName;
 
   const lvl = card.level || "senior";
-  const lvlLabel = card.levelLabel || "🟡 Senior";
   const lvlEl = document.getElementById("card-level");
-  lvlEl.textContent = lvlLabel;
+  lvlEl.textContent = LEVEL_SHORT[lvl] || card.levelLabel || "🟡 Senior";
+  lvlEl.title = card.levelLabel || "";
   lvlEl.className = "level-badge level-" + lvl;
 
-  document.getElementById("card-counter").textContent = `Карточка ${state.index + 1} из ${list.length} (${card.id.toUpperCase()})`;
+  document.getElementById("card-counter").textContent = `${card.id.toUpperCase()} · ${state.index + 1} из ${list.length}`;
   document.getElementById("card-q-en").textContent = card.qEN;
   document.getElementById("card-q-ru").textContent = card.qRU;
   renderShortAnswer(document.getElementById("card-short-en"), card.shortEN);
@@ -423,6 +426,7 @@ function renderCard() {
   simLinkWrap.insertAdjacentHTML("beforeend", relatedQuizHtml(card.id));
 
   renderCardStatus(card);
+  renderCardContext(card, list.length);
   renderGradeSignIn();
   // Оценивать имеет смысл только после сверки с ответом: до этого кнопки и критерии не занимают экран.
   document.querySelector("#card-controls .card-grades").classList.toggle("hidden", !state.revealed);
@@ -431,6 +435,74 @@ function renderCard() {
   ansBox.classList.toggle("visible", state.revealed);
   syncCardUrl(card.id);
   fitCardControls();
+}
+
+// Короткие подписи уровня в метке «модуль · уровень»; полная подпись — во всплывающей подсказке.
+const LEVEL_SHORT = { base: "🟢 Base", senior: "🟡 Senior", deep: "🔴 Deep Dive" };
+
+// Подборка сужена — строка под настройкой называет её и сколько в ней карточек, рядом «Сбросить фильтры».
+function renderFilterLine(count) {
+  const line = document.getElementById("study-filter-line");
+  if (!line) return;
+  const parts = [];
+  if (state.filter === "session") parts.push("занятие");
+  else if (state.filter !== "all") {
+    const chip = document.querySelector(`#module-filter-row .chip[data-filter="${state.filter}"]`);
+    if (chip) parts.push(chip.textContent.replace(/\s*\(\d+\)$/, "").replace(/^⭐\s*/, ""));
+  }
+  if (state.level !== "all") parts.push(LEVEL_SHORT[state.level] || state.level);
+  if (state.search) parts.push(`«${state.search}»`);
+  const narrowed = state.filter !== "session" && parts.length > 0;
+  line.classList.toggle("hidden", !narrowed);
+  if (narrowed) document.getElementById("study-filter-text").textContent = `Подборка: ${parts.join(" · ")} · ${count} ${cardsWord(count)}`;
+}
+
+function cardsWord(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return "карточка";
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "карточки";
+  return "карточек";
+}
+
+function resetCardFilters() {
+  state.filter = "all";
+  state.level = "all";
+  state.search = "";
+  const input = document.getElementById("search-input");
+  if (input) input.value = "";
+  saveCardView();
+  state.index = 0;
+  state.revealed = false;
+  renderCard();
+}
+
+// Пустая выдача: причина уже в заголовке, здесь — действие, которое её снимает.
+function renderEmptyActions(kind) {
+  const box = document.getElementById("card-empty-actions");
+  if (!box) return;
+  box.classList.toggle("hidden", !kind);
+  box.replaceChildren();
+  if (!kind) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-secondary";
+  button.textContent = kind === "reset" ? "Сбросить фильтры" : "Открыть все карточки";
+  button.addEventListener("click", () => (kind === "reset" ? resetCardFilters() : setFilter("all")));
+  box.append(button);
+}
+
+// Правый блок на широком экране: место в подборке и состояние ответа — те же значения, что в подборке и истории.
+function renderCardContext(card, total) {
+  const box = document.getElementById("card-context");
+  if (!box) return;
+  box.classList.toggle("hidden", !card);
+  if (!card) return;
+  document.getElementById("card-context-label").textContent = state.filter === "session" ? "В занятии" : "В подборке";
+  document.getElementById("card-context-pos").textContent = `${state.index + 1} / ${total}`;
+  const sched = typeof cardSchedule === "function" ? cardSchedule(card.id) : null;
+  const answer = state.revealed ? "Ответ открыт · оцени попытку" : "Ответ скрыт · попробуй вслух";
+  const last = sched ? `Последняя оценка ${reviewShort(sched.last)}: ${ATTEMPT_LABELS[sched.rating]}` : "";
+  document.getElementById("card-context-state").textContent = last ? `${answer}. ${last}` : answer;
 }
 
 // Адрес следует за карточкой: ссылка из адресной строки и перезагрузка открывают ту же карточку.
@@ -515,6 +587,8 @@ function saveCardMark(id, status, pos) {
   state.progress[id] = status;
   saveProgress(id);
   if (typeof reviewSessionMark === "function") reviewSessionMark(id);
+  // Кнопки занятия обновились при сохранении отметки, ещё до выхода карточки из занятия: остаток — заново.
+  if (typeof updateReviewButton === "function") updateReviewButton();
   // Карточка осталась в подборке — дальше следующая за ней; вышла — следующая уже встала на её место.
   const at = getFilteredCards().findIndex(c => c.id === id);
   state.index = at >= 0 ? at + 1 : pos;
@@ -595,7 +669,7 @@ function renderGradeSignIn() {
   button.className = "btn btn-sm";
   button.textContent = "Войти";
   button.addEventListener("click", () => authSignIn());
-  box.append("Отметки сохраняются после входа. ", button);
+  box.append("Для сохранения отметок войди ", button);
 }
 document.addEventListener("auth-changed", () => {
   const box = document.getElementById("grade-signin");

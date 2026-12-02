@@ -1,0 +1,76 @@
+{
+  "results": [
+    {
+      "route": "#/cards/c1",
+      "width": 1440,
+      "scrollWidth": 1440
+    },
+    {
+      "route": "#/plan",
+      "width": 1440,
+      "scrollWidth": 1425
+    },
+    {
+      "route": "#/practice",
+      "width": 1440,
+      "scrollWidth": 1425
+    },
+    {
+      "route": "#/quiz",
+      "width": 1440,
+      "scrollWidth": 1425
+    },
+    {
+      "route": "#/simulators",
+      "width": 1440,
+      "scrollWidth": 1425
+    },
+    {
+      "route": "#/wiki",
+      "width": 1440,
+      "scrollWidth": 1425
+    },
+    {
+      "route": "#/cheatsheet",
+      "width": 1440,
+      "scrollWidth": 1425
+    },
+    {
+      "route": "#/cards/c1",
+      "width": 390,
+      "scrollWidth": 375
+    },
+    {
+      "route": "#/plan",
+      "width": 390,
+      "scrollWidth": 375
+    },
+    {
+      "route": "#/practice",
+      "width": 390,
+      "scrollWidth": 375
+    },
+    {
+      "route": "#/quiz",
+      "width": 390,
+      "scrollWidth": 375
+    },
+    {
+      "route": "#/simulators",
+      "width": 390,
+      "scrollWidth": 375
+    },
+    {
+      "route": "#/wiki",
+      "width": 390,
+      "scrollWidth": 375
+    },
+    {
+      "route": "#/cheatsheet",
+      "width": 390,
+      "scrollWidth": 375
+    }
+  ],
+  "errors": [],
+  "consoleErrors": []
+}

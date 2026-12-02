@@ -37,7 +37,7 @@ const KEY = "go_prep_plan_v1";
     let c = await card(p);
     ok(`${w}: toolbar has four blocks: progress, today card, weeks, «⚙ План»`, c.blocks.join("|") === "plan-progress|plan-today-card|plan-weeks|plan-calendar", c.blocks.join("|"));
     ok(`${w}: title «Сегодня · неделя 4 · ср 30.12», meta with minutes and what is left`, c.title === "Сегодня · неделя 4 · ср 30.12" && /^90 мин · осталось \d из \d обязательных$/.test(c.meta), JSON.stringify([c.title, c.meta]));
-    ok(`${w}: actions — tasks of the day, cards, pause`, c.actions.map(a => a.text).join("|").replace(/\d+/g, "N") === "К задачам дня →|▶ Карточки · N|⏸ Пауза ▾", c.actions.map(a => a.text).join("|"));
+    ok(`${w}: actions — tasks of the day, cards, pause`, c.actions.map(a => a.text).join("|").replace(/\d+/g, "N") === "К задачам дня →|▶ Карточки · N|Пауза▾", c.actions.map(a => a.text).join("|")); // D1: значок паузы — рисунок CSS, слово и стрелка — отдельные элементы
     ok(`${w}: cards button is named by its visible text`, /^Карточки · \d+$/.test(c.cardsLabel), c.cardsLabel);
     ok(`${w}: touch targets at least 44 px`, c.actions.every(a => a.height >= 44), c.actions.map(a => Math.round(a.height)).join());
     ok(`${w}: no horizontal overflow`, c.overflow <= 0, c.overflow);
@@ -103,8 +103,10 @@ const KEY = "go_prep_plan_v1";
   }
   for (const [name, time, value, title, meta] of [
     ["before the start", "2026-12-03T10:00:00+01:00", { schema: 1, start: "2026-12-07", done: {} }, "До старта · 4 дн.", "Неделя 1 начнётся 07.12.2026"],
-    ["after the end", "2027-04-10T10:00:00+02:00", { schema: 1, start: "2026-12-07", done: {} }, "Программа пройдена", /недель позади/],
-    ["reserve day (Sunday)", "2027-01-03T10:00:00+01:00", { schema: 1, start: "2026-12-07", done: {} }, "Сегодня · неделя 4 · вс 03.01", /^Резервный день · невыполненных обязательных задач недели: \d+$/]
+    // D1: после конца календаря — «Период программы завершён» и остаток, а не «пройдено».
+    ["after the end", "2027-04-10T10:00:00+02:00", { schema: 1, start: "2026-12-07", done: {} }, "Период программы завершён", /^Осталось 248 обязательных задач$/],
+    // D1: резервный день — «осталось N обязательных задач недели».
+    ["reserve day (Sunday)", "2027-01-03T10:00:00+01:00", { schema: 1, start: "2026-12-07", done: {} }, "Сегодня · неделя 4 · вс 03.01", /^Резервный день · осталось \d+ обязательн\S+ задач\S* недели$/]
   ]) {
     const { ctx, p } = await open(390, time, value);
     const c = await card(p);
@@ -152,13 +154,14 @@ const KEY = "go_prep_plan_v1";
     await ctx.close();
   }
 
-  // Карточки в разделе «Карточки» — прежняя длинная подпись.
+  // Кнопка в разделе «Карточки» — короткая; лимит и разбивка очереди — отдельным текстом (D1).
   {
     const { ctx, p } = await open(1280, "2026-12-30T10:00:00+01:00", { schema: 1, start: "2026-12-07", done: {} });
     await p.goto(base + "#/cards"); await p.waitForTimeout(200);
     const label = await p.textContent("#view-cards [data-review-start]");
-    const align = await p.evaluate(() => getComputedStyle(document.querySelector("#view-cards [data-review-start]")).textAlign);
-    ok("cards section keeps the long label, left-aligned", /^▶ Занятие до 10 карточек: к повторению \d+, новых на неделе \d+$/.test(label) && align === "left", `${label} | ${align}`);
+    const limit = await p.textContent("#study-limit");
+    const breakdown = await p.textContent("#study-breakdown");
+    ok("cards section: short button, the limit and the due and new counts as text", label === "Начать занятие" && limit === "До 10 карточек" && /^К повторению \d+ · новых на неделе \d+$/.test(breakdown), `${label} | ${limit} | ${breakdown}`);
     await ctx.close();
   }
 

@@ -167,7 +167,7 @@ const short = s => `${s.slice(8, 10)}.${s.slice(5, 7)}`;
       const pill = await p.evaluate(() => ({ text: document.getElementById("card-status").textContent, cls: document.getElementById("card-status").className, stored: JSON.parse(localStorage.getItem("go_prep_progress_v2")).c33 }));
       ok("«не ответил», then «сам» the same day: the card says «На повторении» and the miss", pill.text === `На повторении · ${short(today)}: не ответил · следующая проверка ${short(tomorrow)}` && /status-review/.test(pill.cls), JSON.stringify(pill));
       ok("the stored mark is «review», the same as after a merge", pill.stored === "review", pill.stored);
-      ok("progress counter: no card answered on its own", /ответил сам на последней проверке — 0 из/.test(await p.textContent("#progress-text")), await p.textContent("#progress-text"));
+      ok("progress counter: no card answered on its own", /^Сам на последней проверке: 0 из \d+$/.test(await p.textContent("#progress-text")), await p.textContent("#progress-text"));
       // Запись, сделанная до исправления: отметка «сам», а день кончился промахом.
       await p.evaluate(today => {
         localStorage.setItem("go_prep_progress_v2", JSON.stringify({ c34: "mastered" }));

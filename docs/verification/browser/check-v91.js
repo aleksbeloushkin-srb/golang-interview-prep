@@ -48,7 +48,7 @@ const LAYOUT = {
     const marks = await p.evaluate(ids => ({
       checked: ids.filter(id => document.getElementById(`plan-task-${id}`)?.checked),
       accountDay: document.getElementById("plan-task-w1-wed-3")?.closest("section.plan-day")?.id,
-      chip: document.querySelector('[data-plan-week="w1"] .plan-chip-count').textContent
+      chip: (document.querySelector('[data-plan-week="w1"]').getAttribute("aria-label").match(/Выполнено (\d+) из (\d+)/) || []).slice(1).join("/")
     }), old);
     ok(`${w}: Mon, Tue and Account marks kept from the old record`, marks.checked.join() === old.join(), marks.checked.join());
     ok(`${w}: Account (w1-wed-3) sits on Thursday`, marks.accountDay === "plan-w1-thu", marks.accountDay);
@@ -65,7 +65,7 @@ const LAYOUT = {
       const got = await p.evaluate(() => ({
         days: [...document.querySelectorAll("section.plan-day")].map(s => [s.querySelector("h3").textContent.split(" · ")[0], [...s.querySelectorAll('input[id^="plan-task-"]')].map(i => i.id.slice(10))]),
         minutes: [...document.querySelectorAll("section.plan-day h3")].map(h => (h.textContent.match(/(\d+) мин/) || [])[1]),
-        hours: document.querySelector(".plan-week > p.muted-text").textContent,
+        hours: document.querySelector(".plan-week-head > p.muted-text").textContent,
         optional: [...document.querySelectorAll("li.plan-task.is-optional input")].map(i => i.id.slice(10)),
         accepts: [...document.querySelectorAll("li.plan-task")].filter(li => !li.classList.contains("is-optional")).every(li => li.querySelector(".plan-accept")),
         overflow: document.documentElement.scrollWidth - innerWidth
@@ -116,7 +116,7 @@ const LAYOUT = {
       titles.push(await p.evaluate(() => document.getElementById("plan-week-title").textContent));
     }
     ok(`${w}: routes w1…w17 match «Неделя N»`, titles.every((t, i) => t.startsWith(`Неделя ${i + 1}. `)), titles.map(t => t.slice(0, 10)).join("|"));
-    ok(`${w}: week 17 is the mocks, 01.03–07.03`, titles[16].includes("Моки и пик откликов") && await p.evaluate(() => /01\.03–07\.03/.test(document.querySelector(".plan-week > p.muted-text").textContent)));
+    ok(`${w}: week 17 is the mocks, 01.03–07.03`, titles[16].includes("Моки и пик откликов") && await p.evaluate(() => /01\.03–07\.03/.test(document.querySelector(".plan-week-head > p.muted-text").textContent)));
 
     // Practice: criteria labelled by the new day; codes and the go-prep tree follow the weeks.
     await p.goto(`${base}#/practice/p-validation`); await p.waitForSelector("#practice-title");
@@ -146,7 +146,8 @@ const LAYOUT = {
   ok("Mon 14.12 is week 2, Monday", /неделя 2 · пн/.test(await p.textContent("#plan-today-card")) && (await p.textContent("#plan-week-title")).startsWith("Неделя 2."), (await p.textContent("#plan-today-card")).trim());
   await p.clock.setFixedTime(new Date("2027-04-10T09:00:00+02:00"));
   await p.reload(); await p.waitForSelector("#plan-week-title");
-  ok("after week 17 the plan says 17 weeks are behind", /^17 недель позади/.test(await p.textContent("#plan-today")) && /Программа пройдена/.test(await p.textContent("#plan-today-title")), (await p.textContent("#plan-today")).trim());
+  // D1: календарь закончился — это не «пройдено»: заголовок «Период программы завершён», в строке — остаток.
+  ok("after week 17 the calendar is over, the rest is counted", /^Осталось \d+ обязательн/.test(await p.textContent("#plan-today")) && /Период программы завершён/.test(await p.textContent("#plan-today-title")), (await p.textContent("#plan-today")).trim());
   await ctx.close();
 
   ok("no console errors", errors.length === 0, errors.join(" | "));

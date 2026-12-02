@@ -95,7 +95,8 @@ const base = "http://127.0.0.1:8765/";
   }
   await p.clock.setFixedTime(new Date("2027-04-05T09:00:00+02:00"));
   await p.reload(); await p.waitForSelector("#plan-week-title");
-  ok("after 04.04.2027 the program is over: 17 weeks behind", /^17 недель позади/.test(await p.textContent("#plan-today")), (await p.textContent("#plan-today")).trim());
+  // D1: календарь закончился — в строке остаток обязательных задач, а не «недели позади».
+  ok("after 04.04.2027 the calendar is over: what is left", /^Осталось \d+ обязательн/.test(await p.textContent("#plan-today")), (await p.textContent("#plan-today")).trim());
 
   ok("no console errors", errors.length === 0, errors.join(" | "));
   console.log(res.filter(r => r.startsWith("FAIL")).join("\n")); console.log(`${res.filter(r => r.startsWith("PASS")).length}/${res.length} passed`);

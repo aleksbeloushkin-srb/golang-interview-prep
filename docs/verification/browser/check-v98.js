@@ -44,7 +44,8 @@ const TASKS = [
     const done = [];
     for (const n of [1, 2, 3]) {
       await p.goto(base + `#/plan/w${n}`); await p.waitForTimeout(200);
-      done.push(await p.evaluate(() => document.getElementById("view-plan").innerText));
+      // D1: «Готово, когда» недели свёрнут в «Критерии и пояснения» / «Цель и критерии недели» — раскрыть, как пользователь.
+      done.push(await p.evaluate(() => { document.querySelectorAll("#view-plan .plan-week-more").forEach(d => { d.open = true; }); return document.getElementById("view-plan").innerText; }));
     }
     ok(`${w}: «Готово, когда» of weeks 1–3 name the new tasks`, done[0].includes("W1-1, W1-2, W1-4 и W1-5") && done[1].includes("W2-1…W2-4") && done[2].includes("W3-1…W3-4"));
 
