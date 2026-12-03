@@ -1326,7 +1326,6 @@ p + .tts { margin-top: 6px; }
   #view-cards #reveal-btn { min-width: 160px; justify-content: center; }
 }
 @media (min-width: 900px) {
-  #view-cards { max-width: 820px; margin-inline: auto; }
   #view-cards .question-title, #view-cards .question-ru, #view-cards .recall-row,
   #view-cards .answer-box > :not(pre):not(.code-block), #view-cards .details-list, #view-cards .card-more > :not(pre):not(.code-block) { max-width: 70ch; }
   #view-cards .card-action-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: center; gap: 24px; }
