@@ -32,6 +32,16 @@ const AUDIO = {
       "michael": "audio/en/card-c2-short-michael-c58a4a82.mp3",
       "heart": "audio/en/card-c2-short-heart-8e3ce9e0.mp3"
     },
+    "card:c6:jvm": {
+      "hash": "449fdf91",
+      "michael": "audio/en/card-c6-jvm-michael-31f48c1e.mp3",
+      "heart": "audio/en/card-c6-jvm-heart-514eefb4.mp3"
+    },
+    "card:c6:short": {
+      "hash": "1327627f",
+      "michael": "audio/en/card-c6-short-michael-1518de71.mp3",
+      "heart": "audio/en/card-c6-short-heart-7b630b5f.mp3"
+    },
     "card:c7:jvm": {
       "hash": "a6d2eb45",
       "michael": "audio/en/card-c7-jvm-michael-075661bb.mp3",
@@ -276,6 +286,16 @@ const AUDIO = {
       "hash": "3368240e",
       "michael": "audio/en/card-c35-short-michael-354da1f0.mp3",
       "heart": "audio/en/card-c35-short-heart-4a95d896.mp3"
+    },
+    "card:c37:jvm": {
+      "hash": "e96cbb5a",
+      "michael": "audio/en/card-c37-jvm-michael-36aa534c.mp3",
+      "heart": "audio/en/card-c37-jvm-heart-8a1f4d66.mp3"
+    },
+    "card:c37:short": {
+      "hash": "fbce7ec4",
+      "michael": "audio/en/card-c37-short-michael-b1a34484.mp3",
+      "heart": "audio/en/card-c37-short-heart-cb0fb35a.mp3"
     },
     "card:c39:jvm": {
       "hash": "50ac7db6",
@@ -647,6 +667,11 @@ const AUDIO = {
       "michael": "audio/en/plan-w2-sat-2-michael-f9663efd.mp3",
       "heart": "audio/en/plan-w2-sat-2-heart-a9da0ec7.mp3"
     },
+    "plan:w4-sat-8": {
+      "hash": "2fa60666",
+      "michael": "audio/en/plan-w4-sat-8-michael-16d2c999.mp3",
+      "heart": "audio/en/plan-w4-sat-8-heart-2d70364f.mp3"
+    },
     "plan:w4-thu-1": {
       "hash": "6f28e549",
       "michael": "audio/en/plan-w2-thu-1-michael-be49a399.mp3",
@@ -676,6 +701,11 @@ const AUDIO = {
       "hash": "09e54783",
       "michael": "audio/en/plan-w2-wed-2-michael-4f763485.mp3",
       "heart": "audio/en/plan-w2-wed-2-heart-0fe7941b.mp3"
+    },
+    "plan:w4-wed-5": {
+      "hash": "4ecb7d08",
+      "michael": "audio/en/plan-w4-wed-5-michael-031f7718.mp3",
+      "heart": "audio/en/plan-w4-wed-5-heart-44ed298e.mp3"
     },
     "plan:w5-mon-1": {
       "hash": "4a1de081",
@@ -802,10 +832,20 @@ const AUDIO = {
       "michael": "audio/en/practice-p-getaccount-talk-michael-ec2ba397.mp3",
       "heart": "audio/en/practice-p-getaccount-talk-heart-df4bbc19.mp3"
     },
+    "practice:p-iterseq:talk": {
+      "hash": "467676dd",
+      "michael": "audio/en/practice-p-iterseq-talk-michael-3e6a4b32.mp3",
+      "heart": "audio/en/practice-p-iterseq-talk-heart-2e613af8.mp3"
+    },
     "practice:p-lazyload:talk": {
       "hash": "2294a22a",
       "michael": "audio/en/practice-p-lazyload-talk-michael-83b7b920.mp3",
       "heart": "audio/en/practice-p-lazyload-talk-heart-3ea72a02.mp3"
+    },
+    "practice:p-mergeseq:talk": {
+      "hash": "6b3584e5",
+      "michael": "audio/en/practice-p-mergeseq-talk-michael-182a94cc.mp3",
+      "heart": "audio/en/practice-p-mergeseq-talk-heart-5345214e.mp3"
     },
     "practice:p-midrows:talk": {
       "hash": "af6d8d10",

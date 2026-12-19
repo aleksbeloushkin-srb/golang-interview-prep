@@ -42,7 +42,7 @@ const LABELS = "Д1.1,Д1.2,Д1.3,Д2.1,Д2.2,Д2.3,Д2.4,Д3.1,Д3.2,Д4.1,Д4.
       overflow: document.documentElement.scrollWidth - innerWidth
     }));
     const labels = { "d1-1": "Д1.1", "d1-2": "Д1.2", "d1-3": "Д1.3", "d2-1": "Д2.1", "d2-2": "Д2.2", "d2-4": "Д2.4", "d3-1": "Д3.1", "d3-2": "Д3.2", "d4-1": "Д4.1", "d4-2": "Д4.2", "d5-1": "Д5.1" };
-    ok(`${w}: practice index — 54 tasks, data tasks tagged with their kata`, idx.items === 54 && TASKS.every(([, code, step]) => idx.tags[code] === `Трек: данные в Go · ${labels[step]}`), JSON.stringify(TASKS.map(([, c]) => [c, idx.tags[c]])));
+    ok(`${w}: practice index — 56 tasks, data tasks tagged with their kata`, idx.items === 56 && TASKS.every(([, code, step]) => idx.tags[code] === `Трек: данные в Go · ${labels[step]}`), JSON.stringify(TASKS.map(([, c]) => [c, idx.tags[c]])));
     ok(`${w}: practice index — a button to the data track`, idx.buttons.includes("#/practice/track-data"), JSON.stringify(idx.buttons));
     ok(`${w}: practice index — no horizontal overflow`, idx.overflow <= 0, idx.overflow);
 
@@ -66,7 +66,7 @@ const LABELS = "Д1.1,Д1.2,Д1.3,Д2.1,Д2.2,Д2.3,Д2.4,Д3.1,Д3.2,Д4.1,Д4.
       ["w6", "mon", 115, ["w6-mon-4", "w6-mon-5"], ["d3-1"]],
       ["w6", "fri", 35, ["w6-fri-1", "w6-fri-2", "w6-fri-3"], ["d1-1", "d1-2"]],
       ["w7", "wed", 120, ["w7-wed-4", "w7-wed-5"], ["d2-1", "d2-2"]],
-      ["w7", "thu", 90, ["w7-thu-3"], ["d2-4"]],
+      ["w7", "thu", 110, ["w7-thu-3"], ["d2-4"]], // v107: Д2.4 is required
       ["w8", "mon", 90, ["w8-mon-3", "w8-mon-4"], ["d4-1", "d4-2"]],
       ["w8", "thu", 90, ["w8-thu-5", "w8-thu-6"], ["d2-3", "d1-3"]],
       ["w9", "mon", 90, ["w9-mon-4", "w9-mon-5"], ["d5-1", "d5-2"]],
@@ -81,7 +81,7 @@ const LABELS = "Д1.1,Д1.2,Д1.3,Д2.1,Д2.2,Д2.3,Д2.4,Д3.1,Д3.2,Д4.1,Д4.
       }, key);
       ok(`${w}: ${week} ${key} — ${minutes} мин, ${ids.join(", ")}, every required item has a criterion`, d && d.h.includes(`${minutes} мин`) && ids.every(id => d.ids.includes(id)) && steps.every(s => d.links.includes(`#/practice/track-data/${s}`)) && d.noAccept === 0, JSON.stringify(d && { h: d.h, ids: d.ids, noAccept: d.noAccept }));
     }
-    for (const [week, hours] of [["w6", "~11 ч 25 мин"], ["w7", "~11 ч 15 мин"]]) {
+    for (const [week, hours] of [["w6", "~11 ч 25 мин"], ["w7", "~11 ч 35 мин"]]) {
       await p.goto(base + `#/plan/${week}`); await p.waitForSelector("#plan-week-title");
       ok(`${w}: ${week} is ${hours}`, (await p.evaluate(() => document.getElementById("view-plan").innerText)).includes(hours), "");
     }

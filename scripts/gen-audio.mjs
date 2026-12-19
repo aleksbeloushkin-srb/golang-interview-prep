@@ -30,6 +30,12 @@ export const VOICES = {
 // Точечные правки произношения, когда общих правил не хватает: [было в тексте для речи, стало].
 // Каждая правка меняет только чтение, не смысл: сверяется с экранным текстом при ревью.
 const SPEECH_FIXES = {
+  'card:c37:short': [
+    ["A push iterator, iter dot Seq, calls yield", "A push iterator, iter dot seek, calls yield"]
+  ],
+  'plan:w4-wed-5': [
+    ["An iterator such as iter dot Seq of V is", "An iterator such as iter dot seek of V is"]
+  ],
   'practice:p-querytimeout:talk': [
     ["inside a synctest bubble", "inside a sync test bubble"],
     ["and synctest reports that", "and sync test reports that"]

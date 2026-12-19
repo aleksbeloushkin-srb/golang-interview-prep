@@ -10,7 +10,7 @@
 
 «Готово, когда» — самостоятельная попытка до ответа и перенос на изменённое условие; у каты — критерий из трека; «На сайте пока нет» — упражнение, которое ещё предстоит добавить. Задачи LeetCode без своего критерия: Решено самостоятельно за 30 минут вслух по 4 шагам; названа сложность; подсказка открыта только после попытки; follow-up или изменённое условие объяснено словами.
 
-Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-03.
+Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-19.
 
 ## Фазы
 
@@ -27,7 +27,7 @@
 | 1 | 07.12–13.12 | Идиомы Go I: типы, методы, интерфейсы | Решены LC 49 и LC 1 (на leetcode.com, на Go). W1-1, W1-2, W1-4 и W1-5 лежат в go-prep, и go test -race ./week1/... проходит; W1-3 объяснён вслух; вариации Money и typed nil сделаны; свой TestWithdraw ловит мутанта с >= в Withdraw. Самопроверка по типам и интерфейсам проговорена вслух по-английски без подсказок. |
 | 2 | 14.12–20.12 | Идиомы Go I: ошибки, defer и panic, повторение | W2-1…W2-4 лежат в go-prep, и go test -race ./week2/... проходит; вариации среды сделаны; решены LC 347 и LC 238, LC 1 повторена без текста. Самопроверка недели проговорена вслух по-английски без подсказок; рассказ о себе, версия 0, записан. |
 | 3 | 21.12–27.12 | Биты и закрепление недель 1–2 | W3-1…W3-4 решены на сервере; LC 191, 231, 136 и 338 — на Go, LC 268 — в среду или в резерве; вариация Account с валютой и ParseMoney лежат в go-prep с тестами; оба разбора пройдены, ошибки названы до ответа. Самопроверка недели проговорена вслух по-английски без подсказок. |
-| 4 | 28.12–03.01 | Идиомы Go II: slice, map, строки, generics, тесты | 10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена. |
+| 4 | 28.12–03.01 | Идиомы Go II: slice, map, строки, generics, итераторы, тесты | 10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; W4-5 (итераторы) зелёный на сервере; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена. |
 | 5 | 04.01–10.01 | Конкурентность I: горутины, каналы, select, sync | W5-1…W5-5 работают под go test -race (в go-prep: ./week5/...); на каждый ответ «кто закрывает канал и как горутина завершится» есть одно предложение. |
 | 6 | 11.01–17.01 | Конкурентность II и минимум рантайма | 6 эталонных решений пишутся за 20–30 мин; найдена утечка горутины через pprof; пройдены контрольный квиз и виртуальный live coding («финальный босс» с тестом на утечки); go test -race ./week6/... в go-prep зелёный. |
 | 7 | 18.01–24.01 | Проект I: каркас ledger-сервиса | Создание счёта и перевод работают через curl на docker compose up; есть ADR-001 на английском; каты К2.5 и К2.7 решены на время, тесты зелёные. |
@@ -336,11 +336,11 @@
 - [Справка: Биты в Go: пакет math/bits](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-bits/mathbits)
 - [Q58 поле из знакового байта — по маске и без](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q58)
 
-## Неделя 4. Идиомы Go II: slice, map, строки, generics, тесты (28.12–03.01)
+## Неделя 4. Идиомы Go II: slice, map, строки, generics, итераторы, тесты (28.12–03.01)
 
-**Цель:** Уверенно отвечать на «что выведет код» про slice и map, писать table-driven тесты и простой generic-код, объясняя всё вслух.
+**Цель:** Уверенно отвечать на «что выведет код» про slice и map, писать table-driven тесты, простой generic-код и свои итераторы, объясняя всё вслух.
 
-**Готово, когда:** 10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена.
+**Готово, когда:** 10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; W4-5 (итераторы) зелёный на сервере; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена.
 
 ### Пн · 90 мин
 
@@ -358,12 +358,14 @@
 - [ ] W4-1 Remove(s, i) в двух версиях + тест, показывающий порчу исходного slice. Проговор (записать) — [W4-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice), проговор: «W4-1. Remove»
   - Готово, когда: Тест показывает порчу исходного slice наивной версией и независимость версии с копией; объяснено поведение slices.Delete с Go 1.22.
 
-### Ср · 90 мин
+### Ср · 105 мин
 
 - [ ] Generics: type parameters, any, comparable, constraints с ~, cmp.Ordered; в Go 1.27 — generic-методы (у метода свои параметры типа; у методов интерфейса — нет, и generic-метод не может реализовать метод интерфейса) — [C42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c42), [W4-2, W4-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics), [Tutorial: Getting started with generics](https://go.dev/doc/tutorial/generics)
   - Готово, когда: Свой Set[T comparable] компилируется; объяснено, почему ключ map должен быть сравнимым.
 - [ ] W4-2 Map/Filter/Reduce и Set[T comparable]; W4-3 та же функция через интерфейс — сравнить — [W4-2, W4-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics), [C42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c42), проговор: «W4-3. Generics vs interfaces»
   - Готово, когда: Map/Filter/Reduce с тестами; абзац «generic или интерфейс» с одним контрпримером; практика c42 выполнена.
+- [ ] Итераторы (Go 1.23+): range по функции, iter.Seq и Seq2, yield и break, defer в теле цикла; готовые slices.Values, slices.Sorted, maps.Keys, strings.Lines. Справка: разделы 1–4 и вопросы 1–3, 5, 6 раздела 8 — [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [Go blog: Range Over Function Types](https://go.dev/blog/range-functions)
+  - Готово, когда: Без подсказки: что такое `iter.Seq` и `iter.Seq2`; что вернёт `yield` после `break` и с какой паникой упадёт итератор, который это не проверит; в каком порядке сработают `defer` итератора и `defer` из тела при `return`; почему ключи map выводят через `slices.Sorted(maps.Keys(m))`. Вопросы 1–3, 5 и 6 раздела 8 справки — ответ до раскрытия.
 - [ ] LeetCode 15. 3Sum + проговор — [LC 15. 3Sum](https://leetcode.com/problems/3sum/), проговор: «LC 15. 3Sum»
 
 ### Чт · 120 мин
@@ -379,10 +381,14 @@
 - [ ] Тренировка (≈30 мин): сборка с ассемблером и без — -gcflags=-S, '-N -l', -m, go tool objdump, GOSSAFUNC, бенчмарк с -benchmem — [Справка: go-prep: тренировка — сборка с ассемблером и без](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-prep/asm), [C6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6), [C24](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c24)
   - Готово, когда: Без подсказки: где Add держит аргументы на amd64 и arm64; что делают -N и -l и когда они нужны; почему встроенной функции может не быть в бинарнике; чем -gcflags отличается от -gcflags=all=.
 
-### Сб · 240 мин
+### Сб · 270 мин
 
 - [ ] «Что выведет код»: P1–P10 из плана и замыкание в цикле — сначала ответ, потом сверка — [Q1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q1)
   - Готово, когда: 10 задач и q1: вывод до сверки; для P9 объяснена зависимость от версии языка в go.mod.
+- [ ] W4-5 свои итераторы: Set.All, Filter, Take, NumberedLines — ленивые, останавливаются по break, обходятся повторно. Проговор (записать) — [W4-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-iterseq), [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators), проговор: «W4-5. Iterators»
+  - Готово, когда: W4-5 зелёный на сервере; без подсказки объяснено, почему `Take` не просит у источника лишнего значения, почему `Filter` ленивый и почему `NumberedLines` можно обойти дважды, а `strings.Lines` — нет. Проговор записан.
+- [ ] Дополнительно: W4-6 слияние двух отсортированных потоков через iter.Pull — stop через defer *(по желанию)* — [W4-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-mergeseq), [Справка: Итераторы: iter.Pull и stop](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37)
+  - Готово, когда: W4-6 зелёный; объяснено, зачем `stop` через `defer` сразу после `iter.Pull` и что будет без него.
 - [ ] Дополнительно: задачи из банков вопросов собеседований (вторичный материал, ответы сверять с документацией) *(по желанию)* — [39 вопросов (Нияз)](https://t.me/niyaz_golang/758), [ТОП-12 Ozon](https://t.me/niyaz_golang/672)
 - [ ] W4-4 CLI txsum: CSV account,amount,currency → балансы; ошибки строк собирать; table-driven тесты парсера — [W4-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-txsum), проговор: «W4-4. txsum CLI»
   - Готово, когда: Тесты: валидная строка, пропущенная колонка, нечисловая сумма, неизвестная валюта; ненулевой код выхода при ошибочных строках.
@@ -399,6 +405,7 @@
 - *How does append work and when does it reallocate?*
 - *Are Go maps safe for concurrent use?*
 - *When would you use generics, and when would you avoid them?*
+- *How do iterators work in Go 1.23, and what happens when the loop breaks early?*
 - *How do you structure tests in Go?*
 - *Tell me about yourself — version 1, with one concrete story and a number.*
 
@@ -408,6 +415,7 @@
 - Почему нельзя написать &m["k"]?
 - Три способа безопасно использовать map из нескольких горутин?
 - Чем []byte(s) отличается от []rune(s), что возвращает len(s)?
+- Что вернёт yield после break и что сделает рантайм, если итератор вызовет его ещё раз?
 - Как выглядит table-driven тест и зачем t.Helper()?
 
 **Материал сайта:**
@@ -422,6 +430,8 @@
 - [Практикум W4-1 Remove: на месте и с копией](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice)
 - [C42 When do you choose generics, and when an interface?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c42)
 - [Практикум W4-2, W4-3 Generics: Map, Filter, Reduce, Set и Max против интерфейса](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics)
+- [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators)
+- [C37 How do push iterators differ from iter.Pull, and when must you call stop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) *(Deep Dive)*
 - [C43 What is the difference between a module and a package, and what does an internal directory enforce?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c43)
 - [Справка: Свой репозиторий go-prep: раскладка, команды, CI](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/go-prep)
 - [C44 How do you write a table-driven test, and what do t.Run, t.Helper, t.Parallel and t.Cleanup change?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c44)
@@ -433,6 +443,9 @@
 - [C6 What must the runtime restore to resume a goroutine?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6) *(Deep Dive)*
 - [C24 How does escape analysis choose storage, and how do you verify a particular allocation?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c24)
 - [Q1 Три функции после завершения цикла](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q1)
+- [Практикум W4-5 Итераторы: Set.All, Filter, Take, NumberedLines](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-iterseq)
+- [Практикум W4-6 Слияние двух отсортированных потоков: iter.Pull](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-mergeseq)
+- [Справка: Итераторы: iter.Pull и stop](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull)
 - [Практикум W4-4 CLI txsum: суммы из CSV](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-txsum)
 - [Q2 Nil-указатель внутри error](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q2)
 - [Q3 Return до завершения defer](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q3)
@@ -611,7 +624,7 @@
   - Готово, когда: c23, c24, c26, c27: ответы до раскрытия; объяснено, почему GOMEMLIMIT не гарантирует отсутствие OOM.
 - [ ] W6-5 Escape analysis: go build -gcflags=-m для трёх функций, объяснить каждую строку вывода — [W6-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-escape)
   - Готово, когда: Для трёх функций объяснена каждая строка вывода -gcflags=-m; одна функция изменена так, чтобы переменная осталась на стеке, и это проверено повторно.
-- [ ] По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, итераторы *(по желанию)* — [C3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c3), [C4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c4), [C5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c5), [C6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6), [C9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c9), [C11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c11), [C16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c16), [C17](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c17), [C19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c19), [C25](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c25), [C28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c28), [C36](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c36), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [SIM1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1), [SIM4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4)
+- [ ] По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, iter.Pull изнутри: coro *(по желанию)* — [C3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c3), [C4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c4), [C5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c5), [C6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6), [C9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c9), [C11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c11), [C16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c16), [C17](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c17), [C19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c19), [C25](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c25), [C28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c28), [C36](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c36), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [SIM1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1), [SIM4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4), [Справка: Итераторы: iter.Pull и stop](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull)
 
 ### Пт · 35 мин
 
@@ -697,6 +710,7 @@
 - [C37 How do push iterators differ from iter.Pull, and when must you call stop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) *(Deep Dive)*
 - [SIM1 Диаграмма 1: Кто выполняется, где стек, откуда продолжить](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1)
 - [SIM4 Диаграмма 4: select — от компилятора до пробуждения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4)
+- [Справка: Итераторы: iter.Pull и stop](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull)
 - [Справка: 10 практик работы с данными](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/data-practices)
 - [Ката Д1.1 · GetAccount: строки нет — доменная ошибка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d1-1)
 - [Практикум W6-9 GetAccount: строки нет — доменная ошибка](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-getaccount)
@@ -761,14 +775,14 @@
 - [ ] Ката Д2.2 (15 мин): ранний return из цикла по rows — defer rows.Close, соединение возвращается в пул — [Д2.2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-2), [W7-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-earlyreturn), [Q19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q19), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
   - Готово, когда: тесты зелёные при пуле из одного соединения: после трёх ранних выходов подряд `InUse == 0`; объяснено, почему `rows.Close()` после цикла не спасает
 
-### Чт · 90 мин
+### Чт · 110 мин
 
 - [ ] log/slog в JSON, request id в контексте; конфиг из переменных окружения — [C48](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c48), [Q38](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q38), [C71](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c71), [log/slog](https://pkg.go.dev/log/slog)
   - Готово, когда: JSON-логи с request id; секреты не логируются; конфиг из окружения с понятной ошибкой при отсутствии значения. c48 — ответ до раскрытия; q38 — до вариантов.
 - [ ] Docker Compose: postgres + сервис; healthcheck
   - Готово, когда: docker compose up поднимает сервис после healthcheck БД.
-- [ ] Ката Д2.4 (20 мин, по желанию): строки потоком через iter.Seq2 — break закрывает rows, ошибка последней парой *(по желанию)* — [Д2.4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-4), [W7-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rowsiter), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47)
-  - Готово, когда: тесты зелёные: `break` после первой строки освобождает соединение, обрыв на 2-й даёт `[t1]` и ошибку последней парой; объяснено, что после `break` вызов `yield` возвращает `false` и запускает `defer rows.Close()` итератора
+- [ ] Ката Д2.4 (20 мин): строки потоком через iter.Seq2 — break закрывает rows, ошибка последней парой; приём — из W4-5 — [Д2.4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-4), [W7-6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rowsiter), [C47](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c47), [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators)
+  - Готово, когда: тесты зелёные: `break` после первой строки освобождает соединение, обрыв на 2-й даёт `[t1]` и ошибку последней парой; объяснено, что после `break` вызов `yield` возвращает `false`, итератор делает `return` и срабатывает его `defer rows.Close()`
 
 ### Пт · 45 мин
 
@@ -826,6 +840,7 @@
 - [C71 Where do you redact sensitive data in a Go service's logs, so that a new field or a new route cannot leak it?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c71)
 - [Ката Д2.4 · Итератор iter.Seq2: строки потоком](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-data/d2-4)
 - [Практикум W7-6 Строки потоком: итератор iter.Seq2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-rowsiter)
+- [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators)
 - [Ката К2.5 · Обёртка с таймаутом: три версии](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k2-5)
 - [Практикум W7-3 Обёртка с таймаутом](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-timeout)
 - [Ката К2.7 · Одна утечка — три детектора](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k2-7)
@@ -1755,6 +1770,11 @@
 - **Approach:** I read the CSV with encoding/csv, parse each row into a transaction and aggregate balances in a map keyed by account and currency, using int64 minor units. Bad rows don't stop the run: I collect them with line numbers and report at the end, with a non-zero exit code if any failed.
 - **Edge cases & tests:** Table-driven test for the row parser: valid row, missing column, non-numeric amount, unknown currency.
 
+### W4-5. Iterators
+
+- **Approach:** Each function returns a closure that takes yield. I check what yield returns and return on false, and I keep the state of one run, like the counter in Take or the strings.Lines iterator, inside that closure, so the iterator can be ranged over again.
+- **Edge cases & tests:** Take with zero or a negative n yields nothing and never starts the source; a text without a final newline still gives its last line, and an empty text gives no lines.
+
 ### «Что выведет код»: как объяснять
 
 - P1 slice append into shared array — t has capacity 3, so append writes into the shared backing array and overwrites s[2].
@@ -2102,6 +2122,16 @@ Generics and interfaces both let code work with many types, but differently. I u
 
 </details>
 
+**w4-wed-5** (неделя 4) — Итераторы (Go 1.23+): range по функции, iter.Seq и Seq2, yield и break, defer в теле цикла; готовые slices.Values, slices.Sorted, maps.Keys, strings.Lines. Справка: разделы 1–4 и вопросы 1–3, 5, 6 раздела 8
+
+<details><summary>Model answer (EN)</summary>
+
+*Remember:* Push iterator: range passes the body as yield; false means stop.
+
+Since Go 1.23 a for-range loop can range over a function. An iterator such as iter.Seq of V is a function that takes yield and calls it for every value; the loop body becomes that yield function. When the body breaks or returns, yield returns false, and the iterator must return at once, which runs its deferred cleanup. If it calls yield again, the runtime panics. Standard adapters cover the common cases: slices.Values, maps.Keys, and slices.Sorted, which collects and sorts, for example to print map keys in a stable order.
+
+</details>
+
 **w4-thu-1** (неделя 4) — Модули, пакеты, internal/, раскладка cmd/ + internal/; задачи недель 1–4 — пакетами в своём go-prep
 
 <details><summary>Model answer (EN)</summary>
@@ -2119,6 +2149,16 @@ A module is the unit of versioning and a package the unit of compilation: go.mod
 *Remember:* Named cases with t.Run; t.Helper fixes line numbers; t.Parallel only with isolated data.
 
 A table-driven test is the usual Go way to check many inputs with one test function: it lists named cases and runs each in t.Run, so a failure shows the case name and one case can be run with -run. t.Helper marks a helper so failures point to the caller's line. t.Parallel runs a test alongside others, so I use it only when cases don't share mutable data. CI runs go test -race.
+
+</details>
+
+**w4-sat-8** (неделя 4) — W4-5 свои итераторы: Set.All, Filter, Take, NumberedLines — ленивые, останавливаются по break, обходятся повторно. Проговор (записать)
+
+<details><summary>Model answer (EN)</summary>
+
+*Remember:* Check yield, keep per-run state inside, read the source lazily.
+
+Each adapter returns a function that takes yield. I check what yield returns and stop on false, so a break in the consumer never makes the runtime panic. I read the source only as far as the consumer goes: Take returns right after the n-th value instead of asking for one more. And I keep the state of one run, such as a counter or the strings.Lines iterator, inside the returned function, so the same iterator can be ranged over again from the start.
 
 </details>
 

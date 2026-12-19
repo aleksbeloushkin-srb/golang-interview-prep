@@ -36,7 +36,7 @@ const KEY = "go_prep_plan_v1";
     const { ctx, p } = await open(w, "2026-12-30T10:00:00+01:00", { schema: 1, start: "2026-12-07", done: { "w4-wed-1": true } });
     let c = await card(p);
     ok(`${w}: toolbar has four blocks: progress, today card, weeks, «⚙ План»`, c.blocks.join("|") === "plan-progress|plan-today-card|plan-weeks|plan-calendar", c.blocks.join("|"));
-    ok(`${w}: title «Сегодня · неделя 4 · ср 30.12», meta with minutes and what is left`, c.title === "Сегодня · неделя 4 · ср 30.12" && /^90 мин · осталось \d из \d обязательных$/.test(c.meta), JSON.stringify([c.title, c.meta]));
+    ok(`${w}: title «Сегодня · неделя 4 · ср 30.12», meta with minutes and what is left`, c.title === "Сегодня · неделя 4 · ср 30.12" && /^105 мин · осталось \d из \d обязательных$/.test(c.meta), JSON.stringify([c.title, c.meta]));
     ok(`${w}: actions — tasks of the day, cards, pause`, c.actions.map(a => a.text).join("|").replace(/\d+/g, "N") === "К задачам дня →|▶ Карточки · N|Пауза▾", c.actions.map(a => a.text).join("|")); // D1: значок паузы — рисунок CSS, слово и стрелка — отдельные элементы
     ok(`${w}: cards button is named by its visible text`, /^Карточки · \d+$/.test(c.cardsLabel), c.cardsLabel);
     ok(`${w}: touch targets at least 44 px`, c.actions.every(a => a.height >= 44), c.actions.map(a => Math.round(a.height)).join());
@@ -104,7 +104,7 @@ const KEY = "go_prep_plan_v1";
   for (const [name, time, value, title, meta] of [
     ["before the start", "2026-12-03T10:00:00+01:00", { schema: 1, start: "2026-12-07", done: {} }, "До старта · 4 дн.", "Неделя 1 начнётся 07.12.2026"],
     // D1: после конца календаря — «Период программы завершён» и остаток, а не «пройдено».
-    ["after the end", "2027-04-10T10:00:00+02:00", { schema: 1, start: "2026-12-07", done: {} }, "Период программы завершён", /^Осталось 248 обязательных задач$/],
+    ["after the end", "2027-04-10T10:00:00+02:00", { schema: 1, start: "2026-12-07", done: {} }, "Период программы завершён", /^Осталось 251 обязательная задача$/],
     // D1: резервный день — «осталось N обязательных задач недели».
     ["reserve day (Sunday)", "2027-01-03T10:00:00+01:00", { schema: 1, start: "2026-12-07", done: {} }, "Сегодня · неделя 4 · вс 03.01", /^Резервный день · осталось \d+ обязательн\S+ задач\S* недели$/]
   ]) {

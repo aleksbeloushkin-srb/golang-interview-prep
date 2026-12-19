@@ -1,0 +1,11 @@
+// Package mergeseq: practice task W4-6. Replace the TODO with your solution. Needs Go 1.23+ (iter.Pull).
+package mergeseq
+
+import (
+	"cmp"
+	"iter"
+)
+
+// Merge yields the values of two ascending sequences in ascending order.
+// When the consumer leaves the loop early, both a and b must be stopped.
+func Merge[V cmp.Ordered](a, b iter.Seq[V]) iter.Seq[V] { panic("TODO") }
