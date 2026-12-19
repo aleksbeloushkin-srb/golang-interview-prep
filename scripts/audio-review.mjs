@@ -54,6 +54,13 @@ const RISK = {
   'card:c56:short': '`c.L`, Wait/Signal/Broadcast',
   'card:c56:jvm': '`newCondition()`, signalAll, «spurious wakeups»',
   'card:c15:short': 'hchan, confinement',
+  // Итераторы (v107): «Seq» читается «seek» — правка в SPEECH_FIXES только по этим ключам.
+  'card:c37:short': '`iter.Seq` → «iter dot seek», `iter.Pull`, «Go one 23»',
+  'card:c37:jvm': '`Iterable.forEach` → «for Each», hasNext',
+  'plan:w4-wed-5': '`iter.Seq` → «iter dot seek», `slices.Sorted`, `maps.Keys`',
+  'plan:w4-sat-8': '`strings.Lines` → «strings dot Lines», n-th',
+  'practice:p-iterseq:talk': '`Set.All`, `NumberedLines` → «Numbered Lines», `strings.Lines`',
+  'practice:p-mergeseq:talk': '`iter.Pull`, «stop», «yield»',
   // Тренажёр и quiz недели 3 (v99): операторы читаются словами через SPEECH_FIXES.
   'talk:lc191:edge': '`2^31 − 1`, `0xFFFFFFFF`',
   'talk:lc191:approach': '`x&(x-1)`, OnesCount32',

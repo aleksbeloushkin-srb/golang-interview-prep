@@ -1,6 +1,6 @@
 # Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из `data/audio.js` (223 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
+Сгенерировано из `data/audio.js` (231 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -49,6 +49,10 @@
 | [card:c34:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c34) | Heart | 43.4 | `*Counter`, `(&c).Set()`, `map[K]Counter` |  |  |  |  |  |  |
 | [card:c35:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c35) | Michael | 40.1 | «directly», «panicking goroutine» |  |  |  |  |  |  |
 | [card:c35:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c35) | Heart | 41.6 | «directly», «panicking goroutine» |  |  |  |  |  |  |
+| [card:c37:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) | Michael | 15.8 | `Iterable.forEach` → «for Each», hasNext |  |  |  |  |  |  |
+| [card:c37:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) | Heart | 16.3 | `Iterable.forEach` → «for Each», hasNext |  |  |  |  |  |  |
+| [card:c37:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) | Michael | 34.5 | `iter.Seq` → «iter dot seek», `iter.Pull`, «Go one 23» |  |  |  |  |  |  |
+| [card:c37:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) | Heart | 34.5 | `iter.Seq` → «iter dot seek», `iter.Pull`, «Go one 23» |  |  |  |  |  |  |
 | [card:c39:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c39) | Michael | 25.9 | `getCause`, `addSuppressed` |  |  |  |  |  |  |
 | [card:c39:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c39) | Heart | 26.4 | `getCause`, `addSuppressed` |  |  |  |  |  |  |
 | [card:c39:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c39) | Michael | 40.8 | `fmt.Errorf`, `%w`, `io.EOF`, Go 1.20 |  |  |  |  |  |  |
@@ -81,10 +85,14 @@
 | [plan:w4-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/mon) | Heart | 45.0 | `s[1:3]`, `s[a:b:c]` |  |  |  |  |  |  |
 | [plan:w4-mon-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/mon) | Michael | 29.5 | `a[:len(a):len(a)]`, 100 MiB |  |  |  |  |  |  |
 | [plan:w4-mon-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/mon) | Heart | 30.3 | `a[:len(a):len(a)]`, 100 MiB |  |  |  |  |  |  |
+| [plan:w4-sat-8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/sat) | Michael | 29.4 | `strings.Lines` → «strings dot Lines», n-th |  |  |  |  |  |  |
+| [plan:w4-sat-8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/sat) | Heart | 29.9 | `strings.Lines` → «strings dot Lines», n-th |  |  |  |  |  |  |
 | [plan:w4-thu-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/thu) | Michael | 27.3 | `-race` → «dash race» |  |  |  |  |  |  |
 | [plan:w4-thu-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/thu) | Heart | 28.3 | `-race` → «dash race» |  |  |  |  |  |  |
 | [plan:w4-tue-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/tue) | Michael | 32.8 | `len("héllo")`, `utf8.RuneCountInString` |  |  |  |  |  |  |
 | [plan:w4-tue-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/tue) | Heart | 33.7 | `len("héllo")`, `utf8.RuneCountInString` |  |  |  |  |  |  |
+| [plan:w4-wed-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/wed) | Michael | 38.9 | `iter.Seq` → «iter dot seek», `slices.Sorted`, `maps.Keys` |  |  |  |  |  |  |
+| [plan:w4-wed-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/wed) | Heart | 39.7 | `iter.Seq` → «iter dot seek», `slices.Sorted`, `maps.Keys` |  |  |  |  |  |  |
 | [plan:w5-mon-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w5/mon) | Michael | 39.1 | `gen → square → print` → «then» |  |  |  |  |  |  |
 | [plan:w5-mon-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w5/mon) | Heart | 39.7 | `gen → square → print` → «then» |  |  |  |  |  |  |
 | [plan:w5-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w5/sat) | Michael | 29.4 | `go test -race`, errgroup |  |  |  |  |  |  |
@@ -95,6 +103,10 @@
 | [practice:p-counter:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-counter) | Heart | 40.7 | I/O |  |  |  |  |  |  |
 | [practice:p-deferpanic:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-deferpanic) | Michael | 29.8 | «same goroutine», 3, 2, 1 |  |  |  |  |  |  |
 | [practice:p-deferpanic:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-deferpanic) | Heart | 30.4 | «same goroutine», 3, 2, 1 |  |  |  |  |  |  |
+| [practice:p-iterseq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-iterseq) | Michael | 42.5 | `Set.All`, `NumberedLines` → «Numbered Lines», `strings.Lines` |  |  |  |  |  |  |
+| [practice:p-iterseq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-iterseq) | Heart | 42.9 | `Set.All`, `NumberedLines` → «Numbered Lines», `strings.Lines` |  |  |  |  |  |  |
+| [practice:p-mergeseq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-mergeseq) | Michael | 44.1 | `iter.Pull`, «stop», «yield» |  |  |  |  |  |  |
+| [practice:p-mergeseq:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-mergeseq) | Heart | 44.5 | `iter.Pull`, «stop», «yield» |  |  |  |  |  |  |
 | [practice:p-money:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money) | Michael | 38.8 | 12.50 EUR, −0.05 EUR |  |  |  |  |  |  |
 | [practice:p-money:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-money) | Heart | 39.4 | 12.50 EUR, −0.05 EUR |  |  |  |  |  |  |
 | [quiz:q58](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q58) | Michael | 13.2 | `0x0F`, minus seventy-four |  |  |  |  |  |  |
@@ -123,6 +135,10 @@
 | [card:c1:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c1) | Heart | 37.1 |  |  |  |  |  |  |  |
 | [card:c2:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c2) | Michael | 13.8 |  |  |  |  |  |  |  |
 | [card:c2:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c2) | Heart | 13.8 |  |  |  |  |  |  |  |
+| [card:c6:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6) | Michael | 14.9 |  |  |  |  |  |  |  |
+| [card:c6:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6) | Heart | 15.6 |  |  |  |  |  |  |  |
+| [card:c6:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6) | Michael | 28.9 |  |  |  |  |  |  |  |
+| [card:c6:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6) | Heart | 28.8 |  |  |  |  |  |  |  |
 | [card:c7:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c7) | Michael | 16.4 |  |  |  |  |  |  |  |
 | [card:c7:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c7) | Heart | 17.1 |  |  |  |  |  |  |  |
 | [card:c13:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c13) | Michael | 15.8 |  |  |  |  |  |  |  |
@@ -536,6 +552,14 @@
 
 > defer schedules a call for when the surrounding function returns or panics. So cleanup, such as closing a file or unlocking a mutex, sits right next to the code that needs it. Deferred calls run in last-in, first-out order, and their arguments are evaluated at the defer statement. They run after the results are set, so a deferred closure can still change a named result. A panic unwinds the stack and runs those deferred calls; recover stops it only when called directly in a deferred function of the panicking goroutine, and an unrecovered panic in any goroutine crashes the program.
 
+**card:c37:jvm** (хеш текста `e96cbb5a`)
+
+> A push iterator is like Iterable dot for Each with a way to break out, and iter dot Pull gives you a Java-style Iterator, with has Next and next folded into one next. stop plays the role of closing a Stream that holds resources.
+
+**card:c37:short** (хеш текста `fbce7ec4`)
+
+> Since Go one 23 you can range over functions, which is how custom iterators work. A push iterator, iter dot seek, calls yield for each value; range passes the loop body as yield, and when the loop breaks, yield returns false and the iterator must stop. iter dot Pull turns it into next and stop, for when you need values one at a time, for example to merge two sequences. If you quit before next reports the end, call stop, usually with defer, or the iterator's goroutine leaks.
+
 **card:c39:jvm** (хеш текста `50ac7db6`)
 
 > Unlike Java exceptions, Go errors are ordinary return values: no stack unwinding, no checked exceptions and, by default, no stack trace. Wrapping with percent w is like passing a cause to an exception's constructor, errors dot Is and errors dot As are like walking the get-Cause chain with equals or instance-of, and errors dot Join is roughly Java's add-Suppressed.
@@ -600,6 +624,10 @@
 
 > Both traps come from slices sharing one array. The first is aliasing: two appends to the same slice with spare capacity write into the same slot, so the second overwrites the first; limit the capacity with a full slice expression so append must allocate, or copy. The second is retention: a 16-byte slice keeps the whole 100-megabyte array reachable, and only a copy, such as bytes dot Clone or make plus copy, lets the array be collected.
 
+**plan:w4-sat-8** (хеш текста `2fa60666`)
+
+> Each adapter returns a function that takes yield. I check what yield returns and stop on false, so a break in the consumer never makes the runtime panic. I read the source only as far as the consumer goes: Take returns right after the n-th value instead of asking for one more. And I keep the state of one run, such as a counter or the strings dot Lines iterator, inside the returned function, so the same iterator can be ranged over again from the start.
+
 **plan:w4-thu-2** (хеш текста `63012adb`)
 
 > A table-driven test is the usual Go way to check many inputs with one test function: it lists named cases and runs each in t dot Run, so a failure shows the case name and one case can be run with -run. t dot Helper marks a helper so failures point to the caller's line. t dot Parallel runs a test alongside others, so I use it only when cases don't share mutable data. C-I runs go test dash race.
@@ -607,6 +635,10 @@
 **plan:w4-tue-3** (хеш текста `eda6ef4e`)
 
 > Strings are bytes, not characters: the length of héllo is 6, not 5, because a string is an immutable sequence of bytes, usually U-T-F-8, and é takes two of them. len of s counts bytes and s of i returns a byte, not a character. range over a string decodes runes and gives the byte offset of each. To count runes, code points, I use utf8 dot Rune Count In String, and I convert to slice of rune only when I really need to index by code point.
+
+**plan:w4-wed-5** (хеш текста `4ecb7d08`)
+
+> Since Go one 23 a for-range loop can range over a function. An iterator such as iter dot seek of V is a function that takes yield and calls it for every value; the loop body becomes that yield function. When the body breaks or returns, yield returns false, and the iterator must return at once, which runs its deferred cleanup. If it calls yield again, the runtime panics. Standard adapters cover the common cases: slices dot Values, maps dot Keys, and slices dot Sorted, which collects and sorts, for example to print map keys in a stable order.
 
 **plan:w5-mon-2** (хеш текста `22a1fb09`)
 
@@ -627,6 +659,14 @@
 **practice:p-deferpanic:talk** (хеш текста `b4a6387c`)
 
 > Deferred calls run when the function returns, last in, first out, so three defers in a loop run as 3, 2, 1. Safe Div defers a closure that calls recover; if the division panicked, recover returns the panic value and the closure assigns an error to the named err result, so the caller gets an ordinary error. This only works in the same goroutine. For expected failures I would return an error directly; recover is for boundaries such as a request handler.
+
+**practice:p-iterseq:talk** (хеш текста `467676dd`)
+
+> The task is four small push iterators. Each returns a function that takes yield and checks what yield returns: false means the consumer left the loop, so the iterator returns at once; calling yield again would make the runtime panic. Filter and Take are lazy: they read the source only as far as the consumer goes, so Take never asks for more than n values, even from an endless source. Set dot All is just maps dot Keys over the inner map, in no particular order. Numbered Lines wraps strings dot Lines, which is a single-use iterator, so I call it inside the returned function, and every range starts from the first line.
+
+**practice:p-mergeseq:talk** (хеш текста `6b3584e5`)
+
+> Merge compares the heads of two sorted sequences, and a range loop can drive only one source at a time, so at least one of them has to be pulled; I turn both into pull iterators with iter dot Pull, which keeps the code symmetric, and defer both stop functions right away. I take the smaller head, yield it and pull the next value from the same side; when one side ends, the rest of the other side follows. If the consumer breaks, yield returns false and I return: the deferred stops let both source iterators finish, so their own cleanup runs. Without stop, a pulled iterator that was not read to the end never finishes and its goroutine stays blocked.
 
 **practice:p-money:talk** (хеш текста `b61d10ca`)
 
@@ -683,6 +723,14 @@
 **card:c2:jvm** (хеш текста `d55f6cf5`)
 
 > Same as in Java: synchronized getters and setters make each call safe but not a check-then-act sequence. You need one lock around both steps, or a compare-and-set loop, just like with Atomic Long.
+
+**card:c6:jvm** (хеш текста `449fdf91`)
+
+> A Java platform thread switch is done by the kernel; a goroutine switch is a user-space jump that saves a few values in g dot sched, with no system call. That is why blocking a goroutine on a channel is cheap.
+
+**card:c6:short** (хеш текста `1327627f`)
+
+> Switching goroutines happens in user space and restores only a little state: which goroutine is current, where its stack is, and where to continue. They are saved in g dot sched, and on amd64 gogo puts the G into R14, restores R-S-P and jumps to the saved P-C. Every switch goes through g0, the thread's system stack: mcall saves the running goroutine and calls the scheduler there, and gogo loads the next one.
 
 **card:c7:jvm** (хеш текста `a6d2eb45`)
 

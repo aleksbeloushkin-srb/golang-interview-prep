@@ -61,7 +61,7 @@ const WED = "2026-12-09T10:00:00+01:00";
     ["reserve day, week done", "2026-12-11T10:00:00+01:00", { done: "week1" }, c => c.meta === "Обязательные задачи недели выполнены" && c.done && !c.actions.some(a => /\/w2/.test(a.href || ""))],
     ["pause", WED, { pauses: ["2026-12-07"] }, c => c.pause && c.title === "⏸ Пауза · 07.12–13.12" && c.meta === "Неделя 1 начнётся 14.12.2026" && primaries(c).length === 0 && texts(c).replace(/\d+/g, "N") === "Открыть неделю N →|▶ Карточки · N|Закончить паузу"],
     ["two pauses", WED, { pauses: ["2026-12-07", "2026-12-14"] }, c => c.pause && /Закончить паузу этой недели/.test(texts(c))],
-    ["calendar over, tasks left", "2027-04-10T10:00:00+02:00", {}, c => c.title === "Период программы завершён" && c.meta === "Осталось 248 обязательных задач" && primaries(c).join() === "Открыть неделю 1 →" && c.actions.find(a => a.primary).href === "#/plan/w1"],
+    ["calendar over, tasks left", "2027-04-10T10:00:00+02:00", {}, c => c.title === "Период программы завершён" && c.meta === "Осталось 251 обязательная задача" && primaries(c).join() === "Открыть неделю 1 →" && c.actions.find(a => a.primary).href === "#/plan/w1"],
     ["calendar over, all done", "2027-04-10T10:00:00+02:00", { done: "all" }, c => c.title === "Период программы завершён" && c.meta === "Обязательные задачи программы выполнены" && !c.actions.some(a => /#\/plan\/w/.test(a.href || ""))]
   ];
   for (const w of [390, 1440]) {

@@ -997,6 +997,154 @@ const GUIDES = {
         ]
       }
     ]
+  },
+  "iterators": {
+    title: "Итераторы: range по функции, iter.Seq, slices и maps",
+    intro: [
+      "Тема недели 4 сразу после generics. С Go 1.23 `for range` обходит функцию, и свои коллекции и потоки отдают значения через `iter.Seq`. На собеседовании спрашивают три вещи: как цикл останавливает итератор, что будет, если итератор этого не заметит, и когда нужен `iter.Pull`.",
+      "Код справки проверен на Go 1.24.7 и 1.27.3 (раздел 7 — только 1.27.3): каждый вывод ниже — Example-тест. Задачи — W4-5 в субботу и W4-6 по желанию; дальше итератор нужен в кате Д2.4 недели 7."
+    ],
+    sections: [
+      {
+        id: "seq",
+        title: "1. Итератор — функция с yield",
+        paragraphs: [
+          "`iter.Seq[V]` — это `func(yield func(V) bool)`, `iter.Seq2[K, V]` — `func(yield func(K, V) bool)`. `for range` вызывает такую функцию и передаёт ей `yield`, собранный из тела цикла: каждый вызов `yield(v)` — одно выполнение тела со значением `v`.",
+          "Когда тело делает `break` или `return`, `yield` возвращает `false`. `break` не прерывает итератор — итератор должен заметить `false` и вернуться сам; вызывать `yield` после этого нельзя.",
+          "Форм три: `func(yield func() bool)` — цикл `for range f` без переменных, `func(yield func(V) bool)` и `func(yield func(K, V) bool)`. `Seq` читается «seek» — первый слог sequence. По соглашению пакета `iter` метод, который отдаёт все элементы коллекции, называют `All`, обход с конца — `Backward`.",
+          "Нужен `go 1.23` или новее в go.mod. С `go 1.22` компилятор ответит: `cannot range over slices.Values([]int{…}) (value of func type iter.Seq[int]): requires go1.23 or later (-lang was set to go1.22; check go.mod)`."
+        ],
+        files: [
+          { name: "seq.go", code: "// Package guideiter holds the code of the guide \"Iterators\"; example_test.go checks every output.\npackage guideiter\n\nimport \"iter\"\n\n// Countdown yields n, n-1, …, 1 and stops as soon as the loop leaves early.\nfunc Countdown(n int) iter.Seq[int] {\n\treturn func(yield func(int) bool) {\n\t\tfor i := n; i > 0; i-- {\n\t\t\tif !yield(i) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\n// Enumerate pairs every value of seq with its position, starting at 0.\nfunc Enumerate[V any](seq iter.Seq[V]) iter.Seq2[int, V] {\n\treturn func(yield func(int, V) bool) {\n\t\ti := 0\n\t\tfor v := range seq {\n\t\t\tif !yield(i, v) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\ti++\n\t\t}\n\t}\n}\n" }
+        ],
+        code: { label: "ExampleCountdown: break и Seq2", text: "func ExampleCountdown() {\n\tvar got []int\n\tfor v := range Countdown(5) {\n\t\tif v == 2 {\n\t\t\tbreak\n\t\t}\n\t\tgot = append(got, v)\n\t}\n\tfmt.Println(got)\n\tfor i, v := range Enumerate(Countdown(2)) {\n\t\tfmt.Println(i, v)\n\t}\n\t// Output:\n\t// [5 4 3]\n\t// 0 2\n\t// 1 1\n}" },
+        links: [
+          { t: "Спецификация Go: For statements with range clause", u: "https://go.dev/ref/spec#For_range" },
+          { t: "Go blog: Range Over Function Types", u: "https://go.dev/blog/range-functions" },
+          { t: "Package iter (Go 1.27.3)", u: "https://pkg.go.dev/iter@go1.27.3" }
+        ]
+      },
+      {
+        id: "stop",
+        title: "2. break, return, defer и паника",
+        paragraphs: [
+          "`yield` вернул `false` — итератор делает `return`, и срабатывают его `defer`. Код итератора между `yield` и `return` выполняется: в `ExampleFind` это строка «iterator: yield returned false».",
+          "`defer` в теле цикла срабатывает при выходе из функции, где стоит цикл, — как в обычном цикле, а не в конце итерации. При `return` из тела порядок такой: итератор видит `false` и выполняет свои `defer`, затем `defer` тела в обратном порядке, затем `defer` функции. Функция возвращает значение из `return` в теле.",
+          "Итератор не проверил результат `yield` и вызвал его снова после `break` — паника рантайма `runtime error: range function continued iteration after function for loop body returned false` (`ExampleBroken`). Ещё три паники того же семейства: итератор сохранил `yield` и вызвал его после выхода из цикла — `runtime error: range function continued iteration after whole loop exit`; поймал панику тела через `recover` и не паникует дальше — `runtime error: range function recovered a loop body panic and did not resume panicking`; поймал панику тела и снова вызвал `yield` — `runtime error: range function continued iteration after loop body panic`.",
+          "`go vet` непроверенный `yield` не ловит: в его наборе анализаторов в Go 1.27.3 такого нет. В редакторе его подсвечивает анализатор `yield` в gopls, а в CI ловит только тест с ранним `break` — поэтому он нужен в каждом тесте итератора.",
+          "`continue` с меткой работает и из `range` по функции: `continue outer` переходит к следующей итерации внешнего цикла."
+        ],
+        files: [
+          { name: "stop.go", code: "package guideiter\n\nimport (\n\t\"fmt\"\n\t\"iter\"\n)\n\n// Logged yields ids and prints what happens when the loop stops.\nfunc Logged(ids []string) iter.Seq[string] {\n\treturn func(yield func(string) bool) {\n\t\tdefer fmt.Println(\"iterator: defer\")\n\t\tfor _, id := range ids {\n\t\t\tif !yield(id) {\n\t\t\t\tfmt.Println(\"iterator: yield returned false\")\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\n// Find reports whether want is in seq; its loop body has a defer and returns early.\nfunc Find(seq iter.Seq[string], want string) bool {\n\tdefer fmt.Println(\"Find: defer\")\n\tfor id := range seq {\n\t\tdefer fmt.Println(\"body: defer\", id)\n\t\tif id == want {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\n// Broken ignores the result of yield: a break in the consumer makes the runtime panic.\nfunc Broken(yield func(int) bool) {\n\tfor i := range 3 {\n\t\tyield(i)\n\t}\n}\n" }
+        ],
+        code: { label: "ExampleFind и ExampleBroken", text: "func ExampleFind() {\n\tfmt.Println(Find(Logged([]string{\"a\", \"b\", \"c\"}), \"b\"))\n\t// Output:\n\t// iterator: yield returned false\n\t// iterator: defer\n\t// body: defer b\n\t// body: defer a\n\t// Find: defer\n\t// true\n}\n\nfunc ExampleBroken() {\n\tdefer func() { fmt.Println(recover()) }()\n\tfor range Broken {\n\t\tbreak\n\t}\n\t// Output:\n\t// runtime error: range function continued iteration after function for loop body returned false\n}" },
+        check: "Не глядя: все шесть строк вывода ExampleFind по порядку и почему body: defer b идёт раньше body: defer a."
+      },
+      {
+        id: "std",
+        title: "3. Готовые итераторы: slices, maps, strings",
+        paragraphs: [
+          "Адаптеры `slices` и `maps` появились в Go 1.23, строковые `strings` и `bytes` — в Go 1.24. Порядок `maps.Keys`, `maps.Values` и `maps.All` не задан и может меняться от вызова к вызову, поэтому для вывода и тестов ключи собирают и сортируют: `slices.Sorted(maps.Keys(m))` — канон из документации `iter`. Так же это сделано в эталонах W8-1 и W8-3.",
+          "`slices.Collect` пустой последовательности даёт `nil`, в JSON это `null` — как в кате Д1.3 «пустой список». `maps.Collect` пустой даёт пустую map, не `nil`.",
+          "`Map` и `Filter` для `iter.Seq` в стандартной библиотеке нет ни в Go 1.23, ни в 1.27 — такие адаптеры пишут сами: это задача W4-5 в субботу."
+        ],
+        code: { label: "Example_standardIterators и Example_strings", text: "func Example_standardIterators() {\n\tbalances := map[string]int64{\"USD\": 300, \"EUR\": 1250, \"RSD\": 9000}\n\tfor _, cur := range slices.Sorted(maps.Keys(balances)) {\n\t\tfmt.Println(cur, balances[cur])\n\t}\n\tfmt.Println(slices.Collect(maps.Values(map[string]int{\"only\": 1})))\n\tfor i, v := range slices.Backward([]string{\"a\", \"b\", \"c\"}) {\n\t\tfmt.Println(i, v)\n\t}\n\tfor c := range slices.Chunk([]int{1, 2, 3, 4, 5}, 2) {\n\t\tfmt.Println(c, len(c), cap(c))\n\t}\n\tbyIndex := maps.Collect(Enumerate(slices.Values([]string{\"EUR\", \"USD\"})))\n\tfmt.Println(byIndex)\n\tfmt.Println(slices.Collect(slices.Values([]int{})) == nil)\n\t// Output:\n\t// EUR 1250\n\t// RSD 9000\n\t// USD 300\n\t// [1]\n\t// 2 c\n\t// 1 b\n\t// 0 a\n\t// [1 2] 2 2\n\t// [3 4] 2 2\n\t// [5] 1 1\n\t// map[0:EUR 1:USD]\n\t// true\n}\n\nfunc Example_strings() {\n\tfor line := range strings.Lines(\"EUR 12.50\\nUSD 3\\n\") {\n\t\tfmt.Printf(\"%q\\n\", line)\n\t}\n\tfor f := range strings.FieldsSeq(\"  EUR   12.50 \") {\n\t\tfmt.Printf(\"%q\\n\", f)\n\t}\n\tfor p := range strings.SplitSeq(\"a,,b\", \",\") {\n\t\tfmt.Printf(\"%q\\n\", p)\n\t}\n\t// Output:\n\t// \"EUR 12.50\\n\"\n\t// \"USD 3\\n\"\n\t// \"EUR\"\n\t// \"12.50\"\n\t// \"a\"\n\t// \"\"\n\t// \"b\"\n}" },
+        rows: [
+          { cmd: "slices.All(s)", what: "пары индекс, значение по порядку; Go 1.23" },
+          { cmd: "slices.Values(s)", what: "только значения по порядку; Go 1.23" },
+          { cmd: "slices.Backward(s)", what: "пары индекс, значение с конца; Go 1.23" },
+          { cmd: "slices.Collect(seq)", what: "собрать в новый срез; пустая последовательность даёт nil; Go 1.23" },
+          { cmd: "slices.Sorted(seq)", what: "собрать и отсортировать; свой порядок — SortedFunc, стабильный — SortedStableFunc; Go 1.23" },
+          { cmd: "slices.Chunk(s, n)", what: "куски по n: окна в исходный массив с обрезанной ёмкостью, append в кусок исходный срез не портит; n меньше 1 — паника; Go 1.23" },
+          { cmd: "maps.Keys(m), maps.Values(m), maps.All(m)", what: "ключи, значения или пары; порядок не задан; Go 1.23" },
+          { cmd: "maps.Insert(m, seq)", what: "добавить пары в map, совпавший ключ перезаписать; Go 1.23" },
+          { cmd: "maps.Collect(seq)", what: "собрать пары в новую map; пустая — пустая map, не nil; Go 1.23" },
+          { cmd: "strings.Lines(s)", what: "строки вместе с переводом строки; одноразовый; Go 1.24" },
+          { cmd: "strings.SplitSeq(s, sep)", what: "те же куски, что Split, без среза; одноразовый; Go 1.24" },
+          { cmd: "strings.FieldsSeq(s)", what: "те же поля, что Fields, без среза; Go 1.24" },
+          { cmd: "bytes.Lines(b), bytes.SplitSeq(b, sep)", what: "то же для []byte; Go 1.24" }
+        ],
+        links: [
+          { t: "Package slices (Go 1.27.3)", u: "https://pkg.go.dev/slices@go1.27.3" },
+          { t: "Package maps (Go 1.27.3)", u: "https://pkg.go.dev/maps@go1.27.3" },
+          { t: "Package strings (Go 1.27.3)", u: "https://pkg.go.dev/strings@go1.27.3" }
+        ]
+      },
+      {
+        id: "lazy",
+        title: "4. Ленивость и одноразовые итераторы",
+        paragraphs: [
+          "Итератор ничего не делает до `range`: создать итератор — значит только вернуть функцию. Каждый `range` вызывает её заново: в `Example_lazy` счётчик вызовов до циклов 0, после двух циклов — 2.",
+          "Поэтому состояние одного прохода — счётчик, позицию — держат внутри возвращаемой функции: тогда каждый `range` начинает сначала. Состояние снаружи делает свой итератор одноразовым.",
+          "Некоторые итераторы стандартной библиотеки одноразовые по документации. `strings.Lines` после `break` продолжает со следующей строки, а после полного прохода отдаёт пусто — `Example_singleUse`. `strings.SplitSeq` тоже одноразовый: на повторный обход не полагайся. `strings.FieldsSeq` после `break` начинает сначала.",
+          "`slices.Values` читает срез по ходу обхода: запись в элемент во время обхода видна, а `append` — нет."
+        ],
+        code: { label: "Example_singleUse и Example_lazy", text: "func Example_singleUse() {\n\tlines := strings.Lines(\"first\\nsecond\\nthird\\n\")\n\tfor l := range lines {\n\t\tfmt.Printf(\"1: %q\\n\", l)\n\t\tbreak\n\t}\n\tfor l := range lines {\n\t\tfmt.Printf(\"2: %q\\n\", l)\n\t}\n\tfor l := range lines {\n\t\tfmt.Printf(\"3: %q\\n\", l)\n\t}\n\t// Output:\n\t// 1: \"first\\n\"\n\t// 2: \"second\\n\"\n\t// 2: \"third\\n\"\n}\n\nfunc Example_lazy() {\n\tcalls := 0\n\tvar seq iter.Seq[int] = func(yield func(int) bool) {\n\t\tcalls++\n\t\tyield(1)\n\t}\n\tfmt.Println(calls)\n\tfor range seq {\n\t}\n\tfor range seq {\n\t}\n\tfmt.Println(calls)\n\t// Output:\n\t// 0\n\t// 2\n}" }
+      },
+      {
+        id: "pull",
+        title: "5. iter.Pull: значения по одному",
+        paragraphs: [
+          "В `range` значения отдаёт итератор, и цикл ведёт только один источник. Когда значения нужны по одному из двух источников сразу — слияние, `Zip`, — итератор превращают в пару функций: `next, stop := iter.Pull(seq)`. `next()` возвращает значение и `true`; после конца или после `stop` — нулевое значение и `false`.",
+          "`stop` обязателен, если не дочитал до конца: без него итератор не завершится, его `defer` не выполнится, а горутина останется ждать. Пиши `defer stop()` сразу после `Pull`; повторный `stop` допустим.",
+          "`next` и `stop` нельзя вызывать из нескольких горутин одновременно; паника итератора выходит из `next` или `stop`.",
+          "Push-итератор горутин не создаёт: тело цикла и итератор работают на одной горутине. Горутина есть только у `Pull` — под капотом корутина рантайма (`runtime.newcoro`, `coroswitch`); глубже — карточка c37. Задача W4-6 по желанию — слияние двух потоков через `iter.Pull`."
+        ],
+        files: [
+          { name: "pull.go", code: "package guideiter\n\nimport \"iter\"\n\n// Zip pairs the values of two sequences until the shorter one ends:\n// as is ranged over, bs is pulled one value at a time.\nfunc Zip[A, B any](as iter.Seq[A], bs iter.Seq[B]) iter.Seq2[A, B] {\n\treturn func(yield func(A, B) bool) {\n\t\tnext, stop := iter.Pull(bs)\n\t\tdefer stop()\n\t\tfor a := range as {\n\t\t\tb, ok := next()\n\t\t\tif !ok || !yield(a, b) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n" }
+        ],
+        code: { label: "ExampleZip", text: "func ExampleZip() {\n\tfor cur, n := range Zip(slices.Values([]string{\"EUR\", \"USD\", \"RSD\"}), Countdown(2)) {\n\t\tfmt.Println(cur, n)\n\t}\n\t// Output:\n\t// EUR 2\n\t// USD 1\n}" },
+        links: [
+          { t: "iter.Pull (Go 1.27.3)", u: "https://pkg.go.dev/iter@go1.27.3#Pull" }
+        ]
+      },
+      {
+        id: "kotlin",
+        title: "6. Если пришёл из Kotlin",
+        paragraphs: [
+          "`Sequence` в Kotlin — pull: потребитель зовёт `iterator().next()`, а `yield` в билдере `sequence {}` приостанавливает корутину. `iter.Seq` — push: итератор сам вызывает тело цикла, `yield` — обычный вызов функции.",
+          "Ранний выход: в Go `break` → `yield` возвращает `false` → итератор делает `return`, и его `defer` срабатывает. Последовательность из `sequence {}`, брошенная после `first()`, свой `finally` не выполняет. Ближе к Go по очистке `Flow`: `take(2)` отменяет поток исключением `AbortFlowException`, и `finally` выполняется.",
+          "Pull-сторона: `next` из `iter.Pull` отдаёт пару `(V, bool)` — `hasNext` и `next` в одном вызове — и к нему есть `stop`; у Kotlin `Iterator` закрытия нет.",
+          "Повторный обход: в Go функция вызывается заново, одноразовость — только в документации. Последовательность из `sequence {}` выполняется заново на каждую терминальную операцию, а `constrainOnce()` делает её одноразовой: `IllegalStateException: This sequence can be consumed only once.`",
+          "Адаптеры `map`, `filter`, `take` у Kotlin встроены и ленивые; для `iter.Seq` их в стандартной библиотеке нет — пишут свои функции или методы своего типа: `Filter` и `Take` методами можно и с Go 1.23, а `Map`, меняющий тип элемента, — только с Go 1.27 (раздел 7). И `forEach { return@forEach }` в Kotlin — это `continue`, а в теле `range` по функции в Go работают обычные `break`, `continue` и `return`."
+        ],
+        links: [
+          { t: "Kotlin: Sequences", u: "https://kotlinlang.org/docs/sequences.html" },
+          { t: "Kotlin: Asynchronous Flow", u: "https://kotlinlang.org/docs/flow.html" }
+        ]
+      },
+      {
+        id: "versions",
+        title: "7. Что менялось: Go 1.22–1.27",
+        paragraphs: [
+          "Go 1.22 — `range` по функции только с `GOEXPERIMENT=rangefunc`; без него — `cannot range over count (value of type func(yield func(int) bool))`.",
+          "Go 1.23 — `range` по функции в языке; пакет `iter`: `Seq`, `Seq2`, `Pull`, `Pull2`; в `slices` — `All`, `Values`, `Backward`, `Collect`, `AppendSeq`, `Sorted`, `SortedFunc`, `SortedStableFunc`, `Chunk`; в `maps` — `All`, `Keys`, `Values`, `Insert`, `Collect`; ещё `go/ast.Preorder` и `reflect.Value.Seq`, `Seq2`.",
+          "Go 1.24 — в `strings` и `bytes`: `Lines`, `SplitSeq`, `SplitAfterSeq`, `FieldsSeq`, `FieldsFuncSeq`; итераторы в `go/types`.",
+          "Go 1.25 — новых итераторов в API нет; в документацию `slices.Collect` и `Sorted*` добавлено, что пустая последовательность даёт `nil` (так было и раньше).",
+          "Go 1.26 — в `reflect`: `Type.Fields`, `Type.Methods`, `Type.Ins`, `Type.Outs`, `Value.Fields`, `Value.Methods`; в документации `iter` появилась строка «Yield panics if called after it returns false.» — само поведение с Go 1.23.",
+          "Go 1.27 — generic-методы: у метода свои параметры типа, поэтому в цепочку методов своего типа встаёт и `Map`, меняющий тип элемента, как у `Stream` ниже; `jsontext.Pointer.Tokens()` возвращает `iter.Seq[string]`.",
+          "Код раздела — в файле под `//go:build go1.27`: на Go 1.24 файл пропускается, а строка тега поднимает версию языка файла до 1.27. Без этой строки с `go 1.26` в go.mod метод `Map` не соберётся: `generic method requires go1.27 or later (-lang was set to go1.26; check go.mod)`. На границе со стандартной библиотекой свой тип преобразуют обратно: `slices.Collect(iter.Seq[string](evens))` — без преобразования не соберётся: `Stream[string]` и `iter.Seq[string]` — разные именованные типы, не поможет и явный `slices.Collect[string]`. Метод `Filter` у `Stream` допиши сам после W4-5: тело то же, что у функции `Filter` из задачи."
+        ],
+        code: { label: "Stream и Map (Go 1.27), ExampleStream", text: "// Stream is a sequence with chainable adapters. Map has its own type parameter U:\n// a generic method needs Go 1.27.\ntype Stream[V any] iter.Seq[V]\n\nfunc (s Stream[V]) Map[U any](f func(V) U) Stream[U] {\n\treturn func(yield func(U) bool) {\n\t\tfor v := range s {\n\t\t\tif !yield(f(v)) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc ExampleStream() {\n\tevens := Stream[int](slices.Values([]int{1, 2, 3, 4})).\n\t\tFilter(func(n int) bool { return n%2 == 0 }).\n\t\tMap(func(n int) string { return fmt.Sprint(\"#\", n) })\n\tfmt.Println(slices.Collect(iter.Seq[string](evens)))\n\t// Output:\n\t// [#2 #4]\n}" },
+        links: [
+          { t: "Go 1.23 Release Notes", u: "https://go.dev/doc/go1.23" },
+          { t: "Go 1.24 Release Notes", u: "https://go.dev/doc/go1.24" }
+        ]
+      },
+      {
+        id: "interview",
+        title: "8. Вопросы собеседования",
+        qa: [
+          { q: "How does a for-range loop over a function work?", ru: "`range` вызывает функцию-итератор и передаёт ей `yield`, собранный из тела цикла: каждый вызов `yield` — одно выполнение тела. После `break` или `return` в теле `yield` возвращает `false`, и итератор должен вернуться.", en: "The loop calls the iterator with a yield function made from the loop body, and each yield call runs the body once. When the body breaks or returns, yield returns false and the iterator must return." },
+          { q: "What happens if an iterator ignores the result of yield?", ru: "Пока потребитель дочитывает до конца — ничего. После `break` следующий `yield` — паника рантайма `range function continued iteration after function for loop body returned false`. Поэтому в тестах итератора всегда есть ранний выход.", en: "Nothing while the consumer reads to the end. After a break, the next yield call panics with range function continued iteration after function for loop body returned false. So I always test an early break." },
+          { q: "When does a defer inside the loop body run?", ru: "При выходе из функции, где стоит цикл, — не в конце итерации. При `return` из тела: итератор видит `false` и выполняет свои `defer`, затем `defer` тела в обратном порядке, затем `defer` функции.", en: "When the enclosing function returns, as with an ordinary loop. On a return from the body the iterator sees false and runs its own defers first, then the body's defers run in reverse order, then the function's." },
+          { q: "When do you need iter.Pull?", ru: "Когда значения нужны по одному из двух источников сразу: слияние, `Zip`. `stop` — через `defer` сразу после `Pull`: если не дочитал до конца, без него итератор не завершится, его `defer` не выполнится, а горутина останется ждать.", en: "When I need values one at a time, usually from two sequences at once, as in a merge or a zip. I defer stop right after Pull: if I stop reading early, without it the iterator never finishes and its goroutine stays blocked." },
+          { q: "How do you print map keys in a stable order?", ru: "`slices.Sorted(maps.Keys(m))`: порядок обхода map не задан. `maps.Keys` ленивый, `slices.Sorted` собирает и сортирует.", en: "With slices.Sorted over maps.Keys: map order is unspecified, so I collect the keys and sort them." },
+          { q: "Can you range over the same iterator twice?", ru: "Обычно да: каждый `range` вызывает функцию заново. Но `strings.Lines` и `strings.SplitSeq` одноразовые: после `break` второй `range` по `Lines` продолжит со следующей строки, а после полного прохода не отдаст ничего. Свой итератор делай повторяемым — состояние прохода внутри возвращаемой функции.", en: "Usually yes, because each range calls the function again. Some are single-use, like strings.Lines: a second range continues where the first one stopped. In my own iterators I keep the state of one run inside the returned function." },
+          { q: "How is a Go iterator different from a Kotlin Sequence?", ru: "`Sequence` — pull: потребитель зовёт `next`, а `yield` билдера `sequence {}` приостанавливает корутину. `iter.Seq` — push: итератор сам вызывает тело. Поэтому после `break` в Go `defer` итератора выполняется, а брошенная Kotlin-последовательность свой `finally` не выполняет.", en: "A Kotlin Sequence is pull-based: the consumer calls next, and yield in a sequence builder suspends a coroutine. A Go iterator is push-based: it calls the loop body itself. That is why a break in Go still runs the iterator's defer, while an abandoned Kotlin sequence never runs its finally block." }
+        ]
+      }
+    ]
   }
 };
 
@@ -1027,5 +1175,7 @@ const GUIDE_LINKS = {
   "g-data-practices": { guide: "data-practices", section: null, label: "10 практик работы с данными" },
   "g-data-pg-keyset": { guide: "data-pg", section: "keyset", label: "Д2.3 на PostgreSQL: файлы и запуск" },
   "g-data-pg-outboxbatch": { guide: "data-pg", section: "outboxbatch", label: "Д5.2 на PostgreSQL: файлы и запуск" },
-  "g-data-pg-lease": { guide: "data-pg", section: "lease", label: "Д5.3 на PostgreSQL: файлы и запуск" }
+  "g-data-pg-lease": { guide: "data-pg", section: "lease", label: "Д5.3 на PostgreSQL: файлы и запуск" },
+  "g-iterators": { guide: "iterators", section: null, label: "Итераторы: range по функции, iter.Seq, slices и maps" },
+  "g-iterators-pull": { guide: "iterators", section: "pull", label: "Итераторы: iter.Pull и stop" }
 };

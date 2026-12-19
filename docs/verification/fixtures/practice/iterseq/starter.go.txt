@@ -1,0 +1,30 @@
+// Package iterseq: practice task W4-5. Replace each TODO with your solution. Needs Go 1.24+ (strings.Lines).
+package iterseq
+
+import "iter"
+
+// Set holds unique values, as in W4-2.
+type Set[T comparable] struct {
+	m map[T]struct{}
+}
+
+func NewSet[T comparable](items ...T) *Set[T] {
+	s := &Set[T]{m: make(map[T]struct{}, len(items))}
+	for _, v := range items {
+		s.m[v] = struct{}{}
+	}
+	return s
+}
+
+// All returns an iterator over the elements of s in no particular order.
+func (s *Set[T]) All() iter.Seq[T] { panic("TODO") }
+
+// Filter yields the values of seq for which keep is true, reading seq only as far as the consumer goes.
+func Filter[V any](seq iter.Seq[V], keep func(V) bool) iter.Seq[V] { panic("TODO") }
+
+// Take yields at most the first n values of seq and never asks seq for more.
+func Take[V any](seq iter.Seq[V], n int) iter.Seq[V] { panic("TODO") }
+
+// NumberedLines yields the lines of text numbered from 1, without the trailing newline.
+// Each call of the returned iterator walks the text from the start.
+func NumberedLines(text string) iter.Seq2[int, string] { panic("TODO") }

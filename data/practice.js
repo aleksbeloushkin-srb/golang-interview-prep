@@ -804,7 +804,7 @@ const PRACTICE = [
     ],
     "followUps": [
       "Добавь Union и Intersect для Set — что вернуть: новый Set или изменить существующий?",
-      "Сделай Each через итератор Go 1.23: func (s *Set[T]) All() iter.Seq[T].",
+      "Сравни Each(f func(T)) и All() iter.Seq[T] из W4-5: как остановить обход на первом найденном?",
       "Почему Set[[]int] не компилируется, а Set[[2]int] — да?"
     ],
     "fixture": "docs/verification/fixtures/practice/generics",
@@ -882,6 +882,177 @@ const PRACTICE = [
       "solution": {
         "name": "txsum.go",
         "code": "// Package txsum is the reference solution for practice task W4-4:\n// sum transactions from CSV lines \"account,amount,currency\" per account and currency.\npackage txsum\n\nimport (\n\t\"bufio\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"slices\"\n\t\"strconv\"\n\t\"strings\"\n)\n\nvar (\n\tErrColumns  = errors.New(\"want 3 columns: account,amount,currency\")\n\tErrAmount   = errors.New(\"amount must be a number with at most 2 decimals\")\n\tErrCurrency = errors.New(\"unknown currency\")\n)\n\nvar currencies = map[string]bool{\"EUR\": true, \"USD\": true, \"RSD\": true}\n\n// LineError says which input line failed; Unwrap lets errors.Is see the cause.\ntype LineError struct {\n\tLine int\n\tErr  error\n}\n\nfunc (e *LineError) Error() string { return fmt.Sprintf(\"line %d: %v\", e.Line, e.Err) }\nfunc (e *LineError) Unwrap() error { return e.Err }\n\ntype Key struct{ Account, Currency string }\n\n// ParseAmount turns \"12.50\", \"12.5\", \"12\" or \"-3.10\" into minor units.\nfunc ParseAmount(s string) (int64, error) {\n\twhole, frac, hasDot := strings.Cut(s, \".\")\n\tif whole == \"\" || whole == \"-\" || (hasDot && (frac == \"\" || len(frac) > 2)) {\n\t\treturn 0, fmt.Errorf(\"%q: %w\", s, ErrAmount)\n\t}\n\tfor len(frac) < 2 {\n\t\tfrac += \"0\"\n\t}\n\tif strings.HasPrefix(frac, \"-\") || strings.HasPrefix(frac, \"+\") {\n\t\treturn 0, fmt.Errorf(\"%q: %w\", s, ErrAmount)\n\t}\n\tminor, err := strconv.ParseInt(whole+frac, 10, 64)\n\tif err != nil {\n\t\treturn 0, fmt.Errorf(\"%q: %w\", s, ErrAmount)\n\t}\n\treturn minor, nil\n}\n\n// Sum adds up every valid line. Bad lines are skipped and reported, all of them,\n// so one run shows every problem in the file. Blank lines and a header are ignored.\nfunc Sum(r io.Reader) (map[Key]int64, []error) {\n\ttotals := make(map[Key]int64)\n\tvar errs []error\n\tsc := bufio.NewScanner(r)\n\tfor n := 1; sc.Scan(); n++ {\n\t\tline := strings.TrimSpace(sc.Text())\n\t\tif line == \"\" || (n == 1 && line == \"account,amount,currency\") {\n\t\t\tcontinue\n\t\t}\n\t\tcols := strings.Split(line, \",\")\n\t\tif len(cols) != 3 {\n\t\t\terrs = append(errs, &LineError{Line: n, Err: ErrColumns})\n\t\t\tcontinue\n\t\t}\n\t\taccount, amount, currency := strings.TrimSpace(cols[0]), strings.TrimSpace(cols[1]), strings.TrimSpace(cols[2])\n\t\tif account == \"\" {\n\t\t\terrs = append(errs, &LineError{Line: n, Err: ErrColumns})\n\t\t\tcontinue\n\t\t}\n\t\tminor, err := ParseAmount(amount)\n\t\tif err != nil {\n\t\t\terrs = append(errs, &LineError{Line: n, Err: err})\n\t\t\tcontinue\n\t\t}\n\t\tif !currencies[currency] {\n\t\t\terrs = append(errs, &LineError{Line: n, Err: fmt.Errorf(\"%q: %w\", currency, ErrCurrency)})\n\t\t\tcontinue\n\t\t}\n\t\ttotals[Key{account, currency}] += minor\n\t}\n\tif err := sc.Err(); err != nil {\n\t\terrs = append(errs, fmt.Errorf(\"read input: %w\", err))\n\t}\n\treturn totals, errs\n}\n\n// Run is the whole CLI: totals to stdout sorted by account and currency, errors to\n// stderr, exit code 1 if any line was bad. main is just os.Exit(Run(os.Stdin, os.Stdout, os.Stderr)).\nfunc Run(stdin io.Reader, stdout, stderr io.Writer) int {\n\ttotals, errs := Sum(stdin)\n\tkeys := make([]Key, 0, len(totals))\n\tfor k := range totals {\n\t\tkeys = append(keys, k)\n\t}\n\tslices.SortFunc(keys, func(a, b Key) int {\n\t\tif c := strings.Compare(a.Account, b.Account); c != 0 {\n\t\t\treturn c\n\t\t}\n\t\treturn strings.Compare(a.Currency, b.Currency)\n\t})\n\tfor _, k := range keys {\n\t\tv := totals[k]\n\t\tsign := \"\"\n\t\tif v < 0 {\n\t\t\tsign, v = \"-\", -v\n\t\t}\n\t\tfmt.Fprintf(stdout, \"%s %s %s%d.%02d\\n\", k.Account, k.Currency, sign, v/100, v%100)\n\t}\n\tfor _, err := range errs {\n\t\tfmt.Fprintln(stderr, err)\n\t}\n\tif len(errs) > 0 {\n\t\treturn 1\n\t}\n\treturn 0\n}"
+      }
+    }
+  },
+  {
+    "id": "p-iterseq",
+    "code": "W4-5",
+    "week": 4,
+    "goMin": "1.24",
+    "title": "Итераторы: Set.All, Filter, Take, NumberedLines",
+    "titleEN": "Iterators: Set.All, Filter, Take, NumberedLines",
+    "goalRU": "Написать четыре push-итератора — обход Set из W4-2, ленивые Filter и Take, нумерованные строки через strings.Lines — так, чтобы break потребителя останавливал их сразу, а повторный range начинал сначала.",
+    "contractRU": [
+      "Set.All() iter.Seq[T] — все элементы множества, порядок любой.",
+      "Filter(seq, keep) — значения seq, для которых keep вернул true; источник читается лениво.",
+      "Take(seq, n) — первые не больше n значений; за (n+1)-м источник не просят; при n ≤ 0 — пусто, источник не запускается.",
+      "NumberedLines(text) iter.Seq2[int, string] — строки с номерами с 1, без завершающего \\n; текст без \\n в конце даёт последнюю строку; пустой текст — ничего.",
+      "Каждый итератор останавливается по break потребителя и обходится повторно с начала.",
+      "strings.Lines — Go 1.24+."
+    ],
+    "contractEN": [
+      "Set.All() iter.Seq[T] yields every element of the set, in any order.",
+      "Filter(seq, keep) yields the values of seq for which keep returns true; the source is read lazily.",
+      "Take(seq, n) yields at most the first n values and never asks the source for the (n+1)-th; with n ≤ 0 it yields nothing and does not start the source.",
+      "NumberedLines(text) iter.Seq2[int, string] yields the lines numbered from 1, without the trailing \\n; a text without a final \\n still gives its last line; an empty text gives nothing.",
+      "Every iterator stops on the consumer's break and can be ranged over again from the start.",
+      "strings.Lines needs Go 1.24+."
+    ],
+    "planTasks": [
+      "w4-sat-8"
+    ],
+    "links": [
+      "c37",
+      "c42"
+    ],
+    "refs": [
+      {
+        "t": "Package iter (Go 1.27.3)",
+        "u": "https://pkg.go.dev/iter@go1.27.3"
+      },
+      {
+        "t": "Спецификация: for с range по функции",
+        "u": "https://go.dev/ref/spec#For_range"
+      },
+      {
+        "t": "strings.Lines",
+        "u": "https://pkg.go.dev/strings@go1.27.3#Lines"
+      },
+      {
+        "t": "Go blog: Range Over Function Types",
+        "u": "https://go.dev/blog/range-functions"
+      }
+    ],
+    "hints": [
+      "Filter, Take и NumberedLines возвращают func(yield …) { … }; всё, что относится к одному проходу (счётчик, strings.Lines), — внутри неё.",
+      "if !yield(v) { return }: после break потребителя yield вернёт false.",
+      "Set.All — готовый адаптер: maps.Keys(s.m).",
+      "Take(seq, 0) — return до цикла: источник не трогай.",
+      "strings.Lines (Go 1.24) отдаёт строки вместе с \\n — strings.TrimSuffix."
+    ],
+    "talkEN": "The task is four small push iterators. Each returns a function that takes yield and checks what yield returns: false means the consumer left the loop, so the iterator returns at once; calling yield again would make the runtime panic. Filter and Take are lazy: they read the source only as far as the consumer goes, so Take never asks for more than n values, even from an endless source. Set.All is just maps.Keys over the inner map, in no particular order. NumberedLines wraps strings.Lines, which is a single-use iterator, so I call it inside the returned function, and every range starts from the first line.",
+    "invariantsRU": [
+      "Ответ false от yield завершает итератор сразу.",
+      "Состояние прохода живёт внутри возвращаемой функции: каждый range начинает заново.",
+      "Адаптер читает источник лениво — не дальше, чем нужно для значения, которое взял потребитель."
+    ],
+    "pitfalls": [
+      "Результат yield не проверен → после break потребителя panic: runtime error: range function continued iteration after function for loop body returned false.",
+      "Filter сначала собирает источник в срез → ленивость потеряна.",
+      "Take проверяет счётчик до yield → просит у источника лишнее значение.",
+      "Счётчик или strings.Lines(text) вне возвращаемой функции → второй range идёт не с начала: пустой, с середины, с лишними значениями или с номерами не от 1.",
+      "strings.Split вместо strings.Lines → лишняя пустая строка после завершающего \\n."
+    ],
+    "followUps": [
+      "Чем Take по iter.Seq отличается от s[:n] у среза — что будет на бесконечном источнике?",
+      "Д2.4 (неделя 7): тот же приём для строк из базы — iter.Seq2[Transfer, error]. Куда девать ошибку посреди потока и кто закроет rows после break?",
+      "Напиши Map[V, U any](seq iter.Seq[V], f func(V) U) iter.Seq[U] функцией и Filter методом своего типа Stream[V] рядом с Map из справки (раздел 7): почему метод Filter собирается и на Go 1.23, а метод Map — только на 1.27?"
+    ],
+    "fixture": "docs/verification/fixtures/practice/iterseq",
+    "files": {
+      "starter": {
+        "name": "iterseq.go",
+        "code": "// Package iterseq: practice task W4-5. Replace each TODO with your solution. Needs Go 1.24+ (strings.Lines).\npackage iterseq\n\nimport \"iter\"\n\n// Set holds unique values, as in W4-2.\ntype Set[T comparable] struct {\n\tm map[T]struct{}\n}\n\nfunc NewSet[T comparable](items ...T) *Set[T] {\n\ts := &Set[T]{m: make(map[T]struct{}, len(items))}\n\tfor _, v := range items {\n\t\ts.m[v] = struct{}{}\n\t}\n\treturn s\n}\n\n// All returns an iterator over the elements of s in no particular order.\nfunc (s *Set[T]) All() iter.Seq[T] { panic(\"TODO\") }\n\n// Filter yields the values of seq for which keep is true, reading seq only as far as the consumer goes.\nfunc Filter[V any](seq iter.Seq[V], keep func(V) bool) iter.Seq[V] { panic(\"TODO\") }\n\n// Take yields at most the first n values of seq and never asks seq for more.\nfunc Take[V any](seq iter.Seq[V], n int) iter.Seq[V] { panic(\"TODO\") }\n\n// NumberedLines yields the lines of text numbered from 1, without the trailing newline.\n// Each call of the returned iterator walks the text from the start.\nfunc NumberedLines(text string) iter.Seq2[int, string] { panic(\"TODO\") }"
+      },
+      "tests": {
+        "name": "iterseq_test.go",
+        "code": "package iterseq\n\nimport (\n\t\"fmt\"\n\t\"iter\"\n\t\"slices\"\n\t\"testing\"\n)\n\n// source yields 0, 1, …, n-1 and counts how many values it has produced.\nfunc source(n int) (iter.Seq[int], *int) {\n\tproduced := new(int)\n\treturn func(yield func(int) bool) {\n\t\tfor i := range n {\n\t\t\t*produced++\n\t\t\tif !yield(i) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}, produced\n}\n\n// first leaves the loop after the first value; a panic of the iterator fails the test.\nfunc first[V any](t *testing.T, seq iter.Seq[V]) (V, bool) {\n\tt.Helper()\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tt.Fatalf(\"break after the first value: %v\", r)\n\t\t}\n\t}()\n\tfor v := range seq {\n\t\treturn v, true\n\t}\n\tvar zero V\n\treturn zero, false\n}\n\n// firstLine leaves the loop after the first line; a panic of the iterator fails the test.\nfunc firstLine(t *testing.T, seq iter.Seq2[int, string]) {\n\tt.Helper()\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tt.Fatalf(\"break after the first line: %v\", r)\n\t\t}\n\t}()\n\tfor range seq {\n\t\tbreak\n\t}\n}\n\nfunc pairs(seq iter.Seq2[int, string]) []string {\n\tvar out []string\n\tfor n, line := range seq {\n\t\tout = append(out, fmt.Sprintf(\"%d:%q\", n, line))\n\t}\n\treturn out\n}\n\nfunc TestSetAll(t *testing.T) {\n\ts := NewSet(\"USD\", \"EUR\", \"RSD\", \"EUR\")\n\tif got := slices.Sorted(s.All()); !slices.Equal(got, []string{\"EUR\", \"RSD\", \"USD\"}) {\n\t\tt.Fatalf(\"All = %v, want [EUR RSD USD] in any order\", got)\n\t}\n\tif _, ok := first(t, s.All()); !ok {\n\t\tt.Fatal(\"All of a non-empty set yields nothing\")\n\t}\n\tif got := slices.Collect(NewSet[int]().All()); len(got) != 0 {\n\t\tt.Fatalf(\"All of an empty set = %v\", got)\n\t}\n\tall := NewSet(1, 2, 3).All()\n\tif a, b := slices.Sorted(all), slices.Sorted(all); !slices.Equal(a, []int{1, 2, 3}) || !slices.Equal(b, []int{1, 2, 3}) {\n\t\tt.Fatalf(\"ranging twice over one All: %v, then %v; want [1 2 3] both times\", a, b)\n\t}\n}\n\nfunc TestFilter(t *testing.T) {\n\teven := func(n int) bool { return n%2 == 0 }\n\tif got := slices.Collect(Filter(slices.Values([]int{1, 2, 3, 4, 5, 6}), even)); !slices.Equal(got, []int{2, 4, 6}) {\n\t\tt.Fatalf(\"Filter = %v, want [2 4 6]\", got)\n\t}\n\tseq, produced := source(1000)\n\tif v, _ := first(t, Filter(seq, even)); v != 0 || *produced != 1 {\n\t\tt.Fatalf(\"first even = %d after %d values from the source, want 0 after 1\", v, *produced)\n\t}\n\tif got := slices.Collect(Filter(slices.Values([]int(nil)), even)); len(got) != 0 {\n\t\tt.Fatalf(\"Filter of nothing = %v\", got)\n\t}\n\tevens := Filter(slices.Values([]int{1, 2, 3, 4}), even)\n\tif a, b := slices.Collect(evens), slices.Collect(evens); !slices.Equal(a, []int{2, 4}) || !slices.Equal(b, []int{2, 4}) {\n\t\tt.Fatalf(\"ranging twice over one Filter: %v, then %v; want [2 4] both times\", a, b)\n\t}\n}\n\nfunc TestTake(t *testing.T) {\n\tseq, produced := source(1000)\n\tif got := slices.Collect(Take(seq, 3)); !slices.Equal(got, []int{0, 1, 2}) || *produced != 3 {\n\t\tt.Fatalf(\"Take 3 = %v after %d values from the source, want [0 1 2] after 3\", got, *produced)\n\t}\n\tfor _, n := range []int{0, -1} {\n\t\tseq, produced := source(1000)\n\t\tif got := slices.Collect(Take(seq, n)); len(got) != 0 || *produced != 0 {\n\t\t\tt.Fatalf(\"Take %d = %v after %d values from the source, want nothing\", n, got, *produced)\n\t\t}\n\t}\n\tif got := slices.Collect(Take(slices.Values([]int{7, 8}), 5)); !slices.Equal(got, []int{7, 8}) {\n\t\tt.Fatalf(\"Take 5 of two = %v, want [7 8]\", got)\n\t}\n\tseq, produced = source(1000)\n\tif v, _ := first(t, Take(seq, 3)); v != 0 || *produced != 1 {\n\t\tt.Fatalf(\"break after %d: %d values from the source, want 1\", v, *produced)\n\t}\n\todd := func(n int) bool { return n%2 == 1 }\n\tseq, produced = source(1000)\n\tif got := slices.Collect(Take(Filter(seq, odd), 2)); !slices.Equal(got, []int{1, 3}) || *produced != 4 {\n\t\tt.Fatalf(\"two odd = %v after %d values from the source, want [1 3] after 4\", got, *produced)\n\t}\n}\n\nfunc TestTakeTwice(t *testing.T) {\n\ttwo := Take(slices.Values([]int{1, 2, 3}), 2)\n\ta, b := slices.Collect(two), slices.Collect(two)\n\tif !slices.Equal(a, []int{1, 2}) || !slices.Equal(b, []int{1, 2}) {\n\t\tt.Fatalf(\"ranging twice over one Take: %v, then %v; want [1 2] both times\", a, b)\n\t}\n}\n\nfunc TestNumberedLines(t *testing.T) {\n\tfor _, tc := range []struct {\n\t\ttext string\n\t\twant []string\n\t}{\n\t\t{\"a\\nb\\n\", []string{`1:\"a\"`, `2:\"b\"`}},\n\t\t{\"a\\n\\nb\", []string{`1:\"a\"`, `2:\"\"`, `3:\"b\"`}},\n\t\t{\"\\n\", []string{`1:\"\"`}},\n\t\t{\"\", nil},\n\t} {\n\t\tif got := pairs(NumberedLines(tc.text)); !slices.Equal(got, tc.want) {\n\t\t\tt.Errorf(\"NumberedLines(%q) = %v, want %v\", tc.text, got, tc.want)\n\t\t}\n\t}\n\tlines := NumberedLines(\"x\\ny\\n\")\n\tfirstLine(t, lines)\n\tif got := pairs(lines); !slices.Equal(got, []string{`1:\"x\"`, `2:\"y\"`}) {\n\t\tt.Fatalf(\"after a break, ranging again = %v, want [1:\\\"x\\\" 2:\\\"y\\\"]\", got)\n\t}\n}"
+      },
+      "solution": {
+        "name": "iterseq.go",
+        "code": "// Package iterseq is the reference solution for practice task W4-5: push iterators that stop\n// as soon as the consumer leaves the loop and can be ranged over again.\npackage iterseq\n\nimport (\n\t\"iter\"\n\t\"maps\"\n\t\"strings\"\n)\n\n// Set holds unique values, as in W4-2.\ntype Set[T comparable] struct {\n\tm map[T]struct{}\n}\n\nfunc NewSet[T comparable](items ...T) *Set[T] {\n\ts := &Set[T]{m: make(map[T]struct{}, len(items))}\n\tfor _, v := range items {\n\t\ts.m[v] = struct{}{}\n\t}\n\treturn s\n}\n\n// All returns an iterator over the elements of s in no particular order.\nfunc (s *Set[T]) All() iter.Seq[T] {\n\treturn maps.Keys(s.m)\n}\n\n// Filter yields the values of seq for which keep is true, reading seq only as far as the consumer goes.\nfunc Filter[V any](seq iter.Seq[V], keep func(V) bool) iter.Seq[V] {\n\treturn func(yield func(V) bool) {\n\t\tfor v := range seq {\n\t\t\tif keep(v) && !yield(v) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\n// Take yields at most the first n values of seq and never asks seq for more.\nfunc Take[V any](seq iter.Seq[V], n int) iter.Seq[V] {\n\treturn func(yield func(V) bool) {\n\t\tif n <= 0 {\n\t\t\treturn\n\t\t}\n\t\ttaken := 0\n\t\tfor v := range seq {\n\t\t\tif !yield(v) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\ttaken++\n\t\t\tif taken == n {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\n// NumberedLines yields the lines of text numbered from 1, without the trailing newline.\nfunc NumberedLines(text string) iter.Seq2[int, string] {\n\treturn func(yield func(int, string) bool) {\n\t\tn := 0\n\t\tfor line := range strings.Lines(text) {\n\t\t\tn++\n\t\t\tif !yield(n, strings.TrimSuffix(line, \"\\n\")) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}"
+      }
+    }
+  },
+  {
+    "id": "p-mergeseq",
+    "code": "W4-6",
+    "week": 4,
+    "goMin": "1.23",
+    "title": "Слияние двух отсортированных потоков: iter.Pull",
+    "titleEN": "Merging two sorted streams with iter.Pull",
+    "goalRU": "Слить две возрастающие последовательности в одну через iter.Pull так, чтобы break потребителя останавливал оба источника.",
+    "contractRU": [
+      "Merge(a, b) — значения двух возрастающих последовательностей по возрастанию; пустой источник — значения второго.",
+      "Когда один источник кончился, остаток второго идёт следом.",
+      "break потребителя останавливает оба источника: их отложенные вызовы выполняются.",
+      "Повторный range по тому же Merge — с начала.",
+      "iter.Pull — Go 1.23+."
+    ],
+    "contractEN": [
+      "Merge(a, b) yields the values of two ascending sequences in ascending order; an empty source gives the values of the other one.",
+      "When one source ends, the rest of the other follows.",
+      "A break in the consumer stops both sources: their deferred calls run.",
+      "Ranging over the same Merge again starts from the beginning.",
+      "iter.Pull needs Go 1.23+."
+    ],
+    "planTasks": [
+      "w4-sat-9"
+    ],
+    "links": [
+      "c37"
+    ],
+    "refs": [
+      {
+        "t": "iter.Pull (Go 1.27.3)",
+        "u": "https://pkg.go.dev/iter@go1.27.3#Pull"
+      },
+      {
+        "t": "cmp.Ordered",
+        "u": "https://pkg.go.dev/cmp@go1.27.3#Ordered"
+      },
+      {
+        "t": "Go blog: Range Over Function Types",
+        "u": "https://go.dev/blog/range-functions"
+      }
+    ],
+    "hints": [
+      "range ведёт только один источник, а сравнивать нужно головы двух: хотя бы один источник — через iter.Pull, проще и симметричнее — оба.",
+      "defer stop() сразу после каждого iter.Pull, и всё это — внутри возвращаемой функции.",
+      "Держи голову и флаг ok каждой стороны: отдай меньшую голову и возьми следующее значение с той же стороны.",
+      "Цикл идёт, пока жив хотя бы один источник."
+    ],
+    "talkEN": "Merge compares the heads of two sorted sequences, and a range loop can drive only one source at a time, so at least one of them has to be pulled; I turn both into pull iterators with iter.Pull, which keeps the code symmetric, and defer both stop functions right away. I take the smaller head, yield it and pull the next value from the same side; when one side ends, the rest of the other side follows. If the consumer breaks, yield returns false and I return: the deferred stops let both source iterators finish, so their own cleanup runs. Without stop, a pulled iterator that was not read to the end never finishes and its goroutine stays blocked.",
+    "invariantsRU": [
+      "Оба stop вызываются на каждом пути — через defer сразу после iter.Pull.",
+      "next, stop и головы живут внутри возвращаемой функции: каждый range начинает заново.",
+      "Ответ false от yield завершает Merge сразу."
+    ],
+    "pitfalls": [
+      "Нет defer stop() → после break источник не завершился: его defer не сработал, горутина висит.",
+      "iter.Pull вне возвращаемой функции → второй range пустой.",
+      "Условие okA && okB → хвост длинного источника потерян.",
+      "Результат yield не проверен → паника рантайма после break."
+    ],
+    "followUps": [
+      "Нужен ли stop, если next уже вернул false?",
+      "Сделай MergeFunc с cmp func(V, V) int и проверь, что при равенстве первым идёт a.",
+      "Почему Merge не написать двумя вложенными range?"
+    ],
+    "fixture": "docs/verification/fixtures/practice/mergeseq",
+    "files": {
+      "starter": {
+        "name": "mergeseq.go",
+        "code": "// Package mergeseq: practice task W4-6. Replace the TODO with your solution. Needs Go 1.23+ (iter.Pull).\npackage mergeseq\n\nimport (\n\t\"cmp\"\n\t\"iter\"\n)\n\n// Merge yields the values of two ascending sequences in ascending order.\n// When the consumer leaves the loop early, both a and b must be stopped.\nfunc Merge[V cmp.Ordered](a, b iter.Seq[V]) iter.Seq[V] { panic(\"TODO\") }"
+      },
+      "tests": {
+        "name": "mergeseq_test.go",
+        "code": "package mergeseq\n\nimport (\n\t\"iter\"\n\t\"slices\"\n\t\"testing\"\n)\n\n// tracked yields vs and records whether the sequence has finished, including its deferred cleanup.\nfunc tracked(vs ...int) (iter.Seq[int], *bool) {\n\tdone := new(bool)\n\treturn func(yield func(int) bool) {\n\t\tdefer func() { *done = true }()\n\t\tfor _, v := range vs {\n\t\t\tif !yield(v) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}, done\n}\n\nfunc TestMerge(t *testing.T) {\n\tfor _, tc := range []struct {\n\t\ta, b, want []int\n\t}{\n\t\t{[]int{1, 4, 6}, []int{2, 3, 7, 9}, []int{1, 2, 3, 4, 6, 7, 9}},\n\t\t{[]int{1, 2}, []int{1}, []int{1, 1, 2}},\n\t\t{nil, []int{5, 6}, []int{5, 6}},\n\t\t{[]int{5, 6}, nil, []int{5, 6}},\n\t\t{nil, nil, nil},\n\t} {\n\t\ta, _ := tracked(tc.a...)\n\t\tb, _ := tracked(tc.b...)\n\t\tif got := slices.Collect(Merge(a, b)); !slices.Equal(got, tc.want) {\n\t\t\tt.Errorf(\"Merge(%v, %v) = %v, want %v\", tc.a, tc.b, got, tc.want)\n\t\t}\n\t}\n}\n\nfunc TestMergeStopsBothOnBreak(t *testing.T) {\n\t// The first value comes from a, the second from b: a break after each.\n\tfor _, k := range []int{1, 2} {\n\t\ta, doneA := tracked(1, 3, 5)\n\t\tb, doneB := tracked(2, 4, 6)\n\t\tfunc() {\n\t\t\tdefer func() {\n\t\t\t\tif r := recover(); r != nil {\n\t\t\t\t\tt.Fatalf(\"break at value %d: %v\", k, r)\n\t\t\t\t}\n\t\t\t}()\n\t\t\tn := 0\n\t\t\tfor range Merge(a, b) {\n\t\t\t\tn++\n\t\t\t\tif n == k {\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\t\t}()\n\t\tif !*doneA || !*doneB {\n\t\t\tt.Fatalf(\"break at value %d: a finished %v, b finished %v; want both stopped\", k, *doneA, *doneB)\n\t\t}\n\t}\n}\n\nfunc TestMergeTwice(t *testing.T) {\n\ta, _ := tracked(1, 3)\n\tb, _ := tracked(2)\n\tm := Merge(a, b)\n\tif x, y := slices.Collect(m), slices.Collect(m); !slices.Equal(x, []int{1, 2, 3}) || !slices.Equal(y, x) {\n\t\tt.Fatalf(\"ranging twice: %v, then %v; want [1 2 3] both times\", x, y)\n\t}\n}"
+      },
+      "solution": {
+        "name": "mergeseq.go",
+        "code": "// Package mergeseq is the reference solution for practice task W4-6: merging two sorted\n// sequences with iter.Pull and stopping both of them on every path.\npackage mergeseq\n\nimport (\n\t\"cmp\"\n\t\"iter\"\n)\n\n// Merge yields the values of two ascending sequences in ascending order.\nfunc Merge[V cmp.Ordered](a, b iter.Seq[V]) iter.Seq[V] {\n\treturn func(yield func(V) bool) {\n\t\tnextA, stopA := iter.Pull(a)\n\t\tdefer stopA()\n\t\tnextB, stopB := iter.Pull(b)\n\t\tdefer stopB()\n\t\tva, okA := nextA()\n\t\tvb, okB := nextB()\n\t\tfor okA || okB {\n\t\t\tif okA && (!okB || va <= vb) {\n\t\t\t\tif !yield(va) {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tva, okA = nextA()\n\t\t\t} else {\n\t\t\t\tif !yield(vb) {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tvb, okB = nextB()\n\t\t\t}\n\t\t}\n\t}\n}"
       }
     }
   },
@@ -2811,7 +2982,7 @@ const PRACTICE = [
       "Ошибка — одна последняя пара; после неё yield не вызывается."
     ],
     "pitfalls": [
-      "Результат yield проигнорирован → break потребителя даёт panic: range function continued iteration after function for loop body returned false.",
+      "Результат yield проигнорирован → break потребителя даёт panic: runtime error: range function continued iteration after function for loop body returned false.",
       "Нет defer rows.Close() → после break соединение занято.",
       "rows.Err() не отдан → обрыв на середине выглядит как конец данных.",
       "Ошибка запроса без yield → цикл потребителя молча пустой."

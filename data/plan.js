@@ -6,7 +6,7 @@
 // Пометка optional: true — глубокий runtime, полезен, но не нужен для прохождения EU-интервью.
 
 const PLAN = {
-  revision: "2026-12-03",
+  revision: "2026-12-19",
   defaultStart: "2026-12-07",
   hoursPerWeek: 10,
   target: "Senior Backend Engineer (Go) · EU-компании с офисом в Сербии или remote CET",
@@ -239,9 +239,9 @@ const PLAN = {
     // ───────────────────────────── НЕДЕЛЯ 4 ─────────────────────────────
     {
       id: "w4",
-      title: "Идиомы Go II: slice, map, строки, generics, тесты",
-      goal: "Уверенно отвечать на «что выведет код» про slice и map, писать table-driven тесты и простой generic-код, объясняя всё вслух.",
-      done: "10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена.",
+      title: "Идиомы Go II: slice, map, строки, generics, итераторы, тесты",
+      goal: "Уверенно отвечать на «что выведет код» про slice и map, писать table-driven тесты, простой generic-код и свои итераторы, объясняя всё вслух.",
+      done: "10 задач «что выведет код» из плана и q1 решены с объяснением; CLI txsum покрыт тестами; W4-5 (итераторы) зелёный на сервере; LC 3, 15, 739 проговорены; CI в go-prep зелёный, тренировка с ассемблером пройдена.",
       days: [
         {
           label: "Пн", minutes: 90, tasks: [
@@ -258,9 +258,10 @@ const PLAN = {
           ]
         },
         {
-          label: "Ср", minutes: 90, tasks: [
+          label: "Ср", minutes: 105, tasks: [
             { id: "w4-wed-1", text: "Generics: type parameters, any, comparable, constraints с ~, cmp.Ordered; в Go 1.27 — generic-методы (у метода свои параметры типа; у методов интерфейса — нет, и generic-метод не может реализовать метод интерфейса)", links: ["c42", "p-generics"], refs: [{ t: "Tutorial: Getting started with generics", u: "https://go.dev/doc/tutorial/generics" }] },
             { id: "w4-wed-2", text: "W4-2 Map/Filter/Reduce и Set[T comparable]; W4-3 та же функция через интерфейс — сравнить", links: ["p-generics", "c42"], talk: "w4-3" },
+            { id: "w4-wed-5", text: "Итераторы (Go 1.23+): range по функции, iter.Seq и Seq2, yield и break, defer в теле цикла; готовые slices.Values, slices.Sorted, maps.Keys, strings.Lines. Справка: разделы 1–4 и вопросы 1–3, 5, 6 раздела 8", links: ["g-iterators", "c37"], refs: [{ t: "Go blog: Range Over Function Types", u: "https://go.dev/blog/range-functions" }] },
             { id: "w4-wed-3", text: "LeetCode 15. 3Sum + проговор", lc: 15, talk: "lc15" }
           ]
         },
@@ -274,8 +275,10 @@ const PLAN = {
           ]
         },
         {
-          label: "Сб", minutes: 240, tasks: [
+          label: "Сб", minutes: 270, tasks: [
             { id: "w4-sat-1", text: "«Что выведет код»: P1–P10 из плана и замыкание в цикле — сначала ответ, потом сверка", links: ["q1"] },
+            { id: "w4-sat-8", text: "W4-5 свои итераторы: Set.All, Filter, Take, NumberedLines — ленивые, останавливаются по break, обходятся повторно. Проговор (записать)", links: ["p-iterseq", "g-iterators"], talk: "w4-5" },
+            { id: "w4-sat-9", text: "Дополнительно: W4-6 слияние двух отсортированных потоков через iter.Pull — stop через defer", links: ["p-mergeseq", "g-iterators-pull", "c37"], optional: true },
             { id: "w4-sat-7", text: "Дополнительно: задачи из банков вопросов собеседований (вторичный материал, ответы сверять с документацией)", optional: true, refs: [{ t: "39 вопросов (Нияз)", u: "https://t.me/niyaz_golang/758" }, { t: "ТОП-12 Ozon", u: "https://t.me/niyaz_golang/672" }] },
             { id: "w4-sat-2", text: "W4-4 CLI txsum: CSV account,amount,currency → балансы; ошибки строк собирать; table-driven тесты парсера", links: ["p-txsum"], talk: "w4-4" },
             { id: "w4-sat-3", text: "LeetCode 739. Daily Temperatures + проговор (записать)", lc: 739, talk: "lc739" },
@@ -290,6 +293,7 @@ const PLAN = {
         "How does append work and when does it reallocate?",
         "Are Go maps safe for concurrent use?",
         "When would you use generics, and when would you avoid them?",
+        "How do iterators work in Go 1.23, and what happens when the loop breaks early?",
         "How do you structure tests in Go?",
         "Tell me about yourself — version 1, with one concrete story and a number."
       ],
@@ -298,6 +302,7 @@ const PLAN = {
         "Почему нельзя написать &m[\"k\"]?",
         "Три способа безопасно использовать map из нескольких горутин?",
         "Чем []byte(s) отличается от []rune(s), что возвращает len(s)?",
+        "Что вернёт yield после break и что сделает рантайм, если итератор вызовет его ещё раз?",
         "Как выглядит table-driven тест и зачем t.Helper()?"
       ],
       gaps: [
@@ -408,7 +413,7 @@ const PLAN = {
             { id: "w6-thu-1", text: "Минимум рантайма для интервью: GMP и GOMAXPROCS, вытеснение, netpoller — короткие ответы; диаграмма 2 до шага 10 «ответ за минуту»", links: ["c7", "sim2", "c8", "c10"] },
             { id: "w6-thu-2", text: "Память: стек vs куча, escape analysis, GC на высоком уровне, GOGC/GOMEMLIMIT", links: ["p-escape", "c23", "c24", "c26", "c27", "sim6"], refs: [{ t: "A Guide to the Go Garbage Collector", u: "https://go.dev/doc/gc-guide" }] },
             { id: "w6-thu-3", text: "W6-5 Escape analysis: go build -gcflags=-m для трёх функций, объяснить каждую строку вывода", links: ["p-escape"] },
-            { id: "w6-thu-4", text: "По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, итераторы", links: ["c3", "c4", "c5", "c6", "c9", "c11", "c16", "c17", "c19", "c25", "c28", "c36", "c37", "sim1", "sim4"], optional: true }
+            { id: "w6-thu-4", text: "По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, iter.Pull изнутри: coro", links: ["c3", "c4", "c5", "c6", "c9", "c11", "c16", "c17", "c19", "c25", "c28", "c36", "c37", "sim1", "sim4", "g-iterators-pull"], optional: true }
           ]
         },
         {
@@ -480,10 +485,10 @@ const PLAN = {
           ]
         },
         {
-          label: "Чт", minutes: 90, tasks: [
+          label: "Чт", minutes: 110, tasks: [
             { id: "w7-thu-1", text: "log/slog в JSON, request id в контексте; конфиг из переменных окружения", links: ["c48", "q38", "c71"], refs: [{ t: "log/slog", u: "https://pkg.go.dev/log/slog" }] },
             { id: "w7-thu-2", text: "Docker Compose: postgres + сервис; healthcheck" },
-            { id: "w7-thu-3", text: "Ката Д2.4 (20 мин, по желанию): строки потоком через iter.Seq2 — break закрывает rows, ошибка последней парой", links: ["d2-4", "p-rowsiter", "c47"], optional: true }
+            { id: "w7-thu-3", text: "Ката Д2.4 (20 мин): строки потоком через iter.Seq2 — break закрывает rows, ошибка последней парой; приём — из W4-5", links: ["d2-4", "p-rowsiter", "c47", "g-iterators"] }
           ]
         },
         {
@@ -1345,6 +1350,11 @@ const PLAN = {
       approach: "I read the CSV with encoding/csv, parse each row into a transaction and aggregate balances in a map keyed by account and currency, using int64 minor units. Bad rows don't stop the run: I collect them with line numbers and report at the end, with a non-zero exit code if any failed.",
       edge: "Table-driven test for the row parser: valid row, missing column, non-numeric amount, unknown currency."
     },
+    "w4-5": {
+      title: "W4-5. Iterators",
+      approach: "Each function returns a closure that takes yield. I check what yield returns and return on false, and I keep the state of one run, like the counter in Take or the strings.Lines iterator, inside that closure, so the iterator can be ranged over again.",
+      edge: "Take with zero or a negative n yields nothing and never starts the source; a text without a final newline still gives its last line, and an empty text gives no lines."
+    },
     "p1-p10": {
       title: "«Что выведет код»: как объяснять",
       lines: [
@@ -1535,12 +1545,15 @@ const PLAN = {
     "w4-tue-4": { accept: "Тест показывает порчу исходного slice наивной версией и независимость версии с копией; объяснено поведение slices.Delete с Go 1.22." },
     "w4-wed-1": { accept: "Свой Set[T comparable] компилируется; объяснено, почему ключ map должен быть сравнимым." },
     "w4-wed-2": { accept: "Map/Filter/Reduce с тестами; абзац «generic или интерфейс» с одним контрпримером; практика c42 выполнена." },
+    "w4-wed-5": { accept: "Без подсказки: что такое `iter.Seq` и `iter.Seq2`; что вернёт `yield` после `break` и с какой паникой упадёт итератор, который это не проверит; в каком порядке сработают `defer` итератора и `defer` из тела при `return`; почему ключи map выводят через `slices.Sorted(maps.Keys(m))`. Вопросы 1–3, 5 и 6 раздела 8 справки — ответ до раскрытия." },
     "w4-thu-1": { accept: "c43: ответ до раскрытия; объяснено, что даёт internal/ и чем пакет отличается от модуля; раскладка cmd/internal — вариант, не стандарт. В go-prep задачи недель 1–4 лежат в week1/, week2/, week3/ и week4/, go test ./... из корня проходит." },
     "w4-thu-2": { accept: "Table-driven тест с t.Run и t.Helper; один параллельный тест на изолированных данных; go test -race проходит; q35 (t.Parallel и defer) — до вариантов, исправление через t.Cleanup. CI в go-prep зелёный; намеренно сломанный тест делает его красным." },
     "w4-thu-3": { accept: "Тесты W1-2 и W4-2 покрывают ошибки и граничные случаи, а не только успешный путь: у W1-2 — закрытый счёт и чужая валюта таблицей; go test -cover ./week1/account ./week4/generics показывает покрытие." },
     "w4-thu-5": { accept: "Без подсказки: где Add держит аргументы на amd64 и arm64; что делают -N и -l и когда они нужны; почему встроенной функции может не быть в бинарнике; чем -gcflags отличается от -gcflags=all=." },
     "w4-thu-4": { accept: "P1–P5: вывод назван до сверки, объяснение — одна фраза по-английски." },
     "w4-sat-1": { accept: "10 задач и q1: вывод до сверки; для P9 объяснена зависимость от версии языка в go.mod." },
+    "w4-sat-8": { accept: "W4-5 зелёный на сервере; без подсказки объяснено, почему `Take` не просит у источника лишнего значения, почему `Filter` ленивый и почему `NumberedLines` можно обойти дважды, а `strings.Lines` — нет. Проговор записан." },
+    "w4-sat-9": { accept: "W4-6 зелёный; объяснено, зачем `stop` через `defer` сразу после `iter.Pull` и что будет без него." },
     "w4-sat-2": { accept: "Тесты: валидная строка, пропущенная колонка, нечисловая сумма, неизвестная валюта; ненулевой код выхода при ошибочных строках." },
     "w4-sat-6": { accept: "q1–q6: ответ до вариантов, причина названа верно не меньше чем в 5 из 6; ошибки — в повтор." },
 
@@ -1759,6 +1772,10 @@ const PLAN = {
       hook: "Generics for same algorithm over types; interfaces for different behaviour.",
       en: "Generics and interfaces both let code work with many types, but differently. I use generics when the algorithm is the same for many types and the caller needs the concrete type back, as in Map, Filter or Reduce. I use an interface when behaviour differs per type and callers depend on methods, for example different storage backends. I don't add type parameters just to avoid writing a small function twice."
     },
+    "w4-wed-5": {
+      hook: "Push iterator: range passes the body as yield; false means stop.",
+      en: "Since Go 1.23 a for-range loop can range over a function. An iterator such as iter.Seq of V is a function that takes yield and calls it for every value; the loop body becomes that yield function. When the body breaks or returns, yield returns false, and the iterator must return at once, which runs its deferred cleanup. If it calls yield again, the runtime panics. Standard adapters cover the common cases: slices.Values, maps.Keys, and slices.Sorted, which collects and sorts, for example to print map keys in a stable order."
+    },
     "w4-thu-1": {
       hook: "Module = versioned set of packages; internal/ limits importers.",
       en: "A module is the unit of versioning and a package the unit of compilation: go.mod declares the module path, such as module example.com/shop, and a package is one directory compiled together. Code under internal/ can be imported only by packages in the tree rooted at the parent of that internal directory. cmd/ for binaries and internal/ for private code is a common layout, not a language rule."
@@ -1766,6 +1783,10 @@ const PLAN = {
     "w4-thu-2": {
       hook: "Named cases with t.Run; t.Helper fixes line numbers; t.Parallel only with isolated data.",
       en: "A table-driven test is the usual Go way to check many inputs with one test function: it lists named cases and runs each in t.Run, so a failure shows the case name and one case can be run with -run. t.Helper marks a helper so failures point to the caller's line. t.Parallel runs a test alongside others, so I use it only when cases don't share mutable data. CI runs go test -race."
+    },
+    "w4-sat-8": {
+      hook: "Check yield, keep per-run state inside, read the source lazily.",
+      en: "Each adapter returns a function that takes yield. I check what yield returns and stop on false, so a break in the consumer never makes the runtime panic. I read the source only as far as the consumer goes: Take returns right after the n-th value instead of asking for one more. And I keep the state of one run, such as a counter or the strings.Lines iterator, inside the returned function, so the same iterator can be ranged over again from the start."
     },
     "w4-sat-2": {
       hook: "Validate each line, report all errors, exit non-zero on failure.",

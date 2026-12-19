@@ -617,10 +617,10 @@ const TRACKS = {
             refs: [{ t: "PostgreSQL 16: Row constructor comparison", u: "https://www.postgresql.org/docs/16/functions-comparisons.html#ROW-WISE-COMPARISON" }, { t: "Use The Index, Luke: paging through results", u: "https://use-the-index-luke.com/no-offset" }]
           },
           {
-            id: "d2-4", label: "Д2.4", title: "Итератор `iter.Seq2`: строки потоком", minutes: 20, optional: true,
-            doneWhen: "тесты зелёные: `break` после первой строки освобождает соединение, обрыв на 2-й даёт `[t1]` и ошибку последней парой; объяснено, что после `break` вызов `yield` возвращает `false` и запускает `defer rows.Close()` итератора",
+            id: "d2-4", label: "Д2.4", title: "Итератор `iter.Seq2`: строки потоком", minutes: 20,
+            doneWhen: "тесты зелёные: `break` после первой строки освобождает соединение, обрыв на 2-й даёт `[t1]` и ошибку последней парой; объяснено, что после `break` вызов `yield` возвращает `false`, итератор делает `return` и срабатывает его `defer rows.Close()`",
             variation: "против `pgx.CollectRows`: когда грузить всё в срез, а когда идти потоком — и что дольше держит соединение",
-            links: ["p-rowsiter", "c47"],
+            links: ["p-rowsiter", "c47", "g-iterators"],
             refs: [{ t: "iter: Seq2", u: "https://pkg.go.dev/iter@go1.27.3#Seq2" }]
           }
         ]
