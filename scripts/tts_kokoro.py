@@ -26,8 +26,9 @@ def main():
         samples, rate = kokoro.create(job["text"], voice=job["voice"], speed=job["speed"], lang=job["lang"])
         with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
             sf.write(wav.name, samples, rate)
+            # Kokoro trims the trailing silence, so the last sound ends at the file's end and players clip it; pad 0.3 s.
             subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", wav.name,
-                            "-ac", "1", "-codec:a", "libmp3lame", "-b:a", "48k", job["out"]], check=True)
+                            "-af", "apad=pad_dur=0.3", "-ac", "1", "-codec:a", "libmp3lame", "-b:a", "48k", job["out"]], check=True)
         print(f"[{i}/{len(jobs)}] {os.path.basename(job['out'])} {len(samples) / rate:.1f}s", flush=True)
 
 

@@ -261,7 +261,7 @@ const PLAN = {
           label: "Ср", minutes: 105, tasks: [
             { id: "w4-wed-1", text: "Generics: type parameters, any, comparable, constraints с ~, cmp.Ordered; в Go 1.27 — generic-методы (у метода свои параметры типа; у методов интерфейса — нет, и generic-метод не может реализовать метод интерфейса)", links: ["c42", "p-generics"], refs: [{ t: "Tutorial: Getting started with generics", u: "https://go.dev/doc/tutorial/generics" }] },
             { id: "w4-wed-2", text: "W4-2 Map/Filter/Reduce и Set[T comparable]; W4-3 та же функция через интерфейс — сравнить", links: ["p-generics", "c42"], talk: "w4-3" },
-            { id: "w4-wed-5", text: "Итераторы (Go 1.23+): range по функции, iter.Seq и Seq2, yield и break, defer в теле цикла; готовые slices.Values, slices.Sorted, maps.Keys, strings.Lines. Справка: разделы 1–4 и вопросы 1–3, 5, 6 раздела 8", links: ["g-iterators", "c37"], refs: [{ t: "Go blog: Range Over Function Types", u: "https://go.dev/blog/range-functions" }] },
+            { id: "w4-wed-5", text: "Итераторы (Go 1.23+): range по функции, iter.Seq и Seq2, yield и break, defer в теле цикла; готовые slices.Values, slices.Sorted, maps.Keys, strings.Lines. Справка: разделы 1–4 и вопросы 1–3, 5, 6 раздела 8", links: ["c75", "g-iterators", "c37"], refs: [{ t: "Go blog: Range Over Function Types", u: "https://go.dev/blog/range-functions" }] },
             { id: "w4-wed-3", text: "LeetCode 15. 3Sum + проговор", lc: 15, talk: "lc15" }
           ]
         },
@@ -1774,7 +1774,7 @@ const PLAN = {
     },
     "w4-wed-5": {
       hook: "Push iterator: range passes the body as yield; false means stop.",
-      en: "Since Go 1.23 a for-range loop can range over a function. An iterator such as iter.Seq of V is a function that takes yield and calls it for every value; the loop body becomes that yield function. When the body breaks or returns, yield returns false, and the iterator must return at once, which runs its deferred cleanup. If it calls yield again, the runtime panics. Standard adapters cover the common cases: slices.Values, maps.Keys, and slices.Sorted, which collects and sorts, for example to print map keys in a stable order."
+      en: "In Go an iterator is just a function, and since Go 1.23 a for-range loop can call it: the loop body is passed in as yield, and a break makes yield return false. Its standard type is iter.Seq[V]: a function that takes yield and calls it once for each value, where V is the type of the values, for example int. When yield returns false, because the body broke out or returned, the iterator must return at once, which runs its deferred cleanup; if it calls yield again, the runtime panics. Standard adapters cover the common cases: slices.Values, maps.Keys, and slices.Sorted, which collects and sorts, for example to print map keys in a stable order."
     },
     "w4-thu-1": {
       hook: "Module = versioned set of packages; internal/ limits importers.",
@@ -1785,8 +1785,8 @@ const PLAN = {
       en: "A table-driven test is the usual Go way to check many inputs with one test function: it lists named cases and runs each in t.Run, so a failure shows the case name and one case can be run with -run. t.Helper marks a helper so failures point to the caller's line. t.Parallel runs a test alongside others, so I use it only when cases don't share mutable data. CI runs go test -race."
     },
     "w4-sat-8": {
-      hook: "Check yield, keep per-run state inside, read the source lazily.",
-      en: "Each adapter returns a function that takes yield. I check what yield returns and stop on false, so a break in the consumer never makes the runtime panic. I read the source only as far as the consumer goes: Take returns right after the n-th value instead of asking for one more. And I keep the state of one run, such as a counter or the strings.Lines iterator, inside the returned function, so the same iterator can be ranged over again from the start."
+      hook: "Check yield, read the source lazily, keep per-run state inside.",
+      en: "To write my own iterator adapter, such as Filter or Take, I return a function that takes yield, and three rules keep it correct. First, I check what yield returns and stop on false, so a break in the consumer never makes the runtime panic. Second, I read the source only as far as the consumer goes: Take returns right after the n-th value instead of asking for one more. Third, I keep the state of one run, such as a counter or the strings.Lines iterator, inside the returned function, so the same iterator can be ranged over again from the start."
     },
     "w4-sat-2": {
       hook: "Validate each line, report all errors, exit non-zero on failure.",

@@ -364,7 +364,7 @@
   - Готово, когда: Свой Set[T comparable] компилируется; объяснено, почему ключ map должен быть сравнимым.
 - [ ] W4-2 Map/Filter/Reduce и Set[T comparable]; W4-3 та же функция через интерфейс — сравнить — [W4-2, W4-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics), [C42](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c42), проговор: «W4-3. Generics vs interfaces»
   - Готово, когда: Map/Filter/Reduce с тестами; абзац «generic или интерфейс» с одним контрпримером; практика c42 выполнена.
-- [ ] Итераторы (Go 1.23+): range по функции, iter.Seq и Seq2, yield и break, defer в теле цикла; готовые slices.Values, slices.Sorted, maps.Keys, strings.Lines. Справка: разделы 1–4 и вопросы 1–3, 5, 6 раздела 8 — [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [Go blog: Range Over Function Types](https://go.dev/blog/range-functions)
+- [ ] Итераторы (Go 1.23+): range по функции, iter.Seq и Seq2, yield и break, defer в теле цикла; готовые slices.Values, slices.Sorted, maps.Keys, strings.Lines. Справка: разделы 1–4 и вопросы 1–3, 5, 6 раздела 8 — [C75](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c75), [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [Go blog: Range Over Function Types](https://go.dev/blog/range-functions)
   - Готово, когда: Без подсказки: что такое `iter.Seq` и `iter.Seq2`; что вернёт `yield` после `break` и с какой паникой упадёт итератор, который это не проверит; в каком порядке сработают `defer` итератора и `defer` из тела при `return`; почему ключи map выводят через `slices.Sorted(maps.Keys(m))`. Вопросы 1–3, 5 и 6 раздела 8 справки — ответ до раскрытия.
 - [ ] LeetCode 15. 3Sum + проговор — [LC 15. 3Sum](https://leetcode.com/problems/3sum/), проговор: «LC 15. 3Sum»
 
@@ -430,6 +430,7 @@
 - [Практикум W4-1 Remove: на месте и с копией](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-removeslice)
 - [C42 When do you choose generics, and when an interface?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c42)
 - [Практикум W4-2, W4-3 Generics: Map, Filter, Reduce, Set и Max против интерфейса](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-generics)
+- [C75 What is an iterator in Go, and what are push and pull iterators?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c75)
 - [Справка: Итераторы: range по функции, iter.Seq, slices и maps](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators)
 - [C37 How do push iterators differ from iter.Pull, and when must you call stop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) *(Deep Dive)*
 - [C43 What is the difference between a module and a package, and what does an internal directory enforce?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c43)
@@ -2128,7 +2129,7 @@ Generics and interfaces both let code work with many types, but differently. I u
 
 *Remember:* Push iterator: range passes the body as yield; false means stop.
 
-Since Go 1.23 a for-range loop can range over a function. An iterator such as iter.Seq of V is a function that takes yield and calls it for every value; the loop body becomes that yield function. When the body breaks or returns, yield returns false, and the iterator must return at once, which runs its deferred cleanup. If it calls yield again, the runtime panics. Standard adapters cover the common cases: slices.Values, maps.Keys, and slices.Sorted, which collects and sorts, for example to print map keys in a stable order.
+In Go an iterator is just a function, and since Go 1.23 a for-range loop can call it: the loop body is passed in as yield, and a break makes yield return false. Its standard type is iter.Seq[V]: a function that takes yield and calls it once for each value, where V is the type of the values, for example int. When yield returns false, because the body broke out or returned, the iterator must return at once, which runs its deferred cleanup; if it calls yield again, the runtime panics. Standard adapters cover the common cases: slices.Values, maps.Keys, and slices.Sorted, which collects and sorts, for example to print map keys in a stable order.
 
 </details>
 
@@ -2156,9 +2157,9 @@ A table-driven test is the usual Go way to check many inputs with one test funct
 
 <details><summary>Model answer (EN)</summary>
 
-*Remember:* Check yield, keep per-run state inside, read the source lazily.
+*Remember:* Check yield, read the source lazily, keep per-run state inside.
 
-Each adapter returns a function that takes yield. I check what yield returns and stop on false, so a break in the consumer never makes the runtime panic. I read the source only as far as the consumer goes: Take returns right after the n-th value instead of asking for one more. And I keep the state of one run, such as a counter or the strings.Lines iterator, inside the returned function, so the same iterator can be ranged over again from the start.
+To write my own iterator adapter, such as Filter or Take, I return a function that takes yield, and three rules keep it correct. First, I check what yield returns and stop on false, so a break in the consumer never makes the runtime panic. Second, I read the source only as far as the consumer goes: Take returns right after the n-th value instead of asking for one more. Third, I keep the state of one run, such as a counter or the strings.Lines iterator, inside the returned function, so the same iterator can be ranged over again from the start.
 
 </details>
 

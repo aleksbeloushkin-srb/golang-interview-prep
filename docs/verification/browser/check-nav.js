@@ -120,7 +120,7 @@ const { chromium } = require("playwright");
     tabs: [...document.querySelectorAll(".nav-tabs .tab-btn")].map(t => t.textContent.replace(/\s+/g, " ").trim()), cur: document.querySelector('.nav-tabs [aria-current="page"]').dataset.route,
     rows: new Set([...document.querySelectorAll(".nav-tabs .tab-btn")].map(t => Math.round(t.getBoundingClientRect().top))).size }));
   ok("1280: top tabs, no bottom bar", desk.top && !desk.bottom, JSON.stringify(desk));
-  ok("1280: tab labels and counts", desk.tabs.join("|") === "План|Карточки 74|Диаграммы 12|Quiz 58|Практикум|База знаний|Шпаргалка", desk.tabs.join("|"));
+  ok("1280: tab labels and counts", desk.tabs.join("|") === "План|Карточки 75|Диаграммы 12|Quiz 58|Практикум|База знаний|Шпаргалка", desk.tabs.join("|"));
   ok("1280: tabs fit one row, quiz current", desk.rows === 1 && desk.cur === "quiz", JSON.stringify(desk));
   // A mouse click on the tab: the heading takes focus without a ring. After keyboard work the ring is
   // shown — check-d1-focus.js; a jump by address alone counts as keyboard for the browser.

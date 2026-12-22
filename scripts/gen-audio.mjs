@@ -30,11 +30,22 @@ export const VOICES = {
 // Точечные правки произношения, когда общих правил не хватает: [было в тексте для речи, стало].
 // Каждая правка меняет только чтение, не смысл: сверяется с экранным текстом при ревью.
 const SPEECH_FIXES = {
+  'card:c6:short': [
+    ["on amd64 it puts", "on A-M-D sixty-four it puts"],
+    ["blocks, mcall saves", "blocks, m-call saves"],
+    ["the thread to g0, a special", "the thread to g-zero, a special"]
+  ],
+  'card:c75:short': [
+    ["iter dot Seq and iter dot Seq2, are push", "iter dot seek and iter dot seek two, are push"]
+  ],
+  'card:c37:jvm': [
+    ["like Iterable dot for Each with a way to break out", "like for-each on a Java Iterable, with a way to break out"]
+  ],
   'card:c37:short': [
-    ["A push iterator, iter dot Seq, calls yield", "A push iterator, iter dot seek, calls yield"]
+    ["a push iterator, iter dot Seq, is a function", "a push iterator, iter dot seek, is a function"]
   ],
   'plan:w4-wed-5': [
-    ["An iterator such as iter dot Seq of V is", "An iterator such as iter dot seek of V is"]
+    ["Its standard type is iter dot Seq[V]:", "Its standard type is iter dot seek of V:"]
   ],
   'practice:p-querytimeout:talk': [
     ["inside a synctest bubble", "inside a sync test bubble"],

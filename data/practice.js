@@ -941,7 +941,7 @@ const PRACTICE = [
       "Take(seq, 0) — return до цикла: источник не трогай.",
       "strings.Lines (Go 1.24) отдаёт строки вместе с \\n — strings.TrimSuffix."
     ],
-    "talkEN": "The task is four small push iterators. Each returns a function that takes yield and checks what yield returns: false means the consumer left the loop, so the iterator returns at once; calling yield again would make the runtime panic. Filter and Take are lazy: they read the source only as far as the consumer goes, so Take never asks for more than n values, even from an endless source. Set.All is just maps.Keys over the inner map, in no particular order. NumberedLines wraps strings.Lines, which is a single-use iterator, so I call it inside the returned function, and every range starts from the first line.",
+    "talkEN": "The task is four small push iterators: the elements of a set, a lazy filter, the first n values and the numbered lines of a text, and each must stop as soon as the consumer breaks. Each one checks what yield returns: false means the consumer left the loop, so the iterator returns at once; calling yield again would make the runtime panic. Filter and Take read the source only as far as the consumer goes, so Take never asks for more than n values, even from an endless source. Set.All is just maps.Keys over the inner map. NumberedLines calls the single-use strings.Lines inside the returned function, so every range starts from the first line.",
     "invariantsRU": [
       "Ответ false от yield завершает итератор сразу.",
       "Состояние прохода живёт внутри возвращаемой функции: каждый range начинает заново.",
@@ -1023,7 +1023,7 @@ const PRACTICE = [
       "Держи голову и флаг ok каждой стороны: отдай меньшую голову и возьми следующее значение с той же стороны.",
       "Цикл идёт, пока жив хотя бы один источник."
     ],
-    "talkEN": "Merge compares the heads of two sorted sequences, and a range loop can drive only one source at a time, so at least one of them has to be pulled; I turn both into pull iterators with iter.Pull, which keeps the code symmetric, and defer both stop functions right away. I take the smaller head, yield it and pull the next value from the same side; when one side ends, the rest of the other side follows. If the consumer breaks, yield returns false and I return: the deferred stops let both source iterators finish, so their own cleanup runs. Without stop, a pulled iterator that was not read to the end never finishes and its goroutine stays blocked.",
+    "talkEN": "If we need to merge two sorted sequences, one range loop is not enough: it walks only one sequence, while merging has to compare the next value of each. So I turn both into pull iterators with iter.Pull, which gives me a next function for each, and I defer both stop functions right away. I yield the smaller of the two values and pull the next one from the same side; when one side ends, the rest of the other follows. If the consumer breaks, I return, and the deferred stops let both sources finish their own cleanup. Without stop, a pulled iterator that was not read to the end never finishes and its goroutine stays blocked.",
     "invariantsRU": [
       "Оба stop вызываются на каждом пути — через defer сразу после iter.Pull.",
       "next, stop и головы живут внутри возвращаемой функции: каждый range начинает заново.",
