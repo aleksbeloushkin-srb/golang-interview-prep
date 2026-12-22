@@ -33,14 +33,14 @@ const AUDIO = {
       "heart": "audio/en/card-c2-short-heart-8e3ce9e0.mp3"
     },
     "card:c6:jvm": {
-      "hash": "449fdf91",
-      "michael": "audio/en/card-c6-jvm-michael-31f48c1e.mp3",
-      "heart": "audio/en/card-c6-jvm-heart-514eefb4.mp3"
+      "hash": "742f4127",
+      "michael": "audio/en/card-c6-jvm-michael-d32e4823.mp3",
+      "heart": "audio/en/card-c6-jvm-heart-16f4b091.mp3"
     },
     "card:c6:short": {
-      "hash": "1327627f",
-      "michael": "audio/en/card-c6-short-michael-1518de71.mp3",
-      "heart": "audio/en/card-c6-short-heart-7b630b5f.mp3"
+      "hash": "733a8883",
+      "michael": "audio/en/card-c6-short-michael-21391d34.mp3",
+      "heart": "audio/en/card-c6-short-heart-a92c150a.mp3"
     },
     "card:c7:jvm": {
       "hash": "a6d2eb45",
@@ -288,14 +288,14 @@ const AUDIO = {
       "heart": "audio/en/card-c35-short-heart-4a95d896.mp3"
     },
     "card:c37:jvm": {
-      "hash": "e96cbb5a",
-      "michael": "audio/en/card-c37-jvm-michael-36aa534c.mp3",
-      "heart": "audio/en/card-c37-jvm-heart-8a1f4d66.mp3"
+      "hash": "e558c1af",
+      "michael": "audio/en/card-c37-jvm-michael-8fbfaf6c.mp3",
+      "heart": "audio/en/card-c37-jvm-heart-60100202.mp3"
     },
     "card:c37:short": {
-      "hash": "fbce7ec4",
-      "michael": "audio/en/card-c37-short-michael-b1a34484.mp3",
-      "heart": "audio/en/card-c37-short-heart-cb0fb35a.mp3"
+      "hash": "0c8c7b78",
+      "michael": "audio/en/card-c37-short-michael-b68e9021.mp3",
+      "heart": "audio/en/card-c37-short-heart-6b3702df.mp3"
     },
     "card:c39:jvm": {
       "hash": "50ac7db6",
@@ -567,6 +567,11 @@ const AUDIO = {
       "michael": "audio/en/card-c74-short-michael-c18d5e54.mp3",
       "heart": "audio/en/card-c74-short-heart-051eab6a.mp3"
     },
+    "card:c75:short": {
+      "hash": "0afe301d",
+      "michael": "audio/en/card-c75-short-michael-1b1bdf47.mp3",
+      "heart": "audio/en/card-c75-short-heart-94c61b21.mp3"
+    },
     "plan:w1-mon-1": {
       "hash": "851cb195",
       "michael": "audio/en/plan-w1-mon-1-michael-9cc6d79b.mp3",
@@ -668,9 +673,9 @@ const AUDIO = {
       "heart": "audio/en/plan-w2-sat-2-heart-a9da0ec7.mp3"
     },
     "plan:w4-sat-8": {
-      "hash": "2fa60666",
-      "michael": "audio/en/plan-w4-sat-8-michael-16d2c999.mp3",
-      "heart": "audio/en/plan-w4-sat-8-heart-2d70364f.mp3"
+      "hash": "517f8e3e",
+      "michael": "audio/en/plan-w4-sat-8-michael-da7119a5.mp3",
+      "heart": "audio/en/plan-w4-sat-8-heart-5a8c6427.mp3"
     },
     "plan:w4-thu-1": {
       "hash": "6f28e549",
@@ -703,9 +708,9 @@ const AUDIO = {
       "heart": "audio/en/plan-w2-wed-2-heart-0fe7941b.mp3"
     },
     "plan:w4-wed-5": {
-      "hash": "4ecb7d08",
-      "michael": "audio/en/plan-w4-wed-5-michael-031f7718.mp3",
-      "heart": "audio/en/plan-w4-wed-5-heart-44ed298e.mp3"
+      "hash": "ac884eb6",
+      "michael": "audio/en/plan-w4-wed-5-michael-d9d243cf.mp3",
+      "heart": "audio/en/plan-w4-wed-5-heart-5aa38cf5.mp3"
     },
     "plan:w5-mon-1": {
       "hash": "4a1de081",
@@ -833,9 +838,9 @@ const AUDIO = {
       "heart": "audio/en/practice-p-getaccount-talk-heart-df4bbc19.mp3"
     },
     "practice:p-iterseq:talk": {
-      "hash": "467676dd",
-      "michael": "audio/en/practice-p-iterseq-talk-michael-3e6a4b32.mp3",
-      "heart": "audio/en/practice-p-iterseq-talk-heart-2e613af8.mp3"
+      "hash": "362c7d90",
+      "michael": "audio/en/practice-p-iterseq-talk-michael-ad8cc16b.mp3",
+      "heart": "audio/en/practice-p-iterseq-talk-heart-f3b0510d.mp3"
     },
     "practice:p-lazyload:talk": {
       "hash": "2294a22a",
@@ -843,9 +848,9 @@ const AUDIO = {
       "heart": "audio/en/practice-p-lazyload-talk-heart-3ea72a02.mp3"
     },
     "practice:p-mergeseq:talk": {
-      "hash": "6b3584e5",
-      "michael": "audio/en/practice-p-mergeseq-talk-michael-182a94cc.mp3",
-      "heart": "audio/en/practice-p-mergeseq-talk-heart-5345214e.mp3"
+      "hash": "5fe8b7c3",
+      "michael": "audio/en/practice-p-mergeseq-talk-michael-af901ef6.mp3",
+      "heart": "audio/en/practice-p-mergeseq-talk-heart-0dd72260.mp3"
     },
     "practice:p-midrows:talk": {
       "hash": "af6d8d10",

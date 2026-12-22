@@ -45,7 +45,7 @@ const { chromium } = require("playwright");
       described: document.querySelector("#study-panel [data-review-start]").getAttribute("aria-describedby") }));
     ok("not started: short «Начать занятие», limit and breakdown as text from the queue",
       st.label === "Начать занятие" && st.limit === "До 10 карточек" && st.breakdown === `К повторению ${st.counts.due} · новых на неделе ${st.counts.fresh}` && st.counts.fresh > 0 && !st.empty && st.described === "study-limit", JSON.stringify(st));
-    ok("progress line keeps its meaning", st.progress === "Сам на последней проверке: 0 из 74", st.progress);
+    ok("progress line keeps its meaning", st.progress === "Сам на последней проверке: 0 из 75", st.progress);
 
     // Инструкция до ответа — короткая, подробности свёрнуты
     const prompt = await p.evaluate(() => ({ t: document.querySelector(".recall-prompt").textContent, help: document.querySelector(".recall-help").open, helpText: document.querySelector(".recall-help").textContent }));
@@ -53,7 +53,7 @@ const { chromium } = require("playwright");
 
     // Метка «модуль · уровень» и статус текстом
     const meta = await p.evaluate(() => ({ tag: document.querySelector(".card-tag").textContent.replace(/\s+/g, " ").trim(), counter: document.getElementById("card-counter").textContent, status: document.getElementById("card-status").textContent }));
-    ok("module and level in one tag, position and status as text", meta.tag === "1. Goroutines & Stack · 🟢 Base" && meta.counter === "C1 · 1 из 74" && meta.status === "Новая", JSON.stringify(meta));
+    ok("module and level in one tag, position and status as text", meta.tag === "1. Goroutines & Stack · 🟢 Base" && meta.counter === "C1 · 1 из 75" && meta.status === "Новая", JSON.stringify(meta));
 
     // Оценки недоступны до ответа; клавиатура
     const before = await p.evaluate(() => [...document.querySelectorAll("[data-grade]")].map(x => x.disabled && !x.checkVisibility()));
@@ -82,11 +82,11 @@ const { chromium } = require("playwright");
     const graded = await p.evaluate(() => ({ att: Object.keys(JSON.parse(localStorage.getItem("go_prep_attempts_v1") || "{}")), shown: state.shownCard }));
     ok("«1» after the answer grades c1 and moves on", graded.att.join() === "c1" && graded.shown === "c2", JSON.stringify(graded));
     await p.keyboard.press("ArrowLeft"); await p.waitForTimeout(150);
-    ok("ArrowLeft goes back", (await text(p, "#card-counter")) === "C1 · 1 из 74");
+    ok("ArrowLeft goes back", (await text(p, "#card-counter")) === "C1 · 1 из 75");
     await p.reload(); await p.waitForTimeout(400);
     const after = await p.evaluate(() => ({ progress: document.getElementById("progress-text").textContent, status: (location.hash = "#/cards/c1", null) }));
     await p.waitForTimeout(200);
-    ok("reload keeps the progress and the card status", after.progress === "Сам на последней проверке: 1 из 74" && /^Ответил сам ✓ · 09\.12: сам/.test(await text(p, "#card-status")), `${after.progress} | ${await text(p, "#card-status")}`);
+    ok("reload keeps the progress and the card status", after.progress === "Сам на последней проверке: 1 из 75" && /^Ответил сам ✓ · 09\.12: сам/.test(await text(p, "#card-status")), `${after.progress} | ${await text(p, "#card-status")}`);
     await ctx.close();
   }
 
@@ -165,7 +165,7 @@ const { chromium } = require("playwright");
     ok(`${w}: touch areas at least 44 px`, s.heights.every(x => x >= 44), JSON.stringify(s.heights));
     if (wide) {
       ok(`${w}: buttons sized by their content, not stretched`, s.revealW < 260 && s.startW < 260, JSON.stringify(s));
-      ok(`${w}: context block on the right: position and answer state, no buttons`, s.ctx && s.ctxButtons === 0 && s.pos === "1 / 74" && s.state === "Ответ скрыт · попробуй вслух", JSON.stringify(s));
+      ok(`${w}: context block on the right: position and answer state, no buttons`, s.ctx && s.ctxButtons === 0 && s.pos === "1 / 75" && s.state === "Ответ скрыт · попробуй вслух", JSON.stringify(s));
       await p.evaluate(() => toggleAnswer()); await p.waitForTimeout(100);
       ok(`${w}: context follows the answer`, (await text(p, "#card-context-state")) === "Ответ открыт · оцени попытку");
       await p.evaluate(() => { gradeCard("self"); prevCard(); }); await p.waitForTimeout(100);

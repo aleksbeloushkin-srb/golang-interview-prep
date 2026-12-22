@@ -10,6 +10,8 @@ const read = f => readFileSync(root + f, 'utf8');
 const data = loadContent(read), plan = loadPlan(read), practice = loadPractice(read);
 const texts = speakableTexts(data, plan, practice);
 const m = loadManifest();
+// Recordings accepted by ear, by file name: the name carries the hash of the speech, so a new recording drops the mark by itself.
+const accepted = new Set(JSON.parse(read('docs/verification/audio-accepted.json')));
 const SITE = 'https://aleksbeloushkin-srb.github.io/golang-interview-prep/';
 const RISK = {
   'card:c34:short': '`*Counter`, `(&c).Set()`, `map[K]Counter`',
@@ -56,7 +58,9 @@ const RISK = {
   'card:c15:short': 'hchan, confinement',
   // Итераторы (v107): «Seq» читается «seek» — правка в SPEECH_FIXES только по этим ключам.
   'card:c37:short': '`iter.Seq` → «iter dot seek», `iter.Pull`, «Go one 23»',
-  'card:c37:jvm': '`Iterable.forEach` → «for Each», hasNext',
+  'card:c37:jvm': '`Iterable.forEach` → «for-each on a Java Iterable», hasNext',
+  'card:c6:short': 'amd64 → «A-M-D sixty-four», `g0` → «g-zero», `mcall` → «m-call»',
+  'card:c75:short': '`iter.Seq` → «iter dot seek», `iter.Pull`, «Go one 23»',
   'plan:w4-wed-5': '`iter.Seq` → «iter dot seek», `slices.Sorted`, `maps.Keys`',
   'plan:w4-sat-8': '`strings.Lines` → «strings dot Lines», n-th',
   'practice:p-iterseq:talk': '`Set.All`, `NumberedLines` → «Numbered Lines», `strings.Lines`',
@@ -85,9 +89,10 @@ const link = key => {
 };
 const dur = f => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', root + f], { encoding: 'utf8' })).toFixed(1);
 const keys = Object.keys(m.items).sort((a, b) => (RISK[b] ? 1 : 0) - (RISK[a] ? 1 : 0) || a.localeCompare(b, 'en', { numeric: true }));
+const files = keys.flatMap(k => Object.keys(m.voices).map(v => m.items[k][v])), done = files.filter(f => accepted.has(f)).length;
 let out = `# Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из \`data/audio.js\` (${keys.length} текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух ни одна запись ещё не принята.**
+Сгенерировано из \`data/audio.js\` (${keys.length} текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух принято ${done} из ${files.length}** — список в \`docs/verification/audio-accepted.json\`.
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -96,7 +101,7 @@ let out = `# Приёмка озвучки на слух — недели 1–5
 3. Отметить неестественные паузы, темп, обрезанное начало или конец, ударения в терминах.
 4. Если нужна правка — записать точный фрагмент и желаемое чтение в «Комментарий».
 
-Сначала — строки с «риском». Отметки: ✅ принято, ✏️ нужна правка. Правки произношения вносятся в \`SPEECH_FIXES\` (\`scripts/gen-audio.mjs\`), пересоздаются только затронутые записи.
+Сначала — строки с «риском». Отметки: ✅ принято (файл добавлен в \`audio-accepted.json\`), ✏️ нужна правка. Правки произношения вносятся в \`SPEECH_FIXES\` (\`scripts/gen-audio.mjs\`), пересоздаются только затронутые записи.
 
 | Ключ | Голос | с | Риск | Термины | Числа | Условие слышно | Паузы/темп | Итог | Комментарий |
 |---|---|---|---|---|---|---|---|---|---|
@@ -104,7 +109,7 @@ let out = `# Приёмка озвучки на слух — недели 1–5
 for (const key of keys) {
   for (const voice of Object.keys(m.voices)) {
     const e = m.items[key];
-    out += `| [${key}](${link(key)}) | ${m.voices[voice].label} | ${dur(e[voice])} | ${RISK[key] || ''} |  |  |  |  |  |  |\n`;
+    out += `| [${key}](${link(key)}) | ${m.voices[voice].label} | ${dur(e[voice])} | ${RISK[key] || ''} |  |  |  |  | ${accepted.has(e[voice]) ? '✅' : ''} |  |\n`;
   }
 }
 out += `\n## Что читает синтезатор\n\nТекст для речи отличается от экранного только чтением кода и чисел. Если смысл расходится с экраном — это ошибка, её нужно отметить.\n\n`;

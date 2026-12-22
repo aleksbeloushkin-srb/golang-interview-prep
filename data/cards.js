@@ -346,14 +346,14 @@ const CARDS = [
     "simId": "sim1",
     "qEN": "What must the runtime restore to resume a goroutine?",
     "qRU": "Что runtime восстанавливает, чтобы продолжить выполнение горутины?",
-    "shortEN": "Switching goroutines happens in user space and restores only a little state: which goroutine is current, where its stack is, and where to continue. They are saved in g.sched, and on amd64 gogo puts the G into R14, restores RSP and jumps to the saved PC. Every switch goes through g0, the thread’s system stack: mcall saves the running goroutine and calls the scheduler there, and gogo loads the next one.",
+    "shortEN": "To resume a goroutine, the runtime restores only a little state, in user space: which goroutine is current, where its stack is, and where to continue. They are saved in the goroutine’s sched field, and gogo, a short assembly routine that switches to a goroutine, new or paused, loads them: on amd64 it puts the G into register R14, restores the stack pointer, RSP, and jumps to the saved program counter, PC. Goroutines don’t switch directly to each other. When one blocks, mcall saves it and moves the thread to g0, a special goroutine that runs on the thread’s system stack. The scheduler runs there and picks the next goroutine, and gogo switches to it.",
     "anchorsEN": [
       "who R14 · stack RSP · where PC",
       "saved in g.sched",
       "mcall → g0 → gogo"
     ],
-    "jvmEN": "A Java platform thread switch is done by the kernel; a goroutine switch is a user-space jump that saves a few values in g.sched, with no system call. That is why blocking a goroutine on a channel is cheap.",
-    "shortRU": "Переключение горутин идёт в пространстве пользователя и восстанавливает немного состояния: какая горутина текущая, где её стек и откуда продолжить. Они хранятся в g.sched, а на amd64 gogo кладёт G в R14, восстанавливает RSP и прыгает на сохранённый PC. Каждое переключение идёт через g0 — системный стек потока: mcall сохраняет текущую горутину и вызывает там планировщик, а gogo загружает следующую.",
+    "jvmEN": "A Java platform thread switch is done by the kernel; a goroutine switch is a user-space jump that saves a few values in the goroutine’s sched field, with no system call. That is why blocking a goroutine on a channel is cheap.",
+    "shortRU": "Чтобы продолжить горутину, рантайм восстанавливает немного состояния, и всё в пространстве пользователя: какая горутина текущая, где её стек и откуда продолжить. Они хранятся в поле горутины g.sched, а загружает их gogo — короткая ассемблерная функция, которая переключает на горутину, новую или остановленную: на amd64 она кладёт G в регистр R14, восстанавливает указатель стека RSP и прыгает на сохранённый счётчик команд PC. Горутины не переключаются друг на друга напрямую. Когда одна блокируется, mcall сохраняет её и переводит поток на g0 — особую горутину, которая работает на системном стеке потока. Там планировщик выбирает следующую горутину, а gogo переключает на неё.",
     "jvmRU": "Переключение платформенных потоков Java делает ядро; переключение горутин — прыжок в пространстве пользователя, который сохраняет несколько значений в g.sched, без системного вызова. Поэтому заблокировать горутину на канале дёшево.",
     "detailsEN": [
       "A register is a small CPU storage location used during execution. RSP is an address, not the stack itself; R14 is a pointer to Go runtime metadata, not the whole goroutine. RIP changes as instructions and control transfers execute.",
@@ -2894,6 +2894,70 @@ const CARDS = [
     }
   },
   {
+    "id": "c75",
+    "mod": "m5",
+    "modName": "5. Maps, Interfaces & Go 1.25+",
+    "level": "base",
+    "levelLabel": "🟢 Base (Entry/Mid)",
+    "simId": null,
+    "qEN": "What is an iterator in Go, and what are push and pull iterators?",
+    "qRU": "Что такое итератор в Go и что такое push- и pull-итераторы?",
+    "shortEN": "An iterator in Go is a function that passes the values of a sequence, one by one, to a callback named yield; since Go 1.23 a for-range loop can range over it. The standard iterators, iter.Seq and iter.Seq2, are push iterators: they push each value to yield and stop as soon as yield returns false, which is what a break in the loop does. A pull iterator works the other way round: iter.Pull turns a push iterator into next and stop, so you pull one value at a time, and you call stop if you quit before the end.",
+    "anchorsEN": [
+      "a function that passes values to yield",
+      "push: iter.Seq, iter.Seq2; false → stop",
+      "pull: iter.Pull → next, stop",
+      "quit early → call stop"
+    ],
+    "detailsEN": [
+      "iter.Seq[V] is func(yield func(V) bool); iter.Seq2[K, V] passes two values, usually key and value or index and value. yield returns true to go on and false to stop; calling it again after false panics.",
+      "Push and pull say who drives. With a push iterator, the iterator runs the loop and calls your code; with a pull iterator, your code asks for the next value. One range loop walks one sequence, so pull helps when you read two sequences side by side.",
+      "Most iterators start from the beginning each time you range over them. A single-use iterator, such as strings.Lines, does not; the type does not show this, so read the doc comment.",
+      "By convention, the method that walks the whole collection is called All. Other names say which values or which order: maps.Keys, slices.Values, slices.Backward."
+    ],
+    "practicalRU": "Опора: итератор — функция с yield; push — «мне отдают», pull — «я беру через next». Чем они отличаются в работе и когда обязателен stop — следующая карточка, про iter.Pull.",
+    "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"iter\"\n\t\"slices\"\n)\n\nfunc main() {\n\tseq := slices.Values([]string{\"a\", \"b\", \"c\"})\n\tfor v := range seq {\n\t\tif v == \"b\" {\n\t\t\tbreak\n\t\t}\n\t\tfmt.Println(\"push:\", v)\n\t}\n\n\tnext, stop := iter.Pull(seq)\n\tdefer stop()\n\tv, ok := next()\n\tfmt.Println(\"pull:\", v, ok)\n}",
+    "shortRU": "Итератор в Go — это функция, которая по одному передаёт значения последовательности в callback с именем yield; с Go 1.23 её умеет обходить цикл for range. Стандартные итераторы, iter.Seq и iter.Seq2, — push-итераторы: они сами отдают каждое значение в yield и останавливаются, как только yield вернёт false, — именно это делает break в цикле. Pull-итератор работает наоборот: iter.Pull превращает push-итератор в пару next и stop, значения берёшь по одному, а если бросаешь раньше конца, вызываешь stop.",
+    "detailsRU": [
+      "iter.Seq[V] — это func(yield func(V) bool); iter.Seq2[K, V] передаёт по два значения, обычно ключ и значение или индекс и значение. yield возвращает true, если продолжать, и false, если пора остановиться; вызов yield после false — panic.",
+      "Push и pull — это про то, кто ведёт обход. В push-итераторе цикл крутит сам итератор и вызывает твой код; в pull-итераторе твой код просит следующее значение. Один range обходит одну последовательность, поэтому pull нужен, когда читаешь две последовательности рядом.",
+      "Большинство итераторов при каждом обходе начинают сначала. Одноразовый итератор, например strings.Lines, — нет; по типу этого не видно, поэтому читай комментарий к функции.",
+      "По соглашению метод, который обходит всю коллекцию, называется All. Другие имена говорят, какие значения или какой порядок: maps.Keys, slices.Values, slices.Backward."
+    ],
+    "versionNote": "iter и range по функции доступны с Go 1.23. Пример проверен на Go 1.24.7 и 1.27.3.",
+    "sources": [
+      {
+        "title": "Package iter",
+        "url": "https://pkg.go.dev/iter"
+      },
+      {
+        "title": "Go blog: Range Over Function Types",
+        "url": "https://go.dev/blog/range-functions"
+      },
+      {
+        "title": "API additions — Go 1.23",
+        "url": "https://github.com/golang/go/blob/go1.23.0/api/go1.23.txt"
+      }
+    ],
+    "practice": {
+      "kind": "Кто ведёт обход?",
+      "promptEN": "Predict the output. Why does the range loop print only a, and why does Pull start from a again?",
+      "promptRU": "Предскажи вывод. Почему цикл range печатает только a и почему Pull снова начинает с a?",
+      "pointsEN": [
+        "The output is push: a, then pull: a true.",
+        "break makes yield return false, so slices.Values stops; b is not printed because break comes before Println.",
+        "iter.Pull starts its own run of the sequence, and slices.Values begins from the first element each time."
+      ],
+      "pointsRU": [
+        "Вывод: push: a, затем pull: a true.",
+        "break приводит к false из yield, и slices.Values останавливается; b не печатается, потому что break стоит до Println.",
+        "iter.Pull запускает свой обход, а slices.Values каждый раз начинает с первого элемента."
+      ],
+      "followUpEN": "You need to compare two iterators value by value. Why is one range loop not enough?",
+      "followUpRU": "Нужно сравнить два итератора значение за значением. Почему одного range мало?"
+    }
+  },
+  {
     "id": "c37",
     "mod": "m5",
     "modName": "5. Maps, Interfaces & Go 1.25+",
@@ -2902,13 +2966,14 @@ const CARDS = [
     "simId": "sim1",
     "qEN": "How do push iterators differ from iter.Pull, and when must you call stop?",
     "qRU": "Чем push-итераторы отличаются от iter.Pull и когда нужно вызывать stop?",
-    "shortEN": "Since Go 1.23 you can range over functions, which is how custom iterators work. A push iterator, iter.Seq, calls yield for each value; range passes the loop body as yield, and when the loop breaks, yield returns false and the iterator must stop. iter.Pull turns it into next and stop, for when you need values one at a time, for example to merge two sequences. If you quit before next reports the end, call stop, usually with defer, or the iterator’s goroutine leaks.",
+    "shortEN": "A push iterator hands each value to the loop body itself, while iter.Pull turns it around: you ask for values one at a time, and you call stop if you quit before the end. Since Go 1.23 a push iterator, iter.Seq, is a function that range calls with the loop body as yield; when the loop breaks, yield returns false and the iterator must stop. iter.Pull gives you next and stop, for example to merge two sequences. If you quit before next reports the end, call stop, usually with defer, or the iterator’s goroutine leaks.",
     "anchorsEN": [
+      "push: the iterator calls the body; Pull: you ask",
       "iter.Seq calls yield; false → stop",
       "iter.Pull → next, stop",
       "quit early → defer stop()"
     ],
-    "jvmEN": "A push iterator is like Iterable.forEach with a way to break out, and iter.Pull gives you a Java-style Iterator, with hasNext and next folded into one next. stop plays the role of closing a Stream that holds resources.",
+    "jvmEN": "A push iterator is like Iterable.forEach with a way to break out, and iter.Pull gives you a Java-style Iterator, with hasNext and next folded into one next. Calling stop is like closing a Stream that holds a resource, such as the one from Files.lines: Java closes it with try-with-resources, and in Go you call iter.Pull and then defer stop().",
     "detailsEN": [
       "iter.Seq[V] is func(yield func(V) bool). A range-over-function loop supplies the loop body as yield; break makes yield return false. The iterator must return instead of calling yield again. The push form does not itself promise zero allocations or a new goroutine.",
       "Pull returns next() (V, bool) and stop(). After exhaustion or stop, next keeps returning the zero value and false. Calling stop repeatedly is allowed. Deferring stop immediately after Pull covers early return, break and panic in the consumer.",
@@ -2917,8 +2982,8 @@ const CARDS = [
     ],
     "practicalRU": "Опора: push → «получаю через yield»; pull → «запрашиваю next»; ранний выход → stop. На интервью сначала объясни владение завершением, затем внутренний coro. Схема sim1 даёт общий контекст горутин, а не точную трассу iter.Pull.",
     "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"iter\"\n)\n\nfunc Backward(s []int) iter.Seq[int] {\n\treturn func(yield func(int) bool) {\n\t\tfor i := len(s) - 1; i >= 0; i-- {\n\t\t\tif !yield(s[i]) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc main() {\n\tnext, stop := iter.Pull(Backward([]int{1, 2, 3}))\n\tdefer stop()\n\tv, ok := next()\n\tfmt.Println(v, ok)\n\tstop()\n\tv, ok = next()\n\tfmt.Println(v, ok)\n}",
-    "shortRU": "С Go 1.23 range умеет обходить функции — так работают собственные итераторы. Push-итератор, iter.Seq, вызывает yield для каждого значения; range передаёт тело цикла как yield, а когда цикл прерывается, yield возвращает false, и итератор должен остановиться. iter.Pull превращает его в next и stop — когда значения нужны по одному, например чтобы слить две последовательности. Если бросаешь раньше, чем next сообщит о конце, вызови stop, обычно через defer, иначе горутина итератора утечёт.",
-    "jvmRU": "Push-итератор похож на Iterable.forEach с возможностью выйти, а iter.Pull даёт Iterator в стиле Java, где hasNext и next слиты в одну next. stop играет роль закрытия Stream, который держит ресурсы.",
+    "shortRU": "Push-итератор сам отдаёт каждое значение телу цикла, а iter.Pull переворачивает это: значения просишь по одному и вызываешь stop, если бросаешь раньше конца. С Go 1.23 push-итератор, iter.Seq, — это функция, которую range вызывает, передавая тело цикла как yield; когда цикл прерывается, yield возвращает false, и итератор должен остановиться. iter.Pull даёт next и stop — например, чтобы слить две последовательности. Если бросаешь раньше, чем next сообщит о конце, вызови stop, обычно через defer, иначе горутина итератора утечёт.",
+    "jvmRU": "Push-итератор похож на Iterable.forEach с возможностью выйти, а iter.Pull даёт Iterator в стиле Java, где hasNext и next слиты в одну next. Вызов stop — как закрытие Stream, который держит ресурс, например из Files.lines: в Java его закрывают через try-with-resources, а в Go после iter.Pull пишут defer stop().",
     "detailsRU": [
       "iter.Seq[V] — это func(yield func(V) bool). Цикл range по функции передаёт своё тело как yield; break приводит к false из yield. Итератор должен вернуться, а не вызывать yield снова. Push-форма сама по себе не обещает нулевых аллокаций или создания новой горутины.",
       "Pull возвращает next() (V, bool) и stop(). После конца или stop функция next продолжает возвращать нулевое значение и false. Повторный stop допустим. Сразу отложенный stop покрывает ранний return, break и panic у потребителя.",
