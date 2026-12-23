@@ -11,6 +11,7 @@ const planFile = 'data/plan.js';
 const practiceFile = 'data/practice.js';
 const guidesFile = 'data/guides.js';
 const tracksFile = 'data/tracks.js';
+const flowsFile = 'data/flows.js';
 
 // Only evaluate trusted repository data. VM isolation is not a security boundary.
 export function loadContent(read) {
@@ -53,6 +54,15 @@ export function loadTracks(read) {
   const context = createContext({});
   runInContext(source, context, { filename: tracksFile, timeout: 1000 });
   return JSON.parse(runInContext('JSON.stringify(TRACKS)', context, { timeout: 1000 }));
+}
+
+// data/flows.js — наглядные схемы по шагам: раздел справки ссылается на них полем flows. Optional.
+export function loadFlows(read) {
+  let source;
+  try { source = read(flowsFile); } catch { return null; }
+  const context = createContext({});
+  runInContext(source, context, { filename: flowsFile, timeout: 1000 });
+  return JSON.parse(runInContext('JSON.stringify(FLOWS)', context, { timeout: 1000 }));
 }
 
 // Step and block IDs of all tracks: what plan and practice may link to.
@@ -132,6 +142,94 @@ export function validateGuides(guides) {
   for (const [id, link] of Object.entries(guides.links || {})) {
     const guide = guides.guides?.[link?.guide];
     require(/^g-[a-z0-9-]+$/.test(id) && guide && text(link?.label) && (link.section === null || guide.sections.some(s => s.id === link.section)), `guide link ${id}: unknown guide or section`);
+  }
+  return errors;
+}
+
+// js/flows.js draws what the data says and looks lines up by ID, so a wrong ID breaks the page on that step.
+// Every diagram belongs to exactly one guide section: its block has the page-wide id flow-<id>.
+export function validateFlows(flows, guides) {
+  const errors = [];
+  const require = (condition, message) => { if (!condition) errors.push(message); };
+  const text = value => typeof value === 'string' && value.trim().length > 0;
+  // `code` and **bold** are the only markup; an unpaired mark is shown to the reader as is.
+  const marked = value => text(value) && (value.match(/`/g) || []).length % 2 === 0 && (value.replace(/`[^`]*`/g, '').match(/\*\*/g) || []).length % 2 === 0;
+  const lane = value => Number.isInteger(value) && value >= 0 && value <= 3;
+  const tones = [undefined, 'now', 'go', 'stop'];
+  const used = Object.entries(guides?.guides || {}).flatMap(([guide, g]) => (g?.sections || []).flatMap(s => (s?.flows || []).map(id => ({ id, label: `guide ${guide}/${s.id}` }))));
+  used.forEach(({ id, label }, i) => {
+    require(flows?.[id], `${label}: unknown diagram ${id}`);
+    require(used.findIndex(u => u.id === id) === i, `${label}: diagram ${id} is already used in another section`);
+  });
+  for (const [id, flow] of Object.entries(flows || {})) {
+    require(/^[a-z0-9-]+$/.test(id) && text(flow?.title) && marked(flow?.about) && marked(flow?.hook), `flow ${id}: needs a lowercase id, title, about and hook with paired marks`);
+    require(used.some(u => u.id === id), `flow ${id}: no guide section shows it`);
+    const caption = (step, label, last) => {
+      require(marked(step?.cap), `${label}: cap must be text with paired marks`);
+      require(tones.includes(step?.tone), `${label}: unknown tone ${step?.tone}`);
+      // «Угадай» stops the autoplay; the next step holds the answer.
+      if (step?.ask !== undefined) require(step.ask === true && !last, `${label}: ask must be true and needs a next step with the answer`);
+    };
+    if (flow?.type === 'pair') {
+      const ids = lines => (Array.isArray(lines) ? lines : []).map(line => line?.[0]);
+      const left = ids(flow.left?.lines), views = [flow.right?.lines, ...(flow.right?.raw ? [flow.right.raw] : [])].map(ids);
+      for (const right of views) require(left.length && right.length && [...left, ...right].every(text) && new Set(left).size === left.length && new Set(right).size === right.length, `flow ${id}: code lines need IDs, unique within a panel`);
+      const known = line => views.every(right => left.includes(line) || right.includes(line));
+      if (flow.right?.raw) require(text(flow.right.rawTitle), `flow ${id}: raw needs rawTitle`);
+      if (flow.right?.frame) require(flow.right.frame.length === 2 && views.every(right => right.includes(flow.right.frame[0]) && right.indexOf(flow.right.frame[0]) <= right.indexOf(flow.right.frame[1])), `flow ${id}: frame must be [first, last] line IDs of the right panel`);
+      const variants = Array.isArray(flow.variants) ? flow.variants : [];
+      require(variants.length && variants.every(steps => Array.isArray(steps) && steps.length > 1), `flow ${id}: needs variants with steps`);
+      require((variants.length > 1) === text(flow.next), `flow ${id}: next is the button between variants, needed only when there are several`);
+      variants.forEach((steps, v) => steps.forEach((step, i) => {
+        const label = `flow ${id}, variant ${v + 1}, step ${i + 1}`;
+        caption(step, label, i === steps.length - 1);
+        require(['left', 'right'].includes(step?.on), `${label}: on must be left or right`);
+        require(Array.isArray(step?.hot) && step.hot.length, `${label}: hot must list lines`);
+        for (const line of step?.hot || []) require(known(line), `${label}: hot line ${line} is not in the code of every view`);
+        if (step?.fly) {
+          require(step.fly.length === 3 && text(step.fly[2]), `${label}: fly must be [from, to, text]`);
+          for (const line of step.fly.slice(0, 2)) require(known(line), `${label}: fly line ${line} is not in the code of every view`);
+        }
+        require(Array.isArray(step?.vars) && step.vars.every(slot => text(slot?.label) && Array.isArray(slot?.items) && slot.items.every(item => text(item?.[0]) && [undefined, 'cur', 'gone'].includes(item[1]))), `${label}: vars need a label and items`);
+      }));
+    } else if (flow?.type === 'chain') {
+      require(Array.isArray(flow.examples) && flow.examples.length, `flow ${id}: chain needs examples`);
+      for (const example of flow.examples || []) {
+        const where = `flow ${id}, ${example?.tab}`;
+        require(text(example?.tab) && example.lanes?.length === 4 && example.lanes.every(l => l?.length === 2 && l.every(text)), `${where}: needs a tab and 4 lanes [title, short title]`);
+        require(Array.isArray(example?.code) && example.code.every(l => ['', 'src', 'filter', 'map', 'code', 'limit'].includes(l?.[0])), `${where}: code lines need a known role`);
+        require((example?.variants?.length === 2) === text(example?.toggle) && [1, 2].includes(example?.variants?.length), `${where}: the second variant is what the toggle switches to`);
+        (example?.variants || []).forEach((data, v) => {
+          const rows = data?.rows || [], steps = data?.steps || [], label = `${where}, variant ${v + 1}`;
+          require(steps.length > 1 && rows.length && data?.groups?.length, `${label}: needs steps, rows and groups`);
+          // A row of the history jumps to its step, and by that step the row must already be visible.
+          rows.forEach((r, i) => require(lane(r?.a) && lane(r?.b) && Math.abs(r.a - r.b) === 1 && text(r.text) && steps[r.step]?.rows > i, `${label}, row ${i + 1}: needs neighbour lanes, text and a step that shows it`));
+          for (const g of data?.groups || []) require(Number.isInteger(g?.from) && g.to >= g.from && ['drop', 'pass', 'stop'].includes(g.type), `${label}: group needs from ≤ to and a type`);
+          steps.forEach((step, i) => {
+            const at = `${label}, step ${i + 1}`;
+            caption(step, at, i === steps.length - 1);
+            require(Array.isArray(step?.at) && step.at.length && step.at.every(lane) && text(step.state), `${at}: needs active lanes and state`);
+            require(step?.rows >= (steps[i - 1]?.rows || 0) && step.rows <= rows.length, `${at}: rows must not go back or exceed the history`);
+            require(step?.read >= 0 && step.read <= example.items?.length, `${at}: read is out of range`);
+            if (step?.move === 'down') require(lane(step.a) && step.a < 3 && text(step.text), `${at}: down needs a lane above the last and text`);
+            else if (step?.move === 'up') require(lane(step.a) && lane(step.b) && step.b < step.a && text(step.text), `${at}: up needs a lane, a lane above it and text`);
+            else if (step?.move === 'drop') require(text(step.text) && text(step.answer), `${at}: drop needs text and answer`);
+            else require(step?.move === undefined, `${at}: unknown move ${step?.move}`);
+          });
+        });
+      }
+    } else errors.push(`flow ${id}: unknown type ${flow?.type}`);
+  }
+  return errors;
+}
+
+// Buttons «справка со схемой» on a card: keys of GUIDE_LINKS.
+export function validateCardGuides(cards, guides) {
+  const errors = [];
+  for (const card of cards) {
+    if (card.guideLinks === undefined) continue;
+    if (!Array.isArray(card.guideLinks) || !card.guideLinks.length) errors.push(`${card.id}: guideLinks must be a non-empty list`);
+    else for (const id of card.guideLinks) if (!guides?.links?.[id]) errors.push(`${card.id}: unknown guide link ${id}`);
   }
   return errors;
 }
@@ -466,7 +564,8 @@ function main() {
   const hasPractice = existsSync(resolve(root, practiceFile));
   const hasGuides = existsSync(resolve(root, guidesFile));
   const hasTracks = existsSync(resolve(root, tracksFile));
-  const scripts = [...dataFiles, 'js/app.js', ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : [])];
+  const hasFlows = existsSync(resolve(root, flowsFile));
+  const scripts = [...dataFiles, 'js/app.js', ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : []), ...(hasFlows ? [flowsFile, 'js/flows.js'] : [])];
   for (const file of scripts) execFileSync(process.execPath, ['--check', resolve(root, file)], { stdio: 'pipe' });
   const data = loadContent(read);
   const errors = validateContent(data);
@@ -474,8 +573,9 @@ function main() {
   const practice = hasPractice ? loadPractice(read) : null;
   const guides = hasGuides ? loadGuides(read) : null;
   const tracks = hasTracks ? loadTracks(read) : null;
+  const flows = hasFlows ? loadFlows(read) : null;
   const readFixture = file => existsSync(resolve(root, file)) ? read(file) : null;
-  errors.push(...validateGuides(guides));
+  errors.push(...validateGuides(guides), ...validateFlows(flows, guides), ...validateCardGuides(data.cards, guides));
   if (plan && !errors.length) errors.push(...validatePlan(plan, data, practice, guides, tracks));
   if (practice && !errors.length) errors.push(...validatePractice(practice, data, plan, readFixture, tracks));
   if (tracks && !errors.length) errors.push(...validateTracks(tracks, data, practice, plan, readFixture, guides));
@@ -512,7 +612,7 @@ function main() {
       if (changes.practiceRemoved.length) errors.push(`practice: stable IDs removed: ${changes.practiceRemoved.join(', ')}`);
     }
   }
-  console.log(JSON.stringify({ ok: errors.length === 0, base, counts: { ...Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value.length])), ...(plan ? { planWeeks: plan.weeks.length, planTasks: planTaskIds(plan).length, planAcceptance: Object.keys(plan.acceptance || {}).length } : {}), ...(practice ? { practiceTasks: practice.length } : {}), ...(audio ? { audioItems: audio.items, audioStale: audio.stale } : {}) }, changes, errors, durationMs: Math.round(performance.now() - started), scope: 'Syntax and structural checks only; not Go correctness, translation equivalence, UI or automatic review completion.' }, null, 2));
+  console.log(JSON.stringify({ ok: errors.length === 0, base, counts: { ...Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value.length])), ...(plan ? { planWeeks: plan.weeks.length, planTasks: planTaskIds(plan).length, planAcceptance: Object.keys(plan.acceptance || {}).length } : {}), ...(practice ? { practiceTasks: practice.length } : {}), ...(flows ? { flows: Object.keys(flows).length } : {}), ...(audio ? { audioItems: audio.items, audioStale: audio.stale } : {}) }, changes, errors, durationMs: Math.round(performance.now() - started), scope: 'Syntax and structural checks only; not Go correctness, translation equivalence, UI or automatic review completion.' }, null, 2));
   if (errors.length) process.exitCode = 1;
 }
 

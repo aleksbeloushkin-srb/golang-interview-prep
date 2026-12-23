@@ -423,6 +423,10 @@ function renderCard() {
   simLinkWrap.insertAdjacentHTML("beforeend", cardExtraSims(card)
     .map(x => ` <a href="#/simulators/${x.simId}/${x.step}" class="btn btn-sm">🧮 ${x.simId.toUpperCase()}, шаг ${x.step}: ${escapeHtml(stepTitle(x.sim.steps[x.step - 1]))} →</a>`)
     .join(""));
+  // Справка с наглядной схемой: card.guideLinks — ключи GUIDE_LINKS из data/guides.js.
+  simLinkWrap.insertAdjacentHTML("beforeend", (card.guideLinks || []).map(id => GUIDE_LINKS[id]).filter(Boolean)
+    .map(link => ` <a href="#/practice/${link.guide}${link.section ? `/${link.section}` : ""}" class="btn btn-sm">🎬 ${escapeHtml(link.label)} →</a>`)
+    .join(""));
   simLinkWrap.insertAdjacentHTML("beforeend", relatedQuizHtml(card.id));
 
   renderCardStatus(card);

@@ -595,6 +595,7 @@ button, input, summary { font: inherit; }
 .btn, .chip, .level-chip, .step-pill, summary { min-height: 44px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn:disabled:hover { background: var(--bg); border-color: var(--border); }
+.btn-primary:disabled:hover { background: var(--accent); border-color: var(--accent); }
 .study-settings summary { cursor: pointer; display: list-item; padding: 8px 0; }
 .study-settings .filter-row { margin: 12px 0; }
 .search-input { font-size: 1rem; max-width: 100%; min-height: 44px; }
@@ -1348,3 +1349,120 @@ p + .tts { margin-top: 6px; }
   /* Узкий экран: подписи «Назад» и «Далее» без стрелок помещаются в одну строку */
   #view-cards .card-controls:not(.controls-compact) .card-navigation .btn-quiet [aria-hidden="true"] { display: none; }
 }
+
+/* --- Наглядные схемы по шагам (js/flows.js, правила — docs/DIAGRAM_STYLE_RU.md) --- */
+.flow-block, .flow-trace { --flow-src: #5eead4; --flow-filter: #a855f7; --flow-map: #f0abfc; --flow-code: var(--accent); --flow-now: var(--amber); --flow-go: var(--green); --flow-stop: #f87171; --flow-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace; }
+.flow-src { --c: var(--flow-src); }
+.flow-filter { --c: var(--flow-filter); }
+.flow-map { --c: var(--flow-map); }
+.flow-code { --c: var(--flow-code); }
+.flow-block .is-now, .flow-block .is-cur { --c: var(--flow-now); }
+.flow-block .is-go { --c: var(--flow-go); }
+.flow-block .is-stop { --c: var(--flow-stop); }
+.flow-block .is-off { --c: var(--muted); }
+.flow-block { margin: 14px 0; padding: 4px 14px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.flow-block:not([open]) { padding-bottom: 4px; }
+.flow-block > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--accent); }
+.flow-block code { font-family: var(--flow-mono); }
+.flow { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.flow .btn { min-height: 44px; justify-content: center; }
+.flow .btn:disabled { opacity: 0.4; cursor: default; }
+.flow .btn[aria-pressed="true"] { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+.flow-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flow-options[hidden] { display: none; }
+.flow-options label { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+.flow-options input { width: 18px; height: 18px; accent-color: var(--accent); }
+.flow-dock { display: grid; gap: 10px; }
+.flow-buttons { display: flex; gap: 8px; }
+.flow-cap { min-height: 6em; padding: 10px 14px; border: 1px solid transparent; border-left: 3px solid var(--flow-now); border-radius: 8px; background: rgba(245, 158, 11, 0.08); overflow-wrap: anywhere; }
+.flow-cap small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.flow-cap.is-ask { border: 1px dashed var(--accent); background: rgba(56, 189, 248, 0.07); }
+.flow-dots { display: flex; gap: 3px; }
+.flow-dots i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-soft); }
+.flow-dots i.is-past { background: color-mix(in srgb, var(--c) 55%, var(--surface)); }
+.flow-dots i.is-here { background: var(--c); box-shadow: 0 0 8px var(--c); }
+.flow-hook { margin: 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); overflow-wrap: anywhere; }
+.flow-hook > span { font-weight: 700; color: var(--accent); }
+.flow-panel { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.flow-panel h5 { margin: 0 0 10px; font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+/* Дорожка — как у досок диаграмм: полоса слева — роль, янтарная рамка — «сейчас здесь» */
+.flow-lane { min-width: 0; padding: 8px 12px; border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 10px; background: var(--surface); transition: border-color 0.25s, box-shadow 0.25s; }
+.flow-lane.is-on { border-top-color: var(--flow-now); border-right-color: var(--flow-now); border-bottom-color: var(--flow-now); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, var(--surface)), var(--surface) 70%); }
+.flow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; font-weight: 700; overflow-wrap: anywhere; }
+.flow-tag { flex: none; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+.is-on .flow-tag { border-color: rgba(245, 158, 11, 0.5); color: var(--amber); }
+.flow-vars { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 16px; margin-bottom: 10px; }
+.flow-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 30px; }
+.flow-slot > span:first-child:not(.flow-chip) { font-size: 0.8rem; color: var(--muted); }
+.flow-chip { display: inline-flex; align-items: center; padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 60%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--bg)); font-family: var(--flow-mono); font-size: 0.84rem; white-space: nowrap; }
+.flow-chip.is-gone { opacity: 0.4; }
+.flow-move { position: absolute; left: 0; top: 0; z-index: 3; padding: 4px 12px; border-width: 2px; border-color: var(--c); background: color-mix(in srgb, var(--c) 24%, var(--bg)); box-shadow: 0 0 20px color-mix(in srgb, var(--c) 35%, transparent), 0 4px 12px rgba(0, 0, 0, 0.6); font-size: 0.92rem; font-weight: 700; pointer-events: none; }
+.flow-stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 64px; }
+.flow-stage .flow-lane { padding: 8px 0 12px; }
+.flow-stage .flow-head { padding: 0 12px 4px; }
+.flow-line { padding: 0 12px; border-left: 3px solid transparent; font-family: var(--flow-mono); font-size: 0.85rem; line-height: 1.75; white-space: pre; color: #cbd5e1; }
+.flow-line b { color: var(--accent); }
+.flow-line i { font-style: normal; color: var(--muted); }
+.flow-line.is-hot { border-left-color: var(--flow-now); background: rgba(245, 158, 11, 0.14); color: var(--text); }
+.flow-frame { margin: 0 8px; border: 1px dashed rgba(56, 189, 248, 0.6); border-radius: 8px; background: rgba(56, 189, 248, 0.05); }
+.flow-frame .flow-line { padding-left: 4px; }
+.flow-tri { display: grid; grid-template-columns: minmax(0, 286px) minmax(0, 1fr) minmax(0, 276px); gap: 12px; align-items: start; }
+.flow-column { position: relative; }
+.flow-rail { position: relative; height: 42px; }
+.flow-rail::before, .flow-rail::after { content: ""; position: absolute; top: 2px; bottom: 2px; border-left: 2px solid var(--line-soft); }
+.flow-rail::before { left: 27%; }
+.flow-rail::after { left: 70%; border-left-style: dashed; }
+.flow-rail[data-on="down"]::before { border-color: var(--flow-now); }
+.flow-rail[data-on="go"]::after { border-color: var(--flow-go); }
+.flow-rail[data-on="stop"]::after { border-color: var(--flow-stop); }
+.flow-bar { height: 6px; margin-top: 5px; border-radius: 3px; background: var(--bg); overflow: hidden; }
+.flow-bar i { display: block; height: 100%; border-radius: 3px; background: var(--c); transition: width 0.5s; }
+.flow-bar.is-full i { background: var(--flow-stop); }
+.flow-listing .flow-line { padding: 0 0 0 8px; border-left-color: var(--c, transparent); font-size: 0.765rem; }
+.flow-trace { display: block; width: 100%; height: auto; }
+.flow-trace text { fill: var(--text); text-anchor: middle; }
+.flow-trace .is-hidden { display: none; }
+.flow-axis { stroke: var(--c); stroke-width: 2; stroke-opacity: 0.55; }
+.flow-top { fill: var(--surface); stroke: var(--border); }
+.flow-mark { stroke: var(--c); stroke-width: 4; stroke-linecap: round; }
+.flow-row { cursor: pointer; opacity: 0.8; }
+.flow-row.is-now { opacity: 1; }
+.flow-row.is-back.is-go { --c: var(--flow-go); }
+.flow-row.is-back.is-stop { --c: var(--flow-stop); }
+.flow-row line { stroke: var(--c); stroke-width: 2; }
+.flow-row.is-back line { stroke-dasharray: 4 4; }
+.flow-row polygon { fill: var(--c); }
+.flow-pill { fill: color-mix(in srgb, var(--c) 16%, var(--bg)); stroke: var(--c); stroke-width: 1.4; }
+.flow-row.is-now .flow-pill { fill: color-mix(in srgb, var(--c) 34%, var(--bg)); }
+.flow-hit { fill: transparent; }
+.flow-band { fill: var(--muted); fill-opacity: 0.1; }
+.flow-band.is-pass { fill: var(--green); }
+.flow-band.is-stop { fill: var(--flow-stop); }
+.flow-panes { display: none; }
+@media (max-width: 940px) {
+  .flow-stage { grid-template-columns: minmax(0, 1fr); }
+  .flow-tri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow-tri > :last-child { grid-column: 1 / -1; }
+  .flow-listing .flow-line { font-size: 0.85rem; }
+}
+/* Телефон: подпись и кнопки закреплены над нижней навигацией, схема видна над ними; цепочка — по одной части */
+@media (max-width: 640px) {
+  .flow-block { padding-left: 10px; padding-right: 10px; }
+  .flow-tri { grid-template-columns: minmax(0, 1fr); }
+  .flow-stage { gap: 6px; }
+  .flow-stage .flow-lane { padding: 6px 0; }
+  .flow-stage .flow-head { font-size: 0.92rem; }
+  .flow-vars { gap: 4px 14px; margin-bottom: 8px; }
+  .flow-stage .flow-line { padding: 0 6px; font-size: clamp(0.6rem, 2.95vw, 0.76rem); line-height: 1.65; }
+  .flow-panel { padding: 8px; }
+  .flow-panel h5 { display: none; }
+  .flow-rail { height: 36px; }
+  .flow-dock { order: 9; position: sticky; bottom: var(--bottom-nav-space, calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px))); z-index: 5; margin: 0 -10px; padding: 10px; border-top: 1px solid var(--border); background: var(--surface); }
+  .flow-buttons { display: grid; grid-template-columns: 1fr 1.4fr 1fr; }
+  .flow-buttons .btn { padding-left: 6px; padding-right: 6px; }
+  .flow-cap { min-height: 7em; padding: 8px 12px; font-size: 0.94rem; line-height: 1.45; }
+  .flow-panes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .flow-panes .btn { padding: 6px 4px; }
+  .flow-tri > .flow-panel:not(.is-shown) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .flow-lane, .flow-bar i { transition: none; } }
