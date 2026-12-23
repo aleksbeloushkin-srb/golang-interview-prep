@@ -607,6 +607,8 @@ function practiceGuideTree() {
 function practiceGuideSection(section) {
   const children = [];
   (section.paragraphs || []).forEach(text => children.push(practiceEl("p", {}, practiceInlineCode(text))));
+  // Наглядные схемы (js/flows.js): первая в разделе раскрыта.
+  (section.flows || []).forEach((id, i) => children.push(flowBlock(id, i === 0)));
   if (section.tree) children.push(practiceCode(practiceGuideTree(), "Раскладка go-prep"));
   if (section.code) children.push(practiceCode(section.code.text, section.code.label));
   (section.files || []).forEach(file => children.push(practiceEl("div", { className: "practice-guide-file" }, [

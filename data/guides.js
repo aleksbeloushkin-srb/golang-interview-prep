@@ -1008,6 +1008,7 @@ const GUIDES = {
       {
         id: "seq",
         title: "1. Итератор — функция с yield",
+        flows: ["order"],
         paragraphs: [
           "`iter.Seq[V]` — это `func(yield func(V) bool)`, `iter.Seq2[K, V]` — `func(yield func(K, V) bool)`. `for range` вызывает такую функцию и передаёт ей `yield`, собранный из тела цикла: каждый вызов `yield(v)` — одно выполнение тела со значением `v`.",
           "Когда тело делает `break` или `return`, `yield` возвращает `false`. `break` не прерывает итератор — итератор должен заметить `false` и вернуться сам; вызывать `yield` после этого нельзя.",
@@ -1027,6 +1028,7 @@ const GUIDES = {
       {
         id: "stop",
         title: "2. break, return, defer и паника",
+        flows: ["defer", "broken"],
         paragraphs: [
           "`yield` вернул `false` — итератор делает `return`, и срабатывают его `defer`. Код итератора между `yield` и `return` выполняется: в `ExampleFind` это строка «iterator: yield returned false».",
           "`defer` в теле цикла срабатывает при выходе из функции, где стоит цикл, — как в обычном цикле, а не в конце итерации. При `return` из тела порядок такой: итератор видит `false` и выполняет свои `defer`, затем `defer` тела в обратном порядке, затем `defer` функции. Функция возвращает значение из `return` в теле.",
@@ -1043,6 +1045,7 @@ const GUIDES = {
       {
         id: "std",
         title: "3. Готовые итераторы: slices, maps, strings",
+        flows: ["backward", "keys"],
         paragraphs: [
           "Адаптеры `slices` и `maps` появились в Go 1.23, строковые `strings` и `bytes` — в Go 1.24. Порядок `maps.Keys`, `maps.Values` и `maps.All` не задан и может меняться от вызова к вызову, поэтому для вывода и тестов ключи собирают и сортируют: `slices.Sorted(maps.Keys(m))` — канон из документации `iter`. Так же это сделано в эталонах W8-1 и W8-3.",
           "`slices.Collect` пустой последовательности даёт `nil`, в JSON это `null` — как в кате Д1.3 «пустой список». `maps.Collect` пустой даёт пустую map, не `nil`.",
@@ -1073,6 +1076,7 @@ const GUIDES = {
       {
         id: "lazy",
         title: "4. Ленивость и одноразовые итераторы",
+        flows: ["endless", "lines", "chain"],
         paragraphs: [
           "Итератор ничего не делает до `range`: создать итератор — значит только вернуть функцию. Каждый `range` вызывает её заново: в `Example_lazy` счётчик вызовов до циклов 0, после двух циклов — 2.",
           "Поэтому состояние одного прохода — счётчик, позицию — держат внутри возвращаемой функции: тогда каждый `range` начинает сначала. Состояние снаружи делает свой итератор одноразовым.",
@@ -1084,6 +1088,7 @@ const GUIDES = {
       {
         id: "pull",
         title: "5. iter.Pull: значения по одному",
+        flows: ["pull"],
         paragraphs: [
           "В `range` значения отдаёт итератор, и цикл ведёт только один источник. Когда значения нужны по одному из двух источников сразу — слияние, `Zip`, — итератор превращают в пару функций: `next, stop := iter.Pull(seq)`. `next()` возвращает значение и `true`; после конца или после `stop` — нулевое значение и `false`.",
           "`stop` обязателен, если не дочитал до конца: без него итератор не завершится, его `defer` не выполнится, а горутина останется ждать. Пиши `defer stop()` сразу после `Pull`; повторный `stop` допустим.",
@@ -1177,5 +1182,7 @@ const GUIDE_LINKS = {
   "g-data-pg-outboxbatch": { guide: "data-pg", section: "outboxbatch", label: "Д5.2 на PostgreSQL: файлы и запуск" },
   "g-data-pg-lease": { guide: "data-pg", section: "lease", label: "Д5.3 на PostgreSQL: файлы и запуск" },
   "g-iterators": { guide: "iterators", section: null, label: "Итераторы: range по функции, iter.Seq, slices и maps" },
-  "g-iterators-pull": { guide: "iterators", section: "pull", label: "Итераторы: iter.Pull и stop" }
+  "g-iterators-pull": { guide: "iterators", section: "pull", label: "Итераторы: iter.Pull и stop" },
+  "g-iterators-seq": { guide: "iterators", section: "seq", label: "Итераторы: схема по шагам" },
+  "g-iterators-pull-flow": { guide: "iterators", section: "pull", label: "iter.Pull: схема по шагам" }
 };

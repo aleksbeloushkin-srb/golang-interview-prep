@@ -2900,6 +2900,9 @@ const CARDS = [
     "level": "base",
     "levelLabel": "🟢 Base (Entry/Mid)",
     "simId": null,
+    "guideLinks": [
+      "g-iterators-seq"
+    ],
     "qEN": "What is an iterator in Go, and what are push and pull iterators?",
     "qRU": "Что такое итератор в Go и что такое push- и pull-итераторы?",
     "shortEN": "An iterator in Go is a function that passes the values of a sequence, one by one, to a callback named yield; since Go 1.23 a for-range loop can range over it. The standard iterators, iter.Seq and iter.Seq2, are push iterators: they push each value to yield and stop as soon as yield returns false, which is what a break in the loop does. A pull iterator works the other way round: iter.Pull turns a push iterator into next and stop, so you pull one value at a time, and you call stop if you quit before the end.",
@@ -2964,6 +2967,9 @@ const CARDS = [
     "level": "deep",
     "levelLabel": "🔴 Deep Dive + Prod Cases",
     "simId": "sim1",
+    "guideLinks": [
+      "g-iterators-pull-flow"
+    ],
     "qEN": "How do push iterators differ from iter.Pull, and when must you call stop?",
     "qRU": "Чем push-итераторы отличаются от iter.Pull и когда нужно вызывать stop?",
     "shortEN": "A push iterator hands each value to the loop body itself, while iter.Pull turns it around: you ask for values one at a time, and you call stop if you quit before the end. Since Go 1.23 a push iterator, iter.Seq, is a function that range calls with the loop body as yield; when the loop breaks, yield returns false and the iterator must stop. iter.Pull gives you next and stop, for example to merge two sequences. If you quit before next reports the end, call stop, usually with defer, or the iterator’s goroutine leaks.",

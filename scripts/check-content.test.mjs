@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
-import { loadContent, validateContent, changedContent, loadPlan, validatePlan, planTaskIds, removedPlanTasks, liquidHazards, loadPractice, validatePractice, validateAudio, speakableTexts, loadGuides, validateGuides, loadTracks, validateTracks } from './check-content.mjs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { loadContent, validateContent, changedContent, loadPlan, validatePlan, planTaskIds, removedPlanTasks, liquidHazards, loadPractice, validatePractice, validateAudio, speakableTexts, loadGuides, validateGuides, loadTracks, validateTracks, loadFlows, validateFlows, validateCardGuides } from './check-content.mjs';
 import { toSpeech, textHash } from './speech-text.mjs';
 
 const current = loadContent(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
@@ -68,6 +70,7 @@ const plan = loadPlan(file => readFileSync(new URL('../' + file, import.meta.url
 const practice = loadPractice(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const guides = loadGuides(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const tracks = loadTracks(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
+const flows = loadFlows(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 const readFixture = file => { const url = new URL('../' + file, import.meta.url); return existsSync(url) ? readFileSync(url, 'utf8') : null; };
 
 test('current plan passes structural validation against site data', () => {
@@ -137,6 +140,51 @@ for (const [name, mutate, expected] of guideFailures) {
     assert.match(validateGuides(data).join('\n'), expected);
   });
 }
+
+test('current diagrams pass validation; every card guide link is known', () => {
+  assert.ok(flows && flows.order && flows.chain, 'data/flows.js should load');
+  assert.deepEqual(validateFlows(flows, guides), []);
+  assert.deepEqual(validateCardGuides(current.cards, guides), []);
+  assert.ok(current.cards.some(c => c.guideLinks), 'some card should link to a diagram');
+});
+
+test('data/flows.js is what its generator writes, and the code on the diagrams is in the Go fixture', () => {
+  execFileSync(process.execPath, [fileURLToPath(new URL('../docs/verification/v109/flows.mjs', import.meta.url)), '--check'], { stdio: 'pipe' });
+});
+
+const chainData = f => f.chain.examples[0].variants[0];
+const flowFailures = [
+  ['guide with an unknown diagram', (f, g) => { g.guides.iterators.sections[0].flows = ['nope']; }, /unknown diagram nope/],
+  ['diagram shown in two sections', (f, g) => { g.guides.iterators.sections.find(s => s.id === 'std').flows.push('order'); }, /diagram order is already used/],
+  ['diagram no section shows', (f, g) => { delete g.guides.iterators.sections.find(s => s.id === 'pull').flows; }, /flow pull: no guide section shows it/],
+  ['unpaired backtick in a caption', f => { f.order.variants[0][0].cap += ' `yield'; }, /flow order, variant 1, step 1: cap must be text/],
+  ['unpaired bold in the hook', f => { f.pull.hook += ' **'; }, /flow pull: needs .* hook with paired marks/],
+  ['highlight of an unknown line', f => { f.order.variants[0][1].hot = ['nope']; }, /hot line nope/],
+  ['value flying to an unknown line', f => { f.pull.variants[0].find(s => s.fly).fly[1] = 'nope'; }, /fly line nope/],
+  ['line missing only from the loop written by hand', f => { f.order.right.raw = f.order.right.raw.filter(l => l[0] !== 'ok'); }, /flow order, .* fly line ok is not in the code of every view/],
+  ['duplicate line ID in a panel', f => { f.defer.left.lines[1][0] = f.defer.left.lines[0][0]; }, /flow defer: code lines need IDs, unique/],
+  ['question on the last step', f => { f.lines.variants[0].at(-1).ask = true; }, /ask must be true and needs a next step/],
+  ['unknown tone', f => { f.broken.variants[0].at(-1).tone = 'red'; }, /unknown tone red/],
+  ['button between variants without variants', f => { f.order.next = '↻'; }, /flow order: next is the button/],
+  ['toggle without a second variant', f => { f.chain.examples[0].variants.pop(); }, /second variant is what the toggle/],
+  ['history row that its step does not show', f => { chainData(f).rows.at(-1).step = 0; }, /row \d+: needs neighbour lanes, text and a step that shows it/],
+  ['history that goes back', f => { chainData(f).steps[3].rows = 0; }, /step 4: rows must not go back/],
+  ['answer that goes down', f => { const s = chainData(f).steps.find(x => x.move === 'up'); [s.a, s.b] = [s.b, s.a]; }, /up needs a lane/],
+  ['three lanes instead of four', f => { f.chain.examples[1].lanes.pop(); }, /needs a tab and 4 lanes/],
+  ['unknown type', f => { f.keys.type = 'board'; }, /flow keys: unknown type board/],
+];
+for (const [name, mutate, expected] of flowFailures) {
+  test('flows: rejects ' + name, () => {
+    const data = structuredClone(flows), pages = structuredClone(guides);
+    mutate(data, pages);
+    assert.match(validateFlows(data, pages).join('\n'), expected);
+  });
+}
+
+test('cards: rejects an unknown guide link and an empty list', () => {
+  assert.deepEqual(validateCardGuides([{ id: 'c1', guideLinks: ['g-nope'] }, { id: 'c2', guideLinks: [] }, { id: 'c3' }], guides),
+    ['c1: unknown guide link g-nope', 'c2: guideLinks must be a non-empty list']);
+});
 
 test('plan: practice links need data/practice.js', () => {
   assert.match(validatePlan(plan, current).join('\n'), /unknown site ID p-/);
