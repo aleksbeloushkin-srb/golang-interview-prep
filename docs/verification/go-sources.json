@@ -2615,5 +2615,399 @@
    "1.27.3"
   ],
   "differs": null
+ },
+ {
+  "item": "chan-hand",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "sendDirect",
+  "fact": "A send to a waiting receiver copies the value straight into a slot on the receiver's stack; exchange through a channel is the only operation where one running goroutine writes to the stack of another.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "chan-hand",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "recvDirect",
+  "fact": "A receive from a waiting sender on an unbuffered channel copies the value from the sender's stack.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "chan-hand",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "send",
+  "fact": "After the copy the sender calls goready: the receiver becomes runnable, not running.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "chan-buffer",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "recv",
+  "fact": "With a full buffer the receiver takes the head and puts the value of the sleeping sender into the same slot; then recvx moves and sendx = recvx.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "chan-buffer",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "chanrecv",
+  "fact": "A closed channel still gives what is in the buffer; a taken slot is cleared with typedmemclr.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "chan-close",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "chanrecv",
+  "fact": "closed != 0 and qcount == 0: the variable is cleared and the receive returns ok == false without parking.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "chan-close",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "chansend",
+  "fact": "closed is checked before the receive queue and the buffer; a send on a closed channel panics.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "chan-lab",
+  "field": "flows",
+  "file": "src/runtime/chan.go",
+  "symbol": "closechan",
+  "fact": "close wakes every waiting receiver with the zero value and every waiting sender, which then panics; the second close panics.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mutex-lock",
+  "field": "flows",
+  "file": "src/internal/sync/mutex.go",
+  "symbol": "mutexLocked",
+  "fact": "The state word: 1 locked, 2 woken, 4 starving, 8 for each waiter (mutexWaiterShift = 3).",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mutex-lock",
+  "field": "flows",
+  "file": "src/internal/sync/mutex.go",
+  "symbol": "lockSlow",
+  "fact": "Before sleeping a goroutine spins while runtime_canSpin allows; a woken waiter competes for the lock and queues at the front when it loses (queueLifo).",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mutex-lock",
+  "field": "flows",
+  "file": "src/runtime/proc.go",
+  "symbol": "internal_sync_runtime_canSpin",
+  "fact": "Spinning: at most 4 rounds, several CPUs, another running P and an empty local run queue.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mutex-starve",
+  "field": "flows",
+  "file": "src/internal/sync/mutex.go",
+  "symbol": "starvationThresholdNs",
+  "fact": "A waiter that failed to get the mutex for more than 1 ms switches it to starvation mode.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mutex-starve",
+  "field": "flows",
+  "file": "src/internal/sync/mutex.go",
+  "symbol": "unlockSlow",
+  "fact": "In starvation mode Unlock hands the mutex to the first waiter (Semrelease with handoff); newcomers queue at the tail.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "select-both",
+  "field": "flows",
+  "file": "src/runtime/select.go",
+  "symbol": "selectgo",
+  "fact": "Cases are polled in a random order (pollorder), the first ready one runs; nil channels are skipped.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "select-sleep",
+  "field": "flows",
+  "file": "src/runtime/select.go",
+  "symbol": "selectgo",
+  "fact": "With nothing ready the goroutine enqueues one sudog on every channel, parks, and after waking dequeues itself from the others.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "select-default",
+  "field": "flows",
+  "file": "src/cmd/compile/internal/walk/select.go",
+  "symbol": "walkSelectCases",
+  "fact": "One case with default is compiled into a non-blocking operation (selectnbrecv, selectnbsend), without selectgo.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "wg-wait",
+  "field": "flows",
+  "file": "src/sync/waitgroup.go",
+  "symbol": "Add",
+  "fact": "The Add that brings the counter to zero resets the state and releases every waiter with Semrelease; below zero it panics.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": "1.25 added the synctest flag in the middle of the word; counter and waiters are still its two halves"
+ },
+ {
+  "item": "wg-late",
+  "field": "flows",
+  "file": "src/sync/waitgroup.go",
+  "symbol": "Go",
+  "fact": "wg.Go calls Add(1) before the go statement and Done in a defer.",
+  "verified": [
+   "1.27.3"
+  ],
+  "differs": "Go 1.25 added WaitGroup.Go"
+ },
+ {
+  "item": "rw-queue",
+  "field": "flows",
+  "file": "src/sync/rwmutex.go",
+  "symbol": "Lock",
+  "fact": "A writer subtracts rwmutexMaxReaders (1 << 30) from readerCount and waits for exactly the readers that are inside.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "rw-queue",
+  "field": "flows",
+  "file": "src/sync/rwmutex.go",
+  "symbol": "RLock",
+  "fact": "RLock is one atomic Add(1); a negative result means a writer is pending, and the reader sleeps in readerSem.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "rw-queue",
+  "field": "flows",
+  "file": "src/sync/rwmutex.go",
+  "symbol": "Unlock",
+  "fact": "Unlock lets in all sleeping readers at once, then releases the inner mutex.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "once-do",
+  "field": "flows",
+  "file": "src/sync/once.go",
+  "symbol": "doSlow",
+  "fact": "The function runs under the inner mutex; done is stored by a defer before the mutex is released, even after a panic.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": "done is atomic.Uint32 in 1.24.7 and atomic.Bool in 1.27.3"
+ },
+ {
+  "item": "cond-wait",
+  "field": "flows",
+  "file": "src/runtime/sema.go",
+  "symbol": "notifyListWait",
+  "fact": "Wait takes a ticket before unlocking; a ticket that has already been notified does not sleep.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "ctx-cancel",
+  "field": "flows",
+  "file": "src/context/context.go",
+  "symbol": "cancel",
+  "fact": "cancel stores the error, closes Done, then cancels the children.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": "err is a plain field in 1.24.7 and atomic.Value in 1.27.3; the order is the same"
+ },
+ {
+  "item": "ctx-lab",
+  "field": "flows",
+  "file": "src/context/context.go",
+  "symbol": "WithoutCancel",
+  "fact": "WithoutCancel cuts the tree: no cancellation and no deadline from the parent.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "pool-shelf",
+  "field": "flows",
+  "file": "src/sync/pool.go",
+  "symbol": "getSlow",
+  "fact": "Get looks into its own private and shared, then steals from the tail of other shared lists, then tries the victim cache.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "pool-gc",
+  "field": "flows",
+  "file": "src/sync/pool.go",
+  "symbol": "poolCleanup",
+  "fact": "A collection moves the pools to the victim cache and drops the previous victim cache.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "cond-wait",
+  "field": "flows",
+  "file": "src/sync/cond.go",
+  "symbol": "Wait",
+  "fact": "Wait takes a ticket, unlocks c.L, sleeps and locks c.L again before it returns; it cannot return without Signal or Broadcast.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "cond-wait",
+  "field": "flows",
+  "file": "src/runtime/sema.go",
+  "symbol": "notifyListNotifyOne",
+  "fact": "Signal wakes the goroutine with the lowest ticket; with nobody waiting it does nothing, so the signal is not remembered.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mem-letter",
+  "field": "flows",
+  "file": "src/internal/runtime/atomic/atomic_arm64.s",
+  "symbol": "Store",
+  "fact": "On arm64 an atomic store is STLR (store-release) and an atomic load is LDAR (load-acquire); on amd64 the store is XCHG and the load is a plain MOV.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mem-both",
+  "field": "flows",
+  "file": "doc/go_mem.html",
+  "symbol": "atomic",
+  "fact": "All atomic operations of a program behave as though executed in some sequentially consistent order, as volatile variables in Java (memory model section id; the same words are in the package comment of sync/atomic).",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mem-letter",
+  "field": "flows",
+  "file": "doc/go_mem.html",
+  "symbol": "locks",
+  "fact": "For n < m call n of Unlock is synchronized before call m of Lock returns: whoever locks next sees the writes made under the lock.",
+  "verified": [
+   "1.24.7",
+   "1.27.3"
+  ],
+  "differs": null
+ },
+ {
+  "item": "mutex-lock",
+  "field": "flows",
+  "file": "src/runtime/asm_arm64.s",
+  "symbol": "procyieldAsm",
+  "fact": "The pause between spins: on amd64 30 PAUSE instructions; on arm64 a wait by the timer, so 30 means about 30 ns.",
+  "verified": [
+   "1.27.3"
+  ],
+  "differs": "1.24.7: procyield runs 30 YIELD instructions on arm64"
  }
 ]

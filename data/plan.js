@@ -326,14 +326,14 @@ const PLAN = {
         },
         {
           label: "Вт", minutes: 90, tasks: [
-            { id: "w5-tue-1", text: "Каналы: буфер что меняет и чего не меняет (закон Литтла); nil/open/closed; диаграмма передачи значения", links: ["c13", "c14", "sim3", "q45"] },
+            { id: "w5-tue-1", text: "Каналы: буфер что меняет и чего не меняет (закон Литтла); nil/open/closed; диаграмма передачи значения", links: ["c13", "c14", "g-prim-channel", "sim3", "q45"] },
             { id: "w5-tue-2", text: "W5-1 Worker pool: N воркеров, канал задач, канал результатов, отправитель закрывает канал после всех отправок. Проговор", talk: "w5-1", links: ["p-workerpool", "c12", "q15", "c63"] },
             { id: "w5-tue-3", text: "W5-2 Pipeline generator → square → sink с остановкой через context", links: ["p-pipeline", "c63"] }
           ]
         },
         {
           label: "Ср", minutes: 90, tasks: [
-            { id: "w5-wed-1", text: "select: выбор ветки, default, отмена — только Base-уровень; задача с запасной веткой — сначала ответ без вариантов", links: ["c18", "q22"] },
+            { id: "w5-wed-1", text: "select: выбор ветки, default, отмена — только Base-уровень; задача с запасной веткой — сначала ответ без вариантов", links: ["c18", "g-prim-select", "q22"] },
             { id: "w5-wed-2", text: "W5-3 Fan-in merge нескольких каналов с WaitGroup и закрытием выхода", links: ["p-fanin"] },
             { id: "w5-wed-3", text: "Code review без вариантов: на вкладке quiz включить «Сначала свой ответ», записать баг и исправление, потом открыть варианты и разбор", links: ["q12", "q15", "q21"] },
             { id: "w5-wed-4", text: "LeetCode 567. Permutation in String + проговор (записать)", lc: 567 }
@@ -341,7 +341,7 @@ const PLAN = {
         },
         {
           label: "Чт", minutes: 110, tasks: [
-            { id: "w5-thu-1", text: "sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух", links: ["c15", "c20", "c21", "c22", "c56", "c74", "sim12", "sim5", "sim8"] },
+            { id: "w5-thu-1", text: "sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух", links: ["c15", "c20", "c21", "c22", "c56", "c74", "g-primitives", "sim12", "sim5", "sim8"] },
             { id: "w5-thu-2", text: "W5-4 Счётчик тремя способами (Mutex, atomic, канал) + бенчмарк. W5-5 SafeCache на map + RWMutex", talk: "w5-4", links: ["p-counter", "p-safecache"] },
             { id: "w5-thu-3", text: "Ловушки sync по задачам quiz: копия WaitGroup, повторный Lock (q8), double-checked locking, указатель из защищённой map; deadlock, livelock и starvation (диаграмма 11); Cond: Signal вместо Broadcast, if вместо for. В коде повторный Lock и забытый Unlock — в кате С2", links: ["q7", "q8", "q13", "q14", "c55", "sim11", "q44", "q46", "q47"] },
             { id: "w5-thu-5", text: "Ката С1 (15 мин): максимум из многих горутин — CAS-цикл на atomic.Int64; -race молчит, ошибку ловит итог", links: ["s1-1", "p-peak", "c20", "sim5"] },
@@ -387,7 +387,7 @@ const PLAN = {
       days: [
         {
           label: "Пн", minutes: 115, tasks: [
-            { id: "w6-mon-1", text: "context: отмена, таймауты, WithoutCancel; передача ctx в I/O", links: ["c22", "q9", "q10", "c72"], refs: [{ t: "package context", u: "https://pkg.go.dev/context" }] },
+            { id: "w6-mon-1", text: "context: отмена, таймауты, WithoutCancel; передача ctx в I/O", links: ["c22", "q9", "q10", "c72", "g-prim-context"], refs: [{ t: "package context", u: "https://pkg.go.dev/context" }] },
             { id: "w6-mon-2", text: "W6-1 ParallelFetch: errgroup.WithContext + SetLimit, первая ошибка отменяет остальных", talk: "w6-1", links: ["p-parallelfetch", "q16", "c63"], refs: [{ t: "errgroup", u: "https://pkg.go.dev/golang.org/x/sync/errgroup" }] },
             { id: "w6-mon-3", text: "LeetCode 200. Number of Islands + проговор", lc: 200 },
             { id: "w6-mon-4", text: "Справка «database/sql за 10 минут» (≈10 мин): пул, QueryRow и Scan, обход Rows, NULL, транзакция — перед первой катой трека данных", links: ["g-data-sql"] },
@@ -413,7 +413,7 @@ const PLAN = {
             { id: "w6-thu-1", text: "Минимум рантайма для интервью: GMP и GOMAXPROCS, вытеснение, netpoller — короткие ответы; диаграмма 2 до шага 10 «ответ за минуту»", links: ["c7", "sim2", "c8", "c10"] },
             { id: "w6-thu-2", text: "Память: стек vs куча, escape analysis, GC на высоком уровне, GOGC/GOMEMLIMIT", links: ["p-escape", "c23", "c24", "c26", "c27", "sim6"], refs: [{ t: "A Guide to the Go Garbage Collector", u: "https://go.dev/doc/gc-guide" }] },
             { id: "w6-thu-3", text: "W6-5 Escape analysis: go build -gcflags=-m для трёх функций, объяснить каждую строку вывода", links: ["p-escape"] },
-            { id: "w6-thu-4", text: "По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, iter.Pull изнутри: coro", links: ["c3", "c4", "c5", "c6", "c9", "c11", "c16", "c17", "c19", "c25", "c28", "c36", "c37", "sim1", "sim4", "g-iterators-pull"], optional: true }
+            { id: "w6-thu-4", text: "По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, iter.Pull изнутри: coro", links: ["c3", "c4", "c5", "c6", "c9", "c11", "c16", "c17", "c19", "c25", "c28", "c36", "c37", "g-prim-channel", "sim1", "sim4", "g-iterators-pull"], optional: true }
           ]
         },
         {

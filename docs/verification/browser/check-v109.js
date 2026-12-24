@@ -1,6 +1,7 @@
 // v109: наглядные схемы итераторов в справке #/practice/iterators — 9 схем по разделам, первая в разделе раскрыта.
 // Каждая схема проходится по шагам во всех вариантах (цикл без «магии», «Другой запуск», примеры цепочки, без остановки),
 // и нарисованное сверяется с data/flows.js. Телефон: подпись и кнопки закреплены внизу, строки кода не обрезаны.
+// С v111 — английский на каждом шаге, «Расскажу сам» прячет подпись, под схемой вопрос собеседования, опоры, ответ и 🔊.
 const { chromium } = require("playwright");
 const base = "http://127.0.0.1:8765/";
 const SECTIONS = { seq: ["order"], stop: ["defer", "broken"], std: ["backward", "keys"], lazy: ["endless", "lines", "chain"], pull: ["pull"] };
@@ -51,7 +52,7 @@ function drawn({ id, at }) {
     return p;
   };
   const guide = async (p, section = "") => { await p.goto(`${base}#/practice/iterators${section}`); await p.waitForSelector(".flow-block .flow-cap"); };
-  const unfold = async (p, id) => { const f = p.locator(`#flow-${id}`); if (!(await f.evaluate(n => n.open))) await f.locator("summary").click(); await f.locator(".flow-cap").waitFor(); return f; };
+  const unfold = async (p, id) => { const f = p.locator(`#flow-${id}`); if (!(await f.evaluate(n => n.open))) await f.locator("> summary").click(); await f.locator(".flow-cap").waitFor(); return f; };
   // From the first step to the last one, comparing every step with the data.
   const walk = async (p, id, where) => {
     const bad = [], next = p.locator(`#flow-${id} .flow-next`);
@@ -81,7 +82,7 @@ function drawn({ id, at }) {
           await f.locator(".flow-options input").uncheck();
         }
         for (let v = 1; v < flow.variants; v++) { // the button jumps to the end of another run
-          await f.locator(".flow-options button").click();
+          await f.locator(".flow-options:not(.flow-modes) button").click();
           await back(p, id); bad.push(...await walk(p, id, { variant: v }));
         }
       } else {
@@ -101,7 +102,7 @@ function drawn({ id, at }) {
     // buttons stay above the bottom navigation, and at 390×844 a pair of panels fits above them whole.
     for (const id of Object.values(SECTIONS).flat()) {
       const f = p.locator(`#flow-${id}`), seen = new Set(), out = [];
-      if (id === "chain") await f.locator(".flow-options button").first().click(); else await back(p, id);
+      if (id === "chain") await f.locator(".flow-options:not(.flow-modes) button").first().click(); else await back(p, id);
       await f.locator(".flow-panel").first().evaluate(n => window.scrollTo(0, scrollY + n.getBoundingClientRect().top - (innerWidth <= 640 ? 0 : 420)));
       while (true) {
         const d = await f.evaluate(n => {
@@ -118,6 +119,31 @@ function drawn({ id, at }) {
         await f.locator(".flow-next").click();
       }
       ok(`${w}: ${id} — buttons and code stay in place between steps; buttons at least 44 px${w <= 640 ? ", above the bottom navigation" : ""}${w === 390 ? "; the diagram fits above them" : ""}`, seen.size === 1 && out.length === 0, `${seen.size} positions ${out.slice(0, 3).join(" | ")}`);
+    }
+    // English and «Расскажу сам» on every step: the variant that is open now is the last one, the chain — in every example.
+    if (w === 1280 || w === 390) for (const id of Object.values(SECTIONS).flat()) {
+      const f = await unfold(p, id), bad = [], next = f.locator(".flow-next"), third = f.locator(".flow-play"), cap = f.locator(".flow-cap"), plain = s => s.replace(/`([^`]+)`/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1");
+      const flow = await p.evaluate(i => { const x = FLOWS[i]; return { hookEn: x.hookEn, talk: x.talk, lists: (x.examples ? x.examples.map(e => ({ tab: e.tab, steps: e.variants[0].steps })) : [{ steps: x.variants.at(-1) }]).map(l => ({ tab: l.tab, steps: l.steps.map(({ en, ask }) => ({ en, ask })) })) }; }, id);
+      for (const { tab, steps } of flow.lists) {
+        if (tab) await f.getByRole("button", { name: tab }).click(); else await back(p, id);
+        for (const [k, s] of steps.entries()) {
+          const want = `Step ${k + 1} of ${steps.length}${plain(s.en)}`;
+          await f.locator('[data-mode="en"]').click();
+          if (await cap.textContent() !== want) bad.push(`${tab || ""} ${k + 1}: EN «${await cap.textContent()}»`);
+          await f.locator('[data-mode="self"]').click();
+          const hidden = await cap.textContent();
+          if (s.ask ? hidden !== want : hidden.includes(plain(s.en))) bad.push(`${tab || ""} ${k + 1}: self «${hidden}»`);
+          if (!s.ask) { await third.click(); if (await cap.textContent() !== want) bad.push(`${tab || ""} ${k + 1}: shown «${await cap.textContent()}»`); }
+          if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(`${k + 1}: overflow`);
+          if (await next.isEnabled()) await next.click();
+        }
+      }
+      const talk = f.locator(".flow-talk"), answer = talk.locator("details").nth(1);
+      if (!(await f.locator(".flow-hook").textContent()).includes(plain(flow.hookEn)) || !(await talk.locator("> p").textContent()).includes(flow.talk.q) || await answer.locator("p").isVisible()) bad.push("hook, question or an answer that is not hidden");
+      await answer.locator("summary").click();
+      if (await answer.locator("p").textContent() !== flow.talk.en || !(await answer.locator(".tts-play").isVisible())) bad.push("answer or 🔊");
+      await answer.locator("summary").click(); await f.locator('[data-mode="ru"]').click();
+      ok(`${w}: ${id} — every step in English, «Расскажу сам» hides it until asked, the interview answer has 🔊`, bad.length === 0, bad.slice(0, 3).join(" | "));
     }
     if (w <= 640) {
       const f = p.locator("#flow-chain");
@@ -163,7 +189,7 @@ function drawn({ id, at }) {
     ok("autoplay: a press at the end starts over", await step() === 1, `${await step()}`);
     await f.locator(".flow-next").click(); const paused = await step(); await p.clock.runFor(3400 * 5);
     ok("autoplay: a manual step stops it", await step() === paused && paused === 2, `${paused} ${await step()}`);
-    await play.click(); await f.locator("summary").click(); await p.clock.runFor(3400 * 5); await f.locator("summary").click();
+    await play.click(); await f.locator("> summary").click(); await p.clock.runFor(3400 * 5); await f.locator("> summary").click();
     ok("autoplay: folding the diagram stops it", await step() === 3 && /Сам/.test(await play.textContent()), `${await step()}`);
 
     // Keyboard: the button under focus gets disabled at the ends, and the focus must not be lost.

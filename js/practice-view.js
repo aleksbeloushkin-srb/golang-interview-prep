@@ -628,6 +628,7 @@ function practiceGuideSection(section) {
   }
   // Вопрос собеседования: ответ скрыт до своей попытки — суть по-русски и формулировка вслух по-английски.
   if (section.qa) {
+    if (section.qaTitle) children.push(practiceEl("h4", { text: section.qaTitle }));
     children.push(practiceEl("div", { className: "practice-guide-qa" }, section.qa.map(item => practiceEl("details", { className: "practice-hint" }, [
       practiceEl("summary", { lang: "en", text: item.q }),
       practiceEl("p", {}, practiceInlineCode(item.ru)),
@@ -636,10 +637,18 @@ function practiceGuideSection(section) {
   }
   // Команды — списком «команда, под ней что делает»: на телефоне таблица ломает команды посреди слова.
   if (section.rows) {
+    if (section.rowsTitle) children.push(practiceEl("h4", { text: section.rowsTitle }));
     children.push(practiceEl("dl", { className: "practice-guide-commands" }, section.rows.flatMap(row => [
       practiceEl("dt", {}, [practiceEl("code", { text: row.cmd })]),
-      practiceEl("dd", { text: row.what })
+      practiceEl("dd", {}, practiceInlineCode(row.what))
     ])));
+  }
+  if (section.kotlin) children.push(practiceEl("p", { className: "practice-guide-kotlin" }, [practiceEl("strong", { text: "☕️ После Kotlin и Java. " }), ...practiceInlineCode(section.kotlin)]));
+  // «Проверь себя»: карточки, quiz и задачи по теме раздела.
+  const related = (section.related || []).map(practiceSiteLink).filter(Boolean);
+  if (related.length) {
+    children.push(practiceEl("p", { className: "practice-guide-related-title" }, [practiceEl("strong", { text: "Проверь себя" })]));
+    children.push(practiceEl("ul", { className: "practice-guide-links" }, related.map(link => practiceEl("li", {}, [practiceEl("a", { href: link.href, text: link.label })]))));
   }
   if (section.links) {
     children.push(practiceEl("ul", { className: "practice-guide-links" }, section.links.map(link => practiceEl("li", {}, [

@@ -998,11 +998,212 @@ const GUIDES = {
       }
     ]
   },
+  "primitives": {
+    title: "Примитивы по шагам: канал, мьютекс и остальные",
+    intro: [
+      "Наглядные схемы: как горутины договариваются между собой. Каждая схема — один предмет и один пример из жизни, рядом код, который выполняется прямо сейчас. Строка 🔬 — что в этот момент делает рантайм.",
+      "Как заниматься: пройди схему на RU, потом нажми «🎤 Расскажу сам» и объясни каждый шаг вслух по-английски, сверяясь с образцом. Дальше ответь на вопрос собеседования под схемой и поиграй с пультом 🎮.",
+      "Порядок событий, вывод и числа сняты с живого Go 1.24.7 и 1.27.3; слой 🔬 — по исходникам 1.27.3."
+    ],
+    sections: [
+      {
+        id: "channel",
+        title: "1. Канал",
+        flows: ["chan-hand", "chan-buffer", "chan-close", "chan-lab"],
+        paragraphs: [
+          "Канал передаёт значение от одной горутины другой и заодно заставляет их подождать друг друга. Сколько ждать, решает буфер."
+        ],
+        kotlin: "В Kotlin это `Channel(RENDEZVOUS)` и `Channel(2)`, в Java — `SynchronousQueue` и `ArrayBlockingQueue`. Отличий два. Канал Go копирует само значение, а не ссылку. И чтение из закрытого канала не бросает исключение, а возвращает `ok == false`.",
+        related: ["c13", "c14", "c16", "c17", "p-workerpool", "p-pipeline", "p-fanin"],
+        links: [
+          { t: "Спецификация Go: Channel types", u: "https://go.dev/ref/spec#Channel_types" },
+          { t: "Исходники: runtime/chan.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/runtime/chan.go" }
+        ]
+      },
+      {
+        id: "mutex",
+        title: "2. Мьютекс",
+        flows: ["mutex-lost", "mutex-lock", "mutex-starve", "mutex-forgot", "mutex-lab"],
+        paragraphs: [
+          "Мьютекс пускает к общим данным по одному. Он ничего не передаёт, только решает, чья сейчас очередь."
+        ],
+        kotlin: "Это не `ReentrantLock`: повторный `Lock` в той же горутине — дедлок, и владельца у замка нет. Ближе всего `Mutex` из kotlinx.coroutines, он тоже не пускает своего дважды.",
+        related: ["c21", "q8", "p-counter", "p-registry"],
+        links: [
+          { t: "Package sync: Mutex (Go 1.27.3)", u: "https://pkg.go.dev/sync@go1.27.3#Mutex" },
+          { t: "Исходники: internal/sync/mutex.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/internal/sync/mutex.go" },
+          { t: "Модель памяти Go: Locks", u: "https://go.dev/ref/mem#locks" }
+        ]
+      },
+      {
+        id: "select",
+        title: "3. select",
+        flows: ["select-both", "select-sleep", "select-default", "select-lab"],
+        paragraphs: [
+          "`select` ждёт сразу несколько каналов и берёт тот, что готов."
+        ],
+        kotlin: "В Kotlin для корутин есть свой `select`, но он отдаёт предпочтение первой готовой ветке, а случайный выбор там — `selectUnbiased`. В Go случайный выбор — единственный вариант.",
+        related: ["c18", "c19", "q22"],
+        links: [
+          { t: "Спецификация Go: Select statements", u: "https://go.dev/ref/spec#Select_statements" },
+          { t: "Исходники: runtime/select.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/runtime/select.go" }
+        ]
+      },
+      {
+        id: "waitgroup",
+        title: "4. WaitGroup",
+        flows: ["wg-wait", "wg-late"],
+        paragraphs: [
+          "`WaitGroup` ждёт, пока закончат все. Он не передаёт результатов, только считает."
+        ],
+        kotlin: "Ближе всего `CountDownLatch`, у которого счётчик можно увеличивать. А `coroutineScope` в Kotlin умеет больше: сам передаёт ошибку и отменяет остальных. В Go для этого берут `errgroup`.",
+        related: ["c22", "q7"],
+        links: [
+          { t: "Package sync: WaitGroup (Go 1.27.3)", u: "https://pkg.go.dev/sync@go1.27.3#WaitGroup" },
+          { t: "Исходники: sync/waitgroup.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/sync/waitgroup.go" }
+        ]
+      },
+      {
+        id: "rwmutex",
+        title: "5. RWMutex",
+        flows: ["rw-queue", "rw-recursive", "rw-lab"],
+        paragraphs: [
+          "`RWMutex` различает, кто пришёл смотреть, а кто менять."
+        ],
+        kotlin: "Здесь легко обжечься: `ReentrantReadWriteLock` разрешает читателю взять замок ещё раз, а `RWMutex` — нет.",
+        related: ["c55", "p-safecache", "p-rwcache"],
+        links: [
+          { t: "Package sync: RWMutex (Go 1.27.3)", u: "https://pkg.go.dev/sync@go1.27.3#RWMutex" },
+          { t: "Исходники: sync/rwmutex.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/sync/rwmutex.go" }
+        ]
+      },
+      {
+        id: "once",
+        title: "6. Once",
+        flows: ["once-do", "once-panic"],
+        paragraphs: [
+          "`Once` выполняет дело один раз, сколько бы горутин ни пришло."
+        ],
+        kotlin: "`by lazy` в Kotlin после исключения попробует ещё раз при следующем обращении, а `Once` — нет: упало — значит, сделано.",
+        related: ["c22", "p-lazyload", "p-quotebook"],
+        links: [
+          { t: "Package sync: Once (Go 1.27.3)", u: "https://pkg.go.dev/sync@go1.27.3#Once" },
+          { t: "Исходники: sync/once.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/sync/once.go" }
+        ]
+      },
+      {
+        id: "cond",
+        title: "7. Cond",
+        flows: ["cond-why", "cond-wait", "cond-for", "cond-lab"],
+        paragraphs: [
+          "`Cond` нужен, когда горутины ждут не значения и не конца работы, а перемены в общих данных: появился столик, в очереди есть место, пришёл новый снимок.",
+          "На деле он встречается редко. Если событие случается один раз, хватает `close` канала; если надо передать значение — самого канала. `Cond` остаётся там, где условие меняется много раз и ждут его многие."
+        ],
+        kotlin: "Это `Condition` из `lock.newCondition()` или `wait` и `notify`. Правило цикла то же. Но в Java поток может проснуться и сам по себе, а в Go `Wait` возвращается только по звонку. И ожидания с таймаутом у него нет.",
+        related: ["c56", "p-condqueue"],
+        links: [
+          { t: "Package sync: Cond (Go 1.27.3)", u: "https://pkg.go.dev/sync@go1.27.3#Cond" },
+          { t: "Исходники: runtime/sema.go, notifyList (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/runtime/sema.go" }
+        ]
+      },
+      {
+        id: "atomic",
+        title: "8. atomic",
+        flows: ["atomic-add", "atomic-cas"],
+        paragraphs: [
+          "`atomic` меняет одно число без замка: одной инструкцией процессора."
+        ],
+        kotlin: "Это `AtomicLong` и `compareAndSet`. Атомарные операции Go всегда ведут себя как `volatile`; ослабленных режимов вроде `lazySet` в Go нет.",
+        related: ["c20", "p-counter", "p-peak"],
+        links: [
+          { t: "Package sync/atomic (Go 1.27.3)", u: "https://pkg.go.dev/sync/atomic@go1.27.3" },
+          { t: "Модель памяти Go: Atomic Values", u: "https://go.dev/ref/mem#atomic" }
+        ]
+      },
+      {
+        id: "memory",
+        title: "9. Барьеры памяти",
+        flows: ["mem-letter", "mem-both", "mem-lab"],
+        paragraphs: [
+          "Все примитивы выше решают две задачи сразу: кто идёт первым и что увидит следующий. Второе и держится на барьерах памяти. Обычно о них не думают, но на собеседовании сюда копают часто.",
+          "Само правило называется happens-before: если одно событие произошло раньше другого в этом смысле, второе видит всё, что было записано до первого. Таблица ниже — это и есть список таких пар в Go. Барьер — то, чем процессор это правило выполняет."
+        ],
+        rowsTitle: "Кто обещает порядок: слева — кто записал, справа — кто увидит",
+        rows: [
+          { cmd: "ch <- v   →   v = <-ch", what: "Получатель видит всё, что отправитель записал до отправки." },
+          { cmd: "close(ch)   →   v, ok := <-ch", what: "Чтение вернуло `ok == false` — видно всё, что было до закрытия." },
+          { cmd: "mu.Unlock()   →   mu.Lock()", what: "Кто вошёл следующим, видит всё, что сделали под замком до него." },
+          { cmd: "wg.Done()   →   wg.Wait()", what: "После `Wait` видно всё, что горутины записали до `Done`." },
+          { cmd: "f()   →   once.Do(f)", what: "Функция закончилась — её результат видят все, кто вернулся из `Do`." },
+          { cmd: "x.Store(v)   →   x.Load()", what: "Прочитал `v` — видишь всё, что было записано до `Store`. Так работает флажок из первой схемы." },
+          { cmd: "go f()   →   f()", what: "Горутина видит всё, что было до `go`. А вот конец горутины не обещает ничего: её записи увидят только через канал, замок или `WaitGroup`." }
+        ],
+        qaTitle: "Если копнут глубже",
+        qa: [
+          { q: "What is a memory barrier?", ru: "Барьер не даёт переставлять через него чтения и записи. Обычные переставлять можно: запись ждёт в буфере ядра, чтение может выполниться раньше, порядок меняет и компилятор. Барьер нужен с обеих сторон, и у того, кто пишет, и у того, кто читает: тогда увидел флаг — увидишь всё, что записали до него.", en: "A memory barrier keeps reads and writes from moving across it. Ordinary ones may move: a write waits in the store buffer, a read may run early, and the compiler may change the order too. With a barrier on both sides, whoever sees the flag also sees everything written before it." },
+          { q: "What does happens-before mean in Go?", ru: "Это отношение из модели памяти: если запись happens before чтения, чтение обязано её увидеть. Внутри одной горутины его даёт порядок в коде, а между горутинами — только синхронизация: канал, замок, `WaitGroup`, `Once`, `atomic`. Нет такой связи и хотя бы одна из сторон пишет — это гонка.", en: "It is the relation the memory model is built on: if a write happens before a read, the read is sure to see it. Inside one goroutine the order of the code gives it. Between goroutines only synchronization does: a channel, a lock, a WaitGroup, Once or an atomic. If there is no such link and at least one side writes, it is a data race." },
+          { q: "Do you write memory barriers by hand in Go?", ru: "Нет, в языке их нет. Они уже внутри замков, каналов, `WaitGroup`, `Once` и `sync/atomic`. Если барьер захотелось поставить руками, значит, в программе гонка и нужна синхронизация.", en: "No, Go has no such operation. The barriers are already inside locks, channels, WaitGroup, Once and sync/atomic. If I feel I need a barrier, it means two goroutines share data without synchronization, and the fix is a lock, a channel or an atomic." },
+          { q: "Are Go atomics acquire-release or sequentially consistent?", ru: "Последовательно согласованные: все атомарные операции программы выстраиваются в один общий порядок, как `volatile` в Java. Acquire/release слабее: он закрывает случай с письмом, но не случай с мостом.", en: "They are sequentially consistent, like volatile in Java: all atomic operations in the program behave as if they ran in one total order. Acquire-release would be weaker. It is enough to publish data behind a flag, but not enough when two cores write their own flags and then read each other's." },
+          { q: "A racy program works on an Intel laptop but fails on an ARM server. Why?", ru: "x86 держит порядок записей и чтений, поэтому часть ошибок на нём не видна. ARM порядок не держит. Но виноват не процессор: переставить мог и компилятор, гонка была и раньше, и `go test -race` нашёл бы её на любой машине.", en: "x86 keeps the order of writes and of reads, so some races never show up there. ARM may reorder both, and the same code breaks. The processor is not to blame: the compiler could have changed the order too, the data race was always there, and go test with the race flag would have found it on either machine." },
+          { q: "Is a race on a single int harmless if any value is fine?", ru: "Нет. Одно машинное слово прочитается целым, но про порядок остальных данных это ничего не говорит, а Go вправе просто остановить программу с гонкой. Со строкой, срезом или интерфейсом хуже: они занимают несколько слов, и можно получить указатель от одного значения и длину от другого.", en: "No. A single word is read whole, but that says nothing about the order of the other data around it, and Go is allowed to stop a program that has a race. With a string, a slice or an interface it is worse: they take several words, so a reader can get the pointer of one value and the length of another. In Go there are no harmless races." },
+          { q: "How is a memory barrier different from the GC write barrier?", ru: "Общее только слово. Барьер памяти — про порядок записей между ядрами. Барьер записи сборщика мусора — это код, который компилятор вставляет при записи указателя, чтобы сборщик не потерял живой объект.", en: "They only share the word. A memory barrier is about the order in which cores see writes. The GC write barrier is a piece of code the compiler adds to pointer writes, so that the garbage collector does not lose a live object while it is marking." }
+        ],
+        kotlin: "`volatile` в Java и `@Volatile` в Kotlin — это `atomic.Bool` или `atomic.Int64` в Go. Самого слова `volatile` в языке нет, поэтому обычный флаг `done` на две горутины — гонка.",
+        related: ["c2", "c20", "c28"],
+        links: [
+          { t: "Модель памяти Go", u: "https://go.dev/ref/mem" },
+          { t: "Russ Cox: Hardware Memory Models", u: "https://research.swtch.com/hwmm" },
+          { t: "Package sync/atomic (Go 1.27.3)", u: "https://pkg.go.dev/sync/atomic@go1.27.3" }
+        ]
+      },
+      {
+        id: "context",
+        title: "10. context",
+        flows: ["ctx-cancel", "ctx-lab"],
+        paragraphs: [
+          "`context` сообщает всем, кто работает над запросом, что пора остановиться."
+        ],
+        kotlin: "Ближайший родственник — `Job` в `CoroutineContext`: отмена так же идёт к детям, а `withTimeout` вкладывается. Но в Go контекст передают явно, первым аргументом, и в `Done()` приходится смотреть самому.",
+        related: ["c22", "c72", "p-timeout", "p-querytimeout", "p-detached"],
+        links: [
+          { t: "Package context (Go 1.27.3)", u: "https://pkg.go.dev/context@go1.27.3" },
+          { t: "Исходники: context/context.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/context/context.go" }
+        ]
+      },
+      {
+        id: "semaphore",
+        title: "11. Семафор",
+        flows: ["sem-park"],
+        paragraphs: [
+          "Семафор пускает не одного, как мьютекс, а не больше N сразу."
+        ],
+        kotlin: "Это `Semaphore(2)` и `withPermit` из kotlinx.coroutines. В Go вместо отдельного класса обычно берут канал.",
+        related: ["c74", "p-parallelfetch"],
+        links: [
+          { t: "Package golang.org/x/sync/semaphore", u: "https://pkg.go.dev/golang.org/x/sync/semaphore" }
+        ]
+      },
+      {
+        id: "pool",
+        title: "12. sync.Pool",
+        flows: ["pool-why", "pool-shelf", "pool-gc", "pool-lab"],
+        paragraphs: [
+          "`sync.Pool` даёт использовать временные объекты повторно и разгружает сборщик мусора. Берутся за него после замера: если сборщик мусора не занимает заметного времени, пул только усложнит код."
+        ],
+        kotlin: "В стандартной библиотеке Java такого нет; ближе всего `Recycler` из Netty. С пулом соединений вроде HikariCP общее только слово.",
+        related: ["c24", "c74", "p-poolbuf"],
+        links: [
+          { t: "Package sync: Pool (Go 1.27.3)", u: "https://pkg.go.dev/sync@go1.27.3#Pool" },
+          { t: "Исходники: sync/pool.go (Go 1.27.3)", u: "https://github.com/golang/go/blob/go1.27.3/src/sync/pool.go" }
+        ]
+      }
+    ]
+  },
   "iterators": {
     title: "Итераторы: range по функции, iter.Seq, slices и maps",
     intro: [
       "Тема недели 4 сразу после generics. С Go 1.23 `for range` обходит функцию, и свои коллекции и потоки отдают значения через `iter.Seq`. На собеседовании спрашивают три вещи: как цикл останавливает итератор, что будет, если итератор этого не заметит, и когда нужен `iter.Pull`.",
-      "Код справки проверен на Go 1.24.7 и 1.27.3 (раздел 7 — только 1.27.3): каждый вывод ниже — Example-тест. Задачи — W4-5 в субботу и W4-6 по желанию; дальше итератор нужен в кате Д2.4 недели 7."
+      "У каждой схемы три режима подписи: RU, EN и «🎤 Расскажу сам» — смотришь на картинку и объясняешь шаг вслух по-английски; под схемой вопрос собеседования и ответ. Код справки проверен на Go 1.24.7 и 1.27.3 (раздел 7 — только 1.27.3): каждый вывод ниже — Example-тест. Задачи — W4-5 в субботу и W4-6 по желанию; дальше итератор нужен в кате Д2.4 недели 7."
     ],
     sections: [
       {
@@ -1184,5 +1385,18 @@ const GUIDE_LINKS = {
   "g-iterators": { guide: "iterators", section: null, label: "Итераторы: range по функции, iter.Seq, slices и maps" },
   "g-iterators-pull": { guide: "iterators", section: "pull", label: "Итераторы: iter.Pull и stop" },
   "g-iterators-seq": { guide: "iterators", section: "seq", label: "Итераторы: схема по шагам" },
-  "g-iterators-pull-flow": { guide: "iterators", section: "pull", label: "iter.Pull: схема по шагам" }
+  "g-iterators-pull-flow": { guide: "iterators", section: "pull", label: "iter.Pull: схема по шагам" },
+  "g-primitives": { guide: "primitives", section: null, label: "Все примитивы: схемы по шагам" },
+  "g-prim-channel": { guide: "primitives", section: "channel", label: "Канал: схемы по шагам" },
+  "g-prim-mutex": { guide: "primitives", section: "mutex", label: "Мьютекс: схемы по шагам" },
+  "g-prim-select": { guide: "primitives", section: "select", label: "select: схемы по шагам" },
+  "g-prim-waitgroup": { guide: "primitives", section: "waitgroup", label: "WaitGroup: схемы по шагам" },
+  "g-prim-rwmutex": { guide: "primitives", section: "rwmutex", label: "RWMutex: схемы по шагам" },
+  "g-prim-once": { guide: "primitives", section: "once", label: "Once: схемы по шагам" },
+  "g-prim-cond": { guide: "primitives", section: "cond", label: "Cond: схемы по шагам" },
+  "g-prim-atomic": { guide: "primitives", section: "atomic", label: "atomic: схемы по шагам" },
+  "g-prim-memory": { guide: "primitives", section: "memory", label: "Барьеры памяти: схемы и вопросы" },
+  "g-prim-context": { guide: "primitives", section: "context", label: "context: схемы по шагам" },
+  "g-prim-semaphore": { guide: "primitives", section: "semaphore", label: "Семафор: схема по шагам" },
+  "g-prim-pool": { guide: "primitives", section: "pool", label: "sync.Pool: схемы по шагам" }
 };

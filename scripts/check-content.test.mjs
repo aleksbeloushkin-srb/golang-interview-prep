@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadContent, validateContent, changedContent, loadPlan, validatePlan, planTaskIds, removedPlanTasks, liquidHazards, loadPractice, validatePractice, validateAudio, speakableTexts, loadGuides, validateGuides, loadTracks, validateTracks, loadFlows, validateFlows, validateCardGuides } from './check-content.mjs';
+import { loadContent, validateContent, changedContent, loadPlan, validatePlan, planTaskIds, removedPlanTasks, liquidHazards, loadPractice, validatePractice, validateAudio, speakableTexts, loadGuides, validateGuides, loadTracks, validateTracks, loadFlows, validateFlows, validateCardGuides, validateGuideRelated } from './check-content.mjs';
 import { toSpeech, textHash } from './speech-text.mjs';
 
 const current = loadContent(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
@@ -172,6 +172,22 @@ const flowFailures = [
   ['answer that goes down', f => { const s = chainData(f).steps.find(x => x.move === 'up'); [s.a, s.b] = [s.b, s.a]; }, /up needs a lane/],
   ['three lanes instead of four', f => { f.chain.examples[1].lanes.pop(); }, /needs a tab and 4 lanes/],
   ['unknown type', f => { f.keys.type = 'board'; }, /flow keys: unknown type board/],
+  ['step without English', f => { delete f['chan-hand'].variants[0].steps[2].en; }, /flow chan-hand, variant 1, step 3: needs the same layers in English/],
+  ['second layer only in Russian', f => { delete f['pool-gc'].variants[0].steps[1].enDeep; }, /flow pool-gc, .* needs the same layers in English/],
+  ['answer that is too long to say', f => { f['wg-wait'].talk.en += ' and so on'.repeat(20); }, /flow wg-wait: needs hookEn and talk/],
+  ['question that shows the answer', f => { f['chan-hand'].variants[0].steps.find(s => s.ask).deep = 'gopark'; }, /flow chan-hand, .* the question must not show the answer/],
+  ['unpaired mark in the second layer', f => { f['chan-hand'].variants[0].steps[0].deep += ' `'; }, /flow chan-hand, variant 1, step 1: deep must be text/],
+  ['line ID shared by both goroutines', f => { const [a, b] = f['mutex-lock'].variants[0].lanes; b.lines[0][0] = a.lines[0][0]; }, /flow mutex-lock, variant 1: needs two lanes .* IDs unique/],
+  ['unknown state of a goroutine', f => { f['mutex-lock'].variants[0].steps[3].lanes[1].state = 'asleep'; }, /step 4: every lane needs a known state/],
+  ['highlight of a line of another variant', f => { f['mutex-forgot'].variants[0].steps[0].lanes[0].hot = ['df']; }, /flow mutex-forgot, variant 1, step 1: unknown hot line df/],
+  ['cell that the box does not have', f => { f['chan-buffer'].variants[0].steps[0].cells.push('🍕'); }, /flow chan-buffer, .* cells must fill the box/],
+  ['value flying to a lane without a cell', f => { f['wg-wait'].variants[0].steps[0].fly = ['add', 'b', '1']; }, /flow wg-wait, .* fly must be/],
+  ['queue that the box does not have', f => { f['rw-queue'].variants[0].steps[0].queues.pop(); }, /queues must match the box/],
+  ['variants without tabs', f => { delete f['wg-late'].variants[1].tab; }, /flow wg-late: needs variants; a tab names/],
+  ['box without cells and without words instead', f => { delete f['chan-hand'].box.none; }, /flow chan-hand: box needs code/],
+  ['lab with an unknown model', f => { f['mutex-lab'].model = 'semaphore'; }, /flow mutex-lab: unknown model semaphore/],
+  ['lab goal nobody can reach', f => { f['rw-lab'].goals[0].events = []; }, /flow rw-lab: goals need text and events/],
+  ['context without a parent', f => { f['ctx-lab'].nodes[2].parent = 'nope'; }, /flow ctx-lab: nodes need/],
 ];
 for (const [name, mutate, expected] of flowFailures) {
   test('flows: rejects ' + name, () => {
@@ -180,6 +196,14 @@ for (const [name, mutate, expected] of flowFailures) {
     assert.match(validateFlows(data, pages).join('\n'), expected);
   });
 }
+
+test('guides: «Проверь себя» leads to existing cards, quiz questions and tasks', () => {
+  const data = { cards: [{ id: 'c1' }], quiz: [{ id: 'q1' }] }, section = (more) => ({ guides: { g: { sections: [{ id: 's', ...more }] } } });
+  assert.deepEqual(validateGuideRelated(section({ related: ['c1', 'q1', 'p-x'], kotlin: '`a`' }), data, [{ id: 'p-x' }]), []);
+  assert.match(validateGuideRelated(section({ related: ['c2'] }), data, []).join(), /unknown related item c2/);
+  assert.match(validateGuideRelated(section({ related: [] }), data, []).join(), /must be a non-empty list/);
+  assert.match(validateGuideRelated(section({ kotlin: 'an open `tick' }), data, []).join(), /paired backticks/);
+});
 
 test('cards: rejects an unknown guide link and an empty list', () => {
   assert.deepEqual(validateCardGuides([{ id: 'c1', guideLinks: ['g-nope'] }, { id: 'c2', guideLinks: [] }, { id: 'c3' }], guides),

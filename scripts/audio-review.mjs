@@ -3,12 +3,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadManifest, speechFor } from './gen-audio.mjs';
-import { loadContent, loadPlan, loadPractice, speakableTexts } from './check-content.mjs';
+import { loadContent, loadFlows, loadGuides, loadPlan, loadPractice, speakableTexts } from './check-content.mjs';
 // Run from anywhere: node scripts/audio-review.mjs (needs ffprobe).
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = f => readFileSync(root + f, 'utf8');
 const data = loadContent(read), plan = loadPlan(read), practice = loadPractice(read);
-const texts = speakableTexts(data, plan, practice);
+const texts = speakableTexts(data, plan, practice, loadFlows(read)), guides = loadGuides(read).guides;
 const m = loadManifest();
 // Recordings accepted by ear, by file name: the name carries the hash of the speech, so a new recording drops the mark by itself.
 const accepted = new Set(JSON.parse(read('docs/verification/audio-accepted.json')));
@@ -82,6 +82,7 @@ const link = key => {
   if (kind === 'card') return `${SITE}#/cards/${id}`;
   if (kind === 'practice') return `${SITE}#/practice/${id}`;
   if (kind === 'quiz') return `${SITE}#/quiz/${id}`;
+  if (kind === 'flow') for (const [guide, g] of Object.entries(guides)) for (const s of g.sections) if (s.flows?.includes(id)) return `${SITE}#/practice/${guide}/${s.id}`;
   // talk:<проговор>:<шаг> — день первой задачи плана с этим проговором.
   const taskId = kind === 'talk' ? plan.weeks.flatMap(w => w.days.flatMap(d => d.tasks)).find(t => t.talk === id)?.id : id;
   const [w, d] = (taskId || '').split('-');

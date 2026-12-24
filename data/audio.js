@@ -572,6 +572,191 @@ const AUDIO = {
       "michael": "audio/en/card-c75-short-michael-1b1bdf47.mp3",
       "heart": "audio/en/card-c75-short-heart-94c61b21.mp3"
     },
+    "flow:atomic-add": {
+      "hash": "c372706d",
+      "michael": "audio/en/flow-atomic-add-michael-1624f8cb.mp3",
+      "heart": "audio/en/flow-atomic-add-heart-436e85d5.mp3"
+    },
+    "flow:atomic-cas": {
+      "hash": "12a1a98e",
+      "michael": "audio/en/flow-atomic-cas-michael-ba91226c.mp3",
+      "heart": "audio/en/flow-atomic-cas-heart-4ceae7d6.mp3"
+    },
+    "flow:backward": {
+      "hash": "9f78230f",
+      "michael": "audio/en/flow-backward-michael-45eb0452.mp3",
+      "heart": "audio/en/flow-backward-heart-b48d180c.mp3"
+    },
+    "flow:broken": {
+      "hash": "2fe7ea1a",
+      "michael": "audio/en/flow-broken-michael-58127770.mp3",
+      "heart": "audio/en/flow-broken-heart-955d6122.mp3"
+    },
+    "flow:chain": {
+      "hash": "2be4219e",
+      "michael": "audio/en/flow-chain-michael-12942f00.mp3",
+      "heart": "audio/en/flow-chain-heart-03d31476.mp3"
+    },
+    "flow:chan-buffer": {
+      "hash": "00cd7df6",
+      "michael": "audio/en/flow-chan-buffer-michael-c35d9aac.mp3",
+      "heart": "audio/en/flow-chan-buffer-heart-dbfaf61e.mp3"
+    },
+    "flow:chan-close": {
+      "hash": "e7521754",
+      "michael": "audio/en/flow-chan-close-michael-25f5ba20.mp3",
+      "heart": "audio/en/flow-chan-close-heart-3b19d46e.mp3"
+    },
+    "flow:chan-hand": {
+      "hash": "8e08b25c",
+      "michael": "audio/en/flow-chan-hand-michael-3a0e6da2.mp3",
+      "heart": "audio/en/flow-chan-hand-heart-4e3dda24.mp3"
+    },
+    "flow:cond-for": {
+      "hash": "32044460",
+      "michael": "audio/en/flow-cond-for-michael-333f5b36.mp3",
+      "heart": "audio/en/flow-cond-for-heart-d1203558.mp3"
+    },
+    "flow:cond-wait": {
+      "hash": "0a60003a",
+      "michael": "audio/en/flow-cond-wait-michael-e1ef7380.mp3",
+      "heart": "audio/en/flow-cond-wait-heart-36c43742.mp3"
+    },
+    "flow:cond-why": {
+      "hash": "dc5ba7a1",
+      "michael": "audio/en/flow-cond-why-michael-16815087.mp3",
+      "heart": "audio/en/flow-cond-why-heart-3838ca99.mp3"
+    },
+    "flow:ctx-cancel": {
+      "hash": "5bda67f3",
+      "michael": "audio/en/flow-ctx-cancel-michael-f35052b5.mp3",
+      "heart": "audio/en/flow-ctx-cancel-heart-07e45643.mp3"
+    },
+    "flow:defer": {
+      "hash": "aa4bc885",
+      "michael": "audio/en/flow-defer-michael-44cc9a93.mp3",
+      "heart": "audio/en/flow-defer-heart-d4538b4d.mp3"
+    },
+    "flow:endless": {
+      "hash": "6832c614",
+      "michael": "audio/en/flow-endless-michael-8e4db309.mp3",
+      "heart": "audio/en/flow-endless-heart-408098a3.mp3"
+    },
+    "flow:keys": {
+      "hash": "aea816a5",
+      "michael": "audio/en/flow-keys-michael-d2f1107d.mp3",
+      "heart": "audio/en/flow-keys-heart-1aa5fc03.mp3"
+    },
+    "flow:lines": {
+      "hash": "ce74a1fe",
+      "michael": "audio/en/flow-lines-michael-883c22d5.mp3",
+      "heart": "audio/en/flow-lines-heart-7fc3f517.mp3"
+    },
+    "flow:mem-both": {
+      "hash": "99aa8b93",
+      "michael": "audio/en/flow-mem-both-michael-e30a21b2.mp3",
+      "heart": "audio/en/flow-mem-both-heart-e8c9a300.mp3"
+    },
+    "flow:mem-letter": {
+      "hash": "d4cde1e8",
+      "michael": "audio/en/flow-mem-letter-michael-09694b07.mp3",
+      "heart": "audio/en/flow-mem-letter-heart-e319bbf1.mp3"
+    },
+    "flow:mutex-forgot": {
+      "hash": "51046020",
+      "michael": "audio/en/flow-mutex-forgot-michael-e214c86e.mp3",
+      "heart": "audio/en/flow-mutex-forgot-heart-8675b5b8.mp3"
+    },
+    "flow:mutex-lock": {
+      "hash": "0de3058f",
+      "michael": "audio/en/flow-mutex-lock-michael-f9ed1b19.mp3",
+      "heart": "audio/en/flow-mutex-lock-heart-2a29f597.mp3"
+    },
+    "flow:mutex-lost": {
+      "hash": "73152fd2",
+      "michael": "audio/en/flow-mutex-lost-michael-eba67c50.mp3",
+      "heart": "audio/en/flow-mutex-lost-heart-3c3fd84a.mp3"
+    },
+    "flow:mutex-starve": {
+      "hash": "d6cf087c",
+      "michael": "audio/en/flow-mutex-starve-michael-5881ea7e.mp3",
+      "heart": "audio/en/flow-mutex-starve-heart-2cde4e24.mp3"
+    },
+    "flow:once-do": {
+      "hash": "985dadf2",
+      "michael": "audio/en/flow-once-do-michael-ad4a3f68.mp3",
+      "heart": "audio/en/flow-once-do-heart-5373754a.mp3"
+    },
+    "flow:once-panic": {
+      "hash": "bcfade74",
+      "michael": "audio/en/flow-once-panic-michael-aa13198d.mp3",
+      "heart": "audio/en/flow-once-panic-heart-13069eab.mp3"
+    },
+    "flow:order": {
+      "hash": "ce158314",
+      "michael": "audio/en/flow-order-michael-81e0b73e.mp3",
+      "heart": "audio/en/flow-order-heart-736c32dc.mp3"
+    },
+    "flow:pool-gc": {
+      "hash": "2a267c42",
+      "michael": "audio/en/flow-pool-gc-michael-9c0c5e68.mp3",
+      "heart": "audio/en/flow-pool-gc-heart-cf5b080a.mp3"
+    },
+    "flow:pool-shelf": {
+      "hash": "c9efc085",
+      "michael": "audio/en/flow-pool-shelf-michael-4c1403c9.mp3",
+      "heart": "audio/en/flow-pool-shelf-heart-78e2bd6f.mp3"
+    },
+    "flow:pool-why": {
+      "hash": "7842b98c",
+      "michael": "audio/en/flow-pool-why-michael-6881fd0e.mp3",
+      "heart": "audio/en/flow-pool-why-heart-83d63774.mp3"
+    },
+    "flow:pull": {
+      "hash": "88fe5877",
+      "michael": "audio/en/flow-pull-michael-d60dace7.mp3",
+      "heart": "audio/en/flow-pull-heart-c1da421d.mp3"
+    },
+    "flow:rw-queue": {
+      "hash": "18f15d1b",
+      "michael": "audio/en/flow-rw-queue-michael-23d9e452.mp3",
+      "heart": "audio/en/flow-rw-queue-heart-8c5f9790.mp3"
+    },
+    "flow:rw-recursive": {
+      "hash": "056f377a",
+      "michael": "audio/en/flow-rw-recursive-michael-5e04b482.mp3",
+      "heart": "audio/en/flow-rw-recursive-heart-aa622b40.mp3"
+    },
+    "flow:select-both": {
+      "hash": "05f05159",
+      "michael": "audio/en/flow-select-both-michael-a7b08e6f.mp3",
+      "heart": "audio/en/flow-select-both-heart-e51037d1.mp3"
+    },
+    "flow:select-default": {
+      "hash": "4c01ac20",
+      "michael": "audio/en/flow-select-default-michael-5ee68ca6.mp3",
+      "heart": "audio/en/flow-select-default-heart-2a2c5b18.mp3"
+    },
+    "flow:select-sleep": {
+      "hash": "8b653ef1",
+      "michael": "audio/en/flow-select-sleep-michael-0f473b83.mp3",
+      "heart": "audio/en/flow-select-sleep-heart-9b2f1729.mp3"
+    },
+    "flow:sem-park": {
+      "hash": "e05be52d",
+      "michael": "audio/en/flow-sem-park-michael-7f71a983.mp3",
+      "heart": "audio/en/flow-sem-park-heart-b7377379.mp3"
+    },
+    "flow:wg-late": {
+      "hash": "48dae3fe",
+      "michael": "audio/en/flow-wg-late-michael-fdff7b3d.mp3",
+      "heart": "audio/en/flow-wg-late-heart-1fe7e4cb.mp3"
+    },
+    "flow:wg-wait": {
+      "hash": "33067931",
+      "michael": "audio/en/flow-wg-wait-michael-4029154d.mp3",
+      "heart": "audio/en/flow-wg-wait-heart-97d6b91f.mp3"
+    },
     "plan:w1-mon-1": {
       "hash": "dd28c7b4",
       "michael": "audio/en/plan-w1-mon-1-michael-6106d4a6.mp3",

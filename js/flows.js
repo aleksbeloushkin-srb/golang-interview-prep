@@ -1,5 +1,7 @@
 /* Наглядные схемы по шагам (data/flows.js): подпись, полоска шагов, «Назад / Дальше / Сам» и картинка.
-   Два вида: pair — два куска кода, между ними летает значение; chain — цепочка дорожек, её история и код.
+   Три вида: pair — два куска кода, между ними летает значение; chain — цепочка дорожек, её история и код;
+   share — две горутины с кодом и общий предмет между ними: канал, мьютекс и другие примитивы. Четвёртый вид,
+   lab («Попробуй сам»), — в js/flow-labs.js.
    Цвет — роль, янтарный — «сейчас здесь», зелёный и красный — только ответы: docs/DIAGRAM_STYLE_RU.md. */
 const FLOW_ROLES = ["src", "filter", "map", "code"];
 
@@ -30,14 +32,64 @@ function flowChip(text, state = "", role = "") {
 
 const flowStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Строка кода с номером для подсветки: `yield` и стрелка канала — голубым, комментарий — серым.
+function flowLine([id, text]) {
+  return `<div class="flow-line" data-line="${id}">${escapeHtml(text).replace(/yield|&lt;-/g, "<b>$&</b>").replace(/\/\/.*/, "<i>$&</i>") || " "}</div>`;
+}
+
 // Фишка летит из точки from в точку to внутри box (координаты центра); без анимации сразу стоит на месте.
-function flowFly(box, text, tone, from, to, { ms = 900, fade = false } = {}) {
+function flowFly(box, text, tone, from, to, { ms = 900, fade = false, delay = 0 } = {}) {
   const chip = flowNode(box, `<span class="flow-chip flow-move is-${tone}" aria-hidden="true">${escapeHtml(text)}</span>`);
   const w = chip.offsetWidth / 2, h = chip.offsetHeight / 2;
   const at = ([x, y]) => `translate(${Math.max(0, Math.min(box.clientWidth - 2 * w, x - w))}px, ${y - h}px)`;
   chip.style.transform = at(to);
   if (fade) chip.style.opacity = "0";
-  if (!flowStill()) chip.animate([{ transform: at(from), opacity: 1 }, { transform: at(to), opacity: fade ? 0 : 1 }], { duration: ms, easing: "cubic-bezier(.4, 0, .2, 1)" });
+  if (!flowStill()) chip.animate([{ transform: at(from), opacity: 1 }, { transform: at(to), opacity: fade ? 0 : 1 }], { duration: ms, delay, fill: "backwards", easing: "cubic-bezier(.4, 0, .2, 1)" });
+}
+
+// Язык подписей — один на все схемы: русский, английский или «Расскажу сам» (подпись спрятана, читатель говорит вслух).
+const FLOW_MODE_KEY = "go_prep_flow_mode_v1", FLOW_MODES = { ru: "RU", en: "EN", self: "🎤 Расскажу сам" };
+let flowModeNow = null;
+
+function flowMode() {
+  if (flowModeNow) return flowModeNow;
+  let saved = null;
+  try { saved = localStorage.getItem(FLOW_MODE_KEY); } catch { /* режим не запомнится до следующего визита */ }
+  return (flowModeNow = Object.hasOwn(FLOW_MODES, saved || "") ? saved : "ru");
+}
+
+function flowSetMode(mode) {
+  flowModeNow = mode;
+  try { localStorage.setItem(FLOW_MODE_KEY, mode); } catch { /* режим не запомнится до следующего визита */ }
+  document.dispatchEvent(new CustomEvent("flowmode"));
+}
+
+// Выполнить сейчас и при каждой смене режима, пока узел на странице.
+function flowOnMode(node, fn) {
+  const run = () => { if (node.isConnected) fn(flowMode()); else document.removeEventListener("flowmode", run); };
+  document.addEventListener("flowmode", run);
+  fn(flowMode());
+}
+
+function flowModes(root) {
+  const row = flowNode(root, `<div class="flow-options flow-modes" role="group" aria-label="Подписи шагов">${Object.entries(FLOW_MODES).map(([mode, text]) => `<button type="button" class="btn" data-mode="${mode}">${text}</button>`).join("")}</div>`);
+  row.onclick = event => { const mode = event.target.closest("[data-mode]")?.dataset.mode; if (mode) flowSetMode(mode); };
+  flowOnMode(row, mode => [...row.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode)));
+}
+
+// Рассказ для собеседования: вопрос виден сразу, опоры и ответ — после своей попытки.
+function flowTalk(root, id, { q, en, keys }) {
+  const box = flowNode(root, `<section class="flow-talk" lang="en"><p><span lang="ru">🗣 Спросят:</span> ${escapeHtml(q)}</p>
+    <details class="practice-hint"><summary lang="ru">Опоры для рассказа</summary><ol>${keys.map(k => `<li>${escapeHtml(k)}</li>`).join("")}</ol></details>
+    <details class="practice-hint"><summary lang="ru">Ответ вслух</summary><p>${escapeHtml(en)}</p></details></section>`);
+  const answer = box.lastElementChild, controls = typeof ttsControlsNode === "function" ? ttsControlsNode(`flow:${id}`, en) : null;
+  if (controls) answer.append(controls);
+  answer.addEventListener("toggle", () => { if (!answer.open && typeof ttsState !== "undefined" && ttsState.key === `flow:${id}`) ttsStop(); });
+}
+
+// Второй слой подписи: что в этот момент делает рантайм.
+function flowDeep(text) {
+  return text ? `<span class="flow-deep">🔬 ${flowText(text)}</span>` : "";
 }
 
 // Подпись, полоска шагов и кнопки. steps() — шаги текущего варианта, draw(k) рисует шаг k.
@@ -51,28 +103,59 @@ function flowDock(root, steps, draw) {
   const [prev, next, play] = dock.querySelectorAll("button");
   let k = 0, timer = null;
   const last = () => steps().length - 1;
+  // «Расскажу сам»: opened — читатель уже открыл образец этого шага. Вопрос «Угадай» виден всегда.
+  let opened = false, playing = "";
+  const mode = () => (steps()[0].en ? flowMode() : "ru");
+  const caption = (list, i) => {
+    const step = list[i];
+    if (mode() === "ru") return `<small>Шаг ${i + 1} из ${list.length}</small>${flowText(step.cap)}${flowDeep(step.deep)}`;
+    const head = `<small>Step ${i + 1} of ${list.length}</small>`;
+    if (mode() === "self" && !opened && !step.ask) return `${head}🎤 Посмотри на схему и расскажи этот шаг по-английски: что происходит и почему.`;
+    return `${head}<span lang="en">${flowText(step.en)}${flowDeep(step.enDeep)}</span>`;
+  };
+  // Подписи разной длины, а с английским и вторым слоем — тем более: место — по самой высокой, иначе схема под ней прыгает.
+  let fitted = "", listed = null;
+  const reserve = list => {
+    const key = `${mode()} ${cap.offsetWidth}`, shown = opened;
+    if (!list[0].en || !cap.offsetWidth || (list === listed && key === fitted)) return;
+    [listed, fitted, opened] = [list, key, true];
+    cap.style.minHeight = "";
+    cap.style.minHeight = `${Math.max(...list.map((_, i) => { cap.innerHTML = caption(list, i); return Math.ceil(cap.getBoundingClientRect().height); }))}px`;
+    opened = shown;
+  };
+  // Третья кнопка: «Сам» — автопроигрывание, а в режиме «Расскажу сам» — открыть или спрятать образец.
+  const third = () => {
+    const self = mode() === "self", step = steps()[k];
+    play.textContent = self ? (opened ? "Скрыть" : "Показать") : playing || "▶ Сам";
+    play.disabled = self && step.ask === true;
+  };
   const show = () => {
     const list = steps(), step = list[k];
     if (dots.children.length !== list.length) dots.innerHTML = "<i></i>".repeat(list.length);
     [...dots.children].forEach((dot, i) => { dot.className = `${i < k ? "is-past" : i === k ? "is-here" : ""} is-${list[i].tone || "now"}`; });
+    cap.classList.toggle("is-deep", list.some(s => s.deep));
+    reserve(list);
     cap.classList.toggle("is-ask", step.ask === true);
-    cap.innerHTML = `<small>Шаг ${k + 1} из ${list.length}</small>${flowText(step.cap)}`;
+    cap.innerHTML = caption(list, k);
     // Кнопка под фокусом не должна пропасть из-под рук: disabled снимает фокус.
     if (k === last() && document.activeElement === next) prev.focus();
     if (k === 0 && document.activeElement === prev) next.focus();
     prev.disabled = k === 0;
     next.disabled = k === last();
+    third();
     draw(k);
   };
-  const halt = () => { clearInterval(timer); timer = null; play.textContent = "▶ Сам"; };
-  const go = i => { k = Math.max(0, Math.min(last(), i)); show(); };
+  const halt = () => { clearInterval(timer); timer = null; playing = ""; third(); };
+  const go = i => { k = Math.max(0, Math.min(last(), i)); opened = false; show(); };
   prev.onclick = () => { halt(); go(k - 1); };
   next.onclick = () => { halt(); go(k + 1); };
   play.onclick = () => {
+    if (mode() === "self") { opened = !opened; cap.innerHTML = caption(steps(), k); third(); return; }
     if (timer) return halt();
     if (k === last()) k = -1;
     go(k + 1);
-    play.textContent = "⏸ Пауза";
+    playing = "⏸ Пауза";
+    third();
     timer = setInterval(() => {
       // Ушли со страницы или свернули схему: у содержимого закрытого details offsetParent в Chromium не пустой.
       if (!root.offsetParent || root.closest("details:not([open])")) return halt();
@@ -80,7 +163,11 @@ function flowDock(root, steps, draw) {
       if (k === last() || steps()[k].ask) halt(); // на вопросе ждём ответа читателя
     }, 3400);
   };
-  return { go: i => { halt(); go(i); }, redraw: show };
+  let ready = false; // первый вызов — ещё до того, как схема нарисована
+  flowOnMode(cap, () => { if (ready && steps()[0].en) { halt(); opened = false; show(); } });
+  ready = true;
+  // Сначала номер шага, потом кнопки: у другой вкладки шагов может быть меньше, чем текущий номер.
+  return { go: i => { k = 0; halt(); go(i); }, redraw: show };
 }
 
 function flowPair(root, flow) {
@@ -90,13 +177,12 @@ function flowPair(root, flow) {
   const raw = flow.right.raw ? flowNode(options, `<label><input type="checkbox"> цикл без «магии» range</label>`).firstElementChild : null;
   const panel = flowNode(root, `<div class="flow-panel"><div class="flow-vars"></div><div class="flow-stage"><div class="flow-lane flow-src"></div><div class="flow-lane flow-code"></div></div></div>`);
   const [vars, stage] = panel.children, [left, right] = stage.children;
-  const line = ([id, text]) => `<div class="flow-line" data-line="${id}">${escapeHtml(text).replace(/yield/g, "<b>yield</b>").replace(/\/\/.*/, "<i>$&</i>") || " "}</div>`;
   const head = title => `<div class="flow-head"><span>${escapeHtml(title)}</span><span class="flow-tag"></span></div>`;
   const drawRight = () => {
     const { title, rawTitle, lines, raw: rawLines, frame } = flow.right;
     const list = raw?.checked ? rawLines : lines;
     const from = frame ? list.findIndex(l => l[0] === frame[0]) : -1, to = frame ? list.findIndex(l => l[0] === frame[1]) : -1;
-    const html = part => part.map(line).join("");
+    const html = part => part.map(flowLine).join("");
     right.innerHTML = head(raw?.checked ? rawTitle : title) + (from < 0 ? html(list) : `${html(list.slice(0, from))}<div class="flow-frame">${html(list.slice(from, to + 1))}</div>${html(list.slice(to + 1))}`);
   };
   const slots = step => step.vars.map(v => `<div class="flow-slot"><span>${escapeHtml(v.label)}</span>${v.items.map(([text, state]) => flowChip(text, state, state === "cur" ? "" : v.role)).join("") || "—"}</div>`).join("");
@@ -126,7 +212,7 @@ function flowPair(root, flow) {
     const at = id => { const r = stage.querySelector(`[data-line="${id}"]`).getBoundingClientRect(); return [r.left - box.left + r.width * 0.76, r.top - box.top + r.height / 2]; };
     flowFly(stage, text, step.tone || "now", at(from), at(to));
   }
-  left.innerHTML = head(flow.left.title) + flow.left.lines.map(line).join("");
+  left.innerHTML = head(flow.left.title) + flow.left.lines.map(flowLine).join("");
   drawRight();
   if (raw) raw.onchange = () => { drawRight(); dock.redraw(); };
   if (flow.next) flowNode(options, `<button type="button" class="btn">${escapeHtml(flow.next)}</button>`).onclick = () => {
@@ -239,17 +325,78 @@ function flowChain(root, flow) {
   return dock;
 }
 
+// Точка полёта внутри stage: у ячейки — середина, у строки кода — ближе к правому краю, чтобы фишка не закрыла код.
+function flowPoint(stage, id) {
+  const el = stage.querySelector(`[data-line="${id}"]`), r = el.getBoundingClientRect(), box = stage.getBoundingClientRect();
+  return [r.left - box.left + r.width * (el.classList.contains("flow-line") ? 0.76 : 0.5), r.top - box.top + r.height / 2];
+}
+
+// Общий предмет посередине: код создания, ячейки с метками под ними и очереди спящих.
+function flowBox(box) {
+  const cells = Array.from({ length: box.cells }, (_, i) => `<div><span class="flow-cell" data-line="cell${i}"></span>${box.cells > 1 || box.labels ? "<small></small>" : ""}</div>`).join("");
+  return `<div class="flow-lane flow-box flow-${box.role}${box.pipe ? " is-pipe" : ""}"><div class="flow-head"><span>${escapeHtml(box.title)}</span><span class="flow-tag"></span></div>
+    <p><code>${escapeHtml(box.code)}</code> <span>${escapeHtml(box.where)}</span></p><div class="flow-shelf">${cells || `<span>${escapeHtml(box.none)}</span>`}</div>
+    <div class="flow-queues">${box.queues.map(q => `<div class="flow-slot"><span>${escapeHtml(q)}</span><b></b></div>`).join("")}</div></div>`;
+}
+
+function flowBoxDraw(el, box, { cells, marks, queues, tag }) {
+  el.querySelector(".flow-tag").textContent = tag;
+  el.querySelector(".flow-tag").style.visibility = tag ? "" : "hidden";
+  el.querySelectorAll(".flow-cell").forEach((cell, i) => { cell.innerHTML = cells[i] ? flowChip(cells[i], "", box.role) : ""; });
+  el.querySelectorAll(".flow-shelf small").forEach((mark, i) => { mark.textContent = marks[i] || ""; });
+  el.querySelectorAll(".flow-queues b").forEach((queue, i) => { queue.innerHTML = queues[i] ? flowChip(queues[i], "", "code") : "—"; });
+}
+
+// Горутины работают одновременно, поэтому состояние у каждой своё; спящая стоит на своей строке.
+function flowShare(root, flow) {
+  const { box, variants } = flow;
+  let current = variants[0];
+  const tabs = variants.length > 1 ? flowNode(root, `<div class="flow-options" role="group" aria-label="Вариант кода">${variants.map(v => `<button type="button" class="btn">${escapeHtml(v.tab)}</button>`).join("")}</div>`) : null;
+  const dock = flowDock(root, () => current.steps, draw);
+  const stage = flowNode(root, `<div class="flow-panel"><div class="flow-stage flow-share"></div></div>`).firstElementChild;
+  const lane = ({ title, cell, list, lines }, id) => `<div class="flow-lane flow-code"><div class="flow-head"><span>${escapeHtml(title)}</span><span class="flow-tag"></span></div>
+    ${cell ? `<div class="flow-slot flow-stack"><span>${flowText(cell)}</span><span class="flow-cell" data-line="${id}"></span></div>` : ""}${list ? `<div class="flow-slot flow-out"></div>` : ""}<div>${lines.map(flowLine).join("")}</div></div>`;
+  function draw(k) {
+    const step = current.steps[k], [first, middle, second] = stage.children;
+    stage.querySelectorAll(".flow-move").forEach(n => n.remove());
+    [first, second].forEach((el, i) => {
+      const { state, tag, hot, value, items } = step.lanes[i], { cell, list } = current.lanes[i];
+      el.classList.toggle("is-on", state === "run");
+      for (const s of ["wait", "ready", "done", "away", "fail"]) el.classList.toggle(`is-${s}`, state === s);
+      el.querySelector(".flow-tag").textContent = tag;
+      if (cell) el.querySelector(".flow-stack .flow-cell").innerHTML = value.length ? flowChip(value[0], value[1]) : "";
+      if (list) el.querySelector(".flow-out").innerHTML = `<span>${escapeHtml(list)}</span>${items.map(([text, s]) => flowChip(text, s)).join("") || "—"}`;
+      el.querySelectorAll(".flow-line").forEach(n => n.classList.toggle("is-hot", hot.includes(n.dataset.line)));
+    });
+    flowBoxDraw(middle, current.box || box, step);
+    if (!step.fly || !stage.offsetWidth) return;
+    const [from, to, text] = step.fly;
+    flowFly(stage, text, step.tone || "now", flowPoint(stage, from), flowPoint(stage, to));
+  }
+  const pick = i => {
+    current = variants[i];
+    stage.innerHTML = lane(current.lanes[0], "a") + flowBox(current.box || box) + lane(current.lanes[1], "b");
+    if (tabs) [...tabs.children].forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+  };
+  if (tabs) [...tabs.children].forEach((b, i) => { b.onclick = () => { pick(i); dock.go(0); }; });
+  pick(0);
+  return dock;
+}
+
 // Блок схемы для справки: заголовок-раскрывашка, пояснение, сама схема. Рисуется при первом раскрытии.
 function flowBlock(id, open) {
   const flow = FLOWS[id], holder = document.createElement("div");
-  const block = flowNode(holder, `<details class="flow-block" id="flow-${id}"><summary>🎬 ${escapeHtml(flow.title)}</summary><p>${flowText(flow.about)}</p><div class="flow"></div></details>`);
+  const block = flowNode(holder, `<details class="flow-block" id="flow-${id}"><summary>${flow.type === "lab" ? "🎮" : "🎬"} ${escapeHtml(flow.title)}</summary><p>${flowText(flow.about)}</p><div class="flow"></div></details>`);
   const root = block.lastElementChild;
   let dock = null;
   const start = () => {
     if (!block.open || !block.isConnected) return;
     if (dock) return dock.redraw();
-    dock = (flow.type === "chain" ? flowChain : flowPair)(root, flow);
-    flowNode(root, `<p class="flow-hook"><span>Запомнить:</span> ${flowText(flow.hook)}</p>`);
+    if (flow.talk) flowModes(root);
+    dock = ({ chain: flowChain, pair: flowPair, share: flowShare, lab: flowLab })[flow.type](root, flow);
+    const hook = flowNode(root, `<p class="flow-hook"></p>`);
+    flowOnMode(hook, mode => { hook.innerHTML = flow.hookEn && mode !== "ru" ? `<span>Remember:</span> <span lang="en">${flowText(flow.hookEn)}</span>` : `<span>Запомнить:</span> ${flowText(flow.hook)}`; });
+    if (flow.talk) flowTalk(root, id, flow.talk);
     if (flow.type !== "chain") dock.go(0);
   };
   block.addEventListener("toggle", start);

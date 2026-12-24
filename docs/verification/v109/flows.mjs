@@ -3,6 +3,8 @@
 //   node docs/verification/v109/flows.mjs [--check]     --check compares the code on the diagrams with fixtures/flows
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { PRIMITIVES } from '../v111/primitives.mjs';
+import { TALK, captionEn } from '../v111/iterators-en.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const YES = '✓ true', NO = '✕ false';
@@ -249,11 +251,21 @@ FLOWS.chain = {
   examples: CHAINS.map(d => ({ tab: d.tab, lanes: d.lanes, items: d.items.map(it => ({ e: it.e, ...(it.out ? { pass: true } : {}) })), code: d.code, ...(d.toggle ? { toggle: d.toggle } : {}), variants: [chain(d, true), ...(d.toggle ? [chain(d, false)] : [])] }))
 };
 
+// v111: the English side of the iterator diagrams; the primitives bring their own.
+for (const [id, f] of Object.entries(FLOWS)) {
+  const lists = f.type === 'chain' ? f.examples.flatMap(e => e.variants.map(v => v.steps)) : f.variants;
+  for (const s of lists.flat()) s.en = captionEn(s.cap);
+  f.hookEn = TALK[id].hook;
+  f.talk = TALK[id].talk;
+}
+
+Object.assign(FLOWS, PRIMITIVES);
+
 /* ---------- Checks: ids, and the code on the diagrams against the Go fixture ---------- */
-const errors = [], fixture = ['flows_test.go', 'deferorder/defer_test.go'].flatMap(f => readFileSync(`${root}docs/verification/fixtures/flows/${f}`, 'utf8').split('\n')).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+const errors = [], fixture = ['flows_test.go', 'deferorder/defer_test.go', 'primitives_test.go', 'mutex_test.go', 'racedemo_test.go', 'sync_test.go', 'chan_trace_test.go'].flatMap(f => readFileSync(`${root}docs/verification/fixtures/flows/${f}`, 'utf8').split('\n')).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
 const inFixture = (lines, where) => {
   const want = lines.map(s => s.trim().replace(/\s+/g, ' ')).filter(s => s && !s.startsWith('// end of body'));
-  const at = fixture.some((_, i) => want.every((s, j) => (j === 0 ? fixture[i].endsWith(s) : fixture[i + j] === s)));
+  const at = fixture.some((_, i) => want.every((s, j) => (j === 0 ? fixture[i].endsWith(s) || (want.length === 1 && fixture[i].includes(s)) : fixture[i + j] === s)));
   if (!at) errors.push(`${where}: this code is not in fixtures/flows:\n${want.join('\n')}`);
 };
 for (const [id, f] of Object.entries(FLOWS)) {
@@ -263,7 +275,16 @@ for (const [id, f] of Object.entries(FLOWS)) {
     if (!f.left.lines.some(l => l[1].includes('// simplified'))) inFixture(f.left.lines.map(l => l[1].replace(' // result ignored', '')), `${id}: left`);
     inFixture(f.right.lines.map(l => l[1]), `${id}: right`);
     if (f.right.raw) inFixture(f.right.raw.map(l => l[1]), `${id}: raw`);
-  } else for (const e of f.examples) {
+  } else if (f.type === 'share') {
+    // An empty line on the panel stands for the code between two parts of the example.
+    for (const v of f.variants) {
+      const box = v.box || f.box, cells = ['a', 'b', ...Array.from({ length: box.cells }, (_, i) => `cell${i}`)];
+      if (/^(make\(|bell = |sync\.OnceValue\()/.test(box.code)) inFixture([box.code], `${id}: box`);
+      const ids = new Set([...v.lanes.flatMap(l => l.lines.map(x => x[0])), ...cells]);
+      v.steps.forEach((s, i) => [...s.lanes.flatMap(l => l.hot), ...(s.fly || []).slice(0, 2)].forEach(l => ids.has(l) || errors.push(`${id}, step ${i + 1}: no line ${l}`)));
+      v.lanes.forEach(l => l.lines.map(x => x[1]).join('\n').split('\n\n').forEach(part => inFixture(part.split('\n'), `${id}: ${l.title}`)));
+    }
+  } else if (f.type === 'chain') for (const e of f.examples) {
     // gofmt keeps `{ break }` on three lines; the narrow panel shows it on one.
     inFixture(e.code.filter(l => l[0]).flatMap(l => (l[0] === 'limit' ? [l[1].replace(' break }', ''), 'break', '}'] : [l[1]])), `${id}: ${e.tab}`);
   }

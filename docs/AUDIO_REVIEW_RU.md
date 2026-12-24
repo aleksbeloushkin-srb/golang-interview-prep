@@ -1,6 +1,6 @@
 # Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из `data/audio.js` (250 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух принято 20 из 500** — список в `docs/verification/audio-accepted.json`.
+Сгенерировано из `data/audio.js` (287 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух принято 20 из 574** — список в `docs/verification/audio-accepted.json`.
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -293,6 +293,80 @@
 | [card:c74:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Heart | 44.8 |  |  |  |  |  |  |  |
 | [card:c74:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Michael | 44.0 |  |  |  |  |  |  |  |
 | [card:c74:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Heart | 44.9 |  |  |  |  |  |  |  |
+| [flow:atomic-add](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/atomic) | Michael | 40.0 |  |  |  |  |  |  |  |
+| [flow:atomic-add](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/atomic) | Heart | 41.2 |  |  |  |  |  |  |  |
+| [flow:atomic-cas](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/atomic) | Michael | 40.9 |  |  |  |  |  |  |  |
+| [flow:atomic-cas](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/atomic) | Heart | 42.5 |  |  |  |  |  |  |  |
+| [flow:backward](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/std) | Michael | 41.5 |  |  |  |  |  |  |  |
+| [flow:backward](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/std) | Heart | 42.7 |  |  |  |  |  |  |  |
+| [flow:broken](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/stop) | Michael | 39.8 |  |  |  |  |  |  |  |
+| [flow:broken](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/stop) | Heart | 40.6 |  |  |  |  |  |  |  |
+| [flow:chain](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/lazy) | Michael | 39.5 |  |  |  |  |  |  |  |
+| [flow:chain](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/lazy) | Heart | 40.3 |  |  |  |  |  |  |  |
+| [flow:chan-buffer](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel) | Michael | 34.9 |  |  |  |  |  |  |  |
+| [flow:chan-buffer](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel) | Heart | 35.9 |  |  |  |  |  |  |  |
+| [flow:chan-close](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel) | Michael | 39.2 |  |  |  |  |  |  |  |
+| [flow:chan-close](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel) | Heart | 40.9 |  |  |  |  |  |  |  |
+| [flow:chan-hand](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel) | Michael | 39.6 |  |  |  |  |  |  |  |
+| [flow:chan-hand](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel) | Heart | 40.3 |  |  |  |  |  |  |  |
+| [flow:cond-for](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/cond) | Michael | 37.2 |  |  |  |  |  |  |  |
+| [flow:cond-for](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/cond) | Heart | 38.3 |  |  |  |  |  |  |  |
+| [flow:cond-wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/cond) | Michael | 41.7 |  |  |  |  |  |  |  |
+| [flow:cond-wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/cond) | Heart | 43.9 |  |  |  |  |  |  |  |
+| [flow:cond-why](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/cond) | Michael | 36.4 |  |  |  |  |  |  |  |
+| [flow:cond-why](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/cond) | Heart | 37.7 |  |  |  |  |  |  |  |
+| [flow:ctx-cancel](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/context) | Michael | 43.8 |  |  |  |  |  |  |  |
+| [flow:ctx-cancel](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/context) | Heart | 44.9 |  |  |  |  |  |  |  |
+| [flow:defer](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/stop) | Michael | 43.6 |  |  |  |  |  |  |  |
+| [flow:defer](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/stop) | Heart | 43.5 |  |  |  |  |  |  |  |
+| [flow:endless](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/lazy) | Michael | 39.9 |  |  |  |  |  |  |  |
+| [flow:endless](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/lazy) | Heart | 40.9 |  |  |  |  |  |  |  |
+| [flow:keys](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/std) | Michael | 39.8 |  |  |  |  |  |  |  |
+| [flow:keys](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/std) | Heart | 41.1 |  |  |  |  |  |  |  |
+| [flow:lines](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/lazy) | Michael | 42.0 |  |  |  |  |  |  |  |
+| [flow:lines](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/lazy) | Heart | 43.0 |  |  |  |  |  |  |  |
+| [flow:mem-both](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/memory) | Michael | 42.1 |  |  |  |  |  |  |  |
+| [flow:mem-both](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/memory) | Heart | 43.4 |  |  |  |  |  |  |  |
+| [flow:mem-letter](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/memory) | Michael | 42.2 |  |  |  |  |  |  |  |
+| [flow:mem-letter](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/memory) | Heart | 43.7 |  |  |  |  |  |  |  |
+| [flow:mutex-forgot](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Michael | 41.0 |  |  |  |  |  |  |  |
+| [flow:mutex-forgot](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Heart | 41.9 |  |  |  |  |  |  |  |
+| [flow:mutex-lock](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Michael | 41.7 |  |  |  |  |  |  |  |
+| [flow:mutex-lock](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Heart | 43.4 |  |  |  |  |  |  |  |
+| [flow:mutex-lost](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Michael | 38.4 |  |  |  |  |  |  |  |
+| [flow:mutex-lost](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Heart | 39.7 |  |  |  |  |  |  |  |
+| [flow:mutex-starve](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Michael | 37.8 |  |  |  |  |  |  |  |
+| [flow:mutex-starve](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/mutex) | Heart | 39.2 |  |  |  |  |  |  |  |
+| [flow:once-do](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/once) | Michael | 38.9 |  |  |  |  |  |  |  |
+| [flow:once-do](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/once) | Heart | 40.4 |  |  |  |  |  |  |  |
+| [flow:once-panic](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/once) | Michael | 39.5 |  |  |  |  |  |  |  |
+| [flow:once-panic](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/once) | Heart | 40.7 |  |  |  |  |  |  |  |
+| [flow:order](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/seq) | Michael | 39.7 |  |  |  |  |  |  |  |
+| [flow:order](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/seq) | Heart | 40.4 |  |  |  |  |  |  |  |
+| [flow:pool-gc](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/pool) | Michael | 32.9 |  |  |  |  |  |  |  |
+| [flow:pool-gc](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/pool) | Heart | 33.9 |  |  |  |  |  |  |  |
+| [flow:pool-shelf](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/pool) | Michael | 35.3 |  |  |  |  |  |  |  |
+| [flow:pool-shelf](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/pool) | Heart | 36.4 |  |  |  |  |  |  |  |
+| [flow:pool-why](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/pool) | Michael | 40.7 |  |  |  |  |  |  |  |
+| [flow:pool-why](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/pool) | Heart | 41.6 |  |  |  |  |  |  |  |
+| [flow:pull](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull) | Michael | 40.7 |  |  |  |  |  |  |  |
+| [flow:pull](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull) | Heart | 42.6 |  |  |  |  |  |  |  |
+| [flow:rw-queue](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/rwmutex) | Michael | 40.0 |  |  |  |  |  |  |  |
+| [flow:rw-queue](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/rwmutex) | Heart | 40.9 |  |  |  |  |  |  |  |
+| [flow:rw-recursive](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/rwmutex) | Michael | 37.3 |  |  |  |  |  |  |  |
+| [flow:rw-recursive](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/rwmutex) | Heart | 38.4 |  |  |  |  |  |  |  |
+| [flow:select-both](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select) | Michael | 35.7 |  |  |  |  |  |  |  |
+| [flow:select-both](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select) | Heart | 36.7 |  |  |  |  |  |  |  |
+| [flow:select-default](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select) | Michael | 37.1 |  |  |  |  |  |  |  |
+| [flow:select-default](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select) | Heart | 38.0 |  |  |  |  |  |  |  |
+| [flow:select-sleep](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select) | Michael | 36.6 |  |  |  |  |  |  |  |
+| [flow:select-sleep](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select) | Heart | 37.5 |  |  |  |  |  |  |  |
+| [flow:sem-park](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/semaphore) | Michael | 35.4 |  |  |  |  |  |  |  |
+| [flow:sem-park](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/semaphore) | Heart | 36.5 |  |  |  |  |  |  |  |
+| [flow:wg-late](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/waitgroup) | Michael | 41.1 |  |  |  |  |  |  |  |
+| [flow:wg-late](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/waitgroup) | Heart | 41.6 |  |  |  |  |  |  |  |
+| [flow:wg-wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/waitgroup) | Michael | 38.3 |  |  |  |  |  |  |  |
+| [flow:wg-wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/waitgroup) | Heart | 39.0 |  |  |  |  |  |  |  |
 | [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 29.3 |  |  |  |  |  |  |  |
 | [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 30.0 |  |  |  |  |  |  |  |
 | [plan:w1-sat-10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 52.5 |  |  |  |  |  |  |  |
@@ -1077,6 +1151,154 @@
 **card:c74:short** (хеш текста `d61f5058`)
 
 > Goroutines in a service share state, and Go gives one tool per shape of that sharing. Start with who owns the data. If one goroutine owns it and others send it work, use a channel. If several goroutines update a few fields together, use a Mutex; a read-write mutex helps only when long reads dominate. A single counter or a pointer to an immutable snapshot fits atomic. Once or Once Value runs initialization once, Cond waits for state that keeps changing, Pool reuses temporary buffers, and single flight collapses duplicate loads. A plain map with a Mutex stays the default: sync dot Map wins only in two narrow cases.
+
+**flow:atomic-add** (хеш текста `c372706d`)
+
+> An atomic is enough when the whole state is one number, such as a request counter. Add reads, adds and writes in one processor instruction, so no increment can be lost, and nobody goes to sleep. If two cores do it at the same moment, the processor lets them through one by one. I checked it: eight goroutines with twenty-five thousand increments each gave exactly two hundred thousand. But if two fields have to change together, for example a balance and a list of operations, separate atomics are not enough: another goroutine can see one field changed and the other not. Then I take a mutex.
+
+**flow:atomic-cas** (хеш текста `12a1a98e`)
+
+> Compare-and-swap changes a value only if it is still the one I expect, and it does the check and the write as one step. Say there is one ticket left and two buyers both read the number one. The first calls compare-and-swap from one to zero and succeeds. The second makes the same call, but the value is already zero, so nothing is written and it returns false. The ticket is sold once. False is not an error, it means that the value changed while I was thinking. Usually I read the value again and retry in a loop. Many lock-free structures use this loop, and the fast path of a mutex is a single compare-and-swap.
+
+**flow:backward** (хеш текста `9f78230f`)
+
+> The iterator does, not the loop. The loop body stays the same, and the iterator chooses which value to pass next. For example, slices dot Backward starts from the last element and goes to the first. It passes two values each time, the index and the element, so its type is iter dot seek two. If I search a card statement backwards and break on coffee, I see the taxi first, and what was bought before the coffee is never read. This is why iterators are handy: the way to walk through the data is written once, and every loop just uses it. By convention the forward walk is called All and the reverse one Backward.
+
+**flow:broken** (хеш текста `2fe7ea1a`)
+
+> It works until somebody leaves the loop early. While the body runs to its end, yield returns true, and nobody notices that the check is missing. But on break yield returns false. If the iterator calls yield once more, the program panics, because the loop is over and its body must not run again. The message says that the range function continued iteration after the loop body returned false. The cure is one line: if yield returns false, return. In a review I look for it first. go vet does not report this mistake, so every iterator I write gets a test with an early break.
+
+**flow:chain** (хеш текста `2be4219e`)
+
+> It means that one value goes through the whole chain before the next one is read, and there are no lists in between. Say I take a card statement, filter the coffee, turn each purchase into an amount and add the amounts up to eight euros. The statement passes one purchase to the filter. If it matches, it goes on to the next step and to my loop. When I break, false goes back up through every step, and the source stops. The book at the end of the statement is never read. So a lazy chain does no extra work, needs almost no memory, and even an infinite source is fine, as long as somebody says stop.
+
+**flow:chan-buffer** (хеш текста `00cd7df6`)
+
+> A buffer is a small queue inside the channel, so a sender does not have to wait for a receiver while there is a free slot. For example, with a buffer of two, a producer can send two values and go on working. The third send still blocks, because the buffer only delays waiting, it does not remove it. The order does not change: values come out in the order they went in. And closing the channel does not lose what is inside: the receiver first takes everything that is left in the buffer, and only then gets ok equal to false.
+
+**flow:chan-close** (хеш текста `e7521754`)
+
+> Closing a channel tells the receivers that no more values will come. Receiving from a closed channel is always safe. First you get the values that are left in the buffer, and after that every receive returns immediately with the zero value and ok equal to false, so a range loop ends by itself. Sending is a different story: a send on a closed channel panics, and so does a second close. That is why the rule is simple: the goroutine that sends closes the channel, and it does it only once. If there are several senders, I wait for all of them with a Wait Group and then close the channel.
+
+**flow:chan-hand** (хеш текста `8e08b25c`)
+
+> An unbuffered channel is a meeting point of two goroutines: the send completes only when another goroutine receives. If the receiver is not there yet, the sender goes to sleep in the send queue of the channel, and its thread runs other goroutines. When the receiver comes, it copies the value straight from the stack of the sleeping sender and wakes it up. It works the other way round too: if the receiver came first, the sender writes the value directly into the stack of the receiver and does not sleep at all. So an unbuffered channel passes a value and synchronizes two goroutines at the same time.
+
+**flow:cond-for** (хеш текста `32044460`)
+
+> Because waking up does not mean that the condition is true. A signal only says that something has changed, go and look again. Say one table gets free and a sleeping guest is woken. Before that guest takes the lock, a newcomer who is already running can take the lock first and occupy the table. If the code used if, the woken guest would go on without checking, and there would be two guests at one table. With for, the guest checks again, sees zero and goes back to sleep. The same happens after Broadcast, when everybody wakes up but there is enough only for one.
+
+**flow:cond-wait** (хеш текста `0a60003a`)
+
+> Wait gives the mutex back, puts the goroutine to sleep, and takes the mutex again before it returns. You call it with the mutex locked, because you have just checked the condition under it. If Wait kept the lock while sleeping, nobody could change the condition, and it would sleep forever. So another goroutine locks the mutex, changes the data, unlocks and calls Signal. The sleeper wakes up, but Wait does not return until it holds the mutex again, so after Wait the data are protected as before. Signal wakes one, in practice the one who has waited longest. Broadcast wakes all. If nobody is waiting, the signal is lost: Cond does not remember it.
+
+**flow:cond-why** (хеш текста `dc5ba7a1`)
+
+> It lets goroutines sleep until shared data changes. Say a guest waits for a free table, and the number of free tables is protected by a mutex. Without Cond there are two bad choices: check in a tight loop and burn a whole core, or check once a second and notice the change too late. With Cond the guest sleeps in Wait, and whoever frees a table calls Signal and wakes the guest. In practice Cond is rare. For a one-time event I close a channel, and to pass a value I send it over a channel. Cond fits when the condition changes many times.
+
+**flow:ctx-cancel** (хеш текста `5bda67f3`)
+
+> Through a closed channel. A context has a Done channel, and nobody ever sends anything on it, it is only closed. A goroutine that does long work waits in a select for its result and for Done. When somebody calls cancel, or the timeout passes, the context saves the reason, closes Done, and does the same for all its children. A close wakes every waiting goroutine at once. Each of them returns context dot Err, which is canceled or deadline exceeded. The key point is that cancellation is a request, not a kill switch: a goroutine that never looks at Done keeps running. So I pass the context down to everything that can block.
+
+**flow:defer** (хеш текста `aa4bc885`)
+
+> The iterator finishes first, and my function after it. When the loop body returns, yield gives false to the iterator. The iterator leaves, and its own deferred calls run, for example it closes its file. Only then does my function leave, and its deferred calls run in reverse order. A defer inside the loop body belongs to the function, not to one iteration. So after three iterations there are three deferred calls waiting for the function to return, just as in an ordinary loop. The practical side: I do not use defer in the body to free something after each step, and I can trust the iterator to clean up before my function returns.
+
+**flow:endless** (хеш текста `6832c614`)
+
+> Yes, and it is quite normal. An iterator does not build a list. It makes one value, calls yield and waits for the answer. Take a generator of receipt numbers: its loop has no end condition. The program does not hang, because my loop decides when to stop. On the third number I break, yield returns false, and the iterator returns. The numbers after that never even appear. The danger is a consumer that never says stop. If I give an infinite iterator to slices dot Collect, it will keep adding elements until the memory runs out. So somebody on the way has to break the loop.
+
+**flow:keys** (хеш текста `aea816a5`)
+
+> In no order you can rely on. The order of a map in Go is not specified, and the runtime even starts the walk from a random place, so that nobody gets used to it. maps dot Keys is only a thin iterator over the map, so it behaves the same way: two runs can give two different orders. Every key still comes exactly once. When I need a stable order, for a report or for a test, I sort the keys: slices dot Sorted takes the iterator and returns a sorted slice in one call. A typical bug here is a test that compares the printed keys and fails from time to time.
+
+**flow:lines** (хеш текста `ce74a1fe`)
+
+> The second loop does not start from the beginning, it goes on from where the first one stopped. strings dot Lines returns a single-use iterator. It cuts line after line off the string, and what is left stays inside the iterator. So if I break on the second line, the next range starts with the third one, and after that there is nothing left. It is easy to miss, because most iterators, for example slices dot Values, start over every time. The documentation says so when an iterator is single-use. If I need the lines again, I simply call strings dot Lines once more. It is cheap, because the text is not copied.
+
+**flow:mem-both** (хеш текста `99aa8b93`)
+
+> Yes, if they use plain variables. Imagine a narrow bridge: each driver flashes the lights and then looks at the other side. In code, each goroutine writes its own flag and then reads the flag of the other. It seems that one of them must see the other. But a write waits in the store buffer of its core, and the read does not wait for it, so both can read zero and both go. It happens even under X eighty-six rules, which keep the order of writes. Go atomics prevent it, because they are sequentially consistent: all atomic operations behave as if they ran in one common order. Release and acquire alone would not be enough here.
+
+**flow:mem-letter** (хеш текста `d4cde1e8`)
+
+> A memory barrier keeps reads and writes from moving across it. Say one goroutine writes data and then sets a flag. A core puts its writes into a buffer first, and on Arm the flag may leave this buffer before the data. The reader may also read the data before the flag. Either way it sees the flag, but not the data. On my M-two laptop it really happened, up to a hundred thousand times in three million attempts. With an atomic flag on both sides it never did. In Go I do not write barriers by hand: they are inside locks, channels, Wait Group, Once and atomics. If I see the flag, I also see everything written before it.
+
+**flow:mutex-forgot** (хеш текста `51046020`)
+
+> The mutex stays locked forever, because it does not know who holds it and does not unlock itself. The usual way to get there is an early return: the function locks, checks something, returns an error, and the Unlock at the bottom never runs. The next goroutine that calls Lock sleeps, and so does everyone after it. The service does not crash: the deadlock message appears only when all goroutines are asleep. In a dump you see a crowd waiting in Lock. The cure is defer Unlock right after Lock: it runs on every return and on a panic too. The price is that the lock is held until the function ends.
+
+**flow:mutex-lock** (хеш текста `0de3058f`)
+
+> A mutex lets one goroutine at a time into a critical section. If it is free, Lock is a single compare-and-swap and the scheduler is not involved. If it is taken, the goroutine first spins for a very short time, because the owner may be about to leave. Then it goes to sleep in a queue, and its core runs other goroutines. Unlock opens the mutex and wakes the first sleeper. An important detail: in normal mode the mutex is not handed over. The woken goroutine has to take it itself and may lose to a newcomer. Unlock also publishes data: whoever locks next sees everything written before the Unlock.
+
+**flow:mutex-lost** (хеш текста `73152fd2`)
+
+> Because an increment looks like one action, but it is three: read the value, add to it, write it back. Say an account holds one hundred, and two goroutines deposit fifty and thirty at the same time. Both read one hundred. The first writes one hundred and fifty, and then the second writes one hundred and thirty, so the first deposit is lost. There is no error and no panic. It is also rare: a few dozen cases in two hundred thousand runs, so ordinary tests stay green. That is why I run go test with the race flag, and protect the balance with a mutex or an atomic.
+
+**flow:mutex-starve** (хеш текста `d6cf087c`)
+
+> By default it is not fair, and that is on purpose. When a mutex is unlocked, a goroutine that is already running can take it before the one that has just been woken. That is faster. But then one goroutine in a hot loop could keep the mutex forever. So Go has a second mode. If a goroutine has waited for more than one millisecond, it switches the mutex to starvation mode. Now Unlock gives the mutex directly to the first waiter, and newcomers join the end of the queue. As soon as the queue is empty or waiting is short again, the mutex goes back to normal mode.
+
+**flow:once-do** (хеш текста `985dadf2`)
+
+> Once runs a function a single time, no matter how many goroutines call Do, and nobody gets past Do before that function has finished. For example, ten requests need the same connection: the first one opens it, and the other nine wait and then use it. This second part matters. If Once were a single compare-and-swap, the losers would return at once and use something that is not ready yet. So inside there is a flag and a mutex: the late callers sleep on the mutex, then see that the flag is set. After that Do costs one atomic read, so it is cheap to call on every request.
+
+**flow:once-panic** (хеш текста `bcfade74`)
+
+> Once considers the job done and will never run the function again. The first caller sees the panic, but if somebody recovers it, for example an H-T-T-P server, the next callers get no error at all: Do just returns, and they use something that was never initialized. A typical result is a nil database handle a minute after the start. Once Func and Once Value behave better: they remember the panic and repeat it for every caller, so the failure is visible. But they do not try again either. If I need a retry after an error, I use a mutex and a flag that I set only on success.
+
+**flow:order** (хеш текста `ce158314`)
+
+> An iterator in Go is a function that passes values, one by one, to a callback usually named yield. When I write a for range over such a function, the loop body becomes this callback. So the iterator is in charge: it takes a value and calls yield, and the body runs once. If the body gets to its end, yield returns true, which means give me the next one. If the body leaves with break or return, yield returns false, and the iterator must stop at once. For example, I look for coffee in a card statement and break when I find it. The taxi after the coffee is never read.
+
+**flow:pool-gc** (хеш текста `2a267c42`)
+
+> No, because a pool may drop its objects at any moment and tells nobody. The garbage collector cleans it. At the first collection the objects move to a last-chance box, where Get can still find them. At the second collection they are gone. A buffer is easy to make again, so it is fine. A connection would disappear without being closed. For connections there is a real pool with limits, the one inside sql dot D-B. So a sync Pool is only for things that are easy to make again.
+
+**flow:pool-shelf** (хеш текста `c9efc085`)
+
+> Because every P, the place where goroutines run, has its own shelf. With a single list under a lock all the goroutines would queue at it. In a pool, Get first looks at the shelf of its own P, and it needs no lock there. If that shelf is empty, it takes an object from the shared part of another shelf, from the opposite end, to stay out of the owner's way. If it finds nothing it may take, it calls New. One warning: the pool does not clean anything. An object comes back exactly as it was returned, with old data inside.
+
+**flow:pool-why** (хеш текста `7842b98c`)
+
+> A pool keeps temporary objects for reuse, so that the garbage collector has less to do. Think of paper cups and mugs. A new buffer for every request is a paper cup: used once and thrown away. In my test a million of them made four gigabytes of garbage and over a thousand collections. With a pool, a request takes a buffer with Get and returns it with Put. The same million, one after another, needed one buffer and not a single collection. But first I check that the object really goes to the heap: if it stays on the stack, there is no garbage, and the pool only adds work. So I measure first.
+
+**flow:pull** (хеш текста `88fe5877`)
+
+> When my code has to decide when to take the next value. In a range loop the iterator is in charge. iter dot Pull turns it around: it gives me two functions, next and stop. Each call of next returns one value, and false when there is nothing left. It is useful when a single loop is not enough, for example when I read two sequences side by side. The price is that between the calls the iterator waits, and it keeps a goroutine. If I leave before the end and do not call stop, it waits forever, so I write defer stop right after iter dot Pull. For an ordinary walk I use range: it is simpler and faster.
+
+**flow:rw-queue** (хеш текста `18f15d1b`)
+
+> A read-write mutex lets many readers in at the same time, but a writer must be alone. When a writer calls Lock while two readers are inside, it goes to sleep and waits for exactly those two. From that moment new readers are not let in: they line up behind the writer, even though only readers are inside. Otherwise a steady stream of readers could keep the writer out forever. The last of the two readers wakes the writer. When the writer unlocks, all the readers who were waiting go in at once. It pays off when reads are long and frequent. For a short critical section a plain mutex is often faster.
+
+**flow:rw-recursive** (хеш текста `056f377a`)
+
+> It must not, although it often seems to work. Say a report function takes a read lock and calls a helper that takes the read lock again. Without writers this works. But if a writer calls Lock between the two, new readers have to wait behind it. Now the second read lock waits for the writer, and the writer waits for the first read lock to be released. That is a deadlock, and it appears only under load, when a writer comes at the wrong moment. The mutex does not know which goroutine holds it. So I take the lock once, outside, and call a helper that expects the lock to be held.
+
+**flow:select-both** (хеш текста `05f05159`)
+
+> It chooses at random. The order of the cases in the code means nothing. Each time, select shuffles the cases and runs the first one that is ready in the shuffled order. I checked it: in a million selects with two ready channels, each case ran about half a million times. This is done so that a busy channel cannot starve the others. The practical consequence is that you cannot give a case priority just by writing it first. If cancellation must win, I check the context separately before the select, or once more after it.
+
+**flow:select-default** (хеш текста `4c01ac20`)
+
+> It makes the select non-blocking. If some channel is ready, its case runs; if nothing is ready, default runs immediately, and the goroutine does not go to sleep. It is handy for a quick look: take a job if there is one, or drop a metric if the buffer is full. For one case plus default the compiler does not even use the general select code, it makes one non-blocking channel operation. The danger is a loop: a for with a select and an empty default never sleeps, so it spins and burns a whole core. If you want to wait, just leave default out.
+
+**flow:select-sleep** (хеш текста `8b653ef1`)
+
+> It puts the goroutine to sleep in the queues of all its channels at the same time. For example, a worker waits for a new job or for cancellation: it stands in the queue of the jobs channel and in the queue of the done channel. Whichever happens first wakes it. If a sender comes, it writes the value directly to the stack of the sleeping goroutine. If two channels become ready together, only one of them wins. After waking up, the goroutine removes itself from all the other queues, otherwise somebody would hand a value to a goroutine that has already left.
+
+**flow:sem-park** (хеш текста `e05be52d`)
+
+> With a semaphore, and in Go it is usually a buffered channel of empty structs. The size of the buffer is the limit. Before the work a goroutine sends a value, so it takes a place, and after the work it receives one and frees the place. If the buffer is full, the next goroutine sleeps until somebody leaves. Only the places count, and an empty struct takes no memory. The common mistake is to forget to release the place on an early return, so I release it in a defer. If I also need errors, errgroup has Set Limit.
+
+**flow:wg-late** (хеш текста `48dae3fe`)
+
+> Because Wait may run before the new goroutine does. The go statement only puts a goroutine in the run queue, and nobody promises when it will start. If Add is inside the goroutine, the main goroutine can reach Wait while the counter is still zero. Then Wait returns at once, and the program goes on without the work, or even exits. It is a race, so it may show up only sometimes. Since Go one 25 go vet catches the simplest form of this mistake. And there is a better way to write it: Wait Group has a method called Go. It calls Add before it starts the goroutine and Done after it ends.
+
+**flow:wg-wait** (хеш текста `33067931`)
+
+> A Wait Group is a counter that a goroutine can wait on until it reaches zero. I call Add before I start the goroutines, each goroutine calls Done when it finishes, and Wait blocks until the counter is zero. Say I start two downloads: Add two, two goroutines, each with defer Done, and then Wait. The last goroutine that calls Done wakes everyone who waits. After Wait returns, I can safely read what those goroutines wrote before Done. It only waits: it does not collect results or errors. For errors and cancellation I take errgroup.
 
 **plan:w1-sat-1** (хеш текста `04fcb85f`)
 

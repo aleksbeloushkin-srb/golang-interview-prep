@@ -823,6 +823,9 @@ const CARDS = [
     "mod": "m3",
     "modName": "3. Channels, Select & Sync",
     "simId": "sim3",
+    "guideLinks": [
+      "g-prim-channel"
+    ],
     "level": "base",
     "levelLabel": "🟢 Base (Entry/Mid)",
     "qEN": "What does a channel buffer change, and what does it not change?",
@@ -899,6 +902,9 @@ const CARDS = [
     "level": "base",
     "levelLabel": "🟢 Base (Entry/Mid)",
     "simId": null,
+    "guideLinks": [
+      "g-prim-channel"
+    ],
     "qEN": "How do nil, open, and closed channels behave?",
     "qRU": "Чем отличаются операции с nil-каналом, открытым и закрытым каналом?",
     "shortEN": "A channel's state decides whether an operation blocks, returns at once or panics. A send or receive on a nil channel blocks the goroutine forever; on an open channel it waits until a partner or the buffer lets the operation complete; and a receive from a closed channel never blocks. A closed channel first returns the remaining buffered values, then the zero value with ok=false, while a send on it, closing it twice, or closing nil panics. In select a nil case is never chosen, which is how you switch a case off.",
@@ -1043,6 +1049,9 @@ const CARDS = [
     "mod": "m3",
     "modName": "3. Channels, Select & Sync",
     "simId": "sim3",
+    "guideLinks": [
+      "g-prim-channel"
+    ],
     "level": "senior",
     "levelLabel": "🟡 Senior (Runtime)",
     "qEN": "Why does a channel wait queue contain sudog records instead of just goroutines?",
@@ -1107,6 +1116,9 @@ const CARDS = [
     "mod": "m3",
     "modName": "3. Channels, Select & Sync",
     "simId": "sim3",
+    "guideLinks": [
+      "g-prim-channel"
+    ],
     "level": "deep",
     "levelLabel": "🔴 Deep Dive + Prod Cases",
     "qEN": "How does a channel safely hand a value to a waiting receiver?",
@@ -1180,6 +1192,9 @@ const CARDS = [
     "level": "base",
     "levelLabel": "🟢 Base (Entry/Mid)",
     "simId": "sim4",
+    "guideLinks": [
+      "g-prim-select"
+    ],
     "qEN": "How does select choose a case, and can cancellation take priority?",
     "qRU": "Как select выбирает готовую ветку и можно ли дать отмене приоритет?",
     "shortEN": "select waits on several channel operations at once and runs one ready case. It is chosen at random among the ready ones, so the order in the source gives no priority. A default case runs only when nothing is ready, and a nil channel case is never ready. To prefer cancellation, check ctx.Err(), or do a non-blocking select on ctx.Done(), before the main select: that narrows the window but is still not a strict priority.",
@@ -1247,6 +1262,9 @@ const CARDS = [
     "level": "deep",
     "levelLabel": "🔴 Deep Dive + Prod Cases",
     "simId": "sim4",
+    "guideLinks": [
+      "g-prim-select"
+    ],
     "qEN": "Does every select call selectgo, and how does the general path work?",
     "qRU": "Каждый ли select вызывает selectgo и как устроен общий путь?",
     "shortEN": "No: the compiler rewrites simple selects, and only two or more channel cases call runtime.selectgo. An empty select blocks forever, one case becomes a plain channel operation, and one case plus default becomes a non-blocking attempt. selectgo locks the channels in address order, polls them in random order and, if nothing is ready and there is no default, parks on all of them until one operation wins a CAS on selectDone.",
@@ -1324,6 +1342,9 @@ const CARDS = [
     "level": "senior",
     "levelLabel": "🟡 Senior (Runtime)",
     "simId": "sim5",
+    "guideLinks": [
+      "g-prim-atomic"
+    ],
     "extraSims": [
       {
         "simId": "sim9",
@@ -1403,6 +1424,9 @@ const CARDS = [
     "level": "senior",
     "levelLabel": "🟡 Senior (Runtime)",
     "simId": "sim8",
+    "guideLinks": [
+      "g-prim-mutex"
+    ],
     "extraSims": [
       {
         "simId": "sim9",
@@ -1489,6 +1513,11 @@ const CARDS = [
     "level": "senior",
     "levelLabel": "🟡 Senior (Runtime)",
     "simId": null,
+    "guideLinks": [
+      "g-prim-waitgroup",
+      "g-prim-once",
+      "g-prim-context"
+    ],
     "qEN": "WaitGroup, Once and Context — which one waits, publishes initialization or requests cancellation?",
     "qRU": "WaitGroup, Once и Context: кто ждёт, публикует инициализацию и просит отмену?",
     "shortEN": "All three coordinate goroutines, but each does one job. WaitGroup waits for a counted group of goroutines to finish, Once runs an initialization exactly once while other callers wait, and Context carries cancellation, deadlines and request values to the work. Once also publishes the result: after Do returns, every caller sees what the initializer wrote. They do not replace each other: WaitGroup does not cancel, Context does not wait, and Once does not retry a failed initialization. A handler often uses all three.",
@@ -1586,6 +1615,9 @@ const CARDS = [
     "level": "base",
     "levelLabel": "🟢 Base (Entry/Mid)",
     "simId": "sim11",
+    "guideLinks": [
+      "g-prim-rwmutex"
+    ],
     "qEN": "Deadlock, livelock, starvation — how do they differ, and how do you prevent a deadlock?",
     "qRU": "Deadlock, livelock и starvation — чем они отличаются и как не допустить deadlock?",
     "shortEN": "All three are ways concurrent code stops making progress. In a deadlock, goroutines wait for each other in a cycle: G1 holds lock a and waits for b, while G2 holds b and waits for a. It needs four Coffman conditions at once: mutual exclusion, hold and wait, no preemption and circular wait, so breaking any one prevents it; one lock order for everybody breaks the cycle. In a livelock, goroutines stay busy backing off and retrying in step, but nothing gets done. In starvation, the program moves on, but one goroutine rarely gets the resource.",
@@ -1664,6 +1696,9 @@ const CARDS = [
     "level": "senior",
     "levelLabel": "🟡 Senior (Runtime)",
     "simId": null,
+    "guideLinks": [
+      "g-prim-cond"
+    ],
     "qEN": "What is sync.Cond for, and why must Wait sit in a loop?",
     "qRU": "Зачем нужен sync.Cond и почему Wait вызывают в цикле?",
     "shortEN": "sync.Cond lets goroutines sleep until shared state changes, for example workers waiting until a queue has an item. It pairs a lock, c.L, with a list of waiters. A goroutine locks c.L and checks the condition; if it is false, Wait unlocks, sleeps and locks again before returning. The goroutine that changes the state calls Signal to wake one waiter or Broadcast to wake all. Wait sits in a for loop, because another goroutine may change the state before the woken one gets the lock. Cond has no select and no timeout, so for a simple signal use a channel.",
@@ -1745,6 +1780,9 @@ const CARDS = [
     "level": "senior",
     "levelLabel": "🟡 Senior (Runtime)",
     "simId": null,
+    "guideLinks": [
+      "g-primitives"
+    ],
     "qEN": "Mutex, RWMutex, atomic, Once, Cond, sync.Map, Pool, singleflight or a channel — how do you choose a sync primitive?",
     "qRU": "Mutex, RWMutex, atomic, Once, Cond, sync.Map, Pool, singleflight или канал — как выбрать примитив синхронизации?",
     "shortEN": "Goroutines in a service share state, and Go gives one tool per shape of that sharing. Start with who owns the data. If one goroutine owns it and others send it work, use a channel. If several goroutines update a few fields together, use a Mutex; an RWMutex helps only when long reads dominate. A single counter or a pointer to an immutable snapshot fits atomic. Once or OnceValue runs initialization once, Cond waits for state that keeps changing, Pool reuses temporary buffers, and singleflight collapses duplicate loads. A plain map with a Mutex stays the default: sync.Map wins only in two narrow cases.",
@@ -5571,6 +5609,9 @@ const CARDS = [
     "level": "senior",
     "levelLabel": "🟡 Senior (Runtime)",
     "simId": null,
+    "guideLinks": [
+      "g-prim-context"
+    ],
     "qEN": "What do you put into a context.Context in a Go service, and what do you keep out of it?",
     "qRU": "Что в Go-сервисе возить в context.Context, а что держать вне его?",
     "shortEN": "In a Go service every request carries a context.Context, and it should carry only two things. The first is the request's lifetime: cancellation and a deadline, so work can stop when nobody needs the answer. The handler passes ctx as the first argument to every I/O call and gives each outbound call its own context.WithTimeout. The second is request-scoped data for logs and tracing, such as the request ID. Dependencies and optional parameters stay out: they go in constructors and signatures. Work after the response runs on context.WithoutCancel: values stay, cancellation goes, and you add your own timeout.",
