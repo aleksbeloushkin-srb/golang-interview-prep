@@ -1,6 +1,6 @@
 # Приёмка озвучки на слух — недели 1–5
 
-Сгенерировано из `data/audio.js` (232 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух принято 18 из 464** — список в `docs/verification/audio-accepted.json`.
+Сгенерировано из `data/audio.js` (250 текстов × 2 голоса). Записи проверены только машинно: файлы есть, декодируются, хеш совпадает с текущим текстом. **На слух принято 20 из 500** — список в `docs/verification/audio-accepted.json`.
 
 Как проверять каждую запись (Michael и Heart отдельно):
 
@@ -45,8 +45,8 @@
 | [card:c29:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c29) | Heart | 35.9 | `s[1:3]` |  |  |  |  |  |  |
 | [card:c30:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c30) | Michael | 26.5 | `2^B`, tophash, 6.5 |  |  |  |  |  |  |
 | [card:c30:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c30) | Heart | 26.9 | `2^B`, tophash, 6.5 |  |  |  |  |  |  |
-| [card:c33:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c33) | Michael | 28.3 | `*MyError`, «err is not nil» |  |  |  |  |  |  |
-| [card:c33:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c33) | Heart | 28.7 | `*MyError`, «err is not nil» |  |  |  |  |  |  |
+| [card:c33:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c33) | Michael | 28.5 | `*MyError`, «err is not nil» |  |  |  |  | ✅ |  |
+| [card:c33:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c33) | Heart | 28.9 | `*MyError`, «err is not nil» |  |  |  |  |  |  |
 | [card:c34:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c34) | Michael | 42.4 | `*Counter`, `(&c).Set()`, `map[K]Counter` |  |  |  |  |  |  |
 | [card:c34:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c34) | Heart | 43.4 | `*Counter`, `(&c).Set()`, `map[K]Counter` |  |  |  |  |  |  |
 | [card:c35:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c35) | Michael | 40.1 | «directly», «panicking goroutine» |  |  |  |  |  |  |
@@ -77,14 +77,14 @@
 | [card:c56:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56) | Heart | 40.7 | `c.L`, Wait/Signal/Broadcast |  |  |  |  |  |  |
 | [card:c75:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c75) | Michael | 37.0 | `iter.Seq` → «iter dot seek», `iter.Pull`, «Go one 23» |  |  |  |  | ✅ |  |
 | [card:c75:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c75) | Heart | 37.4 | `iter.Seq` → «iter dot seek», `iter.Pull`, «Go one 23» |  |  |  |  | ✅ |  |
-| [plan:w1-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Michael | 27.3 | `x := expr` |  |  |  |  |  |  |
-| [plan:w1-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Heart | 28.0 | `x := expr` |  |  |  |  |  |  |
+| [plan:w1-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Michael | 33.4 | `x := expr` |  |  |  |  | ✅ |  |
+| [plan:w1-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Heart | 34.2 | `x := expr` |  |  |  |  |  |  |
 | [plan:w1-tue-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/tue) | Michael | 36.8 | `for i := range` против `for i = range` |  |  |  |  |  |  |
 | [plan:w1-tue-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/tue) | Heart | 37.2 | `for i := range` против `for i = range` |  |  |  |  |  |  |
 | [plan:w1-tue-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/tue) | Michael | 44.4 | 12.50 EUR, 1250, −0.05 EUR |  |  |  |  |  |  |
 | [plan:w1-tue-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/tue) | Heart | 45.0 | 12.50 EUR, 1250, −0.05 EUR |  |  |  |  |  |  |
-| [plan:w1-wed-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Michael | 50.0 | `*Service`, `(&v).Notify()`, `map[K]*Service` |  |  |  |  |  |  |
-| [plan:w1-wed-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Heart | 51.5 | `*Service`, `(&v).Notify()`, `map[K]*Service` |  |  |  |  |  |  |
+| [plan:w1-wed-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Michael | 52.2 | `*Service`, `(&v).Notify()`, `map[K]*Service` |  |  |  |  |  |  |
+| [plan:w1-wed-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Heart | 53.6 | `*Service`, `(&v).Notify()`, `map[K]*Service` |  |  |  |  |  |  |
 | [plan:w4-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/mon) | Michael | 43.0 | `s[1:3]`, `s[a:b:c]` |  |  |  |  |  |  |
 | [plan:w4-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/mon) | Heart | 45.0 | `s[1:3]`, `s[a:b:c]` |  |  |  |  |  |  |
 | [plan:w4-mon-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w4/mon) | Michael | 29.5 | `a[:len(a):len(a)]`, 100 MiB |  |  |  |  |  |  |
@@ -293,12 +293,12 @@
 | [card:c74:jvm](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Heart | 44.8 |  |  |  |  |  |  |  |
 | [card:c74:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Michael | 44.0 |  |  |  |  |  |  |  |
 | [card:c74:short](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74) | Heart | 44.9 |  |  |  |  |  |  |  |
-| [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 27.4 |  |  |  |  |  |  |  |
-| [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 28.4 |  |  |  |  |  |  |  |
-| [plan:w1-sat-10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 47.5 |  |  |  |  |  |  |  |
-| [plan:w1-sat-10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 49.1 |  |  |  |  |  |  |  |
-| [plan:w1-wed-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Michael | 27.4 |  |  |  |  |  |  |  |
-| [plan:w1-wed-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Heart | 27.5 |  |  |  |  |  |  |  |
+| [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 29.3 |  |  |  |  |  |  |  |
+| [plan:w1-sat-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 30.0 |  |  |  |  |  |  |  |
+| [plan:w1-sat-10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 52.5 |  |  |  |  |  |  |  |
+| [plan:w1-sat-10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 53.9 |  |  |  |  |  |  |  |
+| [plan:w1-wed-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Michael | 33.0 |  |  |  |  |  |  |  |
+| [plan:w1-wed-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/wed) | Heart | 34.1 |  |  |  |  |  |  |  |
 | [plan:w2-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w2/mon) | Michael | 25.3 |  |  |  |  |  |  |  |
 | [plan:w2-mon-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w2/mon) | Heart | 25.3 |  |  |  |  |  |  |  |
 | [plan:w2-mon-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w2/mon) | Michael | 26.3 |  |  |  |  |  |  |  |
@@ -347,8 +347,8 @@
 | [plan:w5-wed-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w5/wed) | Heart | 30.1 |  |  |  |  |  |  |  |
 | [plan:w5-wed-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w5/wed) | Michael | 34.4 |  |  |  |  |  |  |  |
 | [plan:w5-wed-2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w5/wed) | Heart | 35.3 |  |  |  |  |  |  |  |
-| [practice:p-account:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-account) | Michael | 33.2 |  |  |  |  |  |  |  |
-| [practice:p-account:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-account) | Heart | 34.3 |  |  |  |  |  |  |  |
+| [practice:p-account:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-account) | Michael | 41.4 |  |  |  |  |  |  |  |
+| [practice:p-account:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-account) | Heart | 42.5 |  |  |  |  |  |  |  |
 | [practice:p-allocate:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-allocate) | Michael | 33.0 |  |  |  |  |  |  |  |
 | [practice:p-allocate:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-allocate) | Heart | 33.7 |  |  |  |  |  |  |  |
 | [practice:p-bitset:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-bitset) | Michael | 38.0 |  |  |  |  |  |  |  |
@@ -373,8 +373,8 @@
 | [practice:p-lazyload:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-lazyload) | Heart | 45.0 |  |  |  |  |  |  |  |
 | [practice:p-midrows:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-midrows) | Michael | 36.1 |  |  |  |  |  |  |  |
 | [practice:p-midrows:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-midrows) | Heart | 37.3 |  |  |  |  |  |  |  |
-| [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Michael | 75.9 |  |  |  |  |  |  |  |
-| [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Heart | 79.2 |  |  |  |  |  |  |  |
+| [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Michael | 51.6 |  |  |  |  |  |  |  |
+| [practice:p-moneyjson:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-moneyjson) | Heart | 53.0 |  |  |  |  |  |  |  |
 | [practice:p-nullcols:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-nullcols) | Michael | 43.5 |  |  |  |  |  |  |  |
 | [practice:p-nullcols:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-nullcols) | Heart | 44.3 |  |  |  |  |  |  |  |
 | [practice:p-outboxsql:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-outboxsql) | Michael | 47.7 |  |  |  |  |  |  |  |
@@ -383,8 +383,8 @@
 | [practice:p-overflow:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-overflow) | Heart | 50.9 |  |  |  |  |  |  |  |
 | [practice:p-paybatch:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch) | Michael | 37.9 |  |  |  |  |  |  |  |
 | [practice:p-paybatch:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paybatch) | Heart | 39.0 |  |  |  |  |  |  |  |
-| [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Michael | 40.6 |  |  |  |  |  |  |  |
-| [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Heart | 41.6 |  |  |  |  |  |  |  |
+| [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Michael | 44.4 |  |  |  |  |  |  |  |
+| [practice:p-paysort:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-paysort) | Heart | 45.7 |  |  |  |  |  |  |  |
 | [practice:p-peak:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-peak) | Michael | 50.6 |  |  |  |  |  |  |  |
 | [practice:p-peak:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-peak) | Heart | 51.5 |  |  |  |  |  |  |  |
 | [practice:p-perm:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-perm) | Michael | 38.1 |  |  |  |  |  |  |  |
@@ -421,10 +421,26 @@
 | [practice:p-withtx:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-withtx) | Heart | 50.4 |  |  |  |  |  |  |  |
 | [practice:p-workerpool:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool) | Michael | 42.0 |  |  |  |  |  |  |  |
 | [practice:p-workerpool:talk](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool) | Heart | 43.5 |  |  |  |  |  |  |  |
+| [quiz:q2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q2) | Michael | 28.6 |  |  |  |  |  |  |  |
+| [quiz:q2](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q2) | Heart | 29.4 |  |  |  |  |  |  |  |
+| [quiz:q28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q28) | Michael | 28.2 |  |  |  |  |  |  |  |
+| [quiz:q28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q28) | Heart | 29.0 |  |  |  |  |  |  |  |
+| [quiz:q29](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q29) | Michael | 23.3 |  |  |  |  |  |  |  |
+| [quiz:q29](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q29) | Heart | 23.8 |  |  |  |  |  |  |  |
 | [quiz:q56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q56) | Michael | 16.3 |  |  |  |  |  |  |  |
 | [quiz:q56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q56) | Heart | 17.2 |  |  |  |  |  |  |  |
 | [quiz:q57](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q57) | Michael | 11.8 |  |  |  |  |  |  |  |
 | [quiz:q57](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q57) | Heart | 12.1 |  |  |  |  |  |  |  |
+| [talk:lc49:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Michael | 15.2 |  |  |  |  |  |  |  |
+| [talk:lc49:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Heart | 15.2 |  |  |  |  |  |  |  |
+| [talk:lc49:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Michael | 4.9 |  |  |  |  |  |  |  |
+| [talk:lc49:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Heart | 5.1 |  |  |  |  |  |  |  |
+| [talk:lc49:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Michael | 7.1 |  |  |  |  |  |  |  |
+| [talk:lc49:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Heart | 6.8 |  |  |  |  |  |  |  |
+| [talk:lc49:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Michael | 5.4 |  |  |  |  |  |  |  |
+| [talk:lc49:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Heart | 5.5 |  |  |  |  |  |  |  |
+| [talk:lc49:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Michael | 15.3 |  |  |  |  |  |  |  |
+| [talk:lc49:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/mon) | Heart | 15.7 |  |  |  |  |  |  |  |
 | [talk:lc136:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 5.4 |  |  |  |  |  |  |  |
 | [talk:lc136:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Heart | 5.4 |  |  |  |  |  |  |  |
 | [talk:lc136:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/wed) | Michael | 2.4 |  |  |  |  |  |  |  |
@@ -445,6 +461,16 @@
 | [talk:lc338:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 3.4 |  |  |  |  |  |  |  |
 | [talk:lc338:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 6.4 |  |  |  |  |  |  |  |
 | [talk:lc338:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 6.6 |  |  |  |  |  |  |  |
+| [talk:money-json:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 40.5 |  |  |  |  |  |  |  |
+| [talk:money-json:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 41.7 |  |  |  |  |  |  |  |
+| [talk:money-json:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 7.6 |  |  |  |  |  |  |  |
+| [talk:money-json:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 7.3 |  |  |  |  |  |  |  |
+| [talk:money-json:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 4.0 |  |  |  |  |  |  |  |
+| [talk:money-json:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 4.1 |  |  |  |  |  |  |  |
+| [talk:money-json:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 21.5 |  |  |  |  |  |  |  |
+| [talk:money-json:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 22.3 |  |  |  |  |  |  |  |
+| [talk:money-json:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Michael | 25.6 |  |  |  |  |  |  |  |
+| [talk:money-json:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/sat) | Heart | 26.3 |  |  |  |  |  |  |  |
 | [talk:money-overflow:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 27.1 |  |  |  |  |  |  |  |
 | [talk:money-overflow:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 27.1 |  |  |  |  |  |  |  |
 | [talk:money-overflow:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 7.7 |  |  |  |  |  |  |  |
@@ -455,6 +481,16 @@
 | [talk:money-overflow:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 16.7 |  |  |  |  |  |  |  |
 | [talk:money-overflow:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Michael | 19.3 |  |  |  |  |  |  |  |
 | [talk:money-overflow:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/sat) | Heart | 19.8 |  |  |  |  |  |  |  |
+| [talk:money-sort:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Michael | 26.3 |  |  |  |  |  |  |  |
+| [talk:money-sort:approach](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Heart | 27.1 |  |  |  |  |  |  |  |
+| [talk:money-sort:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Michael | 4.9 |  |  |  |  |  |  |  |
+| [talk:money-sort:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Heart | 4.7 |  |  |  |  |  |  |  |
+| [talk:money-sort:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Michael | 13.5 |  |  |  |  |  |  |  |
+| [talk:money-sort:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Heart | 13.4 |  |  |  |  |  |  |  |
+| [talk:money-sort:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Michael | 11.5 |  |  |  |  |  |  |  |
+| [talk:money-sort:edge](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Heart | 12.2 |  |  |  |  |  |  |  |
+| [talk:money-sort:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Michael | 13.5 |  |  |  |  |  |  |  |
+| [talk:money-sort:followUp](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w1/thu) | Heart | 13.5 |  |  |  |  |  |  |  |
 | [talk:w3-1:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Michael | 8.5 |  |  |  |  |  |  |  |
 | [talk:w3-1:clarify](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Heart | 8.8 |  |  |  |  |  |  |  |
 | [talk:w3-1:complexity](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan/w3/tue) | Michael | 9.9 |  |  |  |  |  |  |  |
@@ -546,9 +582,9 @@
 
 > A Go map is a hash table. Before Go one 24 it was an array of two to the power B buckets of eight slots, with overflow buckets chained when a bucket filled up. The low bits of the hash chose the bucket, and a one-byte top hash filtered candidates before the keys were compared. Past an average load of 6.5 per bucket the map doubled, and the copying, called evacuation, was spread over later writes.
 
-**card:c33:short** (хеш текста `a6be640d`)
+**card:c33:short** (хеш текста `95496d77`)
 
-> A typed nil inside an interface is not really nil. For example, if a function returns a nil pointer to My Error as error, the caller sees that err is not nil, and success looks like a failure. An interface value is two words, a type word and a data word, and it is nil only when both are nil; here the type word holds pointer to My Error and only the data word is nil. So return a literal nil when there is no error, not a typed nil pointer.
+> In an interface, a nil might not really be nil. An interface value is two words, a type word and a data word, and it is nil only when both are nil. If it holds a typed nil, the type word is set, so the interface itself is not nil. For example, if a function returns a nil pointer to My Error as error, the caller sees that err is not nil, and success looks like a failure. So return a literal nil when there is no error, not a typed nil pointer.
 
 **card:c34:short** (хеш текста `1c250450`)
 
@@ -610,9 +646,9 @@
 
 > An iterator in Go is a function that passes the values of a sequence, one by one, to a callback named yield; since Go one 23 a for-range loop can range over it. The standard iterators, iter dot seek and iter dot seek two, are push iterators: they push each value to yield and stop as soon as yield returns false, which is what a break in the loop does. A pull iterator works the other way round: iter dot Pull turns a push iterator into next and stop, so you pull one value at a time, and you call stop if you quit before the end.
 
-**plan:w1-mon-1** (хеш текста `851cb195`)
+**plan:w1-mon-1** (хеш текста `dd28c7b4`)
 
-> Go has two ways to declare a variable: var x T declares one with its zero value and also works at package level. x colon-equals expression is the short declaration, used inside a function: it infers the type and must declare at least one new variable on the left. Deferred calls run when the surrounding function returns, last in, first out, and their arguments are evaluated when the defer statement runs.
+> This part of the Tour comes down to two things: how to declare a variable, and when deferred calls run. var x T declares a variable with its zero value and also works at package level. x colon-equals expression is the short declaration, used inside a function: it infers the type and must declare at least one new variable on the left. Deferred calls run when the surrounding function returns, last in, first out, and their arguments are evaluated when the defer statement runs.
 
 **plan:w1-tue-1** (хеш текста `38f74df7`)
 
@@ -622,9 +658,9 @@
 
 > I store money as int sixty-four minor units with a currency code, so twelve euros fifty is stored as one thousand two hundred fifty. float sixty-four cannot represent most decimal fractions exactly, and rounding errors accumulate in sums. String splits major and minor units: one thousand two hundred fifty prints as twelve point five zero E-U-R, and five prints as zero point zero five E-U-R. I format the absolute value and prepend the sign, so minus five prints as minus zero point zero five E-U-R. The number of minor digits belongs to the currency: yen has none and some currencies have three, so I don't hard-code a hundred.
 
-**plan:w1-wed-2** (хеш текста `b4aba892`)
+**plan:w1-wed-2** (хеш текста `13a0fd4a`)
 
-> A typed nil inside an interface is not really nil: returning a nil pointer to My Err as error gives the caller a non-nil error, because an interface value holds a dynamic type and a value and is nil only when both are nil. Service's method set has only its value-receiver methods; the method set of pointer to Service has both. So if Notify has a pointer receiver, pointer to Service implements the interface and Service does not. Calling v dot Notify on a Service variable is only shorthand for taking the address of v, then calling Notify; an element of map of K to Service or a function result of type Service cannot be called that way, while an element of map of K to pointer to Service or a result of type pointer to Service can.
+> There are two interface traps here. The first is a typed nil: returning a nil pointer to My Err as error gives the caller a non-nil error, because an interface value holds a dynamic type and a value and is nil only when both are nil. The second is method sets: Service's method set has only its value-receiver methods; the method set of pointer to Service has both. So if Notify has a pointer receiver, pointer to Service implements the interface and Service does not. Calling v dot Notify on a Service variable is only shorthand for taking the address of v, then calling Notify; an element of map of K to Service or a function result of type Service cannot be called that way, while an element of map of K to pointer to Service or a result of type pointer to Service can.
 
 **plan:w4-mon-1** (хеш текста `fa451292`)
 
@@ -1042,17 +1078,17 @@
 
 > Goroutines in a service share state, and Go gives one tool per shape of that sharing. Start with who owns the data. If one goroutine owns it and others send it work, use a channel. If several goroutines update a few fields together, use a Mutex; a read-write mutex helps only when long reads dominate. A single counter or a pointer to an immutable snapshot fits atomic. Once or Once Value runs initialization once, Cond waits for state that keeps changing, Pool reuses temporary buffers, and single flight collapses duplicate loads. A plain map with a Mutex stays the default: sync dot Map wins only in two narrow cases.
 
-**plan:w1-sat-1** (хеш текста `125e4582`)
+**plan:w1-sat-1** (хеш текста `04fcb85f`)
 
-> It comes down to method sets: var underscore Notifier equals a Service literal fails to compile when Notify has a pointer receiver, because the method set of Service does not include it; address of a Service literal works. The rule comes from the spec. The usual motivation: an interface stores a copy, and that copy is not addressable, so a pointer method would have nothing to point to and could not modify the caller's value.
+> A Service value does not implement the interface, because its method set does not include methods with a pointer receiver. So if Notify has a pointer receiver, var underscore Notifier equals a Service literal fails to compile, while address of a Service literal works. The rule comes from the spec. The usual motivation: an interface stores a copy, and that copy is not addressable, so a pointer method would have nothing to point to and could not modify the caller's value.
 
-**plan:w1-sat-10** (хеш текста `5a4bdd85`)
+**plan:w1-sat-10** (хеш текста `36bfc341`)
 
-> Zero values: 0 for int, empty string for string, and nil for pointer to T, slice of T, map of K to V, chan T and error. I use a pointer receiver when the method changes the receiver, or when the struct is large or must not be copied, for example because it holds a sync dot Mutex; then I keep all methods of the type on pointers. If Notify has a pointer receiver, the method set of Service does not include it, so var underscore Notifier equals a Service literal fails to compile, while address of a Service literal works. A nil pointer to My Err returned as error is not nil, because the interface stores the type pointer to My Err; it is nil only when both type and value are nil.
+> This self-check has four parts: zero values, pointer receivers, method sets and typed nil. The zero value is 0 for int, empty string for string, and nil for pointer to T, slice of T, map of K to V, chan T and error. I use a pointer receiver when the method changes the receiver, or when the struct is large or must not be copied, for example because it holds a sync dot Mutex; then I keep all methods of the type on pointers. If Notify has a pointer receiver, the method set of Service does not include it, so var underscore Notifier equals a Service literal fails to compile, while address of a Service literal works. A nil pointer to My Err returned as error is not nil, because the interface stores the type pointer to My Err; it is nil only when both type and value are nil.
 
-**plan:w1-wed-1** (хеш текста `90c56110`)
+**plan:w1-wed-1** (хеш текста `88ebe986`)
 
-> A type switch branches on the dynamic type stored in an interface: switch v colon-equals x dot type runs the first case whose type matches it; in a case listing exactly one type, v already has that type, otherwise v keeps the type of x. Stringer is the F-M-T interface with a String method that returns a string; F-M-T uses it for percent v and percent s, which is how a type controls its printed form.
+> Two tools here work through interfaces: a type switch looks at the type inside an interface, and Stringer controls how a value is printed. A type switch, written switch v colon-equals x dot type, runs the first case whose type matches. In a case that lists exactly one type, v already has that type; otherwise v keeps the type of x. Stringer is the F-M-T interface with one method, String, which returns a string; F-M-T uses it for percent v and percent s.
 
 **plan:w2-mon-1** (хеш текста `9a4045da`)
 
@@ -1150,9 +1186,9 @@
 
 > Fan-in merges several channels into one: one goroutine per input forwards its values to a shared output. A Wait Group tracks the forwarders, and one more goroutine closes the output after all of them return. Each forwarder selects on ctx dot Done, so cancellation stops everything, and with no inputs the output closes immediately. Fan-out is the other half: I run several copies of a stage only when it is slow and the order of its results does not matter, because merging loses the order.
 
-**practice:p-account:talk** (хеш текста `b14fd304`)
+**practice:p-account:talk** (хеш текста `b696c1c9`)
 
-> Deposit and Withdraw change the account, so they have pointer receivers; with value receivers they would change a copy. Insufficient funds is a sentinel error, because callers only need to branch on that condition. I wrap it with percent w and add the amount and the account, so the message is useful and errors dot Is still finds the cause. Transfer wraps once more, and a test checks that errors dot Is works through both levels and that a failed operation leaves the balances unchanged.
+> The task is an account with deposits and withdrawals, where the caller can tell insufficient funds from any other error. Deposit and Withdraw change the account, so they have pointer receivers; with value receivers they would change a copy. Insufficient funds is a sentinel error, because callers only need to branch on that condition. I wrap it with percent w and add the amount and the account, so the message is useful and errors dot Is still finds the cause. Transfer wraps once more, and a test checks that errors dot Is works through both levels and that a failed operation leaves the balances unchanged.
 
 **practice:p-allocate:talk** (хеш текста `eaf40c11`)
 
@@ -1202,9 +1238,9 @@
 
 > The loop over rows ends when Next returns false, and that happens both after the last row and when the connection breaks. Without checking rows dot Err after the loop, two rows out of five look like a complete answer, and the client sees a shorter history without any error. So after the loop I check Err, and if it is not nil I return nil and the error, never the partial list. I defer rows dot Close right after the query succeeded, so the connection goes back to the pool on every path, including an early return from a failed Scan.
 
-**practice:p-moneyjson:talk** (хеш текста `fa458b90`)
+**practice:p-moneyjson:talk** (хеш текста `69436d0f`)
 
-> Marshal JSON gets a value receiver: then it is in the method set of both Money and pointer to Money, so json dot Marshal uses it even for a Money passed by value or kept in a field of a struct passed by value, which is not addressable. Unmarshal JSON gets a pointer receiver, because it must change the caller's value; with a value receiver it would fill a copy. I decode into a helper struct whose minor field is a pointer, so a missing field stays nil and differs from an explicit zero. I check the currency and assign to the receiver only after every check, so a failed decode leaves the value unchanged, and the error wraps Err Bad Money. The tests run through both encoding/json and encoding/json/v2. The new A-P-I is stricter about the Jason text: it rejects repeated names and invalid U-T-F-8 before my method runs, and it wraps my error, so callers check it with errors dot Is. It also calls a pointer-receiver Marshal JSON even for values that are not addressable, so a receiver mistake only shows up in encoding/json, and I choose the receivers for that one.
+> The task is to give Money its own Jason form, with Marshal JSON and Unmarshal JSON. Marshal JSON has a value receiver, so it is in the method set of both Money and pointer to Money, and json dot Marshal uses it even for a value that is not addressable. Unmarshal JSON has a pointer receiver, because it must change the caller's value; with a value receiver it would fill a copy. I decode into a helper struct whose minor field is a pointer, so a missing field stays nil and differs from an explicit zero. I check the currency and assign to the receiver only after every check, so a failed decode leaves the value unchanged, and the error wraps Err Bad Money. The tests run through both encoding JSON and encoding JSON version two.
 
 **practice:p-nullcols:talk** (хеш текста `f970566e`)
 
@@ -1222,9 +1258,9 @@
 
 > Validate checks the whole batch and reports every problem, because a client fixing a file wants all errors at once, not one per attempt. Each problem is its own error that wraps a sentinel with percent w and names the payment, and errors dot Join puts them together. errors dot Is walks the joined errors, so the caller can still ask whether there is a currency mismatch anywhere, and Unwrap, which returns a slice of errors, gives the list. A valid batch returns a plain nil: errors dot Join of an empty list is nil, so there is no typed-nil trap.
 
-**practice:p-paysort:talk** (хеш текста `92abda29`)
+**practice:p-paysort:talk** (хеш текста `53dfbae2`)
 
-> Cmp returns minus one, zero or one, like strings dot Compare, but amounts in different currencies are not comparable, so it returns an error that wraps Err Currency Mismatch instead of a misleading answer. By Amount is a named slice type that implements sort dot Interface: Len, Less and Swap. Less orders by currency code and then by amount, because Less cannot return an error. Value receivers are enough: a copy of a slice shares the backing array, so Swap changes the caller's elements. I sort with sort dot Stable, because equal payments must keep their input order.
+> The task is to compare two amounts of money and to sort a batch of payments. Cmp returns minus one, zero or one, like strings dot Compare, but amounts in different currencies are not comparable, so it returns an error that wraps Err Currency Mismatch instead of a misleading answer. By Amount is a named slice type that implements sort dot Interface: Len, Less and Swap. Less orders by currency code and then by amount, because Less cannot return an error. Value receivers are enough: a copy of a slice shares the backing array, so Swap changes the caller's elements. I sort with sort dot Stable, because equal payments must keep their input order.
 
 **practice:p-peak:talk** (хеш текста `49e67ba3`)
 
@@ -1298,6 +1334,18 @@
 
 > A worker pool runs jobs with bounded concurrency and must stop cleanly on cancellation. I start a fixed number of workers, so the bound holds by construction. Each worker receives jobs and sends results inside a select with ctx dot Done, so it never blocks forever on a channel; fn itself must respect ctx. The caller owns the jobs channel and closes it. Several workers send on results, so none may close it: one extra goroutine waits on a Wait Group for all workers, then closes results. Backpressure comes for free: with an unbuffered results channel, a slow consumer makes the workers wait.
 
+**quiz:q2** (хеш текста `713c34bb`)
+
+> It prints false. Returning p as error stores the dynamic type pointer to My Error together with a nil pointer value. The interface itself is therefore non-nil. Return nil explicitly to represent success, as in the corrected version. The equality check does not call Error. Calling that method separately would return boom here because its body does not dereference the receiver. A nil receiver does not by itself imply a panic.
+
+**quiz:q28** (хеш текста `2acfb800`)
+
+> Neither compiles. Line one works because s is addressable, so the call is shorthand for taking the address of s, then calling Notify. But the method set of Service does not include a pointer-receiver method, so a Service value does not implement Notifier. And a map element is not addressable, so you cannot call a pointer method on the map element m of a. Put address of s in the interface, or store pointer to Service in the map.
+
+**quiz:q29** (хеш текста `9c25f0b0`)
+
+> It prints the message, then false, then true true. With percent v the original error is only formatted into the text, so the chain is cut and errors dot Is fails. With percent w the new error wraps the original: Unwrap returns it and errors dot Is finds it. The text looks identical either way, which is why this bug hides so well.
+
 **quiz:q56** (хеш текста `b42845c2`)
 
 > Arithmetic on a uint8 wraps around modulo two hundred fifty-six, so two hundred plus one hundred is forty-four. Go does not panic on overflow and does not stop at two hundred fifty-five; only constants are checked at compile time.
@@ -1305,6 +1353,26 @@
 **quiz:q57** (хеш текста `8e89c715`)
 
 > A right shift of a signed number copies the sign bit and rounds down, so minus seven shifted by one is minus four, while division truncates toward zero and gives minus three.
+
+**talk:lc49:approach** (хеш текста `4d0923e6`)
+
+> Anagrams share the same letter counts, so I build a key per word and group words in a map from key to list. In Go an array of twenty-six ints is comparable, so I can use it directly as a map key — no string building needed.
+
+**talk:lc49:clarify** (хеш текста `e4cd96b6`)
+
+> Are the strings lowercase English letters only? Does the output order matter?
+
+**talk:lc49:complexity** (хеш текста `dc75c0fd`)
+
+> O of n times k time, where k is the average word length, and O of n times k space.
+
+**talk:lc49:edge** (хеш текста `d4486c7a`)
+
+> An empty string is a valid group of its own; a single word gives one group.
+
+**talk:lc49:followUp** (хеш текста `ea026238`)
+
+> What if the strings can contain any Unicode letters? — An array of twenty-six ints no longer works as the key. I'd sort the runes of each word and use the sorted string as the key, which costs O of k log k per word.
 
 **talk:lc136:clarify** (хеш текста `e37376ca`)
 
@@ -1346,6 +1414,26 @@
 
 > n equals zero gives a list with one zero; every power of two has exactly one set bit.
 
+**talk:money-json:approach** (хеш текста `ea7764a1`)
+
+> I give Money its own Marshal JSON and Unmarshal JSON, and the main choice is the receiver of each one. Marshal JSON has a value receiver, so it is in the method set of both Money and pointer to Money and works for values that are not addressable. Unmarshal JSON has a pointer receiver because it changes the caller's value. I decode into a helper struct with a pointer to int sixty-four field to tell a missing amount from zero, validate, and assign to the receiver only at the end. The same methods serve both encoding JSON and encoding JSON version two.
+
+**talk:money-json:clarify** (хеш текста `bb0bf025`)
+
+> Is the amount an integer of minor units or a decimal string? Is a missing amount an error or zero?
+
+**talk:money-json:complexity** (хеш текста `c88302cd`)
+
+> O of the size of the JSON, in time and in memory.
+
+**talk:money-json:edge** (хеш текста `1b5f1cf7`)
+
+> An explicit zero is valid; a missing amount, a fraction, an amount in quotes, a lower-case currency and null are errors; after an error the value is unchanged. In version two a repeated name and invalid U-T-F-8 fail before my method runs, and my error arrives wrapped in a Semantic Error.
+
+**talk:money-json:followUp** (хеш текста `825d4027`)
+
+> Why does json dot Marshal skip a pointer-receiver Marshal JSON for a Money passed by value? — The value inside the interface is not addressable, and the method set of Money does not include pointer methods, so encoding JSON does not call it. The newer encoding JSON version two calls such a method anyway; encoding JSON keeps the old rule for compatibility.
+
 **talk:money-overflow:approach** (хеш текста `ae145384`)
 
 > I check before the operation, because signed integer overflow in Go silently wraps around. For Add I compare a with Max Int64 minus b, or with minus Max Int64 minus b, depending on the sign of b. For Mul I multiply the magnitudes with bits dot Mul64 and reject a non-zero high word or a low word above Max Int64, then apply the sign.
@@ -1365,6 +1453,26 @@
 **talk:money-overflow:followUp** (хеш текста `f345f2d6`)
 
 > How would you check Mul without the math bits package? — Multiply and divide back: if a is not zero and the product divided by a is not k, it overflowed. Min Int64 needs its own check: minus one times Min Int64 wraps to Min Int64 itself.
+
+**talk:money-sort:approach** (хеш текста `98000e8c`)
+
+> There are two parts: Cmp compares two amounts, and By Amount sorts the payments. Cmp checks the currencies first and returns an error that wraps Err Currency Mismatch for different ones, then compares minor units. By Amount implements sort dot Interface: Less orders by currency code and then by amount, because Less cannot report an error. Sort calls sort dot Stable, so equal payments keep their order.
+
+**talk:money-sort:clarify** (хеш текста `4223f372`)
+
+> Can a batch mix currencies? Must equal payments keep their input order?
+
+**talk:money-sort:complexity** (хеш текста `22e5ee68`)
+
+> sort dot Stable makes O of n log n calls to Less and O of n log squared n calls to Swap; it works in place, with no extra buffer, only an O of log n recursion stack.
+
+**talk:money-sort:edge** (хеш текста `618adcca`)
+
+> An empty batch and a single payment; negative amounts; equal amounts in different currencies; Cmp of euros and U-S-D returns 0 together with an error.
+
+**talk:money-sort:followUp** (хеш текста `68de4ee5`)
+
+> How would you write it once you know generics? — slices dot Sort Stable Func with a function that compares the currency and then the amount with cmp dot Compare; no named slice type is needed.
 
 **talk:w3-1:clarify** (хеш текста `6af105f6`)
 

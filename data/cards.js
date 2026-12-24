@@ -2623,11 +2623,11 @@ const CARDS = [
     "simId": null,
     "qEN": "What does an interface value contain, and why can a typed nil make an interface non-nil?",
     "qRU": "Что хранит значение интерфейса и почему типизированный nil может дать ненулевой интерфейс?",
-    "shortEN": "A typed nil inside an interface is not really nil. For example, if a function returns a nil *MyError as error, the caller sees err != nil, and success looks like a failure. An interface value is two words, a type word and a data word, and it is nil only when both are nil; here the type word holds *MyError and only the data word is nil. So return a literal nil when there is no error, not a typed nil pointer.",
+    "shortEN": "In an interface, a nil might not really be nil. An interface value is two words, a type word and a data word, and it is nil only when both are nil. If it holds a typed nil, the type word is set, so the interface itself is not nil. For example, if a function returns a nil *MyError as error, the caller sees err != nil, and success looks like a failure. So return a literal nil when there is no error, not a typed nil pointer.",
     "anchorsEN": [
-      "return a nil *MyError as error → err != nil",
       "interface = type word + data word",
       "nil only if both are nil",
+      "return a nil *MyError as error → err != nil",
       "no error → return literal nil"
     ],
     "jvmEN": "Java has no such trap: a reference is either null or points to an object. In Go an interface carries its dynamic type separately from the value, so “a nil pointer of type T” and “no value at all” are different.",
@@ -2640,7 +2640,7 @@ const CARDS = [
     ],
     "practicalRU": "Опора: «какой тип внутри → какое значение → что именно сравниваем». При успехе функции, возвращающей error, возвращай nil явно. Для производительности сначала измерь конкретный вызов, а не размер заголовка.",
     "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tvar x any = p\n\tfmt.Println(x == nil, p == nil)\n\tv, ok := x.(*int)\n\tfmt.Println(ok, v == nil)\n}",
-    "shortRU": "Типизированный nil внутри интерфейса — на самом деле не nil. Например, если функция возвращает nil *MyError как error, вызывающий видит err != nil, и успех выглядит как сбой. Значение интерфейса — два слова, слово типа и слово данных, и оно равно nil, только когда nil оба; здесь в слове типа лежит *MyError, и nil только слово данных. Поэтому, когда ошибки нет, возвращай литерал nil, а не типизированный nil-указатель.",
+    "shortRU": "В интерфейсе nil может оказаться на самом деле не nil. Значение интерфейса — два слова, слово типа и слово данных, и оно равно nil, только когда nil оба. Если в нём лежит типизированный nil, слово типа заполнено, и сам интерфейс не равен nil. Например, если функция возвращает nil *MyError как error, вызывающий видит err != nil, и успех выглядит как сбой. Поэтому, когда ошибки нет, возвращай литерал nil, а не типизированный nil-указатель.",
     "jvmRU": "В Java такой ловушки нет: ссылка либо null, либо указывает на объект. В Go интерфейс хранит динамический тип отдельно от значения, поэтому «nil-указатель типа T» и «никакого значения» — разные вещи.",
     "detailsRU": [
       "При присваивании в базовый интерфейс, используемый как тип значения, конкретный тип должен реализовать его методы. Утверждение x.(T) проверяет сохранённый динамический тип; форма comma-ok сообщает о неуспехе без panic. Успешное утверждение типа при этом может вернуть nil-указатель.",
