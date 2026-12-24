@@ -1307,7 +1307,7 @@ const PLAN = {
     "money-sort": {
       title: "W1-4. Sorting payments",
       clarify: "Can a batch mix currencies? Must equal payments keep their input order?",
-      approach: "Cmp checks the currencies first and returns an error that wraps ErrCurrencyMismatch for different ones, then compares minor units. ByAmount implements sort.Interface: Less orders by currency code and then by amount, because Less cannot report an error. Sort calls sort.Stable, so equal payments keep their order.",
+      approach: "There are two parts: Cmp compares two amounts, and ByAmount sorts the payments. Cmp checks the currencies first and returns an error that wraps ErrCurrencyMismatch for different ones, then compares minor units. ByAmount implements sort.Interface: Less orders by currency code and then by amount, because Less cannot report an error. Sort calls sort.Stable, so equal payments keep their order.",
       complexity: "sort.Stable makes O(n log n) calls to Less and O(n log² n) calls to Swap; it works in place, with no extra buffer, only an O(log n) recursion stack.",
       edge: "An empty batch and a single payment; negative amounts; equal amounts in different currencies; Cmp of EUR and USD returns 0 together with an error.",
       followUp: "How would you write it once you know generics? — slices.SortStableFunc with a function that compares the currency and then the amount with cmp.Compare; no named slice type is needed."
@@ -1315,7 +1315,7 @@ const PLAN = {
     "money-json": {
       title: "W1-5. Money as JSON",
       clarify: "Is the amount an integer of minor units or a decimal string? Is a missing amount an error or zero?",
-      approach: "MarshalJSON has a value receiver, so it is in the method set of both Money and *Money and works for values that are not addressable. UnmarshalJSON has a pointer receiver because it changes the caller. I decode into a helper struct with a *int64 field to tell a missing amount from zero, validate, and assign to the receiver only at the end. The same methods serve both encoding/json and encoding/json/v2.",
+      approach: "I give Money its own MarshalJSON and UnmarshalJSON, and the main choice is the receiver of each one. MarshalJSON has a value receiver, so it is in the method set of both Money and *Money and works for values that are not addressable. UnmarshalJSON has a pointer receiver because it changes the caller's value. I decode into a helper struct with a *int64 field to tell a missing amount from zero, validate, and assign to the receiver only at the end. The same methods serve both encoding/json and encoding/json/v2.",
       complexity: "O(size of the JSON) time and memory.",
       edge: "An explicit zero is valid; a missing amount, a fraction, an amount in quotes, a lower-case currency and null are errors; after an error the value is unchanged. In v2 a repeated name and invalid UTF-8 fail before my method runs, and my error arrives wrapped in a SemanticError.",
       followUp: "Why does json.Marshal skip a pointer-receiver MarshalJSON for a Money passed by value? — The value inside the interface is not addressable, and the method set of Money does not include pointer methods, so encoding/json does not call it. The newer encoding/json/v2 calls such a method anyway; encoding/json keeps the old rule for compatibility."
@@ -1679,7 +1679,7 @@ const PLAN = {
     },
     "w1-mon-1": {
       hook: "var x T gives the zero value; := declares and infers; defer runs LIFO.",
-      en: "Go has two ways to declare a variable: var x T declares one with its zero value and also works at package level. x := expr is a short declaration inside a function: it infers the type and must declare at least one new variable on the left. Deferred calls run when the surrounding function returns, last in, first out, and their arguments are evaluated when the defer statement runs."
+      en: "This part of the Tour comes down to two things: how to declare a variable, and when deferred calls run. var x T declares a variable with its zero value and also works at package level. x := expr is a short declaration inside a function: it infers the type and must declare at least one new variable on the left. Deferred calls run when the surrounding function returns, last in, first out, and their arguments are evaluated when the defer statement runs."
     },
     "w1-tue-1": {
       hook: "A closure captures the variable, not a copy of its value.",
@@ -1691,19 +1691,19 @@ const PLAN = {
     },
     "w1-wed-1": {
       hook: "A type switch branches on the dynamic type inside an interface.",
-      en: "A type switch branches on the dynamic type stored in an interface: switch v := x.(type) runs the first case whose type matches it; in a case listing exactly one type, v already has that type, otherwise v keeps the type of x. Stringer is the fmt interface with String() string; fmt uses it for %v and %s, which is how a type controls its printed form."
+      en: "Two tools here work through interfaces: a type switch looks at the type inside an interface, and Stringer controls how a value is printed. A type switch, switch v := x.(type), runs the first case whose type matches. In a case that lists exactly one type, v already has that type; otherwise v keeps the type of x. Stringer is the fmt interface with one method, String() string; fmt uses it for %v and %s."
     },
     "w1-wed-2": {
       hook: "Interface = type + value; nil only if both are nil. Service has value methods, *Service has both.",
-      en: "A typed nil inside an interface is not really nil: returning a nil *MyErr as error gives the caller a non-nil error, because an interface value holds a dynamic type and a value and is nil only when both are nil. Service's method set has only its value-receiver methods; *Service's has both. So if Notify has a pointer receiver, *Service implements the interface and Service does not. Calling v.Notify() on a Service variable is only shorthand for (&v).Notify(); an element of map[K]Service or a function result of type Service cannot be called that way, while an element of map[K]*Service or a result of type *Service can."
+      en: "There are two interface traps here. The first is a typed nil: returning a nil *MyErr as error gives the caller a non-nil error, because an interface value holds a dynamic type and a value and is nil only when both are nil. The second is method sets: Service's method set has only its value-receiver methods; *Service's has both. So if Notify has a pointer receiver, *Service implements the interface and Service does not. Calling v.Notify() on a Service variable is only shorthand for (&v).Notify(); an element of map[K]Service or a function result of type Service cannot be called that way, while an element of map[K]*Service or a result of type *Service can."
     },
     "w1-sat-1": {
       hook: "Service lacks pointer-receiver methods in its method set; &Service{} has them.",
-      en: "It comes down to method sets: var _ Notifier = Service{} fails to compile when Notify has a pointer receiver, because the method set of Service does not include it; &Service{} works. The rule comes from the spec. The usual motivation: an interface stores a copy, and that copy is not addressable, so a pointer method would have nothing to point to and could not modify the caller's value."
+      en: "A Service value does not implement the interface, because its method set does not include methods with a pointer receiver. So if Notify has a pointer receiver, var _ Notifier = Service{} fails to compile, while &Service{} works. The rule comes from the spec. The usual motivation: an interface stores a copy, and that copy is not addressable, so a pointer method would have nothing to point to and could not modify the caller's value."
     },
     "w1-sat-10": {
       hook: "Zero values are usable; pointer receiver to mutate or avoid copies; T lacks pointer methods; typed nil is not nil.",
-      en: "Zero values: 0 for int, \"\" for string, and nil for *T, []T, map[K]V, chan T and error. I use a pointer receiver when the method changes the receiver, or when the struct is large or must not be copied, for example because it holds a sync.Mutex; then I keep all methods of the type on pointers. If Notify has a pointer receiver, the method set of Service does not include it, so var _ Notifier = Service{} fails to compile, while &Service{} works. A nil *MyErr returned as error is not nil, because the interface stores the type *MyErr; it is nil only when both type and value are nil."
+      en: "This self-check has four parts: zero values, pointer receivers, method sets and typed nil. The zero value is 0 for int, \"\" for string, and nil for *T, []T, map[K]V, chan T and error. I use a pointer receiver when the method changes the receiver, or when the struct is large or must not be copied, for example because it holds a sync.Mutex; then I keep all methods of the type on pointers. If Notify has a pointer receiver, the method set of Service does not include it, so var _ Notifier = Service{} fails to compile, while &Service{} works. A nil *MyErr returned as error is not nil, because the interface stores the type *MyErr; it is nil only when both type and value are nil."
     },
 
     "w2-mon-1": {

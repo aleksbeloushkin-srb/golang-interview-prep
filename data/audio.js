@@ -263,9 +263,9 @@ const AUDIO = {
       "heart": "audio/en/card-c33-jvm-heart-3b55256c.mp3"
     },
     "card:c33:short": {
-      "hash": "a6be640d",
-      "michael": "audio/en/card-c33-short-michael-e8d8c757.mp3",
-      "heart": "audio/en/card-c33-short-heart-8c2e05d1.mp3"
+      "hash": "95496d77",
+      "michael": "audio/en/card-c33-short-michael-7416571d.mp3",
+      "heart": "audio/en/card-c33-short-heart-84eba0f3.mp3"
     },
     "card:c34:jvm": {
       "hash": "7587119e",
@@ -573,19 +573,19 @@ const AUDIO = {
       "heart": "audio/en/card-c75-short-heart-94c61b21.mp3"
     },
     "plan:w1-mon-1": {
-      "hash": "851cb195",
-      "michael": "audio/en/plan-w1-mon-1-michael-9cc6d79b.mp3",
-      "heart": "audio/en/plan-w1-mon-1-heart-4bae9319.mp3"
+      "hash": "dd28c7b4",
+      "michael": "audio/en/plan-w1-mon-1-michael-6106d4a6.mp3",
+      "heart": "audio/en/plan-w1-mon-1-heart-1b399e18.mp3"
     },
     "plan:w1-sat-1": {
-      "hash": "125e4582",
-      "michael": "audio/en/plan-w1-sat-1-michael-47c58bdc.mp3",
-      "heart": "audio/en/plan-w1-sat-1-heart-00021212.mp3"
+      "hash": "04fcb85f",
+      "michael": "audio/en/plan-w1-sat-1-michael-4409b571.mp3",
+      "heart": "audio/en/plan-w1-sat-1-heart-4b083e3f.mp3"
     },
     "plan:w1-sat-10": {
-      "hash": "5a4bdd85",
-      "michael": "audio/en/plan-w1-sat-10-michael-70b82a3f.mp3",
-      "heart": "audio/en/plan-w1-sat-10-heart-5abe252d.mp3"
+      "hash": "36bfc341",
+      "michael": "audio/en/plan-w1-sat-10-michael-e36b31df.mp3",
+      "heart": "audio/en/plan-w1-sat-10-heart-174efe39.mp3"
     },
     "plan:w1-tue-1": {
       "hash": "38f74df7",
@@ -598,14 +598,14 @@ const AUDIO = {
       "heart": "audio/en/plan-w1-tue-3-heart-10d214a4.mp3"
     },
     "plan:w1-wed-1": {
-      "hash": "90c56110",
-      "michael": "audio/en/plan-w1-wed-1-michael-1fc7a84c.mp3",
-      "heart": "audio/en/plan-w1-wed-1-heart-a3f1698e.mp3"
+      "hash": "88ebe986",
+      "michael": "audio/en/plan-w1-wed-1-michael-81ccdec9.mp3",
+      "heart": "audio/en/plan-w1-wed-1-heart-70e4369f.mp3"
     },
     "plan:w1-wed-2": {
-      "hash": "b4aba892",
-      "michael": "audio/en/plan-w1-wed-2-michael-c899698c.mp3",
-      "heart": "audio/en/plan-w1-wed-2-heart-ee673ce6.mp3"
+      "hash": "13a0fd4a",
+      "michael": "audio/en/plan-w1-wed-2-michael-a520ba76.mp3",
+      "heart": "audio/en/plan-w1-wed-2-heart-177af70c.mp3"
     },
     "plan:w2-mon-1": {
       "hash": "9a4045da",
@@ -773,9 +773,9 @@ const AUDIO = {
       "heart": "audio/en/plan-w3-wed-2-heart-f4af44eb.mp3"
     },
     "practice:p-account:talk": {
-      "hash": "b14fd304",
-      "michael": "audio/en/practice-p-account-talk-michael-53330ada.mp3",
-      "heart": "audio/en/practice-p-account-talk-heart-5722cd4c.mp3"
+      "hash": "b696c1c9",
+      "michael": "audio/en/practice-p-account-talk-michael-5ae03419.mp3",
+      "heart": "audio/en/practice-p-account-talk-heart-ee8f92f3.mp3"
     },
     "practice:p-allocate:talk": {
       "hash": "eaf40c11",
@@ -863,9 +863,9 @@ const AUDIO = {
       "heart": "audio/en/practice-p-money-talk-heart-5d8ecb7d.mp3"
     },
     "practice:p-moneyjson:talk": {
-      "hash": "fa458b90",
-      "michael": "audio/en/practice-p-moneyjson-talk-michael-2987cbd9.mp3",
-      "heart": "audio/en/practice-p-moneyjson-talk-heart-371b03ab.mp3"
+      "hash": "69436d0f",
+      "michael": "audio/en/practice-p-moneyjson-talk-michael-cc4cd066.mp3",
+      "heart": "audio/en/practice-p-moneyjson-talk-heart-a98afe3c.mp3"
     },
     "practice:p-nullcols:talk": {
       "hash": "f970566e",
@@ -888,9 +888,9 @@ const AUDIO = {
       "heart": "audio/en/practice-p-paybatch-talk-heart-cd11f548.mp3"
     },
     "practice:p-paysort:talk": {
-      "hash": "92abda29",
-      "michael": "audio/en/practice-p-paysort-talk-michael-4af4903c.mp3",
-      "heart": "audio/en/practice-p-paysort-talk-heart-7a86087e.mp3"
+      "hash": "53dfbae2",
+      "michael": "audio/en/practice-p-paysort-talk-michael-d7e1a7a1.mp3",
+      "heart": "audio/en/practice-p-paysort-talk-heart-d8c806cf.mp3"
     },
     "practice:p-peak:talk": {
       "hash": "49e67ba3",
@@ -982,6 +982,21 @@ const AUDIO = {
       "michael": "audio/en/practice-p-workerpool-talk-michael-d50746b0.mp3",
       "heart": "audio/en/practice-p-workerpool-talk-heart-15bba80a.mp3"
     },
+    "quiz:q2": {
+      "hash": "713c34bb",
+      "michael": "audio/en/quiz-q2-michael-b407d25f.mp3",
+      "heart": "audio/en/quiz-q2-heart-be2ca96d.mp3"
+    },
+    "quiz:q28": {
+      "hash": "2acfb800",
+      "michael": "audio/en/quiz-q28-michael-5382db6b.mp3",
+      "heart": "audio/en/quiz-q28-heart-d46b5b1d.mp3"
+    },
+    "quiz:q29": {
+      "hash": "9c25f0b0",
+      "michael": "audio/en/quiz-q29-michael-cdb6ba8a.mp3",
+      "heart": "audio/en/quiz-q29-heart-0f585950.mp3"
+    },
     "quiz:q56": {
       "hash": "b42845c2",
       "michael": "audio/en/quiz-q56-michael-7dfa527c.mp3",
@@ -996,6 +1011,31 @@ const AUDIO = {
       "hash": "7b8e19b2",
       "michael": "audio/en/quiz-q58-michael-d4fd131b.mp3",
       "heart": "audio/en/quiz-q58-heart-29e4e5cd.mp3"
+    },
+    "talk:lc49:approach": {
+      "hash": "4d0923e6",
+      "michael": "audio/en/talk-lc49-approach-michael-55600296.mp3",
+      "heart": "audio/en/talk-lc49-approach-heart-011d0898.mp3"
+    },
+    "talk:lc49:clarify": {
+      "hash": "e4cd96b6",
+      "michael": "audio/en/talk-lc49-clarify-michael-84b5bbf0.mp3",
+      "heart": "audio/en/talk-lc49-clarify-heart-a78f570e.mp3"
+    },
+    "talk:lc49:complexity": {
+      "hash": "dc75c0fd",
+      "michael": "audio/en/talk-lc49-complexity-michael-46d7f1d9.mp3",
+      "heart": "audio/en/talk-lc49-complexity-heart-2be33307.mp3"
+    },
+    "talk:lc49:edge": {
+      "hash": "d4486c7a",
+      "michael": "audio/en/talk-lc49-edge-michael-fc59e9e8.mp3",
+      "heart": "audio/en/talk-lc49-edge-heart-9e056272.mp3"
+    },
+    "talk:lc49:followUp": {
+      "hash": "ea026238",
+      "michael": "audio/en/talk-lc49-followUp-michael-e5e9bbe6.mp3",
+      "heart": "audio/en/talk-lc49-followUp-heart-0e0e9830.mp3"
     },
     "talk:lc136:approach": {
       "hash": "279242cc",
@@ -1072,6 +1112,31 @@ const AUDIO = {
       "michael": "audio/en/talk-lc338-followUp-michael-b2d85166.mp3",
       "heart": "audio/en/talk-lc338-followUp-heart-1451cfa8.mp3"
     },
+    "talk:money-json:approach": {
+      "hash": "ea7764a1",
+      "michael": "audio/en/talk-money-json-approach-michael-ac8fdb76.mp3",
+      "heart": "audio/en/talk-money-json-approach-heart-8653e9e8.mp3"
+    },
+    "talk:money-json:clarify": {
+      "hash": "bb0bf025",
+      "michael": "audio/en/talk-money-json-clarify-michael-5a7e6107.mp3",
+      "heart": "audio/en/talk-money-json-clarify-heart-06ed615d.mp3"
+    },
+    "talk:money-json:complexity": {
+      "hash": "c88302cd",
+      "michael": "audio/en/talk-money-json-complexity-michael-8b79fcc8.mp3",
+      "heart": "audio/en/talk-money-json-complexity-heart-31b4762e.mp3"
+    },
+    "talk:money-json:edge": {
+      "hash": "1b5f1cf7",
+      "michael": "audio/en/talk-money-json-edge-michael-587b5d27.mp3",
+      "heart": "audio/en/talk-money-json-edge-heart-375ae699.mp3"
+    },
+    "talk:money-json:followUp": {
+      "hash": "825d4027",
+      "michael": "audio/en/talk-money-json-followUp-michael-4dab06ae.mp3",
+      "heart": "audio/en/talk-money-json-followUp-heart-b89f1cdc.mp3"
+    },
     "talk:money-overflow:approach": {
       "hash": "ae145384",
       "michael": "audio/en/talk-money-overflow-approach-michael-6b9614ff.mp3",
@@ -1096,6 +1161,31 @@ const AUDIO = {
       "hash": "f345f2d6",
       "michael": "audio/en/talk-money-overflow-followUp-michael-34def296.mp3",
       "heart": "audio/en/talk-money-overflow-followUp-heart-ec4c4b84.mp3"
+    },
+    "talk:money-sort:approach": {
+      "hash": "98000e8c",
+      "michael": "audio/en/talk-money-sort-approach-michael-fb75e76e.mp3",
+      "heart": "audio/en/talk-money-sort-approach-heart-35f503e0.mp3"
+    },
+    "talk:money-sort:clarify": {
+      "hash": "4223f372",
+      "michael": "audio/en/talk-money-sort-clarify-michael-fe5a10f4.mp3",
+      "heart": "audio/en/talk-money-sort-clarify-heart-113ba09a.mp3"
+    },
+    "talk:money-sort:complexity": {
+      "hash": "22e5ee68",
+      "michael": "audio/en/talk-money-sort-complexity-michael-332d7b90.mp3",
+      "heart": "audio/en/talk-money-sort-complexity-heart-e7bbb1fa.mp3"
+    },
+    "talk:money-sort:edge": {
+      "hash": "618adcca",
+      "michael": "audio/en/talk-money-sort-edge-michael-c49f6cb0.mp3",
+      "heart": "audio/en/talk-money-sort-edge-heart-ec8aa02a.mp3"
+    },
+    "talk:money-sort:followUp": {
+      "hash": "68de4ee5",
+      "michael": "audio/en/talk-money-sort-followUp-michael-fc1d5e97.mp3",
+      "heart": "audio/en/talk-money-sort-followUp-heart-ce81dce1.mp3"
     },
     "talk:w3-1:approach": {
       "hash": "711d28d3",

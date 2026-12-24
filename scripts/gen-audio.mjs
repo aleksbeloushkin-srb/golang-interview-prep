@@ -30,6 +30,39 @@ export const VOICES = {
 // Точечные правки произношения, когда общих правил не хватает: [было в тексте для речи, стало].
 // Каждая правка меняет только чтение, не смысл: сверяется с экранным текстом при ревью.
 const SPEECH_FIXES = {
+  'quiz:q28': [
+    ["the call is shorthand for address of s dot Notify.", "the call is shorthand for taking the address of s, then calling Notify."],
+    ["so you cannot call a pointer method on m[a].", "so you cannot call a pointer method on the map element m of a."]
+  ],
+  'talk:lc49:followUp': [
+    ["A [26]int key no longer works", "An array of twenty-six ints no longer works as the key"]
+  ],
+  'talk:lc49:complexity': [
+    ["O of n · k time, where", "O of n times k time, where"],
+    ["and O of n · k space", "and O of n times k space"]
+  ],
+  'talk:lc49:approach': [
+    ["In Go a [26]int array is comparable", "In Go an array of twenty-six ints is comparable"]
+  ],
+  'talk:money-sort:complexity': [
+    ["O of n log² n calls to Swap", "O of n log squared n calls to Swap"]
+  ],
+  'talk:money-json:followUp': [
+    ["so encoding/json does not call it.", "so encoding JSON does not call it."],
+    ["The newer encoding/json/v2 calls such a method anyway; encoding/json keeps", "The newer encoding JSON version two calls such a method anyway; encoding JSON keeps"]
+  ],
+  'talk:money-json:edge': [
+    ["In v2 a repeated name", "In version two a repeated name"]
+  ],
+  'talk:money-json:complexity': [
+    ["O of size of the Jason time and memory.", "O of the size of the JSON, in time and in memory."]
+  ],
+  'talk:money-json:approach': [
+    ["both encoding/json and encoding/json/v2.", "both encoding JSON and encoding JSON version two."]
+  ],
+  'practice:p-moneyjson:talk': [
+    ["both encoding/json and encoding/json/v2.", "both encoding JSON and encoding JSON version two."]
+  ],
   'card:c6:short': [
     ["on amd64 it puts", "on A-M-D sixty-four it puts"],
     ["blocks, mcall saves", "blocks, m-call saves"],
@@ -115,8 +148,8 @@ const SPEECH_FIXES = {
     ['class Premium, a: Account: Billing by a', 'class Premium that implements Billing by a, its Account parameter']
   ],
   'plan:w1-wed-1': [
-    ['switch v colon-equals x., type, runs', 'switch v colon-equals x dot type runs'],
-    ['the F-M-T interface with String string', 'the F-M-T interface with a String method that returns a string']
+    ['A type switch, switch v colon-equals x., type, runs', 'A type switch, written switch v colon-equals x dot type, runs'],
+    ['the F-M-T interface with one method, String string; F-M-T uses', 'the F-M-T interface with one method, String, which returns a string; F-M-T uses']
   ],
   'card:c33:short': [['the caller sees err not equal to nil', 'the caller sees that err is not nil']],
   'card:c34:short': [
