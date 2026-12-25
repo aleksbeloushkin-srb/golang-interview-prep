@@ -164,11 +164,22 @@ export function validateFlows(flows, guides) {
   for (const [id, flow] of Object.entries(flows || {})) {
     require(/^[a-z0-9-]+$/.test(id) && text(flow?.title) && marked(flow?.about) && marked(flow?.hook), `flow ${id}: needs a lowercase id, title, about and hook with paired marks`);
     require(used.some(u => u.id === id), `flow ${id}: no guide section shows it`);
+    if (flow?.type !== 'lab') {
+      // The answer to say aloud follows docs/ANSWER_STYLE_RU.md; a diagram is told a little longer than a card.
+      const words = (flow?.talk?.en || '').split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length;
+      require(marked(flow?.hookEn) && text(flow.talk?.q) && words >= 60 && words <= 120 && flow.talk.keys?.length >= 3 && flow.talk.keys.length <= 5 && flow.talk.keys.every(text), `flow ${id}: needs hookEn and talk with a question, an answer of 60–120 words and 3–5 keys`);
+    }
     const caption = (step, label, last) => {
       require(marked(step?.cap), `${label}: cap must be text with paired marks`);
+      require(marked(step?.en) && (step.deep === undefined) === (step.enDeep === undefined) && (step.enDeep === undefined || marked(step.enDeep)), `${label}: needs the same layers in English, with paired marks`);
       require(tones.includes(step?.tone), `${label}: unknown tone ${step?.tone}`);
       // «Угадай» stops the autoplay; the next step holds the answer.
       if (step?.ask !== undefined) require(step.ask === true && !last, `${label}: ask must be true and needs a next step with the answer`);
+    };
+    // The thing two goroutines share: cells in the middle, a label under each cell or a line instead of the cells.
+    const shelf = (box, label, sizes) => {
+      require(text(box?.title) && ['src', 'filter', 'map', 'code'].includes(box?.role) && Array.isArray(box?.queues) && box.queues.length <= 2 && box.queues.every(text), `${label}: box needs a title, a known role and at most two queues`);
+      if (!sizes) require(text(box?.code) && Number.isInteger(box?.cells) && box.cells >= 0 && box.cells <= 4 && (box.cells > 0 || text(box.none)) && (!box.labels || box.labels.length === box.cells), `${label}: box needs code, up to 4 cells with a label each, or text instead of them`);
     };
     if (flow?.type === 'pair') {
       const ids = lines => (Array.isArray(lines) ? lines : []).map(line => line?.[0]);
@@ -218,7 +229,54 @@ export function validateFlows(flows, guides) {
           });
         });
       }
+    } else if (flow?.type === 'share') {
+      shelf(flow.box, `flow ${id}`);
+      const variants = Array.isArray(flow.variants) ? flow.variants : [];
+      require(variants.length && variants.every(v => text(v?.tab) === variants.length > 1), `flow ${id}: needs variants; a tab names a variant only when there are several`);
+      for (const [v, variant] of variants.entries()) {
+        const box = variant?.box || flow.box, where = `flow ${id}, variant ${v + 1}`, lanes = Array.isArray(variant?.lanes) ? variant.lanes : [], steps = Array.isArray(variant?.steps) ? variant.steps : [];
+        if (variant?.box) shelf(variant.box, where);
+        // An empty line stands between two parts of the code and has no ID.
+        const lines = lanes.flatMap(l => (Array.isArray(l?.lines) ? l.lines : [])), ids = lines.filter(l => l?.[1] !== '').map(l => l?.[0]);
+        require(lanes.length === 2 && lanes.every(l => text(l?.title) && l.lines?.length) && ids.every(text) && new Set(ids).size === ids.length, `${where}: needs two lanes with a title and code lines, IDs unique in both`);
+        const points = new Set([...ids, ...(lanes[0]?.cell ? ['a'] : []), ...(lanes[1]?.cell ? ['b'] : []), ...Array.from({ length: box?.cells || 0 }, (_, i) => `cell${i}`)]);
+        require(steps.length > 1, `${where}: needs steps`);
+        steps.forEach((step, i) => {
+          const at = `${where}, step ${i + 1}`;
+          caption(step, at, i === steps.length - 1);
+          if (step?.deep !== undefined) require(marked(step.deep), `${at}: deep must be text with paired marks`);
+          if (step?.ask) require(!step.deep && !step.fly && !step.tone, `${at}: the question must not show the answer: no deep, fly or tone`);
+          require(step?.lanes?.length === 2 && step.lanes.every(l => ['run', 'wait', 'ready', 'away', 'done', 'fail'].includes(l?.state) && text(l.tag) && Array.isArray(l.hot) && Array.isArray(l.value) && Array.isArray(l.items)), `${at}: every lane needs a known state, a tag, hot, value and items`);
+          for (const line of (step?.lanes || []).flatMap(l => l?.hot || [])) require(ids.includes(line), `${at}: unknown hot line ${line}`);
+          require(step?.cells?.length === box?.cells && step.cells.every(c => typeof c === 'string'), `${at}: cells must fill the box`);
+          require(step?.queues?.length === box?.queues?.length && step.queues.every(q => typeof q === 'string'), `${at}: queues must match the box`);
+          if (step?.fly) require(step.fly.length === 3 && text(step.fly[2]) && step.fly.slice(0, 2).every(p => points.has(p)), `${at}: fly must be [from, to, text] between known lines and cells`);
+        });
+      }
+    } else if (flow?.type === 'lab') {
+      require(['channel', 'mutex', 'rwmutex', 'select', 'context', 'cond', 'memory', 'pool'].includes(flow.model), `flow ${id}: unknown model ${flow.model}`);
+      require(marked(flow.hello), `flow ${id}: hello must be text with paired marks`);
+      require(Array.isArray(flow.goals) && flow.goals.length && flow.goals.every(g => marked(g?.text) && Array.isArray(g.events) && g.events.length && g.events.every(text)), `flow ${id}: goals need text and events`);
+      if (flow.nodes) {
+        const ids = flow.nodes.map(n => n?.id);
+        require(ids.every(text) && new Set(ids).size === ids.length && flow.nodes.every((n, i) => text(n.code) && (n.parent === null ? i === 0 : ids.slice(0, i).includes(n.parent))), `flow ${id}: nodes need unique IDs, code and a parent listed earlier`);
+      } else {
+        shelf(flow.box, `flow ${id}`, flow.sizes);
+        require(Array.isArray(flow.ops) && flow.ops.length > 1 && flow.ops.every(text), `flow ${id}: needs ops`);
+        require([flow.left, flow.right].every(side => text(side?.[0]) && text(side[1]) && side[2]?.length && side[2].every(rule => text(rule?.[0]) && marked(rule[1]))), `flow ${id}: left and right need a title, code and rules`);
+      }
     } else errors.push(`flow ${id}: unknown type ${flow?.type}`);
+  }
+  return errors;
+}
+
+// «Проверь себя» of a guide section: cards, quiz questions and tasks that exist on the site.
+export function validateGuideRelated(guides, data, practice) {
+  const known = new Set([...data.cards, ...data.quiz, ...(practice || [])].map(x => x.id)), errors = [];
+  for (const [id, guide] of Object.entries(guides?.guides || {})) for (const section of guide.sections || []) {
+    if (section.related !== undefined && (!Array.isArray(section.related) || !section.related.length)) errors.push(`guide ${id}/${section.id}: related must be a non-empty list`);
+    else for (const link of section.related || []) if (!known.has(link)) errors.push(`guide ${id}/${section.id}: unknown related item ${link}`);
+    if (section.kotlin !== undefined && (typeof section.kotlin !== 'string' || !section.kotlin.trim() || section.kotlin.split('`').length % 2 === 0)) errors.push(`guide ${id}/${section.id}: kotlin must be text with paired backticks`);
   }
   return errors;
 }
@@ -518,7 +576,7 @@ export function validateAudio(manifest, texts, fileExists) {
 }
 
 // Тексты, которые можно озвучить: ключ — как в data/audio.js.
-export function speakableTexts(data, plan, practice) {
+export function speakableTexts(data, plan, practice, flows) {
   const out = {};
   for (const card of data.cards) {
     out[`card:${card.id}:short`] = card.shortEN;
@@ -532,6 +590,8 @@ export function speakableTexts(data, plan, practice) {
   }
   // Ответ quiz по-английски в разборе (v99).
   for (const q of data.quiz || []) if (q.speechEN) out[`quiz:${q.id}`] = q.speechEN;
+  // Рассказ по наглядной схеме (v111).
+  for (const [id, flow] of Object.entries(flows || {})) if (flow.talk?.en) out[`flow:${id}`] = flow.talk.en;
   return out;
 }
 
@@ -565,7 +625,7 @@ function main() {
   const hasGuides = existsSync(resolve(root, guidesFile));
   const hasTracks = existsSync(resolve(root, tracksFile));
   const hasFlows = existsSync(resolve(root, flowsFile));
-  const scripts = [...dataFiles, 'js/app.js', ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : []), ...(hasFlows ? [flowsFile, 'js/flows.js'] : [])];
+  const scripts = [...dataFiles, 'js/app.js', ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : []), ...(hasFlows ? [flowsFile, 'js/flows.js', ...(existsSync(resolve(root, 'js/flow-labs.js')) ? ['js/flow-labs.js'] : [])] : [])];
   for (const file of scripts) execFileSync(process.execPath, ['--check', resolve(root, file)], { stdio: 'pipe' });
   const data = loadContent(read);
   const errors = validateContent(data);
@@ -575,7 +635,7 @@ function main() {
   const tracks = hasTracks ? loadTracks(read) : null;
   const flows = hasFlows ? loadFlows(read) : null;
   const readFixture = file => existsSync(resolve(root, file)) ? read(file) : null;
-  errors.push(...validateGuides(guides), ...validateFlows(flows, guides), ...validateCardGuides(data.cards, guides));
+  errors.push(...validateGuides(guides), ...validateFlows(flows, guides), ...validateCardGuides(data.cards, guides), ...validateGuideRelated(guides, data, practice));
   if (plan && !errors.length) errors.push(...validatePlan(plan, data, practice, guides, tracks));
   if (practice && !errors.length) errors.push(...validatePractice(practice, data, plan, readFixture, tracks));
   if (tracks && !errors.length) errors.push(...validateTracks(tracks, data, practice, plan, readFixture, guides));
@@ -587,7 +647,7 @@ function main() {
     const context = createContext({});
     runInContext(read('data/audio.js'), context, { filename: 'data/audio.js', timeout: 1000 });
     const manifest = JSON.parse(runInContext('JSON.stringify(AUDIO)', context, { timeout: 1000 }));
-    audio = validateAudio(manifest, speakableTexts(data, plan, practice), file => existsSync(resolve(root, file)));
+    audio = validateAudio(manifest, speakableTexts(data, plan, practice, flows), file => existsSync(resolve(root, file)));
     errors.push(...audio.errors);
   }
   let base = null, changes = null;

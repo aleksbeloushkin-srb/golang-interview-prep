@@ -4,7 +4,7 @@
 
 С выходом новой версии Go: `node scripts/go-sources.mjs diff <старый GOROOT> <новый GOROOT>` печатает факты, у которых изменился исходник, — их и сверять.
 
-Всего утверждений: 205; элементов сайта: 21.
+Всего утверждений: 238; элементов сайта: 41.
 
 ## c1
 
@@ -315,3 +315,136 @@
 |---|---|---|---|---|---|
 | explanationRU | `doc/go_spec.html` | `Selectors` | A method declared on the outer struct (depth 0) is chosen over a promoted method (depth 1); only names at the same shallowest depth are ambiguous (spec section id, not a Go declaration). | 1.24.7, 1.26.1, 1.27.3 | — |
 | explanationRU | `doc/go_spec.html` | `Method_sets` | Further method-set rules for structs with embedded fields are in Struct types; a type implements an interface whose methods are all in its method set (spec section id, not a Go declaration). | 1.24.7, 1.26.1, 1.27.3 | — |
+
+## chan-hand
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/runtime/chan.go` | `sendDirect` | A send to a waiting receiver copies the value straight into a slot on the receiver's stack; exchange through a channel is the only operation where one running goroutine writes to the stack of another. | 1.24.7, 1.27.3 | — |
+| flows | `src/runtime/chan.go` | `recvDirect` | A receive from a waiting sender on an unbuffered channel copies the value from the sender's stack. | 1.24.7, 1.27.3 | — |
+| flows | `src/runtime/chan.go` | `send` | After the copy the sender calls goready: the receiver becomes runnable, not running. | 1.24.7, 1.27.3 | — |
+
+## chan-buffer
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/runtime/chan.go` | `recv` | With a full buffer the receiver takes the head and puts the value of the sleeping sender into the same slot; then recvx moves and sendx = recvx. | 1.24.7, 1.27.3 | — |
+| flows | `src/runtime/chan.go` | `chanrecv` | A closed channel still gives what is in the buffer; a taken slot is cleared with typedmemclr. | 1.24.7, 1.27.3 | — |
+
+## chan-close
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/runtime/chan.go` | `chanrecv` | closed != 0 and qcount == 0: the variable is cleared and the receive returns ok == false without parking. | 1.24.7, 1.27.3 | — |
+| flows | `src/runtime/chan.go` | `chansend` | closed is checked before the receive queue and the buffer; a send on a closed channel panics. | 1.24.7, 1.27.3 | — |
+
+## chan-lab
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/runtime/chan.go` | `closechan` | close wakes every waiting receiver with the zero value and every waiting sender, which then panics; the second close panics. | 1.24.7, 1.27.3 | — |
+
+## mutex-lock
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/internal/sync/mutex.go` | `mutexLocked` | The state word: 1 locked, 2 woken, 4 starving, 8 for each waiter (mutexWaiterShift = 3). | 1.24.7, 1.27.3 | — |
+| flows | `src/internal/sync/mutex.go` | `lockSlow` | Before sleeping a goroutine spins while runtime_canSpin allows; a woken waiter competes for the lock and queues at the front when it loses (queueLifo). | 1.24.7, 1.27.3 | — |
+| flows | `src/runtime/proc.go` | `internal_sync_runtime_canSpin` | Spinning: at most 4 rounds, several CPUs, another running P and an empty local run queue. | 1.24.7, 1.27.3 | — |
+| flows | `src/runtime/asm_arm64.s` | `procyieldAsm` | The pause between spins: on amd64 30 PAUSE instructions; on arm64 a wait by the timer, so 30 means about 30 ns. | 1.27.3 | 1.24.7: procyield runs 30 YIELD instructions on arm64 |
+
+## mutex-starve
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/internal/sync/mutex.go` | `starvationThresholdNs` | A waiter that failed to get the mutex for more than 1 ms switches it to starvation mode. | 1.24.7, 1.27.3 | — |
+| flows | `src/internal/sync/mutex.go` | `unlockSlow` | In starvation mode Unlock hands the mutex to the first waiter (Semrelease with handoff); newcomers queue at the tail. | 1.24.7, 1.27.3 | — |
+
+## select-both
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/runtime/select.go` | `selectgo` | Cases are polled in a random order (pollorder), the first ready one runs; nil channels are skipped. | 1.24.7, 1.27.3 | — |
+
+## select-sleep
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/runtime/select.go` | `selectgo` | With nothing ready the goroutine enqueues one sudog on every channel, parks, and after waking dequeues itself from the others. | 1.24.7, 1.27.3 | — |
+
+## select-default
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/cmd/compile/internal/walk/select.go` | `walkSelectCases` | One case with default is compiled into a non-blocking operation (selectnbrecv, selectnbsend), without selectgo. | 1.24.7, 1.27.3 | — |
+
+## wg-wait
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/sync/waitgroup.go` | `Add` | The Add that brings the counter to zero resets the state and releases every waiter with Semrelease; below zero it panics. | 1.24.7, 1.27.3 | 1.25 added the synctest flag in the middle of the word; counter and waiters are still its two halves |
+
+## wg-late
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/sync/waitgroup.go` | `Go` | wg.Go calls Add(1) before the go statement and Done in a defer. | 1.27.3 | Go 1.25 added WaitGroup.Go |
+
+## rw-queue
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/sync/rwmutex.go` | `Lock` | A writer subtracts rwmutexMaxReaders (1 << 30) from readerCount and waits for exactly the readers that are inside. | 1.24.7, 1.27.3 | — |
+| flows | `src/sync/rwmutex.go` | `RLock` | RLock is one atomic Add(1); a negative result means a writer is pending, and the reader sleeps in readerSem. | 1.24.7, 1.27.3 | — |
+| flows | `src/sync/rwmutex.go` | `Unlock` | Unlock lets in all sleeping readers at once, then releases the inner mutex. | 1.24.7, 1.27.3 | — |
+
+## once-do
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/sync/once.go` | `doSlow` | The function runs under the inner mutex; done is stored by a defer before the mutex is released, even after a panic. | 1.24.7, 1.27.3 | done is atomic.Uint32 in 1.24.7 and atomic.Bool in 1.27.3 |
+
+## cond-wait
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/runtime/sema.go` | `notifyListWait` | Wait takes a ticket before unlocking; a ticket that has already been notified does not sleep. | 1.24.7, 1.27.3 | — |
+| flows | `src/sync/cond.go` | `Wait` | Wait takes a ticket, unlocks c.L, sleeps and locks c.L again before it returns; it cannot return without Signal or Broadcast. | 1.24.7, 1.27.3 | — |
+| flows | `src/runtime/sema.go` | `notifyListNotifyOne` | Signal wakes the goroutine with the lowest ticket; with nobody waiting it does nothing, so the signal is not remembered. | 1.24.7, 1.27.3 | — |
+
+## ctx-cancel
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/context/context.go` | `cancel` | cancel stores the error, closes Done, then cancels the children. | 1.24.7, 1.27.3 | err is a plain field in 1.24.7 and atomic.Value in 1.27.3; the order is the same |
+
+## ctx-lab
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/context/context.go` | `WithoutCancel` | WithoutCancel cuts the tree: no cancellation and no deadline from the parent. | 1.24.7, 1.27.3 | — |
+
+## pool-shelf
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/sync/pool.go` | `getSlow` | Get looks into its own private and shared, then steals from the tail of other shared lists, then tries the victim cache. | 1.24.7, 1.27.3 | — |
+
+## pool-gc
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/sync/pool.go` | `poolCleanup` | A collection moves the pools to the victim cache and drops the previous victim cache. | 1.24.7, 1.27.3 | — |
+
+## mem-letter
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `src/internal/runtime/atomic/atomic_arm64.s` | `Store` | On arm64 an atomic store is STLR (store-release) and an atomic load is LDAR (load-acquire); on amd64 the store is XCHG and the load is a plain MOV. | 1.24.7, 1.27.3 | — |
+| flows | `doc/go_mem.html` | `locks` | For n < m call n of Unlock is synchronized before call m of Lock returns: whoever locks next sees the writes made under the lock. | 1.24.7, 1.27.3 | — |
+
+## mem-both
+
+| Поле | Исходник | Символ | Факт | Проверено | Различия |
+|---|---|---|---|---|---|
+| flows | `doc/go_mem.html` | `atomic` | All atomic operations of a program behave as though executed in some sequentially consistent order, as volatile variables in Java (memory model section id; the same words are in the package comment of sync/atomic). | 1.24.7, 1.27.3 | — |

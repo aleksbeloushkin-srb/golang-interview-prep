@@ -5,6 +5,7 @@
 //   node scripts/gen-audio.mjs --cards c2,c7       # отдельные карточки: короткий ответ и сравнение с Java
 //   node scripts/gen-audio.mjs --practice p-dlq    # talk отдельных задач практикума, без остальной недели
 //   node scripts/gen-audio.mjs --talk-week 3       # эталоны шагов тренажёра проговора, follow-up и ответы quiz недели 3
+//   node scripts/gen-audio.mjs --flows             # рассказы по наглядным схемам (data/flows.js); --flows=chan-hand,pool-gc — отдельные
 //   node scripts/gen-audio.mjs --prune             # удалить файлы, на которые манифест больше не ссылается
 //
 // Модель (kokoro-v1.0.onnx, voices-v1.0.bin) лежит в .tts/ — папка не в репозитории.
@@ -12,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { loadContent, loadPlan, loadPractice, talkAudioSteps } from './check-content.mjs';
+import { loadContent, loadFlows, loadPlan, loadPractice, talkAudioSteps } from './check-content.mjs';
 import { textHash, toSpeech } from './speech-text.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -30,6 +31,17 @@ export const VOICES = {
 // Точечные правки произношения, когда общих правил не хватает: [было в тексте для речи, стало].
 // Каждая правка меняет только чтение, не смысл: сверяется с экранным текстом при ревью.
 const SPEECH_FIXES = {
+  // Рассказы по наглядным схемам (v111)
+  'flow:backward': [["its type is iter dot Seq2", "its type is iter dot seek two"]],
+  'flow:mem-letter': [["on A-R-M the flag", "on Arm the flag"], ["On my M2 laptop", "On my M-two laptop"]],
+  'flow:mem-both': [["even under x86 rules", "even under X eighty-six rules"]],
+  'flow:rw-queue': [["An RW Mutex lets", "A read-write mutex lets"]],
+  'flow:rw-recursive': [
+    ["takes R Lock and calls a helper that takes R Lock again", "takes a read lock and calls a helper that takes the read lock again"],
+    ["the second R Lock waits for the writer, and the writer waits for the first R Lock to be released", "the second read lock waits for the writer, and the writer waits for the first read lock to be released"],
+    ["RW Mutex does not know", "The mutex does not know"]
+  ],
+  'flow:ctx-cancel': [["returns ctx dot Err, which", "returns context dot Err, which"]],
   'quiz:q28': [
     ["the call is shorthand for address of s dot Notify.", "the call is shorthand for taking the address of s, then calling Notify."],
     ["so you cannot call a pointer method on m[a].", "so you cannot call a pointer method on the map element m of a."]
@@ -335,6 +347,14 @@ function writeManifest(manifest) {
   writeFileSync(join(root, MANIFEST), `// Сгенерировано scripts/gen-audio.mjs. hash — FNV-1a исходного текста: кнопка 🔊 показывается, только если он совпадает.\nconst AUDIO = ${JSON.stringify(out, null, 2)};\n`);
 }
 
+// --flows — все схемы с рассказом, --flows=a,b — только эти.
+function collectFlows(arg, flows) {
+  if (!arg) return [];
+  const only = arg.split('=')[1]?.split(',').filter(Boolean);
+  for (const id of only || []) if (!flows?.[id]?.talk) throw Error(`no diagram with a story: ${id}`);
+  return Object.entries(flows || {}).filter(([id, f]) => f.talk && (!only || only.includes(id))).map(([id, f]) => ({ key: `flow:${id}`, text: f.talk.en }));
+}
+
 function main() {
   const args = process.argv.slice(2);
   const weeks = [];
@@ -355,7 +375,7 @@ function main() {
   const practice = loadPractice(read);
   const manifest = loadManifest();
   const seen = new Set();
-  const items = [...weeks.flatMap(n => collectWeek(n, data, plan, practice)), ...talkWeeks.flatMap(n => collectTalkWeek(n, data, plan)), ...collectCards(cardIds, data), ...collectPractice(practiceIds, practice)].filter(i => !seen.has(i.key) && seen.add(i.key));
+  const items = [...weeks.flatMap(n => collectWeek(n, data, plan, practice)), ...talkWeeks.flatMap(n => collectTalkWeek(n, data, plan)), ...collectCards(cardIds, data), ...collectPractice(practiceIds, practice), ...collectFlows(args.find(a => a.startsWith('--flows')), loadFlows(read))].filter(i => !seen.has(i.key) && seen.add(i.key));
   const jobs = [];
   for (const item of items) {
     const speech = speechFor(item.key, item.text);

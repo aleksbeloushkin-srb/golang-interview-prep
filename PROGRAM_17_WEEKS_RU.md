@@ -472,7 +472,7 @@
 
 ### Вт · 90 мин
 
-- [ ] Каналы: буфер что меняет и чего не меняет (закон Литтла); nil/open/closed; диаграмма передачи значения — [C13](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c13), [C14](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c14), [SIM3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim3), [Q45](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q45)
+- [ ] Каналы: буфер что меняет и чего не меняет (закон Литтла); nil/open/closed; диаграмма передачи значения — [C13](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c13), [C14](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c14), [Справка: Канал: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel), [SIM3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim3), [Q45](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q45)
   - Готово, когда: Таблица nil/open/closed для отправки, приёма и close — по памяти; шаги sim3 предсказаны до переключения.
 - [ ] W5-1 Worker pool: N воркеров, канал задач, канал результатов, отправитель закрывает канал после всех отправок. Проговор — [W5-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool), [C12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c12), [Q15](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q15), [C63](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63), проговор: «W5-1. Worker pool»
   - Готово, когда: Тесты: не больше N одновременных задач, все результаты получены, отмена в середине завершает всех воркеров, медленный потребитель не ведёт к неограниченной памяти; -race чистый.
@@ -481,7 +481,7 @@
 
 ### Ср · 90 мин
 
-- [ ] select: выбор ветки, default, отмена — только Base-уровень; задача с запасной веткой — сначала ответ без вариантов — [C18](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c18), [Q22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q22)
+- [ ] select: выбор ветки, default, отмена — только Base-уровень; задача с запасной веткой — сначала ответ без вариантов — [C18](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c18), [Справка: select: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select), [Q22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q22)
   - Готово, когда: c18 и q22: ответ до вариантов; объяснено, почему проверка ctx перед select не даёт строгого приоритета отмены.
 - [ ] W5-3 Fan-in merge нескольких каналов с WaitGroup и закрытием выхода — [W5-3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
   - Готово, когда: Выход закрывается после закрытия всех входов; отмена прерывает работу; тест на пустой набор входов.
@@ -491,7 +491,7 @@
 
 ### Чт · 110 мин
 
-- [ ] sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух — [C15](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c15), [C20](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c20), [C21](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c21), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [C56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56), [C74](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74), [SIM12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim12), [SIM5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim5), [SIM8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim8)
+- [ ] sync: Mutex, RWMutex, Once, WaitGroup, Cond, atomic; channel vs mutex — дерево решения (диаграмма 12); CAS — диаграммы 5 (CAS) и 8 (Mutex) с ответами вслух — [C15](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c15), [C20](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c20), [C21](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c21), [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [C56](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56), [C74](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74), [Справка: Все примитивы: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives), [SIM12](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim12), [SIM5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim5), [SIM8](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim8)
   - Готово, когда: c15, c20, c21, c22, c56: ответы до раскрытия; объяснено, почему atomic не защищает составной инвариант и почему Wait вызывают в цикле.
 - [ ] W5-4 Счётчик тремя способами (Mutex, atomic, канал) + бенчмарк. W5-5 SafeCache на map + RWMutex — [W5-4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-counter), [W5-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-safecache), проговор: «W5-4. Mutex vs atomic vs channel»
   - Готово, когда: Счётчик тремя способами даёт один результат под -race; SafeCache не отдаёт наружу ссылку на защищённые данные; вывод бенчмарка без «всегда быстрее».
@@ -541,6 +541,7 @@
 - [C2 Can a program have a race condition without a data race?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c2)
 - [C13 What does a channel buffer change, and what does it not change?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c13)
 - [C14 How do nil, open, and closed channels behave?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c14)
+- [Справка: Канал: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel)
 - [SIM3 Диаграмма 3: Канал — ожидание, буфер и close](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim3)
 - [Q45 большой буфер и закон Литтла](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q45)
 - [Практикум W5-1 Worker pool с отменой](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool)
@@ -549,6 +550,7 @@
 - [C63 Which channel patterns do you actually use in a Go service, and who closes each channel?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63)
 - [Практикум W5-2 Pipeline с остановкой по context](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-pipeline)
 - [C18 How does select choose a case, and can cancellation take priority?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c18)
+- [Справка: select: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/select)
 - [Q22 Чтение с запасной веткой](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q22)
 - [Практикум W5-3 Fan-in: слияние каналов](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-fanin)
 - [Q12 Общий append или отдельные индексы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q12)
@@ -559,6 +561,7 @@
 - [C22 WaitGroup, Once and Context — which one waits, publishes initialization or requests cancellation?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22)
 - [C56 What is sync.Cond for, and why must Wait sit in a loop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c56)
 - [C74 Mutex, RWMutex, atomic, Once, Cond, sync.Map, Pool, singleflight or a channel — how do you choose a sync primitive?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c74)
+- [Справка: Все примитивы: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives)
 - [SIM12 Диаграмма 12: Канал, мьютекс или одна горутина — дерево решения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim12)
 - [SIM5 Диаграмма 5: CAS — сравнить и заменить одним действием](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim5)
 - [SIM8 Диаграмма 8: sync.Mutex — быстрый путь, ожидание и режим голодания](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim8)
@@ -590,7 +593,7 @@
 
 ### Пн · 115 мин
 
-- [ ] context: отмена, таймауты, WithoutCancel; передача ctx в I/O — [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [Q9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q9), [Q10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q10), [C72](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c72), [package context](https://pkg.go.dev/context)
+- [ ] context: отмена, таймауты, WithoutCancel; передача ctx в I/O — [C22](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c22), [Q9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q9), [Q10](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q10), [C72](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c72), [Справка: context: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/context), [package context](https://pkg.go.dev/context)
   - Готово, когда: c22, q9, q10: ответ до раскрытия; объяснено, что отмена контекста не останавливает код, который ctx не проверяет.
 - [ ] W6-1 ParallelFetch: errgroup.WithContext + SetLimit, первая ошибка отменяет остальных — [W6-1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-parallelfetch), [Q16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q16), [C63](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63), [errgroup](https://pkg.go.dev/golang.org/x/sync/errgroup), проговор: «W6-1. ParallelFetch with errgroup»
   - Готово, когда: Тесты: первая ошибка отменяет остальные; SetLimit соблюдается; к возврату все запущенные операции завершены; контекст группы не используется после Wait.
@@ -625,7 +628,7 @@
   - Готово, когда: c23, c24, c26, c27: ответы до раскрытия; объяснено, почему GOMEMLIMIT не гарантирует отсутствие OOM.
 - [ ] W6-5 Escape analysis: go build -gcflags=-m для трёх функций, объяснить каждую строку вывода — [W6-5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-escape)
   - Готово, когда: Для трёх функций объяснена каждая строка вывода -gcflags=-m; одна функция изменена так, чтобы переменная осталась на стеке, и это проверено повторно.
-- [ ] По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, iter.Pull изнутри: coro *(по желанию)* — [C3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c3), [C4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c4), [C5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c5), [C6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6), [C9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c9), [C11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c11), [C16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c16), [C17](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c17), [C19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c19), [C25](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c25), [C28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c28), [C36](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c36), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [SIM1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1), [SIM4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4), [Справка: Итераторы: iter.Pull и stop](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull)
+- [ ] По желанию, Deep Dive: стек и регистры, work stealing, runnext, устройство каналов и selectgo, аллокатор, write barrier, weak/unique, iter.Pull изнутри: coro *(по желанию)* — [C3](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c3), [C4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c4), [C5](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c5), [C6](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c6), [C9](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c9), [C11](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c11), [C16](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c16), [C17](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c17), [C19](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c19), [C25](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c25), [C28](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c28), [C36](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c36), [C37](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37), [Справка: Канал: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel), [SIM1](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1), [SIM4](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4), [Справка: Итераторы: iter.Pull и stop](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull)
 
 ### Пт · 35 мин
 
@@ -674,6 +677,7 @@
 - [Q9 Результат после отмены запроса](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q9)
 - [Q10 Время жизни запроса и фоновой работы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q10)
 - [C72 What do you put into a context.Context in a Go service, and what do you keep out of it?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c72)
+- [Справка: context: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/context)
 - [Практикум W6-1 ParallelFetch: errgroup с лимитом](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-parallelfetch)
 - [Q16 Контекст errgroup после успешного Wait](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz/q16)
 - [C63 Which channel patterns do you actually use in a Go service, and who closes each channel?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c63)
@@ -709,6 +713,7 @@
 - [C28 What does Go's hybrid write barrier protect, and which pointer writes need it?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c28) *(Deep Dive)*
 - [C36 When should you use weak pointers, unique handles and runtime cleanups?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c36)
 - [C37 How do push iterators differ from iter.Pull, and when must you call stop?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c37) *(Deep Dive)*
+- [Справка: Канал: схемы по шагам](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/primitives/channel)
 - [SIM1 Диаграмма 1: Кто выполняется, где стек, откуда продолжить](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim1)
 - [SIM4 Диаграмма 4: select — от компилятора до пробуждения](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators/sim4)
 - [Справка: Итераторы: iter.Pull и stop](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/iterators/pull)

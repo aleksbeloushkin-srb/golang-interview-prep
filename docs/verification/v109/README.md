@@ -17,6 +17,8 @@ node docs/verification/v109/flows.mjs --check    # только сверка: с
 
 У `order`, `backward`, `keys`, `endless`, `lines` шаги выводятся из значений и места остановки (`rangeSteps`), у цепочки — из списка значений (`chain`); `defer`, `broken`, `pull` записаны по шагам руками.
 
+С v111 у каждой схемы есть английские подписи, режим «🎤 Расскажу сам», вопрос собеседования и ответ с записью: `docs/verification/v111/iterators-en.mjs`.
+
 Код на схемах — часть `fixtures/flows/`, его вывод проверяют Example-тесты:
 
 ```bash
