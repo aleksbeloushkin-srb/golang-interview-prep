@@ -185,6 +185,19 @@ function cardExtraSims(card) {
 
 const stepTitle = step => step.title.replace(/^\d+\.\s*/, "");
 
+// Материалы по теме — одни и те же на карточке и в базе знаний: диаграмма, шаги других диаграмм,
+// справки со схемами (card.guideLinks — ключи GUIDE_LINKS из data/guides.js) и задачи Quiz.
+function cardLinksHtml(card) {
+  const link = (href, text) => `<a href="${href}" class="btn btn-sm">${escapeHtml(text)} →</a>`;
+  const simId = getCardSimId(card);
+  return [
+    ...(simId ? [link(`#/simulators/${simId}`, `🔬 Открыть интерактивную диаграмму (${simId.toUpperCase()})`)] : []),
+    ...cardExtraSims(card).map(x => link(`#/simulators/${x.simId}/${x.step}`, `🧮 ${x.simId.toUpperCase()}, шаг ${x.step}: ${stepTitle(x.sim.steps[x.step - 1])}`)),
+    ...(card.guideLinks || []).map(id => GUIDE_LINKS[id]).filter(Boolean)
+      .map(guide => link(`#/practice/${guide.guide}${guide.section ? `/${guide.section}` : ""}`, `🎬 ${guide.label}`))
+  ].join(" ") + relatedQuizHtml(card.id);
+}
+
 // Cards a diagram explains: every card whose simId points here, the diagram's own main card,
 // and cards that link to one of its steps through extraSims.
 function diagramCardsHtml(sim) {
@@ -415,19 +428,7 @@ function renderCard() {
 
   document.getElementById("card-code").textContent = card.code;
 
-  const targetSim = getCardSimId(card);
-  const simLinkWrap = document.getElementById("card-sim-link");
-  simLinkWrap.innerHTML = targetSim
-    ? `<a href="#/simulators/${targetSim}" class="btn btn-sm">🔬 Открыть интерактивную диаграмму (${targetSim.toUpperCase()}) →</a>`
-    : "";
-  simLinkWrap.insertAdjacentHTML("beforeend", cardExtraSims(card)
-    .map(x => ` <a href="#/simulators/${x.simId}/${x.step}" class="btn btn-sm">🧮 ${x.simId.toUpperCase()}, шаг ${x.step}: ${escapeHtml(stepTitle(x.sim.steps[x.step - 1]))} →</a>`)
-    .join(""));
-  // Справка с наглядной схемой: card.guideLinks — ключи GUIDE_LINKS из data/guides.js.
-  simLinkWrap.insertAdjacentHTML("beforeend", (card.guideLinks || []).map(id => GUIDE_LINKS[id]).filter(Boolean)
-    .map(link => ` <a href="#/practice/${link.guide}${link.section ? `/${link.section}` : ""}" class="btn btn-sm">🎬 ${escapeHtml(link.label)} →</a>`)
-    .join(""));
-  simLinkWrap.insertAdjacentHTML("beforeend", relatedQuizHtml(card.id));
+  document.getElementById("card-sim-link").innerHTML = cardLinksHtml(card);
 
   renderCardStatus(card);
   renderCardContext(card, list.length);
@@ -961,56 +962,8 @@ function boardHtml(board, legend, formula) {
   </div>`;
 }
 
-/* --- БАЗА ЗНАНИЙ (WIKI) И ТАБЛИЦА-ШПАРГАЛКА --- */
-function initWikiAndCheatsheet() {
-  const wrap = document.getElementById("accordion-container");
-  if (wrap && typeof CARDS !== "undefined") {
-    wrap.innerHTML = "";
-    CARDS.forEach(c => {
-      const item = document.createElement("div");
-      item.className = "accordion-item open";
-      const targetSim = getCardSimId(c);
-      const simBtn = targetSim ? `<a href="#/simulators/${targetSim}" class="btn btn-sm">🔬 Диаграмма (${targetSim.toUpperCase()}) →</a>` : "";
-      const lvl = c.level || "senior";
-      const lvlLabel = c.levelLabel || "🟡 Senior";
-      const pracHtml = c.practicalRU
-        ? `<div class="practical-box"><strong>Где это пригодится:</strong> ${escapeHtml(c.practicalRU)}</div>`
-        : "";
-
-      item.innerHTML = `
-        <button type="button" class="accordion-header" aria-expanded="true" aria-controls="wiki-${c.id}">
-          <span>${escapeHtml(c.qEN)}</span>
-          <span class="accordion-badges">
-            <span class="level-badge level-${lvl}">${escapeHtml(lvlLabel)}</span>
-            <span class="module-tag">${escapeHtml(c.modName)}</span>
-          </span>
-        </button>
-        <div class="accordion-body" id="wiki-${c.id}">
-          <p class="muted-text" style="margin-bottom:10px;">${escapeHtml(c.qRU)}</p>
-          <div class="short-answer" lang="en"><strong lang="ru">Коротко по-английски:</strong> ${escapeHtml(c.shortEN)} ${typeof ttsControlsHtml === "function" ? ttsControlsHtml(`card:${c.id}:short`, c.shortEN) : ""}</div>
-          ${anchorsHtml(c)}
-          ${jvmHtml(c)}
-          ${russianExplanationHtml(c)}
-          <strong>Как это работает (EN):</strong>
-          <ul class="details-list">${c.detailsEN.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
-          ${pracHtml}
-          ${referencesHtml(c)}
-          <pre class="code-block">${escapeHtml(c.code)}</pre>
-          ${relatedQuizHtml(c.id)}
-          <div class="btn-group" style="margin-top: 12px;">
-            <a href="#/cards/${c.id}" class="btn btn-sm">Открыть в тренажёре (${c.id.toUpperCase()}) →</a>
-            ${simBtn}
-          </div>
-        </div>
-      `;
-      item.querySelector(".accordion-header").addEventListener("click", event => {
-        const open = item.classList.toggle("open");
-        event.currentTarget.setAttribute("aria-expanded", String(open));
-      });
-      wrap.appendChild(item);
-    });
-  }
-
+/* --- ТАБЛИЦА-ШПАРГАЛКА --- */
+function initCheatsheet() {
   const tbody = document.getElementById("cheatsheet-tbody");
   if (tbody && typeof CHEATSHEET_ROWS !== "undefined") {
     tbody.innerHTML = "";
@@ -1031,13 +984,6 @@ function initWikiAndCheatsheet() {
       tbody.appendChild(tr);
     });
   }
-}
-
-function toggleAllAccordions(open) {
-  document.querySelectorAll(".accordion-item").forEach(el => {
-    el.classList.toggle("open", open);
-    el.querySelector(".accordion-header").setAttribute("aria-expanded", String(open));
-  });
 }
 
 /* --- РЕНДЕР ИНТЕРАКТИВНОГО QUIZ (ЗАДАЧИ С ПОДВОХОМ) --- */
@@ -1164,7 +1110,8 @@ function checkQuizAnswer(qId, selectedIdx, correctIdx) {
 }
 
 /* --- HASH ROUTER (НАВИГАЦИЯ И ПРЯМЫЕ ССЫЛКИ) --- */
-// План и практикум ставят заголовок вкладки и фокус сами (plan-view.js, practice-view.js).
+// План и практикум ставят заголовок вкладки и фокус сами (plan-view.js, practice-view.js),
+// база знаний — содержимое, фокус и прокрутку (wiki-view.js).
 const ROUTE_TITLES = { cards: "Карточки", simulators: "Диаграммы", wiki: "База знаний", cheatsheet: "Шпаргалка", quiz: "Quiz" };
 let lastRoute = null;
 
@@ -1174,7 +1121,6 @@ function focusRouteHeading(route, param) {
   const pick = {
     cards: () => document.getElementById("card-q-en"),
     simulators: () => (param && document.querySelector(`#${CSS.escape(param)} h3`)) || document.getElementById("sim-view-title"),
-    wiki: () => document.getElementById("wiki-title"),
     cheatsheet: () => document.getElementById("cheatsheet-title"),
     quiz: () => (param && document.querySelector(`#${CSS.escape(param)} h3`)) || document.getElementById("quiz-title")
   }[route];
@@ -1204,7 +1150,8 @@ function handleRoute() {
     else link.removeAttribute("aria-current");
   });
   markMoreTab(activeRoute);
-  const routeChanged = lastRoute !== null && lastRoute !== activeRoute;
+  const from = lastRoute;
+  const routeChanged = from !== null && from !== activeRoute;
   lastRoute = activeRoute;
   if (ROUTE_TITLES[activeRoute]) document.title = `${ROUTE_TITLES[activeRoute]} — Go Interview Prep`;
 
@@ -1240,6 +1187,7 @@ function handleRoute() {
       setTimeout(() => targetSim.scrollIntoView({ behavior: "auto", block: "start" }), 60);
     }
   }
+  if (activeRoute === "wiki") showWiki(param, from);
   if (activeRoute === "quiz" && param) {
     const question = QUIZ_QUESTIONS.find(q => q.id === param);
     if (question) document.getElementById(question.id).scrollIntoView({ behavior: "auto", block: "start" });
@@ -1250,7 +1198,6 @@ function handleRoute() {
 function syncDynamicCounters() {
   if (typeof CARDS === "undefined") return;
   const total = CARDS.length;
-  document.getElementById("wiki-title").textContent = `База знаний: ${total} тем`;
   const baseCnt = CARDS.filter(c => c.level === "base").length;
   const senCnt = CARDS.filter(c => c.level === "senior").length;
   const deepCnt = CARDS.filter(c => c.level === "deep").length;
@@ -1406,7 +1353,8 @@ document.addEventListener("DOMContentLoaded", () => {
   restoreCardView();
   renderCard();
   initSimulators();
-  initWikiAndCheatsheet();
+  initWiki();
+  initCheatsheet();
   initQuiz();
   initQuizMode();
   initBottomNav();

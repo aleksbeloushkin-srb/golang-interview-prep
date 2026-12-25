@@ -3,7 +3,7 @@ English | [Русский](README.ru.md)
 # Go Interview Prep
 
 [![Go](https://img.shields.io/badge/examples_tested_on_Go-1.24.7_%7C_1.27.3-00ADD8?style=flat-square&logo=go)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/)
-[![Cards](https://img.shields.io/badge/cards-74-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
+[![Cards](https://img.shields.io/badge/cards-75-38bdf8?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards)
 [![Diagrams](https://img.shields.io/badge/diagrams-12-a855f7?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/simulators)
 [![Quiz](https://img.shields.io/badge/quiz-58-f59e0b?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/quiz)
 [![Practice](https://img.shields.io/badge/practice_tasks-56-ef4444?style=flat-square)](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice)
@@ -21,12 +21,12 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 
 | Section | Route | What it does |
 |---|---|---|
-| Plan | `#/plan` | 17 weeks, 264 tasks by day, each linked to its material |
-| Cards | `#/cards` | 74 questions in 10 modules, answered from memory, with a review schedule |
+| Plan | `#/plan` | 17 weeks, 267 tasks by day, each linked to its material |
+| Cards | `#/cards` | 75 questions in 10 modules, answered from memory, with a review schedule |
 | Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps |
 | Quiz | `#/quiz` | 58 code traps: what it prints, where the bug is, how to fix it |
-| Practice | `#/practice` | 56 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, iterators, Kafka in interviews, `database/sql` in 10 minutes, 10 data practices, katas on PostgreSQL — and three tracks: "Channels and context", `sync` and "Data in Go" |
-| Knowledge base | `#/wiki` | all card topics on one page and two reference projects |
+| Practice | `#/practice` | 56 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, iterators and all concurrency primitives as step-by-step diagrams, Kafka in interviews, `database/sql` in 10 minutes, 10 data practices, katas on PostgreSQL — and three tracks: "Channels and context", `sync` and "Data in Go" |
+| Knowledge base | `#/wiki` | search and a catalogue of all card topics by module, a direct link to a topic (`#/wiki/c12`), two reference projects |
 | Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming |
 
 ### Plan
@@ -38,19 +38,19 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 
 ### Cards
 
-- 28 Base, 35 Senior and 9 Deep Dive cards. Filters: module, level, search, "To review", "With practice".
+- 30 Base, 36 Senior and 9 Deep Dive cards. Filters: module, level, search, "To review", "With practice".
 - Recall first: say the first sentence out loud and answer in your own words; if stuck, open the anchors (`H`); then compare and rate yourself: "didn't answer", "with anchors" or "on my own".
 - The rating sets the next review: tomorrow, in 2 days, or in 4, 8, 16 and then 30 days for answers on your own in a row. "Continue session" takes up to 10 cards: overdue first, then unchecked cards of the current plan week.
-- A card has a short English answer, "If asked about Java and Kotlin" (71 cards), how it works in English with a Russian translation, where it matters in practice, code, a version note with sources, an exercise, and links to its diagram and quiz questions.
+- A card has a short English answer, "If asked about Java and Kotlin" (72 cards), how it works in English with a Russian translation, where it matters in practice, code, a version note with sources, an exercise, and links to its diagram and quiz questions.
 - Keys: `H` anchors, `Space` answer, `←`/`→` navigate, `L` listen, `1` on my own, `2` with anchors, `3` didn't answer.
 
 | # | Module | Topics | Cards |
 |---|---|---|---|
 | 1 | Goroutines & Stack | goroutines vs threads, data race vs race condition, goroutine start, stack growth, resuming a goroutine | 6 |
 | 2 | GMP Scheduler | G, M, P and `GOMAXPROCS`, preemption, work stealing, netpoll, syscalls and cgo, `runnext`, leaks | 6 |
-| 3 | Channels, Select & Sync | channel states, channel or mutex, `hchan` and `sudog`, `selectgo`, CAS, `sync.Mutex`, WaitGroup, Once, Context, deadlock, `sync.Cond` | 12 |
+| 3 | Channels, Select & Sync | channel states, channel or mutex, `hchan` and `sudog`, `selectgo`, CAS, `sync.Mutex`, WaitGroup, Once, Context, deadlock, `sync.Cond` | 13 |
 | 4 | Memory, Allocator & GC | stack vs heap, escape analysis, `mcache`/`mcentral`/`mheap`, tri-color GC, `GOGC`, `GOMEMLIMIT`, write barrier | 6 |
-| 5 | Maps, Interfaces & Go 1.25+ | slices and strings, Swiss Tables, interfaces and typed nil, method sets, `defer`, `weak`, `unique`, iterators, `synctest`, `FlightRecorder` | 10 |
+| 5 | Maps, Interfaces & Go 1.25+ | slices and strings, Swiss Tables, interfaces and typed nil, method sets, `defer`, `weak`, `unique`, iterators, `synctest`, `FlightRecorder` | 11 |
 | 6 | Go Idioms | errors and `errors.Is`/`As`/`Join`, zero values, strings and runes, generics, modules, table-driven tests, embedding, bit operations | 8 |
 | 7 | Go Service: HTTP, Errors, SQL, Logs | `net/http` and server timeouts, domain errors as HTTP codes, `database/sql`, `log/slog` | 4 |
 | 8 | Data Consistency | isolation levels, transfers without deadlocks, idempotent payments, outbox, Kafka consumers, slow queries | 6 |
@@ -78,14 +78,19 @@ A snippet, four to six options, an explanation in Russian, an answer to say in E
 
 ### Knowledge base
 
-All 72 card topics on one page, and two reference projects with a reading order through the code:
+All 75 card topics as a folded catalogue by module, with a search above it:
+
+- The search looks through questions, answers, anchors and code. It takes any form of a Russian word ("утечка горутин" finds "утечку горутин"), the way people say it ("мапа", "кафка", "дедлок") and a topic number. Matches in a title come first; a match inside an answer shows its fragment.
+- An open topic has the whole material of its card, the recording and the same links to diagrams, guides and quiz. `#/wiki/c12` opens one topic; Back returns to the same query, open topics and place.
+
+Two reference projects come with a reading order through the code:
 
 - [go-payments-reference](https://github.com/aleksbeloushkin-srb/go-payments-reference): a payment service with idempotent payment creation, a PostgreSQL task queue (`SKIP LOCKED` and leases), outbox, webhooks, long polling, graceful shutdown and a failing fake gateway.
 - [pinkponies-bank](https://github.com/aleksbeloushkin-srb/pinkponies-bank): three services — a gRPC ledger with double-entry accounts and holds, transfers as an orchestrated saga with an outbox to Kafka, and an idempotent Kafka consumer with a dead-letter topic.
 
 ### Audio
 
-231 English recordings (Kokoro TTS, voices Michael and a slower Heart): short answers and Java comparisons for 56 cards, plan model answers for weeks 1–5, the talk trainer steps and quiz answers of week 3, and explanations for 42 practice tasks. The "Listen" button appears only if the recording matches the current text.
+287 English recordings (Kokoro TTS, voices Michael and a slower Heart): short answers and Java comparisons for 57 cards, plan model answers for weeks 1–5, the talk trainer steps of weeks 1–3, six quiz answers, explanations for 42 practice tasks and 37 interview answers under the step-by-step diagrams. The "Listen" button appears only if the recording matches the current text.
 
 ## Sign-in and progress
 
