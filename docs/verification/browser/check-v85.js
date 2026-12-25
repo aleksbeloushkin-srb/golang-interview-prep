@@ -14,7 +14,7 @@ const shots = process.argv[2];
     const r = await p.evaluate(([pay, bank]) => {
       const box = document.querySelector("#view-wiki .wiki-project");
       const link = box.querySelector(`a[href="${bank}"]`);
-      const order = box.querySelectorAll("details")[1];
+      const order = box.querySelectorAll("details details")[1]; // v112: the whole block is folded too
       return {
         subtitles: [...box.querySelectorAll("h4")].map(h => h.textContent),
         pay: !!box.querySelector(`a[href="${pay}"]`),

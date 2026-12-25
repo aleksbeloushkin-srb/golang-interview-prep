@@ -625,7 +625,7 @@ function main() {
   const hasGuides = existsSync(resolve(root, guidesFile));
   const hasTracks = existsSync(resolve(root, tracksFile));
   const hasFlows = existsSync(resolve(root, flowsFile));
-  const scripts = [...dataFiles, 'js/app.js', ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : []), ...(hasFlows ? [flowsFile, 'js/flows.js', ...(existsSync(resolve(root, 'js/flow-labs.js')) ? ['js/flow-labs.js'] : [])] : [])];
+  const scripts = [...dataFiles, 'js/app.js', ...(existsSync(resolve(root, 'js/wiki-view.js')) ? ['js/wiki-view.js'] : []), ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : []), ...(hasFlows ? [flowsFile, 'js/flows.js', ...(existsSync(resolve(root, 'js/flow-labs.js')) ? ['js/flow-labs.js'] : [])] : [])];
   for (const file of scripts) execFileSync(process.execPath, ['--check', resolve(root, file)], { stdio: 'pipe' });
   const data = loadContent(read);
   const errors = validateContent(data);

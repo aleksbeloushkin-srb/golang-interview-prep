@@ -8,7 +8,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="stylesheet" href="css/style.css?v=111" />
+  <link rel="stylesheet" href="css/style.css?v=112" />
 </head>
 <body>
 
@@ -192,44 +192,58 @@
       <div id="simulators-list"></div>
     </section>
 
-    <!-- РАЗДЕЛ 3: БАЗА ЗНАНИЙ (WIKI) -->
+    <!-- РАЗДЕЛ 3: БАЗА ЗНАНИЙ: темы строит js/wiki-view.js из data/cards.js -->
     <section id="view-wiki" class="route-view hidden">
-      <div class="section-top">
-        <h2 id="wiki-title">База знаний</h2>
-        <div class="btn-group">
-          <button type="button" class="btn btn-sm" onclick="toggleAllAccordions(true)">Развернуть все</button>
-          <button type="button" class="btn btn-sm" onclick="toggleAllAccordions(false)">Свернуть все</button>
-        </div>
-      </div>
-      <aside class="wiki-project" aria-labelledby="wiki-project-title">
-        <h3 id="wiki-project-title">Эталонные проекты: Pinkponies Bank</h3>
-        <h4>Платёжный сервис</h4>
-        <p>Рабочий платёжный сервис на Go для вымышленного банка. В нём идемпотентное создание платежа, очередь задач на PostgreSQL (<code>SKIP LOCKED</code> и аренда), outbox, опрос шлюза повтором команды, вебхуки, long polling на общем батчере, graceful shutdown, фейковый шлюз со сбоями, веб-страница, Docker Compose и тесты. Достоинства и недостатки разобраны в <code>docs/REVIEW.md</code>, план улучшений — в <code>docs/IMPROVEMENTS.md</code>.</p>
-        <p><a href="https://github.com/aleksbeloushkin-srb/go-payments-reference" target="_blank" rel="noopener">Репозиторий на GitHub</a> · запуск: <code>docker compose up --build</code>, затем <code>http://localhost:8080</code></p>
+      <h2 id="wiki-title" tabindex="-1">База знаний</h2>
+      <form id="wiki-search" class="wiki-search" role="search">
+        <label for="wiki-query">Найти тему</label>
+        <input type="search" id="wiki-query" maxlength="200" placeholder="Например, дедлок или C12" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+      </form>
+      <details id="wiki-modules" class="wiki-modules">
+        <summary id="wiki-module-name">Все модули</summary>
+        <div id="wiki-module-list" class="wiki-module-list" role="group" aria-label="Модуль"></div>
+      </details>
+      <aside class="wiki-project" aria-label="Эталонные проекты">
         <details>
-          <summary>Порядок чтения кода</summary>
-          <ol>
-            <li><code>internal/domain/payment</code> — статусы и разрешённые переходы (<a href="#/cards/c57">C57</a>)</li>
-            <li><code>cmd/payments/main.go</code> — сборка зависимостей и порядок остановки (<a href="#/cards/c58">C58</a>, <a href="#/cards/c59">C59</a>)</li>
-            <li><code>internal/adapters/in/httpapi</code> — маршруты, middleware и long polling (<a href="#/cards/c60">C60</a>, <a href="#/cards/c62">C62</a>)</li>
-            <li><code>internal/adapters/out/postgres</code> и <code>internal/adapters/in/queue</code> — очередь задач и аренда (<a href="#/cards/c52">C52</a>, <a href="#/cards/c63">C63</a>)</li>
-            <li><code>internal/app/start.go</code> — вызов шлюза и намеренная слабость v1; <code>docs/proposals/0001-gateway-call-outside-transaction.md</code> — как её убрать (<a href="#/cards/c51">C51</a>)</li>
-          </ol>
-        </details>
-        <h4>Банк из трёх сервисов</h4>
-        <p>Продолжение платёжного сервиса: межсервисные паттерны, которых нет в одном сервисе. ledger на gRPC — счета, двойная запись и холды со сроком действия; transfers на REST — перевод как оркестрируемая сага (холд → проверка во внешнем сервисе → списание или возврат холда), outbox в Kafka, long polling и веб-страница; notifications — идемпотентный консьюмер Kafka с дедупликацией и dead-letter topic; фейковый сервис проверки со сбоями. У каждого сервиса своя база. Соглашения и helper'ы взяты из платёжного сервиса; достоинства и недостатки — в <code>docs/REVIEW.md</code>, план — в <code>docs/IMPROVEMENTS.md</code>.</p>
-        <p><a href="https://github.com/aleksbeloushkin-srb/pinkponies-bank" target="_blank" rel="noopener">Репозиторий на GitHub</a> · запуск: <code>docker compose up --build</code>, затем <code>http://localhost:8080</code></p>
-        <details>
-          <summary>Порядок чтения кода</summary>
-          <ol>
-            <li><code>docs/ARCHITECTURE.md</code> — сервисы, контракты и потоки на диаграммах</li>
-            <li><code>internal/ledger</code> и <code>internal/ledger/grpcapi</code> — двойная запись, холды, блокировки и контракт ошибок gRPC (<a href="#/cards/c50">C50</a>, <a href="#/cards/c61">C61</a>)</li>
-            <li><code>docs/SAGA.md</code> и <code>internal/transfers/app/saga.go</code> — шаги саги, компенсация и сбой в каждой точке (<a href="#/cards/c68">C68</a>, <a href="#/cards/c70">C70</a>)</li>
-            <li><code>internal/transfers/outbox</code> и <code>internal/notifications/consumer</code> — outbox в Kafka и консьюмер с дедупликацией (<a href="#/cards/c52">C52</a>, <a href="#/cards/c53">C53</a>)</li>
-          </ol>
+          <summary>Эталонные проекты · 2</summary>
+          <h3>Pinkponies Bank</h3>
+          <h4>Платёжный сервис</h4>
+          <p>Рабочий платёжный сервис на Go для вымышленного банка. В нём идемпотентное создание платежа, очередь задач на PostgreSQL (<code>SKIP LOCKED</code> и аренда), outbox, опрос шлюза повтором команды, вебхуки, long polling на общем батчере, graceful shutdown, фейковый шлюз со сбоями, веб-страница, Docker Compose и тесты. Достоинства и недостатки разобраны в <code>docs/REVIEW.md</code>, план улучшений — в <code>docs/IMPROVEMENTS.md</code>.</p>
+          <p><a href="https://github.com/aleksbeloushkin-srb/go-payments-reference" target="_blank" rel="noopener">Репозиторий на GitHub</a> · запуск: <code>docker compose up --build</code>, затем <code>http://localhost:8080</code></p>
+          <details>
+            <summary>Порядок чтения кода</summary>
+            <ol>
+              <li><code>internal/domain/payment</code> — статусы и разрешённые переходы (<a href="#/cards/c57">C57</a>)</li>
+              <li><code>cmd/payments/main.go</code> — сборка зависимостей и порядок остановки (<a href="#/cards/c58">C58</a>, <a href="#/cards/c59">C59</a>)</li>
+              <li><code>internal/adapters/in/httpapi</code> — маршруты, middleware и long polling (<a href="#/cards/c60">C60</a>, <a href="#/cards/c62">C62</a>)</li>
+              <li><code>internal/adapters/out/postgres</code> и <code>internal/adapters/in/queue</code> — очередь задач и аренда (<a href="#/cards/c52">C52</a>, <a href="#/cards/c63">C63</a>)</li>
+              <li><code>internal/app/start.go</code> — вызов шлюза и намеренная слабость v1; <code>docs/proposals/0001-gateway-call-outside-transaction.md</code> — как её убрать (<a href="#/cards/c51">C51</a>)</li>
+            </ol>
+          </details>
+          <h4>Банк из трёх сервисов</h4>
+          <p>Продолжение платёжного сервиса: межсервисные паттерны, которых нет в одном сервисе. ledger на gRPC — счета, двойная запись и холды со сроком действия; transfers на REST — перевод как оркестрируемая сага (холд → проверка во внешнем сервисе → списание или возврат холда), outbox в Kafka, long polling и веб-страница; notifications — идемпотентный консьюмер Kafka с дедупликацией и dead-letter topic; фейковый сервис проверки со сбоями. У каждого сервиса своя база. Соглашения и helper'ы взяты из платёжного сервиса; достоинства и недостатки — в <code>docs/REVIEW.md</code>, план — в <code>docs/IMPROVEMENTS.md</code>.</p>
+          <p><a href="https://github.com/aleksbeloushkin-srb/pinkponies-bank" target="_blank" rel="noopener">Репозиторий на GitHub</a> · запуск: <code>docker compose up --build</code>, затем <code>http://localhost:8080</code></p>
+          <details>
+            <summary>Порядок чтения кода</summary>
+            <ol>
+              <li><code>docs/ARCHITECTURE.md</code> — сервисы, контракты и потоки на диаграммах</li>
+              <li><code>internal/ledger</code> и <code>internal/ledger/grpcapi</code> — двойная запись, холды, блокировки и контракт ошибок gRPC (<a href="#/cards/c50">C50</a>, <a href="#/cards/c61">C61</a>)</li>
+              <li><code>docs/SAGA.md</code> и <code>internal/transfers/app/saga.go</code> — шаги саги, компенсация и сбой в каждой точке (<a href="#/cards/c68">C68</a>, <a href="#/cards/c70">C70</a>)</li>
+              <li><code>internal/transfers/outbox</code> и <code>internal/notifications/consumer</code> — outbox в Kafka и консьюмер с дедупликацией (<a href="#/cards/c52">C52</a>, <a href="#/cards/c53">C53</a>)</li>
+            </ol>
+          </details>
         </details>
       </aside>
-      <div id="accordion-container"></div>
+      <p id="wiki-note" class="wiki-note" role="status"></p>
+      <div class="wiki-bar">
+        <p id="wiki-status" class="wiki-status" role="status"></p>
+        <button type="button" id="wiki-reset" class="btn-link hidden">Сбросить</button>
+        <span class="wiki-bar-actions">
+          <button type="button" id="wiki-expand" class="btn-link">Развернуть&nbsp;<span>все</span></button>
+          <button type="button" id="wiki-collapse" class="btn-link">Свернуть&nbsp;<span>все</span></button>
+        </span>
+      </div>
+      <div id="wiki-list" class="wiki-list"></div>
     </section>
 
     <!-- РАЗДЕЛ 4: ШПАРГАЛКА -->
@@ -283,33 +297,34 @@
       <ul class="more-list">
         <li><a href="#/quiz" class="more-item" data-route="quiz"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.5"/><path stroke-width="2.6" d="M12 17.3h.01"/></svg><span><strong>Quiz</strong><small>Ловушки в коде: что выведет и где ошибка</small></span></a></li>
         <li><a href="#/practice" class="more-item" data-route="practice"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><span><strong>Практикум</strong><small>Задачи с тестами — удобнее на компьютере</small></span></a></li>
-        <li><a href="#/wiki" class="more-item" data-route="wiki"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M5 17.5a2 2 0 0 1 2-2h11M9 8.5h5"/></svg><span><strong>База знаний</strong><small>Все темы карточек одним списком</small></span></a></li>
+        <li><a href="#/wiki" class="more-item" data-route="wiki"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M5 17.5a2 2 0 0 1 2-2h11M9 8.5h5"/></svg><span><strong>База знаний</strong><small>Поиск по темам и весь каталог</small></span></a></li>
         <li><a href="#/cheatsheet" class="more-item" data-route="cheatsheet"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M10 4.5v15"/></svg><span><strong>Шпаргалка</strong><small>Таблица «как работает» по рантайму</small></span></a></li>
       </ul>
     </div>
   </dialog>
 
-  <script src="data/cards.js?v=111"></script>
-  <script src="data/simulators.js?v=111"></script>
-  <script src="data/quiz.js?v=111"></script>
-  <script src="data/plan.js?v=111"></script>
-  <script src="data/practice.js?v=111"></script>
-  <script src="data/guides.js?v=111"></script>
-  <script src="data/tracks.js?v=111"></script>
-  <script src="data/flows.js?v=111"></script>
-  <script src="data/audio.js?v=111"></script>
-  <script src="js/config.js?v=111"></script>
-  <script src="js/progress-merge.js?v=111"></script>
-  <script src="js/pending-store.js?v=111"></script>
-  <script src="js/auth.js?v=111"></script>
-  <script src="js/audio.js?v=111"></script>
-  <script src="js/app.js?v=111"></script>
-  <script src="js/plan-calendar.js?v=111"></script>
-  <script src="js/review-queue.js?v=111"></script>
-  <script src="js/talk-trainer.js?v=111"></script>
-  <script src="js/plan-view.js?v=111"></script>
-  <script src="js/flows.js?v=111"></script>
-  <script src="js/flow-labs.js?v=111"></script>
-  <script src="js/practice-view.js?v=111"></script>
+  <script src="data/cards.js?v=112"></script>
+  <script src="data/simulators.js?v=112"></script>
+  <script src="data/quiz.js?v=112"></script>
+  <script src="data/plan.js?v=112"></script>
+  <script src="data/practice.js?v=112"></script>
+  <script src="data/guides.js?v=112"></script>
+  <script src="data/tracks.js?v=112"></script>
+  <script src="data/flows.js?v=112"></script>
+  <script src="data/audio.js?v=112"></script>
+  <script src="js/config.js?v=112"></script>
+  <script src="js/progress-merge.js?v=112"></script>
+  <script src="js/pending-store.js?v=112"></script>
+  <script src="js/auth.js?v=112"></script>
+  <script src="js/audio.js?v=112"></script>
+  <script src="js/app.js?v=112"></script>
+  <script src="js/wiki-view.js?v=112"></script>
+  <script src="js/plan-calendar.js?v=112"></script>
+  <script src="js/review-queue.js?v=112"></script>
+  <script src="js/talk-trainer.js?v=112"></script>
+  <script src="js/plan-view.js?v=112"></script>
+  <script src="js/flows.js?v=112"></script>
+  <script src="js/flow-labs.js?v=112"></script>
+  <script src="js/practice-view.js?v=112"></script>
 </body>
 </html>
