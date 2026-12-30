@@ -1351,6 +1351,135 @@ const GUIDES = {
         ]
       }
     ]
+  },
+  "docker-katas": {
+    title: "Каты на Docker: сервис, проверка, эталоны",
+    intro: [
+      "Файлы для трека «Docker для Go-сервиса». Сервис один на все каты, Dockerfile пишешь сам. Эталоны свёрнуты: открой их после своей попытки.",
+      "Все файлы проверены настоящей сборкой: каждый эталон проходит `check.sh`, а каждое неправильное решение из шагов он отвергает."
+    ],
+    sections: [
+      {
+        id: "run",
+        title: "Как запустить",
+        paragraphs: [
+          "Папка `docker` лежит в твоём go-prep отдельным модулем: `go test ./...` из корня её не видит. Проверка собирает образ, запускает контейнер на порту 18080, останавливает и убирает его. Занят порт — `PORT=18090 sh check.sh df1`."
+        ],
+        code: {
+          label: "Команды из корня go-prep",
+          text: "mkdir -p docker && cd docker\n# положи сюда main.go, go.mod и check.sh из раздела «Сервис и проверка»\ndocker version\ngo run .            # в другом окне: curl localhost:8080/version\n\n# напиши Dockerfile и проверь его\nsh check.sh df1"
+        }
+      },
+      {
+        id: "svc",
+        title: "Сервис и проверка",
+        paragraphs: [
+          "У сервиса две пробы, версия, медленный запрос на две секунды и адрес `/image`: он говорит, что процесс получил от образа, — сертификаты, часовые пояса, `/tmp`, пользователя."
+        ],
+        files: [
+          {
+            name: "main.go",
+            code: "// The service of the Docker katas: two probes, its version, a report on what the image gives to the process,\n// a slow request, a health check of its own and a graceful stop.\npackage main\n\nimport (\n\t\"context\"\n\t\"crypto/x509\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"log\"\n\t\"net/http\"\n\t\"os\"\n\t\"os/signal\"\n\t\"syscall\"\n\t\"time\"\n)\n\nvar version = \"dev\" // set by -ldflags \"-X main.version=1.2.3\"\n\nfunc main() {\n\tif len(os.Args) > 1 && os.Args[1] == \"healthcheck\" {\n\t\tif err := healthcheck(); err != nil {\n\t\t\tfmt.Fprintln(os.Stderr, err)\n\t\t\tos.Exit(1)\n\t\t}\n\t\treturn\n\t}\n\tif err := serve(); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}\n\nfunc serve() error {\n\tctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)\n\tdefer stop()\n\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /healthz\", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, \"ok\") })\n\tmux.HandleFunc(\"GET /readyz\", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, \"ready\") })\n\tmux.HandleFunc(\"GET /version\", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, version) })\n\tmux.HandleFunc(\"GET /slow\", func(w http.ResponseWriter, _ *http.Request) {\n\t\ttime.Sleep(2 * time.Second)\n\t\tfmt.Fprintln(w, \"done\")\n\t})\n\tmux.HandleFunc(\"GET /image\", imageReport)\n\n\tserver := &http.Server{Addr: \":8080\", Handler: mux, ReadHeaderTimeout: 5 * time.Second}\n\tfailed := make(chan error, 1)\n\tgo func() { failed <- server.ListenAndServe() }()\n\tlog.Printf(\"version %s, pid %d, listening on %s\", version, os.Getpid(), server.Addr)\n\n\tselect {\n\tcase err := <-failed:\n\t\treturn err\n\tcase <-ctx.Done():\n\t}\n\tlog.Print(\"SIGTERM: finishing current requests\")\n\ttimeout, cancel := context.WithTimeout(context.Background(), 8*time.Second)\n\tdefer cancel()\n\tif err := server.Shutdown(timeout); err != nil {\n\t\treturn fmt.Errorf(\"shutdown: %w\", err)\n\t}\n\tlog.Print(\"stopped cleanly\")\n\treturn nil\n}\n\n// healthcheck is what HEALTHCHECK runs: the image has neither a shell nor curl.\nfunc healthcheck() error {\n\tclient := http.Client{Timeout: 2 * time.Second}\n\tresp, err := client.Get(\"http://127.0.0.1:8080/readyz\")\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer resp.Body.Close()\n\tif resp.StatusCode != http.StatusOK {\n\t\treturn fmt.Errorf(\"readyz: %s\", resp.Status)\n\t}\n\treturn nil\n}\n\n// imageReport says what the process gets from the image: \"ok\" or the error it would meet in production.\nfunc imageReport(w http.ResponseWriter, _ *http.Request) {\n\treport := map[string]string{\n\t\t\"time zones\":        result(timeZones()),\n\t\t\"CA certificates\":   result(certificates()),\n\t\t\"temporary files\":   result(temporaryFile()),\n\t\t\"runs without root\": result(notRoot()),\n\t}\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tencoder := json.NewEncoder(w)\n\tencoder.SetIndent(\"\", \"  \")\n\t_ = encoder.Encode(report)\n}\n\nfunc result(err error) string {\n\tif err != nil {\n\t\treturn err.Error()\n\t}\n\treturn \"ok\"\n}\n\nfunc timeZones() error {\n\t_, err := time.LoadLocation(\"Asia/Tokyo\")\n\treturn err\n}\n\nfunc certificates() error {\n\tpool, err := x509.SystemCertPool()\n\tif err != nil {\n\t\treturn err\n\t}\n\tif pool.Equal(x509.NewCertPool()) {\n\t\treturn errors.New(\"no certificates: every HTTPS request will fail\")\n\t}\n\treturn nil\n}\n\nfunc temporaryFile() error {\n\tfile, err := os.CreateTemp(\"\", \"kata\")\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer os.Remove(file.Name())\n\treturn file.Close()\n}\n\nfunc notRoot() error {\n\tif uid := os.Getuid(); uid == 0 {\n\t\treturn errors.New(\"the process is root (uid 0)\")\n\t}\n\treturn nil\n}"
+          },
+          {
+            name: "go.mod",
+            code: "module example.com/katasvc\n\ngo 1.24"
+          },
+          {
+            name: "check.sh",
+            code: "#!/bin/sh\n# Проверка кат Docker: sh check.sh <ката> [файл]\n#   каты: df1 df7 df9 df5 df4 df3\n#   файл: твой Dockerfile, у df9 — твой .dockerignore; без него берутся ./Dockerfile и ./.dockerignore\n# Собирает образ, смотрит в него, запускает контейнер и останавливает. Контейнер и временную папку убирает за собой,\n# образ katasvc-check:<ката> остаётся: в него полезно заглянуть.\nset -u\n# Новый Docker кладёт в образ сведения о сборке с её временем. Без них одинаковая сборка даёт один и тот же ID — его сверяет df9.\nexport BUILDX_NO_DEFAULT_ATTESTATIONS=1\n\nkata=${1:-}\nimage=katasvc-check:$kata\nbox=katasvc-check\nport=${PORT:-18080}\nfailed=0\ntmp=\n\nok() { printf '  ✓ %s\\n' \"$1\"; }\nno() { printf '  ✗ %s\\n' \"$1\"; failed=$((failed + 1)); }\nstop_here() { printf '  ✗ %s\\n' \"$1\"; exit 1; }\n\ncleanup() {\n  docker rm -f \"$box\" >/dev/null 2>&1\n  if [ -n \"$tmp\" ]; then rm -r \"$tmp\"; fi\n}\ntrap cleanup EXIT\n\nbuild() { # build [аргументы docker build]\n  log=$(docker build -q -f \"$file\" -t \"$image\" \"$@\" . 2>&1) || { printf '%s\\n' \"$log\" | tail -15; stop_here \"образ не собрался\"; }\n  ok \"образ собрался\"\n}\n\nfield() { docker image inspect \"$image\" --format \"$1\"; }\n\nsmall() { # small <МБ>\n  size=$(($(field '{{.Size}}') / 1000000))\n  if [ \"$size\" -lt \"$1\" ]; then ok \"образ $size МБ\"; else no \"образ $size МБ: для одного бинаря это много — в нём остался компилятор или целая система\"; fi\n}\n\nnot_root() {\n  case \"$(field '{{.Config.User}}')\" in\n    '' | 0 | 0:* | root | root:*) no \"процесс работает от root\" ;;\n    *) ok \"процесс работает не от root\" ;;\n  esac\n}\n\nexec_form() {\n  start=$(field '{{json .Config.Entrypoint}}')\n  if [ \"$start\" = null ]; then start=$(field '{{json .Config.Cmd}}'); fi\n  case \"$start\" in\n    null) no \"нет ни ENTRYPOINT, ни CMD\" ;;\n    '[\"/bin/sh\",\"-c\"'*) no \"сервис запускает строка для оболочки: первым процессом может стать /bin/sh\" ;;\n    *) ok \"сервис запускается в exec-форме\" ;;\n  esac\n}\n\nno_shell() {\n  if docker run --rm --entrypoint /bin/sh \"$image\" -c true >/dev/null 2>&1; then no \"в образе есть /bin/sh: взломавшему сервис будет чем пользоваться\"; else ok \"в образе нет оболочки\"; fi\n}\n\nget() { curl -fsS -m 5 \"http://127.0.0.1:$port$1\"; }\n\nstart() {\n  docker rm -f \"$box\" >/dev/null 2>&1\n  docker run -d --name \"$box\" -p \"127.0.0.1:$port:8080\" \"$image\" >/dev/null || stop_here \"контейнер не запустился\"\n  tries=0\n  until get /healthz >/dev/null 2>&1; do\n    tries=$((tries + 1))\n    if [ \"$tries\" -gt 50 ]; then docker logs \"$box\" 2>&1 | tail -5; stop_here \"сервис не ответил на /healthz за 10 секунд\"; fi\n    sleep 0.2\n  done\n  ok \"сервис отвечает на /healthz\"\n}\n\nfrom_image() { # что процесс получил от образа: сертификаты, часовые пояса, /tmp, пользователь\n  report=$(get /image) || stop_here \"сервис не ответил на /image\"\n  bad=$(printf '%s\\n' \"$report\" | grep '\": \"' | grep -v '\": \"ok\"' | tr -d '\"' | sed 's/^ *//; s/,$//')\n  if [ -z \"$bad\" ]; then ok \"сертификаты, часовые пояса, /tmp и пользователь на месте\"; return; fi\n  while IFS= read -r line; do no \"$line\"; done <<EOF\n$bad\nEOF\n}\n\nstops() {\n  began=$(date +%s)\n  docker stop \"$box\" >/dev/null\n  took=$(($(date +%s) - began))\n  code=$(docker inspect \"$box\" --format '{{.State.ExitCode}}')\n  if [ \"$took\" -lt 6 ] && [ \"$code\" = 0 ] && docker logs \"$box\" 2>&1 | grep -q 'stopped cleanly'; then ok \"остановился сам за $took с, код выхода 0\"; return; fi\n  no \"docker stop занял $took с, код выхода $code (137 — убит SIGKILL): SIGTERM до сервиса не дошёл\"\n}\n\ndockerfile() { file=${1:-Dockerfile}; if [ ! -f \"$file\" ]; then stop_here \"нет файла $file\"; fi; }\n\necho \"Ката $kata\"\ncase \"$kata\" in\n  df1)\n    dockerfile \"${2:-}\"; build; small 20; not_root; exec_form; no_shell; start; from_image; stops ;;\n  df7)\n    dockerfile \"${2:-}\"; build --build-arg VERSION=1.4.2; start\n    got=$(get /version); if [ \"$got\" = 1.4.2 ]; then ok \"версия из --build-arg попала в бинарь\"; else no \"сервис называет себя «${got}», а собирали 1.4.2\"; fi\n    build; start; got=$(get /version); if [ \"$got\" = dev ]; then ok \"без --build-arg версия — dev\"; else no \"без --build-arg сервис называет себя «${got}», а не dev\"; fi ;;\n  df9)\n    file=${2:-.dockerignore}; if [ ! -f \"$file\" ]; then stop_here \"нет файла $file\"; fi\n    tmp=$(mktemp -d); mkdir -p \"$tmp/.git\" \"$tmp/bin\" \"$tmp/deploy\"\n    cp main.go go.mod \"$tmp/\"; cp \"$file\" \"$tmp/.dockerignore\"\n    echo ref >\"$tmp/.git/HEAD\"; echo old >\"$tmp/bin/katasvc\"; echo PASSWORD=x >\"$tmp/.env\"; echo PASSWORD=x >\"$tmp/deploy/prod.env\"; echo text >\"$tmp/README.md\"\n    printf 'FROM alpine:3.22\\nCOPY . /context\\nCMD [\"find\", \"/context\", \"-type\", \"f\"]\\n' >\"$tmp/probe.Dockerfile\"\n    probe() { docker build -q -t \"$image\" -f \"$tmp/probe.Dockerfile\" \"$tmp\" 2>/dev/null | tail -1; }\n    first=$(probe); if [ -z \"$first\" ]; then stop_here \"контекст не собрался\"; fi\n    files=$(docker run --rm \"$image\")\n    for part in .git/ bin/ .env deploy/prod.env; do\n      if printf '%s\\n' \"$files\" | grep -q \"^/context/$part\"; then no \"в сборку попадает $part\"; else ok \"$part в сборку не попадает\"; fi\n    done\n    for part in main.go go.mod; do\n      if printf '%s\\n' \"$files\" | grep -q \"^/context/$part\\$\"; then ok \"$part на месте\"; else no \"$part не попал в сборку: собирать нечего\"; fi\n    done\n    echo changed >\"$tmp/README.md\"; echo PASSWORD=y >\"$tmp/.env\"\n    if [ \"$(probe)\" = \"$first\" ]; then ok \"правка README и .env не сбрасывает кэш COPY . .\"; else no \"правка README или .env пересобирает всё после COPY . .\"; fi ;;\n  df5)\n    dockerfile \"${2:-}\"; build\n    case \"$(field '{{json .Config.Healthcheck}}')\" in\n      null) stop_here \"HEALTHCHECK не задан\" ;;\n      *'\"CMD-SHELL\"'*) no \"HEALTHCHECK в shell-форме, а /bin/sh в образе нет\" ;;\n      *) ok \"HEALTHCHECK в exec-форме\" ;;\n    esac\n    no_shell; start; tries=0; health=starting\n    while [ \"$health\" = starting ] && [ \"$tries\" -lt 60 ]; do sleep 1; tries=$((tries + 1)); health=$(docker inspect \"$box\" --format '{{.State.Health.Status}}'); done\n    if [ \"$health\" = healthy ]; then ok \"healthy через $tries с\"; else no \"состояние $health: $(docker inspect \"$box\" --format '{{(index .State.Health.Log 0).Output}}' | tr '\\n' ' ' | cut -c1-160)\"; fi ;;\n  df4)\n    dockerfile \"${2:-}\"; build; start; stops ;;\n  df3)\n    dockerfile \"${2:-}\"\n    if grep -i '^ *FROM ' \"$file\" | tail -1 | grep -q -i -E 'FROM +scratch( +AS +[^ ]+)? *$'; then ok \"финальный этап — scratch\"; else no \"финальный этап — не scratch\"; fi\n    build; small 12; no_shell; start; from_image; stops ;;\n  *)\n    echo \"какая ката? df1 df7 df9 df5 df4 df3\"; exit 2 ;;\nesac\n\nif [ \"$failed\" -eq 0 ]; then echo \"Готово: всё сошлось\"; else echo \"Не сошлось: $failed\"; exit 1; fi"
+          }
+        ]
+      },
+      {
+        id: "df1",
+        title: "DF1. Многоэтапная сборка",
+        paragraphs: [
+          "Напиши `Dockerfile`: сборка в `golang:1.27-alpine`, финальный образ — distroless static. Проверка — `sh check.sh df1`."
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/svc .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/svc /svc\nUSER nonroot:nonroot\nEXPOSE 8080\nENTRYPOINT [\"/svc\"]"
+          }
+        ]
+      },
+      {
+        id: "df7",
+        title: "DF7. Версия в бинаре",
+        paragraphs: [
+          "Сервис хранит версию в `main.version`. Передай её через `--build-arg VERSION=1.4.2`; без аргумента должно остаться `dev`. Проверка — `sh check.sh df7`."
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nARG VERSION=dev\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w -X main.version=$VERSION\" -o /out/svc .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/svc /svc\nUSER nonroot:nonroot\nEXPOSE 8080\nENTRYPOINT [\"/svc\"]"
+          }
+        ]
+      },
+      {
+        id: "df9",
+        title: "DF9. .dockerignore",
+        paragraphs: [
+          "Напиши `.dockerignore`. Проверка — `sh check.sh df9`: она берёт твой файл, кладёт рядом `.git`, `bin/`, `.env`, `deploy/prod.env` и README и смотрит, что доехало до сборки."
+        ],
+        solution: [
+          {
+            name: ".dockerignore",
+            code: ".git\nbin/\n**/*.env\n*.md\n*.Dockerfile\nDockerfile"
+          }
+        ]
+      },
+      {
+        id: "df3",
+        title: "DF3. scratch",
+        paragraphs: [
+          "Возьми файл из DF1 и замени distroless на `scratch`. Сначала контейнер не запустится вовсе — прочитай почему. Потом посмотри на `/image`: сервис назовёт всё, чего ему не хватает. Верни это. Проверка — `sh check.sh df3`."
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -tags timetzdata -trimpath -ldflags=\"-s -w\" -o /out/svc . \\\n && mkdir /out/tmp\n\nFROM scratch\nCOPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt\nCOPY --from=build --chown=65532:65532 /out/tmp /tmp\nCOPY --from=build /out/svc /svc\nUSER 65532:65532\nEXPOSE 8080\nENTRYPOINT [\"/svc\"]"
+          }
+        ]
+      },
+      {
+        id: "df4",
+        title: "DF4. Остановка без SIGKILL",
+        paragraphs: [
+          "Начни с этих двух файлов: сервис работает, но `docker stop` ждёт 10 секунд. Сделай скрипт исполняемым (`chmod +x entrypoint.sh`), запусти `sh check.sh df4` и найди причину. Правка — в одно слово, но сначала объясни её."
+        ],
+        files: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/svc .\n\nFROM alpine:3.22\nCOPY --from=build /out/svc /svc\nCOPY entrypoint.sh /entrypoint.sh\nUSER 65532:65532\nEXPOSE 8080\nENTRYPOINT [\"/entrypoint.sh\"]"
+          },
+          {
+            name: "entrypoint.sh",
+            code: "#!/bin/sh\necho \"starting katasvc as $(id -u)\"\n/svc \"$@\""
+          }
+        ],
+        solution: [
+          {
+            name: "entrypoint.sh",
+            code: "#!/bin/sh\necho \"starting katasvc as $(id -u)\"\nexec /svc \"$@\""
+          }
+        ]
+      },
+      {
+        id: "df5",
+        title: "DF5. Healthcheck",
+        paragraphs: [
+          "Добавь к файлу из DF1 проверку здоровья. Сервис умеет проверять себя сам: `/svc healthcheck` ходит на `/readyz` и возвращает код 0 или 1. Проверка — `sh check.sh df5`."
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/svc .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/svc /svc\nUSER nonroot:nonroot\nEXPOSE 8080\nHEALTHCHECK --interval=5s --timeout=3s --start-period=5s --retries=3 CMD [\"/svc\", \"healthcheck\"]\nENTRYPOINT [\"/svc\"]"
+          }
+        ]
+      }
+    ]
   }
 };
 
@@ -1398,5 +1527,14 @@ const GUIDE_LINKS = {
   "g-prim-memory": { guide: "primitives", section: "memory", label: "Барьеры памяти: схемы и вопросы" },
   "g-prim-context": { guide: "primitives", section: "context", label: "context: схемы по шагам" },
   "g-prim-semaphore": { guide: "primitives", section: "semaphore", label: "Семафор: схема по шагам" },
-  "g-prim-pool": { guide: "primitives", section: "pool", label: "sync.Pool: схемы по шагам" }
+  "g-prim-pool": { guide: "primitives", section: "pool", label: "sync.Pool: схемы по шагам" },
+  "g-docker": { guide: "docker-katas", section: null, label: "Каты на Docker: сервис, проверка, эталоны" },
+  "g-docker-run": { guide: "docker-katas", section: "run", label: "Docker: как запустить каты" },
+  "g-docker-svc": { guide: "docker-katas", section: "svc", label: "Docker: сервис и check.sh" },
+  "g-docker-df1": { guide: "docker-katas", section: "df1", label: "DF1: задание и эталон" },
+  "g-docker-df7": { guide: "docker-katas", section: "df7", label: "DF7: задание и эталон" },
+  "g-docker-df9": { guide: "docker-katas", section: "df9", label: "DF9: задание и эталон" },
+  "g-docker-df3": { guide: "docker-katas", section: "df3", label: "DF3: задание и эталон" },
+  "g-docker-df4": { guide: "docker-katas", section: "df4", label: "DF4: файлы и эталон" },
+  "g-docker-df5": { guide: "docker-katas", section: "df5", label: "DF5: задание и эталон" }
 };

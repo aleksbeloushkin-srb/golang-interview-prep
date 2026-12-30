@@ -239,7 +239,7 @@ const trackFailures = [
   ['unpaired backtick', t => { trackStep(t, 'k2-2').doneWhen += ' `ctx'; }, /doneWhen must be text with paired backticks/],
   ['reference without https', t => { t['track-channels'].blocks[0].refs[0].u = 'http://go.dev'; }, /https URL/],
   ['link to an unknown guide page', t => { trackStep(t, 'k2-5').links = ['g-nope']; }, /unknown site ID g-nope/],
-  ['block ID not k<N>, s<N> or d<N>', t => { t['track-channels'].blocks[0].id = 'b1'; }, /unique k<N>, s<N> or d<N> id/],
+  ['block ID not k<N>, s<N>, d<N> or f<N>', t => { t['track-channels'].blocks[0].id = 'b1'; }, /unique k<N>, s<N>, d<N> or f<N> id/],
 ];
 for (const [name, mutate, expected] of trackFailures) {
   test('tracks: rejects ' + name, () => {
