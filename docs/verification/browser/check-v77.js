@@ -18,16 +18,15 @@ const { chromium } = require("playwright");
     await p.goto(`${base}#/cards/c21`); await p.waitForTimeout(300);
     // The button sits in the collapsed «Подробнее» block, like the main diagram button.
     await p.$eval('#card-sim-link a[href="#/simulators/sim9/3"]', a => a.click()); await p.waitForTimeout(500);
-    const st = await p.evaluate(() => ({ step: document.getElementById("sim9").dataset.step, active: [...document.querySelectorAll("#sim9-steps .step-pill")].findIndex(x => x.classList.contains("active")), status: document.getElementById("sim9-status").textContent, top: Math.round(document.getElementById("sim9").getBoundingClientRect().top) }));
+    const st = await p.evaluate(() => ({ step: document.getElementById("sim9").dataset.step, active: [...document.querySelectorAll("#sim9-steps .step-pill")].findIndex(x => x.classList.contains("active")), status: document.getElementById("sim9-status").textContent, top: Math.round(document.querySelector("#sim9 h3").getBoundingClientRect().top), step3: Math.round(document.getElementById("sim9-status").getBoundingClientRect().bottom) }));
     ok(`${w}: sim9 opened at step 3`, st.step === "2" && st.active === 2 && /^Шаг 3 из/.test(st.status), JSON.stringify(st));
-    ok(`${w}: sim9 scrolled into view`, Math.abs(st.top) < 120, st.top);
+    ok(`${w}: the title of sim9 and the step are on the first screen`, st.top > 0 && st.top < 240 && st.step3 < 720, `${st.top} ${st.step3}`); // since v113 the choice of a diagram stands above the title
     await p.goBack(); await p.waitForTimeout(400);
     ok(`${w}: Back returns to c21`, await p.evaluate(() => location.hash === "#/cards/c21" && !document.getElementById("view-cards").classList.contains("hidden")));
-    // An invalid step keeps the current one.
-    await p.goto(`${base}#/simulators/sim9`); await p.waitForTimeout(300);
-    const before = await p.evaluate(() => document.getElementById("sim9").dataset.step);
+    // Since v113 an invalid step opens the first one and says so.
     await p.goto(`${base}#/simulators/sim9/99`); await p.waitForTimeout(400);
-    ok(`${w}: invalid step ignored`, (await p.evaluate(() => document.getElementById("sim9").dataset.step)) === before, before);
+    const bad = await p.evaluate(() => ({ step: document.getElementById("sim9").dataset.step, note: document.getElementById("sim-note").textContent }));
+    ok(`${w}: an invalid step opens the first one with a note`, bad.step === "0" && /Шага 99 здесь нет, всего их 8/.test(bad.note), JSON.stringify(bad));
     // Back-links on sim9 name the step.
     const links = await p.evaluate(() => [...document.querySelectorAll("#sim9 .diagram-cards a")].map(a => a.innerText));
     ok(`${w}: sim9 lists C20 (шаг 7), C21 (шаг 3), C31`, links.some(t => t.startsWith("C20 (шаг 7)")) && links.some(t => t.startsWith("C21 (шаг 3)")) && links.some(t => t.startsWith("C31:")), links.join(" | "));

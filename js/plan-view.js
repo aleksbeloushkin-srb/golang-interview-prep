@@ -1172,6 +1172,7 @@ function planRerender() {
 // Фокус — только при переходе: вход в план из другого раздела — на заголовок недели, как у остальных разделов
 // (app.js, focusRouteHeading); ссылка на день — на заголовок дня; другая неделя — на её заголовок с прокруткой к нему.
 // Галочки и перерисовки (planRerender) сюда не попадают и фокус не трогают; при открытии страницы — только ссылка на день.
+// «Назад» и «Вперёд» (shownEntry.seen, app.js) возвращают место, откуда ушли, а не начало дня.
 function handlePlanRoute() {
   const route = planRouteFromHash();
   if (!route) {
@@ -1186,13 +1187,15 @@ function handlePlanRoute() {
   planState.startNote = ""; // сообщения о смене даты и о паузе показываются один раз, до перехода
   planState.pauseNote = "";
   planState.pauseNeedsSignIn = false;
-  renderPlan(weekId, dayKey);
+  const { seen } = shownEntry;
+  renderPlan(weekId, seen ? null : dayKey);
+  if (seen) scrollToEntry(shownEntry);
   document.title = `План ${PLAN.weeks.length} недель — Go Interview Prep`;
   const day = dayKey && document.querySelector(`#view-plan .plan-day[id$="-${dayKey}"] > h3`);
   const heading = day || ((entering || switchingWeek) && document.getElementById("plan-week-title"));
   if (!heading) return;
   if (day) day.setAttribute("tabindex", "-1"); // прокрутку к дню делает renderPlan
-  heading.focus({ preventScroll: Boolean(day) || !switchingWeek });
+  heading.focus({ preventScroll: seen || Boolean(day) || !switchingWeek });
 }
 
 // Что показано как «сегодня»: дата старта, паузы, неделя, день или пауза.

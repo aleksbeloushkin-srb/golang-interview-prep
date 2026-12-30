@@ -769,30 +769,34 @@ function initSimulators() {
     card.id = sim.id;
 
     const stepsHtml = sim.steps
-      .map((st, idx) => `<button type="button" class="step-pill ${idx === 0 ? "active" : ""}" aria-label="${escapeHtml(st.title)}" onclick="renderSimStep(${simIdx}, ${idx})"><span class="step-num">${idx + 1}</span><span class="step-title">${escapeHtml(st.title.replace(/^\d+\.\s*/, ""))}</span></button>`)
+      .map((st, idx) => `<button type="button" class="step-pill ${idx === 0 ? "active" : ""}" aria-label="${escapeHtml(st.title)}" onclick="openSimStep(${simIdx}, ${idx})"><span class="step-num">${idx + 1}</span><span class="step-title">${escapeHtml(stepTitle(st))}</span></button>`)
       .join("");
+    // Одни и те же кнопки перед содержимым шага и после него: длинную схему не нужно прокручивать назад.
+    const navigationHtml = `
+      <div class="sim-navigation">
+        <button type="button" class="btn btn-quiet" data-step-direction="-1">← Шаг назад</button>
+        <button type="button" class="btn btn-primary" data-step-direction="1">Следующий шаг →</button>
+      </div>`;
 
     card.innerHTML = `
       <div class="sim-header">
         <div>
-          <h3>${escapeHtml(sim.title)}</h3>
+          <h3 tabindex="-1">${escapeHtml(sim.title)}</h3>
           <p class="muted-text">${escapeHtml(sim.subtitle)}</p>
         </div>
-        <a href="#/cards/${sim.cardId}" class="btn btn-sm">${escapeHtml(sim.cardLabel)}</a>
+        <a href="#/cards/${sim.cardId}" class="sim-main-card">${escapeHtml(sim.cardLabel)}</a>
       </div>
-      ${sim.learningHint ? `<p class="learning-hint">${escapeHtml(sim.learningHint)}</p>` : ""}
+      ${sim.learningHint ? `<details class="translated-answer sim-hint"><summary>Опора для памяти</summary><p>${escapeHtml(sim.learningHint)}</p></details>` : ""}
       <div class="sim-steps" id="${sim.id}-steps">${stepsHtml}</div>
-      <p id="${sim.id}-status" class="muted-text sim-step-start" tabindex="-1" aria-live="polite"></p>
+      <div class="sim-step-head">
+        <p id="${sim.id}-status" class="sim-step-start" tabindex="-1" aria-live="polite"></p>${navigationHtml}
+      </div>
       <div id="${sim.id}-desc" class="short-answer"></div>
       <div id="${sim.id}-board"></div>
       <div id="${sim.id}-scene"></div>
       <details class="sim-table hidden" id="${sim.id}-table"><summary>Подробности шага: таблица</summary></details>
       <div class="sim-grid" id="${sim.id}-grid"></div>
-      <div id="${sim.id}-recall"></div>
-      <div class="sim-navigation">
-        <button type="button" class="btn btn-sm" data-step-direction="-1">← Шаг назад</button>
-        <button type="button" class="btn btn-sm" data-step-direction="1">Следующий шаг →</button>
-      </div>
+      <div id="${sim.id}-recall"></div>${navigationHtml}
       ${diagramCardsHtml(sim)}
       ${referencesHtml(sim)}
     `;
@@ -801,14 +805,14 @@ function initSimulators() {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       const next = Number(card.dataset.step) + (event.key === "ArrowRight" ? 1 : -1);
-      renderSimStep(simIdx, next);
+      openSimStep(simIdx, next);
       const pill = card.querySelectorAll(".step-pill")[Number(card.dataset.step)];
       if (pill) pill.focus();
     });
     card.querySelectorAll("[data-step-direction]").forEach(button => {
       button.addEventListener("click", () => {
         const next = Number(card.dataset.step) + Number(button.dataset.stepDirection);
-        renderSimStep(simIdx, next);
+        openSimStep(simIdx, next);
         const status = document.getElementById(`${sim.id}-status`);
         status.focus({ preventScroll: true });
         status.scrollIntoView({ behavior: "auto", block: "start" });
@@ -824,15 +828,16 @@ function renderSimStep(simIdx, stepIdx) {
   const step = sim.steps[stepIdx];
   const card = document.getElementById(sim.id);
   card.dataset.step = stepIdx;
-  card.querySelector('[data-step-direction="-1"]').disabled = stepIdx === 0;
-  card.querySelector('[data-step-direction="1"]').disabled = stepIdx === sim.steps.length - 1;
+  card.querySelectorAll("[data-step-direction]").forEach(button => {
+    button.disabled = stepIdx === (button.dataset.stepDirection === "1" ? sim.steps.length - 1 : 0);
+  });
 
   document.querySelectorAll(`#${sim.id}-steps .step-pill`).forEach((btn, i) => {
     btn.classList.toggle("active", i === stepIdx);
     btn.setAttribute("aria-pressed", String(i === stepIdx));
   });
 
-  document.getElementById(`${sim.id}-status`).textContent = `Шаг ${stepIdx + 1} из ${sim.steps.length}: ${step.title.replace(/^\d+\.\s*/, "")}`;
+  document.getElementById(`${sim.id}-status`).innerHTML = `<span class="muted-text">Шаг ${stepIdx + 1} из ${sim.steps.length}:</span> <strong>${escapeHtml(stepTitle(step))}</strong>`;
   // На шаге с predict объяснение и схема скрыты, пока ученик не ответит сам. Описание возвращается
   // на обычное место перед перерисовкой, иначе оно исчезло бы вместе со старым содержимым схемы.
   const descEl = document.getElementById(`${sim.id}-desc`);
@@ -962,28 +967,35 @@ function boardHtml(board, legend, formula) {
   </div>`;
 }
 
-/* --- ТАБЛИЦА-ШПАРГАЛКА --- */
+/* --- ШПАРГАЛКА: на широком экране таблица, на телефоне список; строки одни — CHEATSHEET_ROWS (в них есть HTML) ---
+   Лишнее представление выключает CSS через display: none — его нет ни в порядке Tab, ни у читалки. */
 function initCheatsheet() {
   const tbody = document.getElementById("cheatsheet-tbody");
-  if (tbody && typeof CHEATSHEET_ROWS !== "undefined") {
-    tbody.innerHTML = "";
-    CHEATSHEET_ROWS.forEach(r => {
-      const tr = document.createElement("tr");
-      const simLink = r.simId ? `<a href="#/simulators/${r.simId}" class="btn btn-sm">Диаграмма</a>` : "";
-      tr.innerHTML = `
-        <td><strong>${r.topic}</strong></td>
-        <td>${r.how}</td>
-        <td>${r.markers}</td>
-        <td>
-          <div class="btn-group">
-            <a href="#/cards/${r.cardId}" class="btn btn-sm">Карточка</a>
-            ${simLink}
-          </div>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
+  if (!tbody || typeof CHEATSHEET_ROWS === "undefined") return;
+  tbody.innerHTML = CHEATSHEET_ROWS.map(cheatRowHtml).join("");
+  document.getElementById("cheatsheet-list").innerHTML = CHEATSHEET_ROWS.map(cheatItemHtml).join("");
+}
+
+function cheatRowHtml(r) {
+  return `<tr>
+    <td><strong>${r.topic}</strong></td>
+    <td class="cheat-text">${r.how}</td>
+    <td class="cheat-text">${r.markers}</td>
+    <td>
+      <div class="btn-group">
+        <a href="#/cards/${r.cardId}" class="btn btn-sm">Карточка</a>
+        ${r.simId ? `<a href="#/simulators/${r.simId}" class="btn btn-sm">Диаграмма</a>` : ""}
+      </div>
+    </td>
+  </tr>`;
+}
+
+function cheatItemHtml(r) {
+  return `<article class="cheat-item">
+    <h3>${r.topic}</h3>
+    <dl><dt>Как работает</dt><dd>${r.how}</dd><dt>Главное для интервью</dt><dd>${r.markers}</dd></dl>
+    <p class="cheat-links"><a href="#/cards/${r.cardId}">Карточка →</a>${r.simId ? `<a href="#/simulators/${r.simId}">Диаграмма →</a>` : ""}</p>
+  </article>`;
 }
 
 /* --- РЕНДЕР ИНТЕРАКТИВНОГО QUIZ (ЗАДАЧИ С ПОДВОХОМ) --- */
@@ -1109,29 +1121,65 @@ function checkQuizAnswer(qId, selectedIdx, correctIdx) {
   if (tts) tts.replaceChildren(...(node ? [node] : []));
 }
 
+/* --- МЕСТО В РАЗДЕЛЕ ---
+   Каждая запись истории получает номер. Привёл «Назад» или «Вперёд», то есть запись здесь уже открывали (seen), —
+   возвращаем прокрутку и фокус; новая открывается сверху. После перезагрузки прежние номера не действуют. */
+const historyEntries = new Map(); // номер → { id, seen, scrollY, opener }
+let shownEntry = null;
+
+function openHistoryEntry() {
+  shownEntry = historyEntries.get(history.state && history.state.entry);
+  if (shownEntry) {
+    shownEntry.seen = true;
+    return shownEntry;
+  }
+  shownEntry = { id: `${performance.timeOrigin}-${historyEntries.size}`, seen: false, scrollY: 0, opener: null };
+  historyEntries.set(shownEntry.id, shownEntry);
+  history.replaceState({ ...history.state, entry: shownEntry.id }, "");
+  return shownEntry;
+}
+
+// Место запоминаем на ходу: к событию hashchange браузер мог уже сдвинуть страницу, а запись в истории — смениться.
+window.addEventListener("scroll", () => {
+  if (shownEntry && history.state && history.state.entry === shownEntry.id) shownEntry.scrollY = window.scrollY;
+}, { passive: true });
+
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#/"]');
+  if (link && shownEntry) shownEntry.opener = link; // к ней вернётся фокус
+});
+
+function scrollToEntry(entry) {
+  window.scrollTo({ top: entry.seen ? entry.scrollY : 0, behavior: "auto" });
+}
+
+// Фокус — на ссылку, по которой отсюда ушли, иначе на заголовок: читалка объявит раздел, клавиатура продолжит оттуда.
+function focusEntry(entry, heading) {
+  const { seen, opener } = entry;
+  const back = seen && opener && opener.getClientRects().length && !opener.closest("details:not([open])");
+  if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+  (back ? opener : heading).focus({ preventScroll: true });
+}
+
 /* --- HASH ROUTER (НАВИГАЦИЯ И ПРЯМЫЕ ССЫЛКИ) --- */
 // План и практикум ставят заголовок вкладки и фокус сами (plan-view.js, practice-view.js),
-// база знаний — содержимое, фокус и прокрутку (wiki-view.js).
+// диаграммы и база знаний — содержимое, фокус и прокрутку (sim-view.js, wiki-view.js).
 const ROUTE_TITLES = { cards: "Карточки", simulators: "Диаграммы", wiki: "База знаний", cheatsheet: "Шпаргалка", quiz: "Quiz" };
 let lastRoute = null;
 
-// При смене раздела — фокус на его заголовок, чтобы читалка объявила новый раздел, а клавиатура
-// продолжила оттуда. Внутри раздела (листание карточек и шагов) фокус не трогаем.
-function focusRouteHeading(route, param) {
+// При смене раздела фокус переходит в него; внутри раздела (листание карточек) не трогаем.
+function focusRouteHeading(route, param, entry) {
   const pick = {
     cards: () => document.getElementById("card-q-en"),
-    simulators: () => (param && document.querySelector(`#${CSS.escape(param)} h3`)) || document.getElementById("sim-view-title"),
     cheatsheet: () => document.getElementById("cheatsheet-title"),
     quiz: () => (param && document.querySelector(`#${CSS.escape(param)} h3`)) || document.getElementById("quiz-title")
   }[route];
-  const heading = pick && pick();
-  if (!heading) return;
-  if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
-  heading.focus({ preventScroll: true });
+  if (pick) focusEntry(entry, pick());
 }
 
 function handleRoute() {
   routeReady = true;
+  const entry = openHistoryEntry();
   const hash = window.location.hash || "#/cards";
   const parts = hash.replace(/^#\//, "").split("/");
   const route = parts[0] || "cards";
@@ -1154,6 +1202,7 @@ function handleRoute() {
   const routeChanged = from !== null && from !== activeRoute;
   lastRoute = activeRoute;
   if (ROUTE_TITLES[activeRoute]) document.title = `${ROUTE_TITLES[activeRoute]} — Go Interview Prep`;
+  if (routeChanged) scrollToEntry(entry); // разделы со своей прокруткой ниже сдвинут страницу сами
 
   if (activeRoute === "cards" && param && CARDS.some(c => c.id === param)) {
     // Карточка из текущей подборки открывается в ней; иначе подборка сбрасывается на все карточки.
@@ -1175,24 +1224,13 @@ function handleRoute() {
     renderCard(); // #/cards без номера: показать текущую карточку и вернуть её номер в адрес
   }
 
-  if (activeRoute === "simulators" && param) {
-    const targetSim = document.getElementById(param);
-    if (targetSim) {
-      // #/simulators/sim9/3 opens step 3 (counted from 1); an invalid step keeps the current one.
-      const simIdx = SIMULATORS.findIndex(s => s.id === param);
-      const step = Number(parts[2]);
-      if (simIdx !== -1 && Number.isInteger(step) && step >= 1 && step <= SIMULATORS[simIdx].steps.length) {
-        renderSimStep(simIdx, step - 1);
-      }
-      setTimeout(() => targetSim.scrollIntoView({ behavior: "auto", block: "start" }), 60);
-    }
-  }
-  if (activeRoute === "wiki") showWiki(param, from);
-  if (activeRoute === "quiz" && param) {
+  if (activeRoute === "simulators") showSimulators(param, parts[2], from, entry);
+  if (activeRoute === "wiki") showWiki(param, from, entry);
+  if (activeRoute === "quiz" && param && !entry.seen) {
     const question = QUIZ_QUESTIONS.find(q => q.id === param);
     if (question) document.getElementById(question.id).scrollIntoView({ behavior: "auto", block: "start" });
   }
-  if (routeChanged && ROUTE_TITLES[activeRoute]) focusRouteHeading(activeRoute, param);
+  if (routeChanged) focusRouteHeading(activeRoute, param, entry);
 }
 
 function syncDynamicCounters() {
@@ -1209,6 +1247,9 @@ function syncDynamicCounters() {
 
   const btnAllMod = document.querySelector('#module-filter-row .chip[data-filter="all"]');
   if (btnAllMod) btnAllMod.textContent = `Все (${total})`;
+  document.querySelectorAll('#module-filter-row [data-filter^="m"]').forEach(chip => {
+    chip.textContent = chip.textContent.replace(/\(\d+\)$/, `(${CARDS.filter(c => c.mod === chip.dataset.filter).length})`);
+  });
   const practiceButton = document.querySelector('[data-filter="practice"]');
   if (practiceButton) practiceButton.textContent = `С практикой (${CARDS.filter(c => c.practice).length})`;
 
@@ -1353,6 +1394,7 @@ document.addEventListener("DOMContentLoaded", () => {
   restoreCardView();
   renderCard();
   initSimulators();
+  initSimPicker();
   initWiki();
   initCheatsheet();
   initQuiz();
