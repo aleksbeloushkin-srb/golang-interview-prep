@@ -38,12 +38,12 @@ const LABELS = "Д1.1,Д1.2,Д1.3,Д2.1,Д2.2,Д2.3,Д2.4,Д3.1,Д3.2,Д4.1,Д4.
     const idx = await p.evaluate(() => ({
       items: document.querySelectorAll(".practice-index-item").length,
       tags: Object.fromEntries([...document.querySelectorAll(".practice-index-item")].map(li => [li.querySelector("strong").textContent.replace(/^✅ /, "").split(".")[0], (li.querySelector(".practice-index-track") || {}).textContent || ""])),
-      buttons: [...document.querySelectorAll(".section-top a.btn")].map(a => a.getAttribute("href")),
+      buttons: [...document.querySelectorAll("#practice-tracks a")].map(a => a.getAttribute("href")),
       overflow: document.documentElement.scrollWidth - innerWidth
     }));
     const labels = { "d1-1": "Д1.1", "d1-2": "Д1.2", "d1-3": "Д1.3", "d2-1": "Д2.1", "d2-2": "Д2.2", "d2-4": "Д2.4", "d3-1": "Д3.1", "d3-2": "Д3.2", "d4-1": "Д4.1", "d4-2": "Д4.2", "d5-1": "Д5.1" };
     ok(`${w}: practice index — 56 tasks, data tasks tagged with their kata`, idx.items === 56 && TASKS.every(([, code, step]) => idx.tags[code] === `Трек: данные в Go · ${labels[step]}`), JSON.stringify(TASKS.map(([, c]) => [c, idx.tags[c]])));
-    ok(`${w}: practice index — a button to the data track`, idx.buttons.includes("#/practice/track-data"), JSON.stringify(idx.buttons));
+    ok(`${w}: practice index — the data track in its list`, idx.buttons.includes("#/practice/track-data"), JSON.stringify(idx.buttons));
     ok(`${w}: practice index — no horizontal overflow`, idx.overflow <= 0, idx.overflow);
 
     // Task pages.

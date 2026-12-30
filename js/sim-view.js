@@ -34,7 +34,7 @@ function initSimPicker() {
   const picker = document.getElementById("sim-picker");
   if (!picker || typeof SIMULATORS === "undefined") return;
   document.getElementById("sim-picker-list").innerHTML = SIMULATORS
-    .map((sim, i) => `<li><a href="#/simulators/${sim.id}"><span class="sim-picker-num">${i + 1}</span> <span>${escapeHtml(simName(sim))}</span></a></li>`)
+    .map((sim, i) => `<li><a href="#/simulators/${sim.id}"><span class="picker-num">${i + 1}</span> <span>${escapeHtml(simName(sim))}</span></a></li>`)
     .join("");
   picker.addEventListener("click", event => {
     if (!event.target.closest("a[aria-current]") || event.metaKey || event.ctrlKey || event.shiftKey) return;

@@ -43,7 +43,7 @@ const { chromium } = require("playwright");
     st = await p.evaluate(() => ({ hash: location.hash, open: document.getElementById("more-sheet").open, active: document.getElementById("more-open").classList.contains("active"),
       label: document.getElementById("more-open").getAttribute("aria-label"), exp: document.getElementById("more-open").getAttribute("aria-expanded"),
       shown: !document.getElementById("view-practice").classList.contains("hidden") }));
-    ok(`${w}: Практикум from the sheet`, st.hash === "#/practice" && !st.open && st.active && st.label.includes("Практикум") && st.exp === "false" && st.shown, JSON.stringify(st));
+    ok(`${w}: Практикум from the sheet`, st.hash === "#/practice/week/all" && !st.open && st.active && st.label.includes("Практикум") && st.exp === "false" && st.shown, JSON.stringify(st));
     for (const [r, name] of [["quiz", "Quiz"], ["wiki", "База знаний"], ["cheatsheet", "Шпаргалка"]]) {
       await p.tap("#more-open"); await p.waitForTimeout(100);
       await p.tap(`.more-sheet [data-route="${r}"]`); await p.waitForTimeout(150);

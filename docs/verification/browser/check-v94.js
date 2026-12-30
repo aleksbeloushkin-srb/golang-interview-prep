@@ -34,7 +34,7 @@ const base = "http://127.0.0.1:8765/";
     ok(`${w}: section link focuses the drill heading`, await p.evaluate(() => document.activeElement && document.activeElement.id === "guide-drill-title"));
 
     await p.goto(base + "#/practice"); await p.waitForTimeout(300);
-    ok(`${w}: practicum index links the guide`, await p.evaluate(() => !!document.querySelector('#view-practice a.btn[href="#/practice/go-testing"]')));
+    ok(`${w}: practicum index links the guide`, await p.evaluate(() => !!document.querySelector('#practice-guides a[href="#/practice/go-testing"]')));
 
     await p.goto(base + "#/plan/w1/sat"); await p.waitForTimeout(300);
     const sat = await p.evaluate(() => {
