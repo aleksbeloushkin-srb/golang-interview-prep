@@ -16,10 +16,21 @@ function practiceEl(tag, attrs, children) {
   return node;
 }
 
+// #/practice — список, каким его оставили; #/practice/week/3, #/practice/week/all — список за неделю и целиком;
+// #/practice/<задача, справка или трек>[/<раздел>] — материал.
 function practiceRouteFromHash() {
   const parts = (window.location.hash || "").replace(/^#\//, "").split("/");
   if (parts[0] !== "practice") return null;
+  if (parts[1] === "week") return { taskId: null, week: parts[2] || null };
   return { taskId: parts[1] || null, section: parts[2] || null };
+}
+
+// Неделя из адреса: номер или "all"; не названа — та, что выбирали последней. note — если такой недели нет.
+function practiceWeekTarget(value, weeks, last) {
+  if (!value) return { week: last, note: "" };
+  const week = Number(value);
+  if (value === "all" || (Number.isInteger(week) && week >= 1 && week <= weeks)) return { week: week || "all", note: "" };
+  return { week: "all", note: `Недели ${value.slice(0, 12)} в плане нет, всего их ${weeks}. Выбери нужную из списка.` };
 }
 
 // Ссылка на материал сайта: карточка, задача quiz, диаграмма, задача практикума или ката трека.
@@ -297,31 +308,131 @@ function practiceSection(title, children) {
   return practiceEl("section", { className: "practice-section" }, [practiceEl("h3", { text: title }), ...children]);
 }
 
-function renderPracticeIndex(view) {
-  const solved = practiceSolved();
-  const byWeek = {};
-  PRACTICE.forEach(task => (byWeek[task.week] = byWeek[task.week] || []).push(task));
-  view.replaceChildren(
-    practiceEl("div", { className: "section-top" }, [
-      practiceEl("h2", { id: "practice-title", tabindex: "-1", text: "Практикум: пишешь код — тесты проверяют" }),
-      practiceEl("p", { className: "muted-text", text: "Код пишется у себя в редакторе, в своём модуле go-prep: каждая задача — пакет weekN/<задача>. Скачай заготовку и тесты, запусти go test -race — или вставь решение на странице задачи и проверь на сервере. Порядок: своя попытка → подсказки → эталон и ответ на английском. ✅ — задача прошла проверку на сервере; отметка «сделано» — в плане, у задачи дня." }),
-      typeof GUIDES !== "undefined" ? practiceEl("p", {}, [practiceEl("a", { className: "btn btn-sm", href: "#/practice/go-prep", text: "Свой репозиторий go-prep: раскладка, команды, CI, тренировка с ассемблером →" })]) : null,
-      typeof GUIDES !== "undefined" && GUIDES["go-testing"] ? practiceEl("p", {}, [practiceEl("a", { className: "btn btn-sm", href: "#/practice/go-testing", text: "Тесты в Go: table-driven, подтесты, тренировка «сломай и поймай» →" })]) : null,
-      ...(typeof TRACKS !== "undefined" ? Object.entries(TRACKS) : []).map(([id, track]) =>
-        practiceEl("p", {}, [practiceEl("a", { className: "btn btn-sm", href: `#/practice/${id}`, text: `${track.title} — все каты подряд →` })]))
+/* --- ОГЛАВЛЕНИЕ: строится один раз, неделя только прячет лишнее — раскрытое и место в списке не теряются --- */
+const PRACTICE_VIEW_KEY = "go_ui_practice_v1"; // sessionStorage: выбранная неделя
+const practiceIndex = {
+  node: null,
+  titles: [], // { task, node } — к названию добавляется ✅
+  week: "all",
+  entry: null // запись истории, где список видели последний раз: в ней место и ссылка, по которой ушли (app.js)
+};
+
+function practicePlanWeeks() {
+  return typeof PLAN === "undefined" ? [] : PLAN.weeks;
+}
+
+function restorePracticeWeek() {
+  try {
+    const { week } = JSON.parse(sessionStorage.getItem(PRACTICE_VIEW_KEY));
+    if (week === "all" || (Number.isInteger(week) && practicePlanWeeks()[week - 1])) practiceIndex.week = week;
+  } catch { /* записи нет, она испорчена или хранилище закрыто — все недели */ }
+}
+
+function savePracticeWeek(week) {
+  practiceIndex.week = week;
+  try {
+    sessionStorage.setItem(PRACTICE_VIEW_KEY, JSON.stringify({ week }));
+  } catch { /* без хранилища выбор просто не переживёт перезагрузку */ }
+}
+
+function practiceFold(id, title, children) {
+  return practiceEl("details", { id, className: "picker" }, [practiceEl("summary", { id: `${id}-name`, text: title }), ...children]);
+}
+
+// Строка списка: ссылка на материал и спокойная подпись справа.
+function practicePick(href, name, note) {
+  return practiceEl("li", {}, [practiceEl("a", { href }, [
+    practiceEl("span", { text: name }),
+    note ? practiceEl("span", { className: "picker-note", text: note }) : null
+  ])]);
+}
+
+function practiceIndexNode() {
+  const guides = typeof GUIDES !== "undefined" ? Object.entries(GUIDES) : [];
+  const tracks = typeof TRACKS !== "undefined" ? Object.entries(TRACKS) : [];
+  const inWeek = number => PRACTICE.filter(task => task.week === number);
+  const weeks = [...new Set(PRACTICE.map(task => task.week))].sort((a, b) => a - b);
+  practiceIndex.titles = [];
+  const picker = practiceFold("practice-weeks", "Все недели", [practiceEl("ul", { className: "picker-list" }, [
+    practicePick("#/practice/week/all", "Все недели", `задач: ${PRACTICE.length}`),
+    ...practicePlanWeeks().map((week, i) => practicePick(`#/practice/week/${i + 1}`, `${i + 1}. ${week.title}`, `задач: ${inWeek(i + 1).length}`))
+  ])]);
+  picker.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !picker.open) return;
+    picker.open = false;
+    picker.firstElementChild.focus();
+  });
+  return practiceEl("div", { className: "practice-list" }, [
+    practiceEl("h2", { id: "practice-title", tabindex: "-1", text: "Практикум" }),
+    practiceEl("p", { className: "muted-text practice-lead", text: "Решай у себя в go-prep или проверяй решение на странице задачи. Сначала своя попытка, затем подсказки и эталон." }),
+    practiceEl("p", { id: "practice-note", className: "sim-note", role: "status" }),
+    picker,
+    practiceEl("div", { className: "practice-folds" }, [
+      practiceFold("practice-how", "Как заниматься", [practiceEl("ul", { className: "practice-how-list" }, [
+        practiceEl("li", {}, ["Код пиши у себя в редакторе, в своём модуле go-prep: каждая задача — пакет ", practiceEl("code", { text: "weekN/<задача>" }), ". Скачай заготовку и тесты, запусти ", practiceEl("code", { text: "go test -race" }), "."]),
+        practiceEl("li", { text: "Или вставь решение на странице задачи и нажми «Проверить на сервере»: для этого нужно войти." }),
+        practiceEl("li", { text: "Порядок: своя попытка → подсказки по одной → эталон и ответ на английском." }),
+        practiceEl("li", { text: "✅ — задача прошла проверку на сервере. Отметку «сделано» ставь в плане, у задачи дня." })
+      ])]),
+      guides.length ? practiceFold("practice-guides", `Справки · ${guides.length}`, [
+        practiceEl("ul", { className: "picker-list" }, guides.map(([id, guide]) => practicePick(`#/practice/${id}`, guide.title)))
+      ]) : null,
+      tracks.length ? practiceFold("practice-tracks", `Треки · ${tracks.length}`, [
+        practiceEl("ul", { className: "picker-list" }, tracks.map(([id, track]) => practicePick(`#/practice/${id}`, practiceTrackName(track), `шагов: ${track.blocks.reduce((sum, block) => sum + block.steps.length, 0)}`)))
+      ]) : null
     ]),
-    ...Object.entries(byWeek).map(([week, tasks]) => practiceEl("section", { className: "practice-week" }, [
-      practiceEl("h3", { text: `Неделя ${week}` }),
-      practiceEl("ul", { className: "practice-index" }, tasks.map(task => practiceEl("li", { className: "practice-index-item" }, [
-        practiceEl("a", { href: `#/practice/${task.id}`, className: "practice-index-link" }, [
-          practiceEl("strong", { text: `${solved[task.id] ? "✅ " : ""}${task.code}. ${task.title}` }),
-          practiceEl("span", { lang: "en", className: "muted-text", text: task.titleEN })
-        ]),
-        practiceEl("p", { text: task.goalRU }),
-        practiceIndexTrack(task)
-      ])))
-    ]))
-  );
+    practiceEl("div", { className: "practice-bar" }, [
+      practiceEl("p", { id: "practice-count", className: "muted-text", role: "status" }),
+      practiceEl("a", { id: "practice-all", href: "#/practice/week/all", text: "Все недели" })
+    ]),
+    ...weeks.map(number => practiceEl("section", { className: "practice-week", "data-week": number }, [
+      practiceEl("h3", { text: `Неделя ${number}` }),
+      practiceEl("ul", { className: "practice-index" }, inWeek(number).map(task => {
+        const title = practiceEl("strong");
+        practiceIndex.titles.push({ task, node: title });
+        return practiceEl("li", { className: "practice-index-item" }, [
+          practiceEl("a", { href: `#/practice/${task.id}`, className: "practice-index-link" }, [
+            title,
+            practiceEl("span", { lang: "en", className: "muted-text", text: task.titleEN })
+          ]),
+          practiceEl("p", { text: task.goalRU }),
+          practiceIndexTrack(task)
+        ]);
+      }))
+    ])),
+    practiceEl("div", { id: "practice-empty", className: "practice-empty" }, [
+      practiceEl("p", { text: "На этой неделе нет задач практикума." }),
+      practiceEl("a", { id: "practice-empty-plan", className: "btn", text: "Открыть план недели" }),
+      practiceEl("a", { className: "btn", href: "#/practice/week/all", text: "Все недели" })
+    ])
+  ]);
+}
+
+// «Трек: каналы и context» → «Каналы и context»: слово «Трек» уже в заголовке списка, имена пакетов не трогаем.
+function practiceTrackName(track) {
+  return track.title.replace(/^Трек:\s*/, "").replace(/^[а-яё]/, letter => letter.toUpperCase());
+}
+
+function renderPracticeIndex(view, week, note) {
+  practiceIndex.node = practiceIndex.node || practiceIndexNode();
+  if (view.firstElementChild !== practiceIndex.node) view.replaceChildren(practiceIndex.node);
+  const solved = practiceSolved();
+  practiceIndex.titles.forEach(({ task, node }) => { node.textContent = `${solved[task.id] ? "✅ " : ""}${task.code}. ${task.title}`; });
+
+  const shown = PRACTICE.filter(task => week === "all" || task.week === week).length;
+  const find = id => practiceIndex.node.querySelector(`#practice-${id}`);
+  practiceIndex.node.querySelectorAll(".practice-week").forEach(section => section.classList.toggle("hidden", week !== "all" && Number(section.dataset.week) !== week));
+  find("note").textContent = note;
+  find("weeks").open = Boolean(note);
+  find("weeks-name").textContent = week === "all" ? "Все недели" : `Неделя ${week}. ${practicePlanWeeks()[week - 1].title}`;
+  find("weeks").querySelectorAll("a").forEach(link => {
+    if (link.getAttribute("href") === `#/practice/week/${week}`) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  });
+  find("count").textContent = week === "all" ? `Задач: ${shown}` : `Задач: ${shown} из ${PRACTICE.length}`;
+  find("all").classList.toggle("hidden", week === "all" || !shown);
+  find("empty").classList.toggle("hidden", shown > 0);
+  find("empty-plan").setAttribute("href", `#/plan/w${week}`);
 }
 
 // Метка трека у задачи в оглавлении: та же задача — ката трека, ссылка на её шаг.
@@ -365,7 +476,7 @@ function renderPracticeTask(view, task) {
 
   view.replaceChildren(practiceEl("article", { className: "practice-task" }, [
     practiceEl("p", { className: "practice-meta" }, [
-      practiceEl("a", { href: "#/practice", text: "← Все задачи практикума" }),
+      practiceEl("a", { href: "#/practice", text: "← К списку задач" }),
       ` · Неделя ${task.week} · ${task.code}`,
       practiceSolved()[task.id] ? " · ✅ решено на сервере" : ""
     ]),
@@ -563,7 +674,7 @@ function renderPracticeTrack(view, id, track) {
   const withTask = solved ? steps.filter(step => trackStepTasks(step.id).length) : [];
   const solvedSteps = withTask.filter(step => trackStepTasks(step.id).some(task => solved[task]));
   view.replaceChildren(practiceEl("article", { className: "practice-task practice-guide practice-track" }, [
-    practiceEl("p", { className: "practice-meta" }, [practiceEl("a", { href: "#/practice", text: "← Все задачи практикума" }), " · Трек"]),
+    practiceEl("p", { className: "practice-meta" }, [practiceEl("a", { href: "#/practice", text: "← К списку задач" }), " · Трек"]),
     practiceEl("h2", { id: "practice-title", tabindex: "-1", text: track.title }),
     ...track.intro.map(text => practiceEl("p", {}, practiceInlineCode(text))),
     practiceEl("p", { className: "accent-text", text: `Шагов: ${steps.length}; в днях плана — ${inPlan.length}, из них отмечено ${marked.length}.${withTask.length ? ` С задачей практикума — ${withTask.length}, решено ${solvedSteps.length}.` : ""} Отметки ставятся в плане, у задачи дня; шаг без дня плана называет свой резерв.` }),
@@ -664,7 +775,7 @@ function practiceGuideSection(section) {
 
 function renderPracticeGuide(view, id, guide) {
   view.replaceChildren(practiceEl("article", { className: "practice-task practice-guide" }, [
-    practiceEl("p", { className: "practice-meta" }, [practiceEl("a", { href: "#/practice", text: "← Все задачи практикума" }), " · Справка"]),
+    practiceEl("p", { className: "practice-meta" }, [practiceEl("a", { href: "#/practice", text: "← К списку задач" }), " · Справка"]),
     practiceEl("h2", { id: "practice-title", tabindex: "-1", text: guide.title }),
     ...guide.intro.map(text => practiceEl("p", {}, practiceInlineCode(text))),
     practiceEl("nav", { className: "practice-guide-toc", "aria-label": "Разделы справки" }, [
@@ -674,45 +785,76 @@ function renderPracticeGuide(view, id, guide) {
   ]));
 }
 
+/* --- МАРШРУТ: содержимое, фокус и прокрутка практикума --- */
+let practiceFrom = null; // что раздел показывал до перехода: "list" или ID страницы; null — пришли из другого раздела
+
 function handlePracticeRoute() {
   const route = practiceRouteFromHash();
   const view = document.getElementById("view-practice");
-  if (!route || !view || typeof PRACTICE === "undefined") return;
-  const task = route.taskId ? PRACTICE.find(t => t.id === route.taskId) : null;
-  const guide = !task && route.taskId && typeof GUIDES !== "undefined" ? GUIDES[route.taskId] : null;
-  const track = !task && !guide && route.taskId && typeof TRACKS !== "undefined" ? TRACKS[route.taskId] : null;
-  if (track) {
-    renderPracticeTrack(view, route.taskId, track);
-    document.title = `${track.title} — Практикум`;
-    // #/practice/track-channels/k2-5 — к кате, #/practice/track-channels/b2 — к блоку.
-    const target = route.section && (document.getElementById(`track-${route.section}-title`) || document.getElementById(`guide-${route.section}-title`));
-    const heading = target || document.getElementById("practice-title");
-    heading.focus({ preventScroll: true });
-    if (target) target.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0, behavior: "auto" });
+  if (!route || !view || typeof PRACTICE === "undefined") {
+    practiceFrom = null;
     return;
   }
-  if (guide) {
-    renderPracticeGuide(view, route.taskId, guide);
-    document.title = `${guide.title} — Практикум`;
-    // Ссылка на раздел (#/practice/go-prep/asm): фокус и прокрутка к его заголовку.
-    const target = route.section && document.getElementById(`guide-${route.section}-title`);
-    const heading = target || document.getElementById("practice-title");
-    heading.focus({ preventScroll: true });
-    if (target) target.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0, behavior: "auto" });
-    return;
-  }
-  if (task) {
-    renderPracticeTask(view, task);
-    document.title = `${task.code}. ${task.title} — Практикум`;
+  const { taskId: id, section } = route;
+  const task = PRACTICE.find(t => t.id === id);
+  const guide = !task && typeof GUIDES !== "undefined" ? GUIDES[id] : null;
+  const track = !task && !guide && typeof TRACKS !== "undefined" ? TRACKS[id] : null;
+  if (task || guide || track) {
+    showPracticePage(view, id, section, { task, guide, track });
+    practiceFrom = id;
   } else {
-    renderPracticeIndex(view);
-    document.title = "Практикум — Go Interview Prep";
+    showPracticeList(view, route);
+    practiceFrom = "list";
   }
-  // Новый экран: фокус на заголовок, чтобы читалка и клавиатура начинали с него.
-  const heading = document.getElementById("practice-title");
-  if (heading) heading.focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
+function showPracticePage(view, id, section, { task, guide, track }) {
+  const { seen } = shownEntry;
+  // «Назад» из другого раздела: задача и справка ещё на месте — раскрытое и вывод проверки не теряем. Трек строим
+  // заново: пока его не видели, в плане могли появиться отметки.
+  const kept = seen && !track && view.firstElementChild && view.firstElementChild.dataset.page === id;
+  if (!kept) {
+    if (task) renderPracticeTask(view, task);
+    else if (guide) renderPracticeGuide(view, id, guide);
+    else renderPracticeTrack(view, id, track);
+    view.firstElementChild.dataset.page = id;
+  }
+  document.title = `${task ? `${task.code}. ${task.title}` : (guide || track).title} — Практикум`;
+  // Ссылка на раздел: #/practice/go-prep/asm — к разделу справки, #/practice/track-channels/k2-5 — к кате, …/k2 — к блоку.
+  const target = !task && section && (document.getElementById(`track-${section}-title`) || document.getElementById(`guide-${section}-title`));
+  const heading = target || document.getElementById("practice-title");
+  focusEntry(shownEntry, heading);
+  if (target && !seen) target.scrollIntoView({ block: "start" });
+  else scrollToEntry(shownEntry);
+}
+
+function showPracticeList(view, route) {
+  const unknown = route.taskId ? `Страницы ${route.taskId.slice(0, 20)} в практикуме нет. Выбери задачу из списка.` : "";
+  const opened = !shownEntry.seen && !route.week && practiceFrom !== null && practiceFrom !== "list" && !unknown ? practiceFrom : null;
+  // «К списку задач» со страницы, которую открыли по прямой ссылке: списка ещё не было — показываем эту задачу в нём.
+  const task = opened && !practiceIndex.entry ? PRACTICE.find(t => t.id === opened) : null;
+  const last = task && practiceIndex.week !== task.week ? "all" : practiceIndex.week;
+  const { week, note } = practiceWeekTarget(route.week, practicePlanWeeks().length, last);
+  renderPracticeIndex(view, week, note || unknown);
+  document.title = "Практикум — Go Interview Prep";
+  if (!note && !unknown) {
+    savePracticeWeek(week);
+    const want = `#/practice/week/${week}`;
+    if (window.location.hash !== want) history.replaceState(history.state, "", want); // адрес называет то, что на экране
+  }
+  if (task) {
+    const link = practiceIndex.node.querySelector(`a[href="#/practice/${task.id}"]`);
+    link.focus({ preventScroll: true });
+    link.scrollIntoView({ block: "center" });
+  } else {
+    // «К списку задач» возвращает место, где список оставили; выбор недели начинает его сверху.
+    const place = opened && practiceIndex.entry ? { ...practiceIndex.entry, seen: true } : shownEntry;
+    focusEntry(place, document.getElementById(practiceFrom === "list" ? "practice-weeks-name" : "practice-title"));
+    scrollToEntry(place);
+  }
+  practiceIndex.entry = shownEntry;
+}
+
+restorePracticeWeek();
 window.addEventListener("hashchange", handlePracticeRoute);
 document.addEventListener("DOMContentLoaded", handlePracticeRoute);

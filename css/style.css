@@ -898,7 +898,6 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 .practice-index-link { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; color: var(--accent); text-underline-offset: 3px; padding: 6px 0; }
 .practice-index-item .practice-index-track { margin-top: 4px; font-size: 0.85rem; color: var(--muted); }
 .practice-index-track a { display: inline-block; padding: 6px 0; color: var(--accent); text-underline-offset: 3px; }
-.practice-week { margin-top: 18px; }
 .practice-task { min-width: 0; }
 .practice-meta { font-size: 0.88rem; color: var(--muted); }
 .practice-meta a { color: var(--accent); text-underline-offset: 3px; display: inline-block; padding: 10px 0; }
@@ -1524,11 +1523,11 @@ p + .tts { margin-top: 6px; }
 .wiki-search input { -webkit-appearance: textfield; appearance: textfield; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #64748b; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 1rem; }
 .wiki-search input::placeholder { color: var(--muted); }
 
-.wiki-modules > summary, .wiki-project summary, .sim-picker > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; list-style: none; }
-.wiki-modules > summary::-webkit-details-marker, .wiki-project summary::-webkit-details-marker, .wiki-topic > summary::-webkit-details-marker, .sim-picker > summary::-webkit-details-marker { display: none; }
+.wiki-modules > summary, .wiki-project summary, .picker > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; list-style: none; }
+.wiki-modules > summary::-webkit-details-marker, .wiki-project summary::-webkit-details-marker, .wiki-topic > summary::-webkit-details-marker, .picker > summary::-webkit-details-marker { display: none; }
 /* Стрелка нарисована рамкой: значок из шрифта на телефоне слишком мелкий */
-.wiki-modules > summary::before, .wiki-project summary::before, .wiki-topic > summary::before, .sim-picker > summary::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin: 0 4px 0 2px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
-.wiki-modules[open] > summary::before, .wiki-project details[open] > summary::before, .wiki-topic[open] > summary::before, .sim-picker[open] > summary::before { transform: rotate(45deg); }
+.wiki-modules > summary::before, .wiki-project summary::before, .wiki-topic > summary::before, .picker > summary::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin: 0 4px 0 2px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.wiki-modules[open] > summary::before, .wiki-project details[open] > summary::before, .wiki-topic[open] > summary::before, .picker[open] > summary::before { transform: rotate(45deg); }
 .wiki-count { color: var(--muted); font-size: 0.85rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .wiki-module-list { display: grid; gap: 2px; padding-bottom: 12px; }
 .wiki-module { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
@@ -1607,13 +1606,13 @@ p + .tts { margin-top: 6px; }
 /* --- Диаграммы и шпаргалка (v113) --- */
 /* Одна схема на экране. Сверху — строка выбора, в схеме — шаг и кнопки перед содержимым; те же кнопки после него.
    Главное действие — «Следующий шаг», «Шаг назад» без рамки, переход к карточке — лёгкая ссылка. */
-.sim-picker > summary { width: fit-content; }
-.sim-picker-list { display: grid; gap: 2px; margin: 0; padding: 0 0 12px; list-style: none; }
-.sim-picker-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; color: var(--text); line-height: 1.4; text-decoration: none; }
-.sim-picker-list a:hover { background: var(--surface-raised); }
-.sim-picker-list a[aria-current] { background: var(--accent); color: #082032; font-weight: 600; }
-.sim-picker-num { flex: 0 0 1.3em; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
-.sim-picker-list a[aria-current] .sim-picker-num { color: inherit; }
+.picker > summary { width: fit-content; }
+.picker-list { display: grid; gap: 2px; margin: 0; padding: 0 0 12px; list-style: none; }
+.picker-list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; color: var(--text); line-height: 1.4; text-decoration: none; }
+.picker-list a:hover { background: var(--surface-raised); }
+.picker-list a[aria-current] { background: var(--accent); color: #082032; font-weight: 600; }
+.picker-num { flex: 0 0 1.3em; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.picker-list a[aria-current] .picker-num { color: inherit; }
 .sim-note:not(:empty) { margin: 4px 0; color: var(--amber); font-size: 0.92rem; }
 
 #simulators-list .sim-card { margin: 4px 0 0; }
@@ -1641,8 +1640,8 @@ p + .tts { margin-top: 6px; }
 .cheat-list { display: none; }
 
 @media (min-width: 900px) {
-  .sim-picker-list { display: block; columns: 2; column-gap: 16px; }
-  .sim-picker-list li { break-inside: avoid; }
+  .picker-list { display: block; columns: 2; column-gap: 16px; }
+  .picker-list li { break-inside: avoid; }
   /* Проза — до 70 знаков в строке, схема и таблица — во всю ширину */
   #simulators-list .short-answer, #simulators-list .board-predict, #simulators-list .step-recall { max-width: calc(70ch + 36px); }
   #simulators-list .board-legend, #simulators-list .translated-answer { max-width: 70ch; }
@@ -1668,3 +1667,24 @@ p + .tts { margin-top: 6px; }
   .cheat-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600; text-decoration: none; }
 }
 @media (max-width: 360px) { .sim-navigation .btn { padding-inline: 4px; font-size: 0.86rem; } }
+
+/* --- Оглавление практикума (v114) --- */
+/* Как база знаний: выбор, свёрнутые справки и треки, строка счёта, список. Раскрытый блок занимает всю ширину. */
+.practice-lead { max-width: 70ch; margin-top: 4px; }
+.practice-folds { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.practice-folds > details[open] { flex: 1 0 100%; }
+.practice-how-list { max-width: 70ch; margin: 0; padding: 0 0 12px 20px; }
+.practice-how-list li { margin: 6px 0; }
+.picker-list a > span:first-child:not(.picker-num) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.picker-note { flex: 0 0 auto; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.picker-list a[aria-current] .picker-note { color: inherit; }
+.practice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; border-top: 1px solid var(--line-soft); font-size: 0.92rem; }
+.practice-bar a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.practice-bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.practice-week { margin-top: 20px; }
+.practice-bar + .practice-week { margin-top: 4px; }
+.practice-index-link { min-height: 44px; align-content: center; }
+.practice-index-item > p:not(.practice-index-track) { max-width: 70ch; }
+.practice-empty { padding: 8px 0 24px; }
+.practice-empty p { margin-bottom: 12px; }
+.practice-empty .btn { min-height: 44px; margin: 0 8px 8px 0; border-radius: 10px; background: var(--surface-raised); border-color: var(--line-soft); }

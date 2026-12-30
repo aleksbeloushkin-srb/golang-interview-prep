@@ -25,7 +25,7 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 | Cards | `#/cards` | 75 questions in 10 modules, answered from memory, with a review schedule |
 | Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps, one diagram on the screen at a time |
 | Quiz | `#/quiz` | 58 code traps: what it prints, where the bug is, how to fix it |
-| Practice | `#/practice` | 56 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, iterators and all concurrency primitives as step-by-step diagrams, Kafka in interviews, `database/sql` in 10 minutes, 10 data practices, katas on PostgreSQL — and three tracks: "Channels and context", `sync` and "Data in Go" |
+| Practice | `#/practice` | 56 coding tasks with tests, a filter by plan week (`#/practice/week/5`), guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, iterators and all concurrency primitives as step-by-step diagrams, Kafka in interviews, `database/sql` in 10 minutes, 10 data practices, katas on PostgreSQL — and three tracks: "Channels and context", `sync` and "Data in Go" |
 | Knowledge base | `#/wiki` | search and a catalogue of all card topics by module, a direct link to a topic (`#/wiki/c12`), two reference projects |
 | Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming; a table, on a phone — a list |
 
