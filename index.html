@@ -8,7 +8,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="stylesheet" href="css/style.css?v=112" />
+  <link rel="stylesheet" href="css/style.css?v=113" />
 </head>
 <body>
 
@@ -69,7 +69,7 @@
           <button type="button" class="chip" data-filter="m2" onclick="setFilter('m2')">2. Планировщик GMP (6)</button>
           <button type="button" class="chip" data-filter="m3" onclick="setFilter('m3')">3. Каналы, Select и Sync (13)</button>
           <button type="button" class="chip" data-filter="m4" onclick="setFilter('m4')">4. Память и GC (6)</button>
-          <button type="button" class="chip" data-filter="m5" onclick="setFilter('m5')">5. Мапы, Интерфейсы и Go 1.25+ (10)</button>
+          <button type="button" class="chip" data-filter="m5" onclick="setFilter('m5')">5. Мапы, Интерфейсы и Go 1.25+ (11)</button>
           <button type="button" class="chip" data-filter="m6" onclick="setFilter('m6')">6. Идиомы: ошибки, типы, тесты (8)</button>
           <button type="button" class="chip" data-filter="m7" onclick="setFilter('m7')">7. Сервис: HTTP, ошибки, SQL, логи (4)</button>
           <button type="button" class="chip" data-filter="m8" onclick="setFilter('m8')">8. Данные: транзакции, идемпотентность, Kafka (6)</button>
@@ -169,26 +169,14 @@
       </div>
     </section>
 
-    <!-- РАЗДЕЛ 2: ИНТЕРАКТИВНЫЕ СИМУЛЯТОРЫ ДИАГРАММ -->
+    <!-- РАЗДЕЛ 2: ДИАГРАММЫ: одна на экране, выбор и маршруты — js/sim-view.js, схемы и шаги — js/app.js -->
     <section id="view-simulators" class="route-view hidden">
-      <h2 id="sim-view-title" class="visually-hidden">Интерактивные диаграммы</h2>
-      <div class="toolbar" style="margin-bottom: 20px;">
-        <div class="filter-row">
-          <span class="filter-label">Быстрый переход к диаграмме:</span>
-          <a href="#/simulators/sim1" class="chip">1. Стек g0 и Регистры (gogo)</a>
-          <a href="#/simulators/sim2" class="chip">2. GMP, sysmon и Work Stealing</a>
-          <a href="#/simulators/sim3" class="chip">3. Канал: ожидание → передача → запуск</a>
-          <a href="#/simulators/sim4" class="chip">4. Select: компилятор → runtime</a>
-          <a href="#/simulators/sim5" class="chip">5. CAS: смысл и регистры</a>
-          <a href="#/simulators/sim6" class="chip">6. Аллокатор и Tri-Color GC</a>
-          <a href="#/simulators/sim7" class="chip">7. Мапы: hmap vs SwissTable</a>
-          <a href="#/simulators/sim8" class="chip">8. sync.Mutex изнутри</a>
-          <a href="#/simulators/sim9" class="chip">9. Битовые операции</a>
-          <a href="#/simulators/sim10" class="chip">10. HTTP-запрос в net/http</a>
-          <a href="#/simulators/sim11" class="chip">11. Deadlock, livelock, starvation</a>
-          <a href="#/simulators/sim12" class="chip">12. Канал или мьютекс: дерево</a>
-        </div>
-      </div>
+      <h2 id="sim-view-title" class="visually-hidden" tabindex="-1">Интерактивные диаграммы</h2>
+      <p id="sim-note" class="sim-note" role="status"></p>
+      <details id="sim-picker" class="sim-picker">
+        <summary id="sim-picker-name">Диаграммы</summary>
+        <ol id="sim-picker-list" class="sim-picker-list"></ol>
+      </details>
       <div id="simulators-list"></div>
     </section>
 
@@ -253,15 +241,17 @@
         <table class="cheat-table">
           <thead>
             <tr>
-              <th>Этап / Механизм</th>
-              <th>Как работает под капотом (Функции и структуры)</th>
-              <th>Главные цифры и маркеры для интервью</th>
-              <th>Переход</th>
+              <th scope="col">Этап / Механизм</th>
+              <th scope="col">Как работает под капотом (Функции и структуры)</th>
+              <th scope="col">Главные цифры и маркеры для интервью</th>
+              <th scope="col">Переход</th>
             </tr>
           </thead>
           <tbody id="cheatsheet-tbody"></tbody>
         </table>
       </div>
+      <!-- Телефон (до 640 px): те же строки списком, без прокрутки вбок -->
+      <div id="cheatsheet-list" class="cheat-list"></div>
     </section>
 
     <!-- РАЗДЕЛ 5: 🧠 CODE TRAPS QUIZ (Собеседования с задачками) -->
@@ -303,28 +293,29 @@
     </div>
   </dialog>
 
-  <script src="data/cards.js?v=112"></script>
-  <script src="data/simulators.js?v=112"></script>
-  <script src="data/quiz.js?v=112"></script>
-  <script src="data/plan.js?v=112"></script>
-  <script src="data/practice.js?v=112"></script>
-  <script src="data/guides.js?v=112"></script>
-  <script src="data/tracks.js?v=112"></script>
-  <script src="data/flows.js?v=112"></script>
-  <script src="data/audio.js?v=112"></script>
-  <script src="js/config.js?v=112"></script>
-  <script src="js/progress-merge.js?v=112"></script>
-  <script src="js/pending-store.js?v=112"></script>
-  <script src="js/auth.js?v=112"></script>
-  <script src="js/audio.js?v=112"></script>
-  <script src="js/app.js?v=112"></script>
-  <script src="js/wiki-view.js?v=112"></script>
-  <script src="js/plan-calendar.js?v=112"></script>
-  <script src="js/review-queue.js?v=112"></script>
-  <script src="js/talk-trainer.js?v=112"></script>
-  <script src="js/plan-view.js?v=112"></script>
-  <script src="js/flows.js?v=112"></script>
-  <script src="js/flow-labs.js?v=112"></script>
-  <script src="js/practice-view.js?v=112"></script>
+  <script src="data/cards.js?v=113"></script>
+  <script src="data/simulators.js?v=113"></script>
+  <script src="data/quiz.js?v=113"></script>
+  <script src="data/plan.js?v=113"></script>
+  <script src="data/practice.js?v=113"></script>
+  <script src="data/guides.js?v=113"></script>
+  <script src="data/tracks.js?v=113"></script>
+  <script src="data/flows.js?v=113"></script>
+  <script src="data/audio.js?v=113"></script>
+  <script src="js/config.js?v=113"></script>
+  <script src="js/progress-merge.js?v=113"></script>
+  <script src="js/pending-store.js?v=113"></script>
+  <script src="js/auth.js?v=113"></script>
+  <script src="js/audio.js?v=113"></script>
+  <script src="js/app.js?v=113"></script>
+  <script src="js/sim-view.js?v=113"></script>
+  <script src="js/wiki-view.js?v=113"></script>
+  <script src="js/plan-calendar.js?v=113"></script>
+  <script src="js/review-queue.js?v=113"></script>
+  <script src="js/talk-trainer.js?v=113"></script>
+  <script src="js/plan-view.js?v=113"></script>
+  <script src="js/flows.js?v=113"></script>
+  <script src="js/flow-labs.js?v=113"></script>
+  <script src="js/practice-view.js?v=113"></script>
 </body>
 </html>

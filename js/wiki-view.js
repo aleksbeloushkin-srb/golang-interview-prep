@@ -462,10 +462,8 @@ function wikiMark(textNode, terms, marks) {
 /* --- МАРШРУТ: содержимое, фокус и прокрутка базы знаний — здесь, handleRoute только зовёт --- */
 
 // from — прежний раздел, null при открытии страницы. «Назад» и «Вперёд» приводят к записи истории, которую здесь уже
-// открывали: тогда возвращаем место в каталоге, а не открываем ссылку заново.
-function showWiki(param, from) {
-  const seen = Boolean(history.state) && history.state.wikiSeen === performance.timeOrigin;
-  if (!seen) history.replaceState({ ...history.state, wikiSeen: performance.timeOrigin }, "");
+// открывали (seen, app.js): тогда возвращаем место в каталоге, а не открываем ссылку заново.
+function showWiki(param, from, { seen }) {
   wikiEl("note").textContent = "";
   if (param && !seen) openWikiTopic(param.toLowerCase());
   else if (from && from !== "wiki") focusWiki(wikiState.opener, wikiState.scrollY);

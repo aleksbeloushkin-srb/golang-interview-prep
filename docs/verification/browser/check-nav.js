@@ -30,7 +30,7 @@ const { chromium } = require("playwright");
       await p.tap(`.bottom-nav [data-route="${route}"]`); await p.waitForTimeout(150);
       const s = await p.evaluate(([r, v]) => ({ hash: location.hash, cur: document.querySelector(`.bottom-nav [data-route="${r}"]`).getAttribute("aria-current"),
         others: [...document.querySelectorAll(".bottom-nav [aria-current]")].length, shown: !document.getElementById(v).classList.contains("hidden") }), [route, view]);
-      ok(`${w}: tap ${route}`, (s.hash === `#/${route}` || (route === "cards" && /^#\/cards\/c\d+$/.test(s.hash))) && s.cur === "page" && s.others === 1 && s.shown, JSON.stringify(s));
+      ok(`${w}: tap ${route}`, (s.hash === `#/${route}` || (route === "cards" && /^#\/cards\/c\d+$/.test(s.hash)) || (route === "simulators" && s.hash === "#/simulators/sim1/1")) && s.cur === "page" && s.others === 1 && s.shown, JSON.stringify(s));
     }
 
     // «Ещё»: открыть, выбрать раздел, подсветка и подпись для читалки
@@ -73,7 +73,7 @@ const { chromium } = require("playwright");
     await p.tap('.bottom-nav [data-route="simulators"]'); await p.waitForTimeout(200);
     await p.evaluate(() => window.scrollTo(0, 3000)); await p.waitForTimeout(100);
     await p.tap('.bottom-nav [data-route="simulators"]'); await p.waitForTimeout(150);
-    ok(`${w}: re-tap scrolls to top`, (await p.evaluate(() => scrollY)) === 0 && (await p.evaluate(() => location.hash)) === "#/simulators");
+    ok(`${w}: re-tap scrolls to top`, (await p.evaluate(() => scrollY)) === 0 && (await p.evaluate(() => location.hash)) === "#/simulators/sim1/1"); // since v113 the address names the diagram and the step
 
     // Клавиатура: поле ввода прячет панель
     await p.tap('.bottom-nav [data-route="cards"]'); await p.waitForTimeout(150);

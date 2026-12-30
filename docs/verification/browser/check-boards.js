@@ -79,7 +79,7 @@ const { chromium } = require("playwright");
     const r = await q.evaluate(z => {
       document.documentElement.style.fontSize = (z * 100) + "%";
       const over = [];
-      SIMULATORS.forEach((s, i) => s.steps.forEach((_, k) => { renderSimStep(i, k);
+      SIMULATORS.forEach((s, i) => s.steps.forEach((_, k) => { showSim(i); renderSimStep(i, k); // since v113 one diagram is on the screen, a hidden one overflows nothing
         document.querySelectorAll("#view-simulators details").forEach(d => d.open = true);
         const o = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (o > 0) over.push(`${s.id}:${k + 1}:${o}`); }));
       const title = document.querySelector("#sim2-steps .step-title");

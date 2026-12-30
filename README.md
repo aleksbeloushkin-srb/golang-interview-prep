@@ -23,11 +23,11 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 |---|---|---|
 | Plan | `#/plan` | 17 weeks, 267 tasks by day, each linked to its material |
 | Cards | `#/cards` | 75 questions in 10 modules, answered from memory, with a review schedule |
-| Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps |
+| Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps, one diagram on the screen at a time |
 | Quiz | `#/quiz` | 58 code traps: what it prints, where the bug is, how to fix it |
 | Practice | `#/practice` | 56 coding tasks with tests, guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, iterators and all concurrency primitives as step-by-step diagrams, Kafka in interviews, `database/sql` in 10 minutes, 10 data practices, katas on PostgreSQL — and three tracks: "Channels and context", `sync` and "Data in Go" |
 | Knowledge base | `#/wiki` | search and a catalogue of all card topics by module, a direct link to a topic (`#/wiki/c12`), two reference projects |
-| Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming |
+| Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming; a table, on a phone — a list |
 
 ### Plan
 
@@ -59,7 +59,7 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 
 ### Diagrams
 
-Stacks and registers, the GMP scheduler, channels, `select`, CAS, the allocator and GC, maps, `sync.Mutex`, bit operations, an HTTP request in `net/http`, deadlock and livelock, and a channel-or-mutex decision tree. Each step is a board of lanes and tokens: changed tokens are marked Δ, a "What changed" list follows, and the step ends with a self-check question. On 35 steps you predict the result first. Steps have their own links (`#/simulators/sim9/3`), and each diagram lists its cards.
+Stacks and registers, the GMP scheduler, channels, `select`, CAS, the allocator and GC, maps, `sync.Mutex`, bit operations, an HTTP request in `net/http`, deadlock and livelock, and a channel-or-mutex decision tree. Each step is a board of lanes and tokens: changed tokens are marked Δ, a "What changed" list follows, and the step ends with a self-check question. On 35 steps you predict the result first. The list above a diagram switches to another one. Every step has its own link (`#/simulators/sim9/3`), and each diagram lists its cards.
 
 ### Quiz
 
@@ -129,12 +129,14 @@ They do not replace a review of the Go content. The review process is in [VERIFI
 ```text
 index.html         page shell and navigation
 css/style.css      styles
-js/                app.js (routing, cards, quiz, diagrams, knowledge base, cheat sheet),
-                   plan-view.js, practice-view.js, review-queue.js, talk-trainer.js,
-                   audio.js, auth.js (sign-in and sync), progress-merge.js,
+js/                app.js (routing, cards, quiz, diagram steps, cheat sheet), sim-view.js
+                   (choice of a diagram), wiki-view.js, plan-view.js, plan-calendar.js,
+                   practice-view.js, flows.js and flow-labs.js (diagrams in the guides),
+                   review-queue.js, talk-trainer.js, audio.js, auth.js (sign-in and sync),
+                   progress-merge.js, pending-store.js,
                    config.js (public backend addresses, not secrets)
 data/              cards.js, quiz.js, simulators.js (diagrams and cheat sheet), plan.js,
-                   practice.js, guides.js, tracks.js, audio.js (recording manifest)
+                   practice.js, guides.js, tracks.js, flows.js, audio.js (recording manifest)
 audio/en/          recordings
 scripts/           content checker, tests, audio generation, Go source registry
 docs/verification/ Go fixtures, browser suites, check reports
