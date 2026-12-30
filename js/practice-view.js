@@ -34,13 +34,13 @@ function practiceWeekTarget(value, weeks, last) {
 }
 
 // Ссылка на материал сайта: карточка, задача quiz, диаграмма, задача практикума или ката трека.
-// Шаги треков: k — каналы, s — sync, d — данные.
+// Шаги треков: k — каналы, s — sync, d — данные, f — Docker.
 function practiceSiteLink(id) {
-  if (/^[ksd]\d+$/.test(id)) {
+  if (/^[ksdf]\d+$/.test(id)) {
     const found = trackFindBlock(id);
     return found ? { href: `#/practice/${found.trackId}/${id}`, label: `${found.track.title}: ${found.block.title}` } : null;
   }
-  if (/^[ksd]\d/.test(id)) {
+  if (/^[ksdf]\d/.test(id)) {
     const found = trackFindStep(id);
     return found ? { href: `#/practice/${found.trackId}/${id}`, label: `${found.step.label} · ${found.step.title.replace(/`/g, "")}` } : null;
   }
@@ -648,6 +648,7 @@ function trackStepNode(trackId, step, done, solved) {
         practiceEl("p", {}, practiceInlineCode(item.answer))
       ])
     ])),
+    step.dockerfile ? dockerfileCheckNode(step.id, step.dockerfile) : null,
     siteLinks.length || (step.refs || []).length ? practiceEl("nav", { className: "related-links", "aria-label": `Материалы к ${step.label}` }, [
       ...siteLinks.map(link => practiceEl("a", { href: link.href, text: link.label })),
       ...(step.refs || []).map(ref => practiceEl("a", { href: ref.u, target: "_blank", rel: "noopener noreferrer", text: `${ref.t} ↗` }))
@@ -677,9 +678,9 @@ function renderPracticeTrack(view, id, track) {
     practiceEl("p", { className: "practice-meta" }, [practiceEl("a", { href: "#/practice", text: "← К списку задач" }), " · Трек"]),
     practiceEl("h2", { id: "practice-title", tabindex: "-1", text: track.title }),
     ...track.intro.map(text => practiceEl("p", {}, practiceInlineCode(text))),
-    practiceEl("p", { className: "accent-text", text: `Шагов: ${steps.length}; в днях плана — ${inPlan.length}, из них отмечено ${marked.length}.${withTask.length ? ` С задачей практикума — ${withTask.length}, решено ${solvedSteps.length}.` : ""} Отметки ставятся в плане, у задачи дня; шаг без дня плана называет свой резерв.` }),
+    practiceEl("p", { className: "accent-text", text: !inPlan.length ? `Шагов: ${steps.length}. В дни плана они не входят: проходи, когда удобно.` : `Шагов: ${steps.length}; в днях плана — ${inPlan.length}, из них отмечено ${marked.length}.${withTask.length ? ` С задачей практикума — ${withTask.length}, решено ${solvedSteps.length}.` : ""} Отметки ставятся в плане, у задачи дня; шаг без дня плана называет свой резерв.` }),
     trackPairs("Правила каты", track.rules, "track-rules"),
-    trackPairs("Версии Go: что проговорить", track.versions, "track-versions"),
+    trackPairs(track.versionsTitle || "Версии Go: что проговорить", track.versions, "track-versions"),
     practiceEl("nav", { className: "practice-guide-toc", "aria-label": "Блоки трека" }, [
       practiceEl("ul", {}, track.blocks.map(block => practiceEl("li", {}, [practiceEl("a", { href: `#/practice/${id}/${block.id}`, text: block.title })])))
     ]),
@@ -722,11 +723,18 @@ function practiceGuideSection(section) {
   (section.flows || []).forEach((id, i) => children.push(flowBlock(id, i === 0)));
   if (section.tree) children.push(practiceCode(practiceGuideTree(), "Раскладка go-prep"));
   if (section.code) children.push(practiceCode(section.code.text, section.code.label));
-  (section.files || []).forEach(file => children.push(practiceEl("div", { className: "practice-guide-file" }, [
+  const fileNode = file => practiceEl("div", { className: "practice-guide-file" }, [
     practiceEl("h4", { text: file.name }),
     practiceFileActions(file, "файл"),
     practiceCode(file.code, `Файл ${file.name}`)
-  ])));
+  ]);
+  (section.files || []).forEach(file => children.push(fileNode(file)));
+  if (section.solution) {
+    children.push(practiceEl("details", { className: "practice-reference" }, [
+      practiceEl("summary", { text: "Эталон — после своей попытки" }),
+      ...section.solution.map(fileNode)
+    ]));
+  }
   if (section.steps) {
     children.push(practiceEl("ol", { className: "practice-guide-steps" }, section.steps.map(step => practiceEl("li", {}, [
       practiceCode(step.cmd, "Команда"),

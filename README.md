@@ -25,7 +25,7 @@ On a desktop the sections are header tabs; on a phone, Plan, Cards and Diagrams 
 | Cards | `#/cards` | 75 questions in 10 modules, answered from memory, with a review schedule |
 | Diagrams | `#/simulators` | 12 step-by-step diagrams, 95 steps, one diagram on the screen at a time |
 | Quiz | `#/quiz` | 58 code traps: what it prints, where the bug is, how to fix it |
-| Practice | `#/practice` | 56 coding tasks with tests, a filter by plan week (`#/practice/week/5`), guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, iterators and all concurrency primitives as step-by-step diagrams, Kafka in interviews, `database/sql` in 10 minutes, 10 data practices, katas on PostgreSQL — and three tracks: "Channels and context", `sync` and "Data in Go" |
+| Practice | `#/practice` | 56 coding tasks with tests, a filter by plan week (`#/practice/week/5`), guides — the `go-prep` repository, comparable types and map keys, tests in Go, bits in Go, the week 3 code reviews, iterators and all concurrency primitives as step-by-step diagrams, Kafka in interviews, `database/sql` in 10 minutes, 10 data practices, katas on PostgreSQL — and four tracks: "Channels and context", `sync`, "Data in Go" and "Docker for a Go service" |
 | Knowledge base | `#/wiki` | search and a catalogue of all card topics by module, a direct link to a topic (`#/wiki/c12`), two reference projects |
 | Cheat sheet | `#/cheatsheet` | 22 rows: how each mechanism works and the numbers worth naming; a table, on a phone — a list |
 
@@ -75,6 +75,7 @@ A snippet, four to six options, an explanation in Russian, an answer to say in E
 - **"Channels and context" track** (`#/practice/track-channels`): 28 katas in 5 blocks, from channel basics through `select`, `context` and leaks to fan-in, fan-out, pipelines, bounded concurrency, errgroup and rate limiting, with code-review exercises and a table of Go version differences. The katas also appear in plan days of weeks 6–16; a kata is done when its plan task is checked.
 - **`sync` track** (`#/practice/track-sync`): 8 katas with a server check — atomic and a CAS loop, Mutex, RWMutex and a nested read lock, a load with retry, Cond, an `atomic.Pointer` snapshot with `OnceValue`, `sync.Pool`, singleflight — plus a semaphore step and 4 local variations with code to review. The katas stand in plan days of weeks 5–10; card C74 maps which primitive to choose.
 - **"Data in Go" track** (`#/practice/track-data`): 16 katas — 11 with a server check on `database/sql` with a fake driver, 3 on a real PostgreSQL locally (keyset cursor, outbox batch with two relays, a lease instead of an open transaction), 2 oral or as a variation. The katas stand in plan days of weeks 6–9.
+- **"Docker for a Go service" track** (`#/practice/track-docker`): 8 katas — a multi-stage build, the version in the binary, `.dockerignore`, scratch, a stop without SIGKILL, a health check without a shell and two reviews of someone else's Dockerfile. The page checks a Dockerfile by its text and explains every finding; `check.sh` builds the image on your computer, runs it and stops it.
 
 ### Knowledge base
 

@@ -94,21 +94,24 @@ export function validateTracks(tracks, data, practice, plan, readFixture, guides
     for (const key of ['rules', 'versions']) {
       require(Array.isArray(track?.[key]) && track[key].every(row => Array.isArray(row) && row.length === 2 && row.every(text) && row.every(balanced)), `track ${id}: ${key} must be [term, text] pairs`);
     }
+    if (track?.versionsTitle !== undefined) require(text(track.versionsTitle), `track ${id}: versionsTitle must be text`);
     // Review code is a verbatim part of a verified fixture: one file, or several (a list).
     const fixtures = track?.reviewFixture && readFixture ? [track.reviewFixture].flat().map(readFixture) : null;
     for (const block of track?.blocks || []) {
-      require(/^[ksd]\d+$/.test(block?.id || '') && !blockIds.has(block.id) && text(block?.title) && Array.isArray(block?.steps) && block.steps.length, `track ${id}: block ${block?.id} needs a unique k<N>, s<N> or d<N> id, title and steps`);
+      require(/^[ksdf]\d+$/.test(block?.id || '') && !blockIds.has(block.id) && text(block?.title) && Array.isArray(block?.steps) && block.steps.length, `track ${id}: block ${block?.id} needs a unique k<N>, s<N>, d<N> or f<N> id, title and steps`);
       blockIds.add(block?.id);
       for (const ref of block?.refs || []) require(text(ref?.t) && /^https:\/\//.test(ref?.u || ''), `track ${id}/${block?.id}: reference needs title and https URL`);
       for (const step of block?.steps || []) {
         const label = `track ${id}/${step?.id}`;
-        require(typeof step?.id === 'string' && step.id.startsWith(`${block?.id}-`) && /^[ksd]\d+-[a-z0-9]+$/.test(step.id) && !stepIds.has(step.id), `${label}: ID must be unique and start with its block (${block?.id}-)`);
+        require(typeof step?.id === 'string' && step.id.startsWith(`${block?.id}-`) && /^[ksdf]\d+-[a-z0-9]+$/.test(step.id) && !stepIds.has(step.id), `${label}: ID must be unique and start with its block (${block?.id}-)`);
         stepIds.add(step?.id);
         for (const key of ['label', 'title', 'doneWhen']) require(text(step?.[key]), `${label}: missing/empty ${key}`);
         for (const key of ['title', 'doneWhen', 'variation', 'whenRU', 'sayEN']) if (step?.[key] !== undefined) require(text(step[key]) && balanced(step[key]), `${label}: ${key} must be text with paired backticks`);
         if (step?.minutes !== undefined) require(Number.isInteger(step.minutes) && step.minutes > 0, `${label}: minutes must be a positive integer`);
         for (const key of ['oral', 'optional']) if (step?.[key] !== undefined) require(typeof step[key] === 'boolean', `${label}: ${key} must be boolean`);
         for (const link of step?.links || []) require(site.has(link), `${label}: unknown site ID ${link}`);
+        // Names of rules are checked against js/dockerfile-check.js by scripts/dockerfile-check.test.mjs.
+        if (step?.dockerfile !== undefined) require(Array.isArray(step.dockerfile) && step.dockerfile.length && step.dockerfile.every(text), `${label}: dockerfile must list rules`);
         for (const ref of step?.refs || []) require(text(ref?.t) && /^https:\/\//.test(ref?.u || ''), `${label}: reference needs title and https URL`);
         if (plan) require(planLinks.has(step?.id) !== text(step?.whenRU), `${label}: needs either a plan task that links it or whenRU, not both`);
         for (const item of step?.review || []) {
@@ -133,7 +136,7 @@ export function validateGuides(guides) {
       require(text(section?.id) && /^[a-z0-9-]+$/.test(section.id) && !ids.has(section.id) && text(section?.title), `guide ${id}: section needs a unique lowercase id and a title`);
       ids.add(section?.id);
       for (const step of section?.steps || []) require(['cmd', 'expect', 'q', 'a'].every(k => text(step?.[k])), `guide ${id}/${section?.id}: step needs cmd, expect, q, a`);
-      for (const file of section?.files || []) require(text(file?.name) && text(file?.code), `guide ${id}/${section?.id}: file needs name and code`);
+      for (const file of [...(section?.files || []), ...(section?.solution || [])]) require(text(file?.name) && text(file?.code), `guide ${id}/${section?.id}: file needs name and code`);
       for (const row of section?.rows || []) require(text(row?.cmd) && text(row?.what), `guide ${id}/${section?.id}: row needs cmd and what`);
       for (const item of section?.qa || []) require(['q', 'ru', 'en'].every(k => text(item?.[k])), `guide ${id}/${section?.id}: qa needs q, ru and en`);
       for (const link of section?.links || []) require(text(link?.t) && /^https:\/\//.test(link?.u || ''), `guide ${id}/${section?.id}: link needs title and https URL`);
@@ -316,7 +319,7 @@ export function validatePlan(plan, data, practice = null, guides = null, tracks 
   if (errors.length) return errors;
   const site = { c: new Set(data.cards.map(c => c.id)), q: new Set(data.quiz.map(q => q.id)), sim: new Set(data.simulators.map(s => s.id)), p: new Set((practice || []).map(p => p?.id)), g: new Set(Object.keys(guides?.links || {})) };
   const kata = trackIds(tracks);
-  const siteHas = id => text(id) && (/^[ksd]\d+$/.test(id) ? kata.blocks : /^[ksd]\d/.test(id) ? kata.steps : id.startsWith('sim') ? site.sim : id.startsWith('p-') ? site.p : id.startsWith('g-') ? site.g : id.startsWith('c') ? site.c : id.startsWith('q') ? site.q : new Set()).has(id);
+  const siteHas = id => text(id) && (/^[ksdf]\d+$/.test(id) ? kata.blocks : /^[ksdf]\d/.test(id) ? kata.steps : id.startsWith('sim') ? site.sim : id.startsWith('p-') ? site.p : id.startsWith('g-') ? site.g : id.startsWith('c') ? site.c : id.startsWith('q') ? site.q : new Set()).has(id);
   const weekIds = new Set(), taskIds = new Set();
   plan.weeks.forEach((week, w) => {
     const label = `plan.weeks[${w}]`;
@@ -625,7 +628,7 @@ function main() {
   const hasGuides = existsSync(resolve(root, guidesFile));
   const hasTracks = existsSync(resolve(root, tracksFile));
   const hasFlows = existsSync(resolve(root, flowsFile));
-  const scripts = [...dataFiles, 'js/app.js', ...['js/sim-view.js', 'js/wiki-view.js'].filter(f => existsSync(resolve(root, f))), ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : []), ...(hasFlows ? [flowsFile, 'js/flows.js', ...(existsSync(resolve(root, 'js/flow-labs.js')) ? ['js/flow-labs.js'] : [])] : [])];
+  const scripts = [...dataFiles, 'js/app.js', ...['js/sim-view.js', 'js/wiki-view.js', 'js/dockerfile-check.js'].filter(f => existsSync(resolve(root, f))), ...(existsSync(resolve(root, 'data/audio.js')) ? ['data/audio.js', 'js/audio.js'] : []), ...(hasPlan ? [planFile, 'js/plan-view.js'] : []), ...(hasPractice ? [practiceFile, 'js/practice-view.js'] : []), ...(hasGuides ? [guidesFile] : []), ...(hasTracks ? [tracksFile] : []), ...(hasFlows ? [flowsFile, 'js/flows.js', ...(existsSync(resolve(root, 'js/flow-labs.js')) ? ['js/flow-labs.js'] : [])] : [])];
   for (const file of scripts) execFileSync(process.execPath, ['--check', resolve(root, file)], { stdio: 'pipe' });
   const data = loadContent(read);
   const errors = validateContent(data);

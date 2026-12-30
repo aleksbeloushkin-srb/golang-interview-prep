@@ -49,7 +49,7 @@ const shots = process.argv[2];
         tracks: list("tracks"), tracksName: document.getElementById("practice-tracks-name").textContent, how: document.getElementById("practice-how").textContent };
     });
     ok("the weeks of the plan with their numbers of tasks, all guides", rows.weeks && rows.guides && rows.guidesName, JSON.stringify([rows.weeks, rows.guides]));
-    ok("the tracks by their data", JSON.stringify(rows.tracks) === JSON.stringify([["#/practice/track-channels", "Каналы и context", "шагов: 28"], ["#/practice/track-sync", "sync", "шагов: 13"], ["#/practice/track-data", "Данные в Go", "шагов: 16"]]) && rows.tracksName === "Треки · 3", JSON.stringify(rows.tracks));
+    ok("the tracks by their data", JSON.stringify(rows.tracks) === JSON.stringify([["#/practice/track-channels", "Каналы и context", "шагов: 28"], ["#/practice/track-sync", "sync", "шагов: 13"], ["#/practice/track-data", "Данные в Go", "шагов: 16"], ["#/practice/track-docker", "Docker для Go-сервиса", "шагов: 9"]]) && rows.tracksName === "Треки · 4", JSON.stringify(rows.tracks));
     ok("«Как заниматься» keeps how to run, the server check and the meaning of ✅", ["go test -race", "Проверить на сервере", "✅ — задача прошла проверку на сервере", "в плане, у задачи дня"].every(t => rows.how.includes(t)));
     const items = await p.evaluate(() => PRACTICE.filter(t => { const li = document.querySelector(`.practice-index-item a[href="#/practice/${t.id}"]`).closest("li"), text = li.textContent; return !(text.includes(`${t.code}. ${t.title}`) && text.includes(t.titleEN) && text.includes(t.goalRU) && Boolean(li.querySelector(".practice-index-track")) === Boolean((t.katas || []).length) && Number(li.closest(".practice-week").dataset.week) === t.week); }).map(t => t.id));
     ok("every task: code, both titles, goal, its track and its week", !items.length, items.join());
@@ -180,14 +180,14 @@ const shots = process.argv[2];
     await p.context().close();
   }
 
-  // --- Три и пять треков, длинное название ---
+  // --- Больше треков, чем сейчас, и длинное название ---
   {
-    const two = 'TRACKS["track-docker"] = { ...TRACKS["track-sync"], title: "Трек: Docker — образы, слои, многоэтапная сборка и установка на своём компьютере" }; TRACKS["track-k8s"] = { ...TRACKS["track-sync"], title: "Трек: Kubernetes" };';
+    const two = 'TRACKS["track-long"] = { ...TRACKS["track-sync"], title: "Трек: Docker — образы, слои, многоэтапная сборка и установка на своём компьютере" }; TRACKS["track-k8s"] = { ...TRACKS["track-sync"], title: "Трек: Kubernetes" };';
     for (const w of [320, 390, 1440]) {
       const p = await open(w, 900, { tracks: two });
       await p.click("#practice-tracks > summary"); await p.waitForTimeout(80);
       const r = await p.evaluate(() => { const links = [...document.querySelectorAll("#practice-tracks a")], fold = document.getElementById("practice-tracks"); return { full: Math.round(fold.parentElement.getBoundingClientRect().width - fold.getBoundingClientRect().width) === 0, name: document.getElementById("practice-tracks-name").textContent, n: links.length, columns: new Set(links.map(a => Math.round(a.getBoundingClientRect().left))).size, cut: links.filter(a => a.scrollWidth > a.clientWidth + 1).length }; });
-      ok(`${w}: five tracks — ${w < 900 ? "one column" : "two columns"} over the whole width, nothing is cut`, r.full && r.name === "Треки · 5" && r.n === 5 && r.columns === (w < 900 ? 1 : 2) && !r.cut && (await overflow(p)) <= 0, JSON.stringify(r));
+      ok(`${w}: six tracks — ${w < 900 ? "one column" : "two columns"} over the whole width, nothing is cut`, r.full && r.name === "Треки · 6" && r.n === 6 && r.columns === (w < 900 ? 1 : 2) && !r.cut && (await overflow(p)) <= 0, JSON.stringify(r));
       if (shots) await p.screenshot({ path: `${shots}/v114-tracks5-${w}.png` });
       await p.context().close();
     }

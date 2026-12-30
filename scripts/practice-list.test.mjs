@@ -64,5 +64,5 @@ test('the tab remembers a week or the whole list, a broken record means the whol
 
 test('the list of tracks does not repeat the word «Трек» and keeps names of packages as they are', () => {
   const { TRACKS, practiceTrackName } = load();
-  assert.deepEqual(Object.values(TRACKS).map(practiceTrackName), ['Каналы и context', 'sync', 'Данные в Go']);
+  assert.deepEqual(Object.values(TRACKS).map(practiceTrackName), ['Каналы и context', 'sync', 'Данные в Go', 'Docker для Go-сервиса']);
 });
