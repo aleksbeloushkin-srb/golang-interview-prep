@@ -10,7 +10,7 @@ const context = createContext({});
 runInContext(`${read('data/tracks.js')}\n${read('js/dockerfile-check.js')}\nObject.assign(globalThis, { TRACKS, DOCKERFILE_RULES, parseDockerfile, dockerfileExec, checkDockerfile });`, context);
 const { TRACKS, DOCKERFILE_RULES, parseDockerfile, dockerfileExec, checkDockerfile } = context;
 
-const fixture = name => read(`docs/verification/fixtures/docker/${name}`);
+const fixture = (name, folder = 'docker') => read(`docs/verification/fixtures/${folder}/${name}`);
 const ALL = Object.keys(DOCKERFILE_RULES);
 const steps = TRACKS['track-docker'].blocks.flatMap(block => block.steps);
 const rulesOf = label => [...steps.find(step => step.label === label).dockerfile];
@@ -193,6 +193,11 @@ test('the track and the guide on the site are built from the verified files', ()
       const source = { Dockerfile: `${section.id}.Dockerfile`, '.dockerignore': `${section.id}.dockerignore` }[file.name] || file.name;
       assert.equal(`${file.code}\n`, fixture(source), `${section.id}: the reference ${file.name}`);
     }
+  }
+  const compose = { 'check-compose.sh': 'check-compose.sh', '001_notes.sql': 'app/migrations/001_notes.sql', 'init.sql': 'app/init.sql' };
+  for (const section of guides.GUIDES['compose-katas'].sections) {
+    for (const file of section.files || []) assert.equal(`${file.code}\n`, fixture(compose[file.name] || (file.name === 'compose.yaml' ? 'wrong/dc3-socket.compose.yaml' : `app/${file.name}`), 'compose'), `${section.id}: ${file.name}`);
+    for (const file of section.solution || []) assert.equal(`${file.code}\n`, fixture(`${section.id}.compose.yaml`, 'compose'), `${section.id}: the reference`);
   }
   // The start of DF4 is given and must be the wrong one: the reference is one word away.
   const df4 = guides.GUIDES['docker-katas'].sections.find(section => section.id === 'df4');

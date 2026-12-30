@@ -1480,6 +1480,152 @@ const GUIDES = {
         ]
       }
     ]
+  },
+  "compose-katas": {
+    title: "Каты на Compose: сервис с базой, проверка, эталоны",
+    intro: [
+      "Файлы для блока Compose трека «Docker для Go-сервиса». Сервис хранит заметки в PostgreSQL, Dockerfile для него уже написан. Ты пишешь `compose.yaml`; эталоны свёрнуты.",
+      "Все файлы проверены на живом Docker: каждый эталон проходит `check-compose.sh`, а неправильные варианты из шагов он отвергает."
+    ],
+    sections: [
+      {
+        id: "run",
+        title: "Как запустить",
+        paragraphs: [
+          "Папка `compose` в твоём go-prep — отдельный модуль. Проверка поднимает стек отдельным проектом `kata-compose` и убирает его вместе с томами; остальные контейнеры не трогает. Порт 8080 должен быть свободен.",
+          "Папка должна лежать внутри домашнего каталога: виртуальная машина colima видит только его, и файл из `/tmp` в контейнере окажется пустым каталогом."
+        ],
+        code: {
+          label: "Команды из корня go-prep",
+          text: "mkdir -p compose/migrations && cd compose\n# положи сюда файлы из раздела «Сервис с базой», 001_notes.sql — в migrations/\ngo vet ./...\n\n# напиши compose.yaml: сервисы называются postgres, app, а с DC4 — ещё migrate\nsh check-compose.sh dc1"
+        }
+      },
+      {
+        id: "svc",
+        title: "Сервис с базой",
+        paragraphs: [
+          "Один бинарь, три команды: `serve`, `migrate` и `healthcheck`. Адрес базы — в `DATABASE_URL`; пароль можно передать файлом через `DATABASE_PASSWORD_FILE`. `/report` отвечает 15 секунд, остановка в коде ждёт до 20."
+        ],
+        files: [
+          {
+            name: "main.go",
+            code: "// The service of the Compose katas: notes in PostgreSQL. One binary with three commands: serve (default), migrate and\n// healthcheck.\npackage main\n\nimport (\n\t\"context\"\n\t\"embed\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io/fs\"\n\t\"log\"\n\t\"net/http\"\n\t\"net/url\"\n\t\"os\"\n\t\"os/signal\"\n\t\"sort\"\n\t\"strings\"\n\t\"syscall\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5\"\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n//go:embed migrations/*.sql\nvar migrations embed.FS\n\nfunc main() {\n\tcommand := \"serve\"\n\tif len(os.Args) > 1 {\n\t\tcommand = os.Args[1]\n\t}\n\tcommands := map[string]func() error{\"serve\": serve, \"migrate\": migrate, \"healthcheck\": healthcheck}\n\trun, ok := commands[command]\n\tif !ok {\n\t\tlog.Fatalf(\"unknown command %q: serve, migrate or healthcheck\", command)\n\t}\n\tif err := run(); err != nil {\n\t\tlog.Fatalf(\"%s: %v\", command, err)\n\t}\n}\n\n// databaseURL puts the password from DATABASE_PASSWORD_FILE into DATABASE_URL, so that the environment holds no secret.\nfunc databaseURL() (string, error) {\n\traw := os.Getenv(\"DATABASE_URL\")\n\tif raw == \"\" {\n\t\treturn \"\", errors.New(\"DATABASE_URL is not set\")\n\t}\n\tpath := os.Getenv(\"DATABASE_PASSWORD_FILE\")\n\tif path == \"\" {\n\t\treturn raw, nil\n\t}\n\taddress, err := url.Parse(raw)\n\tif err != nil {\n\t\treturn \"\", errors.New(\"DATABASE_URL is not a URL\")\n\t}\n\tpassword, err := os.ReadFile(path)\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\taddress.User = url.UserPassword(address.User.Username(), strings.TrimSpace(string(password)))\n\treturn address.String(), nil\n}\n\nfunc serve() error {\n\tctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)\n\tdefer stop()\n\n\taddress, err := databaseURL()\n\tif err != nil {\n\t\treturn err\n\t}\n\tpool, err := pgxpool.New(ctx, address)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer pool.Close()\n\tif err := pool.Ping(ctx); err != nil {\n\t\treturn fmt.Errorf(\"database is not available: %w\", err)\n\t}\n\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /healthz\", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, \"ok\") })\n\tmux.HandleFunc(\"GET /readyz\", func(w http.ResponseWriter, r *http.Request) {\n\t\tctx, cancel := context.WithTimeout(r.Context(), time.Second)\n\t\tdefer cancel()\n\t\tif err := pool.Ping(ctx); err != nil {\n\t\t\thttp.Error(w, \"no database\", http.StatusServiceUnavailable)\n\t\t\treturn\n\t\t}\n\t\tfmt.Fprintln(w, \"ready\")\n\t})\n\tmux.HandleFunc(\"GET /notes\", func(w http.ResponseWriter, r *http.Request) { listNotes(w, r, pool) })\n\tmux.HandleFunc(\"POST /notes\", func(w http.ResponseWriter, r *http.Request) { addNote(w, r, pool) })\n\tmux.HandleFunc(\"GET /report\", func(w http.ResponseWriter, _ *http.Request) { // a request that takes 15 seconds\n\t\ttime.Sleep(15 * time.Second)\n\t\tfmt.Fprintln(w, \"report is ready\")\n\t})\n\n\tserver := &http.Server{Addr: \":8080\", Handler: mux, ReadHeaderTimeout: 5 * time.Second}\n\tfailed := make(chan error, 1)\n\tgo func() { failed <- server.ListenAndServe() }()\n\tlog.Print(\"serving on :8080\")\n\n\tselect {\n\tcase err := <-failed:\n\t\treturn err\n\tcase <-ctx.Done():\n\t}\n\tlog.Print(\"SIGTERM: finishing current requests, up to 20s\")\n\ttimeout, cancel := context.WithTimeout(context.Background(), 20*time.Second)\n\tdefer cancel()\n\tif err := server.Shutdown(timeout); err != nil {\n\t\treturn fmt.Errorf(\"shutdown: %w\", err)\n\t}\n\tlog.Print(\"stopped cleanly\")\n\treturn nil\n}\n\nfunc listNotes(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool) {\n\trows, _ := pool.Query(r.Context(), \"SELECT text FROM notes ORDER BY id\")\n\tnotes, err := pgx.CollectRows(rows, pgx.RowTo[string])\n\tif err != nil {\n\t\tlog.Printf(\"list notes: %v\", err)\n\t\thttp.Error(w, \"cannot read notes\", http.StatusInternalServerError)\n\t\treturn\n\t}\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t_ = json.NewEncoder(w).Encode(notes)\n}\n\nfunc addNote(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool) {\n\ttext := r.URL.Query().Get(\"text\")\n\tif text == \"\" {\n\t\thttp.Error(w, \"text is empty\", http.StatusBadRequest)\n\t\treturn\n\t}\n\tif _, err := pool.Exec(r.Context(), \"INSERT INTO notes (text) VALUES ($1)\", text); err != nil {\n\t\tlog.Printf(\"add note: %v\", err)\n\t\thttp.Error(w, \"cannot save the note\", http.StatusInternalServerError)\n\t\treturn\n\t}\n\tw.WriteHeader(http.StatusCreated)\n}\n\n// migrate applies the files of migrations/ in the order of their names; every file is safe to run again.\nfunc migrate() error {\n\tctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)\n\tdefer cancel()\n\taddress, err := databaseURL()\n\tif err != nil {\n\t\treturn err\n\t}\n\tconn, err := pgx.Connect(ctx, address)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer conn.Close(ctx)\n\tfiles, err := fs.Glob(migrations, \"migrations/*.sql\")\n\tif err != nil {\n\t\treturn err\n\t}\n\tsort.Strings(files)\n\tfor _, file := range files {\n\t\tsql, err := migrations.ReadFile(file)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif _, err := conn.Exec(ctx, string(sql)); err != nil {\n\t\t\treturn fmt.Errorf(\"%s: %w\", file, err)\n\t\t}\n\t\tlog.Printf(\"applied %s\", file)\n\t}\n\treturn nil\n}\n\nfunc healthcheck() error {\n\tclient := http.Client{Timeout: 2 * time.Second}\n\tresp, err := client.Get(\"http://127.0.0.1:8080/readyz\")\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer resp.Body.Close()\n\tif resp.StatusCode != http.StatusOK {\n\t\treturn fmt.Errorf(\"readyz: %s\", resp.Status)\n\t}\n\treturn nil\n}"
+          },
+          {
+            name: "go.mod",
+            code: "module example.com/katanotes\n\ngo 1.24.0\n\nrequire github.com/jackc/pgx/v5 v5.8.0\n\nrequire (\n\tgithub.com/jackc/pgpassfile v1.0.0 // indirect\n\tgithub.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect\n\tgithub.com/jackc/puddle/v2 v2.2.2 // indirect\n\tgolang.org/x/sync v0.17.0 // indirect\n\tgolang.org/x/text v0.29.0 // indirect\n)"
+          },
+          {
+            name: "go.sum",
+            code: "github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=\ngithub.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=\ngithub.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=\ngithub.com/jackc/pgpassfile v1.0.0 h1:/6Hmqy13Ss2zCq62VdNG8tM1wchn8zjSGOBJ6icpsIM=\ngithub.com/jackc/pgpassfile v1.0.0/go.mod h1:CEx0iS5ambNFdcRtxPj5JhEz+xB6uRky5eyVu/W2HEg=\ngithub.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 h1:iCEnooe7UlwOQYpKFhBabPMi4aNAfoODPEFNiAnClxo=\ngithub.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761/go.mod h1:5TJZWKEWniPve33vlWYSoGYefn3gLQRzjfDlhSJ9ZKM=\ngithub.com/jackc/pgx/v5 v5.8.0 h1:TYPDoleBBme0xGSAX3/+NujXXtpZn9HBONkQC7IEZSo=\ngithub.com/jackc/pgx/v5 v5.8.0/go.mod h1:QVeDInX2m9VyzvNeiCJVjCkNFqzsNb43204HshNSZKw=\ngithub.com/jackc/puddle/v2 v2.2.2 h1:PR8nw+E/1w0GLuRFSmiioY6UooMp6KJv0/61nB7icHo=\ngithub.com/jackc/puddle/v2 v2.2.2/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=\ngithub.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=\ngithub.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=\ngithub.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=\ngithub.com/stretchr/testify v1.3.0/go.mod h1:M5WIy9Dh21IEIfnGCwXGc5bZfKNJtfHm1UVUgZn+9EI=\ngithub.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=\ngithub.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=\ngithub.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=\ngolang.org/x/sync v0.17.0 h1:l60nONMj9l5drqw6jlhIELNv9I0A4OFgRsG9k2oT9Ug=\ngolang.org/x/sync v0.17.0/go.mod h1:9KTHXmSnoGruLpwFjVSX0lNNA75CykiMECbovNTZqGI=\ngolang.org/x/text v0.29.0 h1:1neNs90w9YzJ9BocxfsQNHKuAT4pkghyXc4nhZ6sJvk=\ngolang.org/x/text v0.29.0/go.mod h1:7MhJOA9CD2qZyOKYazxdYMF85OwPdEr9jTtBpO7ydH4=\ngopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=\ngopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=\ngopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\ngopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM="
+          },
+          {
+            name: "001_notes.sql",
+            code: "CREATE TABLE IF NOT EXISTS notes (\n    id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    text text NOT NULL\n);"
+          },
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/notes .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/notes /notes\nUSER nonroot:nonroot\nEXPOSE 8080\nENTRYPOINT [\"/notes\"]"
+          },
+          {
+            name: ".dockerignore",
+            code: "compose*.yaml\n*.md\n.env\nsecrets/"
+          },
+          {
+            name: "check-compose.sh",
+            code: "#!/bin/sh\n# Проверка кат Compose: sh check-compose.sh <ката> [файл]\n#   каты: dc1 dc3 dc4 dc5 dc9 dc8\n#   файл: твой compose-файл, по умолчанию compose.yaml; сервисы в нём называются postgres, app и migrate\n# Поднимает стек отдельным проектом kata-compose, проверяет его и убирает вместе с томами. Чужие проекты не трогает.\nset -u\n\nkata=${1:-}\nfile=${2:-compose.yaml}\nextra=\nfailed=0\noverride=.check-compose.override.yaml\n\nok() { printf '  ✓ %s\\n' \"$1\"; }\nno() { printf '  ✗ %s\\n' \"$1\"; failed=$((failed + 1)); }\nstop_here() { printf '  ✗ %s\\n' \"$1\"; exit 1; }\n\ndc() { docker compose -p kata-compose -f \"$file\" ${extra:+-f \"$extra\"} \"$@\"; }\ncleanup() { dc down -v --remove-orphans >/dev/null 2>&1; rm -f \"$override\"; }\n\naddress() {\n  where=$(dc port app 8080 2>/dev/null)\n  case \"$where\" in *:*) echo \"127.0.0.1:${where##*:}\" ;; *) echo \"\" ;; esac\n}\nget() { curl -fsS -m 40 \"http://$(address)$1\" 2>/dev/null; }\n\nup() { dc up -d --build --wait --wait-timeout 90 2>&1; } # вывод нужен, когда не поднялось\nmust_up() {\n  out=$(up) || { printf '%s\\n' \"$out\" | tail -4; dc logs --tail 3 app 2>/dev/null; stop_here \"стек не поднялся: up --wait вернул ошибку\"; }\n  ok \"${1:-up --wait дождался всех сервисов}\"\n  tries=0 # порт на своей машине открывается чуть позже контейнера: в colima его пробрасывает отдельный процесс\n  until get /healthz >/dev/null || [ \"$tries\" -ge 30 ]; do tries=$((tries + 1)); sleep 0.5; done\n}\n\ncontainer() { dc ps -aq \"$1\" 2>/dev/null | head -1; }\nstate() { docker inspect \"$(container \"$1\")\" --format \"$2\" 2>/dev/null; }\n\nhealthy() {\n  for service in postgres app; do\n    case \"$(state \"$service\" '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}')\" in\n      healthy) ok \"$service здоров\" ;;\n      none) no \"у $service нет healthcheck: up --wait ждёт только запуска, а не готовности\" ;;\n      *) no \"$service нездоров\" ;;\n    esac\n  done\n}\n\ncalm_start() { # сервис поднялся с первого раза, а не после падений\n  if [ \"$(state app '{{.RestartCount}}')\" = 0 ] && ! dc logs app 2>&1 | grep -q 'connection refused'; then ok \"app стартовал с первого раза\"; else no \"app стартовал раньше базы: в его логе connection refused\"; fi\n}\n\nready() { if get /readyz >/dev/null; then ok \"/readyz отвечает\"; else no \"/readyz не отвечает: порт 8080 сервиса app опубликован?\"; fi; }\n\nif [ ! -f \"$file\" ]; then stop_here \"нет файла $file\"; fi\ntrap cleanup EXIT\necho \"Ката $kata\"\ndc config -q || stop_here \"файл не разбирается\"\ndc down -v --remove-orphans >/dev/null 2>&1\n\ncase \"$kata\" in\n  dc1)\n    must_up; healthy; calm_start; ready ;;\n  dc3)\n    for try in 1 2 3; do\n      out=$(up) || { dc logs --tail 2 app 2>/dev/null; stop_here \"попытка $try на чистом томе: app не дождался базы\"; }\n      dc down -v >/dev/null 2>&1\n    done\n    ok \"три старта подряд на чистом томе — без ошибок\"; must_up \"и четвёртый\"; calm_start ;;\n  dc4)\n    must_up\n    if [ \"$(state migrate '{{.State.Status}} {{.State.ExitCode}}')\" = \"exited 0\" ]; then ok \"migrate отработал и вышел с кодом 0\"; else no \"сервис migrate не завершился с кодом 0\"; fi\n    if [ \"$(get /notes)\" = '[]' ]; then ok \"таблица на месте: /notes отвечает пустым списком\"; else no \"/notes не отвечает: таблицы нет\"; fi\n    dc down -v >/dev/null 2>&1\n    printf 'services:\\n  migrate:\\n    command: [\"no-such-command\"]\\n' >\"$override\"; extra=$override\n    if up >/dev/null; then no \"миграция упала, а up этого не заметил\"; else ok \"миграция упала — up вернул ошибку\"; fi\n    if [ \"$(state app '{{.State.Running}}')\" = true ]; then no \"app работает поверх базы без таблиц\"; else ok \"app при упавшей миграции не запущен\"; fi ;;\n  dc5)\n    must_up\n    target=$(address); answer=$(mktemp)\n    curl -s -m 60 -o \"$answer\" \"http://$target/report\" & request=$!\n    sleep 1; began=$(date +%s); dc stop app >/dev/null 2>&1; took=$(($(date +%s) - began)); wait \"$request\"; curled=$?\n    code=$(state app '{{.State.ExitCode}}')\n    if [ \"$curled\" = 0 ] && grep -q 'report is ready' \"$answer\"; then ok \"отчёт на 15 секунд дошёл до клиента\"; else no \"отчёт оборвался на полпути (curl: $curled)\"; fi\n    if [ \"$code\" = 0 ]; then ok \"app остановился сам за $took с\"; else no \"app остановлен за $took с, код выхода $code (137 — убит SIGKILL)\"; fi\n    rm -f \"$answer\" ;;\n  dc9)\n    must_up\n    curl -fsS -m 5 -X POST \"http://$(address)/notes?text=remember\" >/dev/null || stop_here \"заметка не сохранилась\"\n    dc down >/dev/null 2>&1; must_up \"после down и up стек снова на ногах\"\n    if get /notes | grep -q remember; then ok \"заметка пережила down и up\"; else no \"после down и up заметки нет: данные жили в анонимном томе\"; fi\n    dc down -v >/dev/null 2>&1; must_up \"после down -v — тоже\"\n    if [ \"$(get /notes)\" = '[]' ]; then ok \"down -v стёр данные вместе с томом\"; else no \"после down -v данные остались\"; fi ;;\n  dc8)\n    secret=secrets/db_password.txt\n    if [ ! -s \"$secret\" ]; then stop_here \"нет файла $secret: положи в него пароль базы\"; fi\n    word=$(tr -d '\\n' <\"$secret\"); must_up; ready\n    for service in postgres app; do\n      if docker inspect \"$(container \"$service\")\" | grep -q -F -- \"$word\"; then no \"пароль виден в docker inspect у $service\"; else ok \"в docker inspect у $service пароля нет\"; fi\n    done\n    if dc config | grep -q -F -- \"$word\"; then no \"пароль виден в docker compose config\"; else ok \"в docker compose config пароля нет\"; fi ;;\n  *)\n    echo \"какая ката? dc1 dc3 dc4 dc5 dc9 dc8\"; exit 2 ;;\nesac\n\nif [ \"$failed\" -eq 0 ]; then echo \"Готово: всё сошлось\"; else echo \"Не сошлось: $failed\"; exit 1; fi"
+          }
+        ]
+      },
+      {
+        id: "dc1",
+        title: "DC1. Сервис и PostgreSQL",
+        paragraphs: [
+          "Напиши `compose.yaml`: `postgres:17-alpine` и `app` из этой папки, порт 8080 — на `127.0.0.1`. У обоих healthcheck, app ждёт здоровую базу. `/notes` пока отвечает ошибкой 500: таблица появится в DC4."
+        ],
+        solution: [
+          {
+            name: "compose.yaml",
+            code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h 127.0.0.1 -U notes\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    healthcheck:\n      test: [\"CMD\", \"/notes\", \"healthcheck\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n    depends_on:\n      postgres:\n        condition: service_healthy"
+          }
+        ]
+      },
+      {
+        id: "dc3",
+        title: "DC3. База здорова раньше времени",
+        paragraphs: [
+          "Начни с этих двух файлов. Скрипт инициализации работает четыре секунды, и на чистом томе app падает, хотя база уже `healthy`. Правка — в одной строке healthcheck."
+        ],
+        files: [
+          {
+            name: "compose.yaml",
+            code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    volumes:\n      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U notes\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    healthcheck:\n      test: [\"CMD\", \"/notes\", \"healthcheck\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n    depends_on:\n      postgres:\n        condition: service_healthy"
+          },
+          {
+            name: "init.sql",
+            code: "-- Runs once, while the data directory is empty: the server already accepts connections, but only through its socket.\nCREATE ROLE report LOGIN PASSWORD 'report';\nSELECT pg_sleep(4);\nGRANT CONNECT ON DATABASE notes TO report;"
+          }
+        ],
+        solution: [
+          {
+            name: "compose.yaml",
+            code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    volumes:\n      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h 127.0.0.1 -U notes\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    healthcheck:\n      test: [\"CMD\", \"/notes\", \"healthcheck\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n    depends_on:\n      postgres:\n        condition: service_healthy"
+          }
+        ]
+      },
+      {
+        id: "dc4",
+        title: "DC4. Миграция",
+        paragraphs: [
+          "Добавь к DC1 сервис `migrate`: тот же образ, команда `migrate`. app стартует, только когда миграция закончилась успешно."
+        ],
+        solution: [
+          {
+            name: "compose.yaml",
+            code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h 127.0.0.1 -U notes\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30\n\n  migrate:\n    build: .\n    command: [\"migrate\"]\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    depends_on:\n      postgres:\n        condition: service_healthy\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    healthcheck:\n      test: [\"CMD\", \"/notes\", \"healthcheck\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n    depends_on:\n      postgres:\n        condition: service_healthy\n      migrate:\n        condition: service_completed_successfully"
+          }
+        ]
+      },
+      {
+        id: "dc5",
+        title: "DC5. Остановка",
+        paragraphs: [
+          "Возьми DC4. Проверка просит `/report` и через секунду останавливает app. Сделай так, чтобы отчёт дошёл."
+        ],
+        solution: [
+          {
+            name: "compose.yaml",
+            code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h 127.0.0.1 -U notes\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30\n\n  migrate:\n    build: .\n    command: [\"migrate\"]\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    depends_on:\n      postgres:\n        condition: service_healthy\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    stop_grace_period: 30s\n    healthcheck:\n      test: [\"CMD\", \"/notes\", \"healthcheck\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n    depends_on:\n      postgres:\n        condition: service_healthy\n      migrate:\n        condition: service_completed_successfully"
+          }
+        ]
+      },
+      {
+        id: "dc9",
+        title: "DC9. Данные",
+        paragraphs: [
+          "Возьми DC5 и сохрани данные базы между `down` и `up`."
+        ],
+        solution: [
+          {
+            name: "compose.yaml",
+            code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    volumes:\n      - notes-data:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h 127.0.0.1 -U notes\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30\n\n  migrate:\n    build: .\n    command: [\"migrate\"]\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    depends_on:\n      postgres:\n        condition: service_healthy\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    stop_grace_period: 30s\n    healthcheck:\n      test: [\"CMD\", \"/notes\", \"healthcheck\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n    depends_on:\n      postgres:\n        condition: service_healthy\n      migrate:\n        condition: service_completed_successfully\n\nvolumes:\n  notes-data:"
+          }
+        ]
+      },
+      {
+        id: "dc8",
+        title: "DC8. Пароль",
+        paragraphs: [
+          "Возьми DC9 и убери пароль из `environment`. Сам пароль положи в `secrets/db_password.txt`, а `secrets/` — в `.gitignore`. Образ `postgres` умеет читать пароль из файла: `POSTGRES_PASSWORD_FILE`."
+        ],
+        solution: [
+          {
+            name: "compose.yaml",
+            code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n      POSTGRES_DB: notes\n    secrets: [db_password]\n    volumes:\n      - notes-data:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h 127.0.0.1 -U notes\"]\n      interval: 1s\n      timeout: 3s\n      retries: 30\n\n  migrate:\n    build: .\n    command: [\"migrate\"]\n    environment:\n      DATABASE_URL: postgres://notes@postgres:5432/notes\n      DATABASE_PASSWORD_FILE: /run/secrets/db_password\n    secrets: [db_password]\n    depends_on:\n      postgres:\n        condition: service_healthy\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgres://notes@postgres:5432/notes\n      DATABASE_PASSWORD_FILE: /run/secrets/db_password\n    secrets: [db_password]\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    stop_grace_period: 30s\n    healthcheck:\n      test: [\"CMD\", \"/notes\", \"healthcheck\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n    depends_on:\n      postgres:\n        condition: service_healthy\n      migrate:\n        condition: service_completed_successfully\n\nvolumes:\n  notes-data:\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password.txt"
+          }
+        ]
+      }
+    ]
   }
 };
 
@@ -1536,5 +1682,12 @@ const GUIDE_LINKS = {
   "g-docker-df9": { guide: "docker-katas", section: "df9", label: "DF9: задание и эталон" },
   "g-docker-df3": { guide: "docker-katas", section: "df3", label: "DF3: задание и эталон" },
   "g-docker-df4": { guide: "docker-katas", section: "df4", label: "DF4: файлы и эталон" },
-  "g-docker-df5": { guide: "docker-katas", section: "df5", label: "DF5: задание и эталон" }
+  "g-docker-df5": { guide: "docker-katas", section: "df5", label: "DF5: задание и эталон" },
+  "g-compose": { guide: "compose-katas", section: null, label: "Каты на Compose: сервис с базой, проверка, эталоны" },
+  "g-compose-dc1": { guide: "compose-katas", section: "dc1", label: "DC1: задание и эталон" },
+  "g-compose-dc3": { guide: "compose-katas", section: "dc3", label: "DC3: файлы и эталон" },
+  "g-compose-dc4": { guide: "compose-katas", section: "dc4", label: "DC4: задание и эталон" },
+  "g-compose-dc5": { guide: "compose-katas", section: "dc5", label: "DC5: задание и эталон" },
+  "g-compose-dc9": { guide: "compose-katas", section: "dc9", label: "DC9: задание и эталон" },
+  "g-compose-dc8": { guide: "compose-katas", section: "dc8", label: "DC8: задание и эталон" }
 };
