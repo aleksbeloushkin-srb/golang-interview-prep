@@ -16,7 +16,7 @@ function load({ hash = '#/practice', saved = null } = {}) {
     setTimeout() {}, clearTimeout() {}
   });
   const sources = ['data/plan.js', 'data/practice.js', 'data/guides.js', 'data/tracks.js', 'js/pending-store.js', 'js/practice-view.js'].map(read);
-  runInContext(`${sources.join('\n')}\nObject.assign(globalThis, { PLAN, PRACTICE, TRACKS, practiceIndex, practiceRouteFromHash, practiceWeekTarget, practiceTrackName });`, context);
+  runInContext(`${sources.join('\n')}\nObject.assign(globalThis, { PLAN, PRACTICE, TRACKS, practiceIndex, practiceRouteFromHash, practiceWeekTarget, practiceTrackName, practiceDownloadNote });`, context);
   return context;
 }
 
@@ -65,4 +65,10 @@ test('the tab remembers a week or the whole list, a broken record means the whol
 test('the list of tracks does not repeat the word «Трек» and keeps names of packages as they are', () => {
   const { TRACKS, practiceTrackName } = load();
   assert.deepEqual(Object.values(TRACKS).map(practiceTrackName), ['Каналы и context', 'sync', 'Данные в Go', 'Docker для Go-сервиса']);
+});
+
+test('a browser drops the dot at the start of a file name: the note says how to give it back', () => {
+  const { practiceDownloadNote } = load();
+  assert.match(practiceDownloadNote('.dockerignore'), /без точки.*: mv dockerignore \.dockerignore$/);
+  for (const name of ['Dockerfile', 'compose.yaml', 'main.go']) assert.equal(practiceDownloadNote(name), '', name);
 });

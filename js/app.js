@@ -1161,6 +1161,26 @@ function focusEntry(entry, heading) {
   (back ? opener : heading).focus({ preventScroll: true });
 }
 
+/* --- ФОКУС И РАМКА В SAFARI ---
+   Рамка вокруг заголовка нужна тому, кто работает с клавиатуры. Chrome и Firefox после мыши и касания её не рисуют,
+   а Safari рисует вокруг всего, что получило фокус из скрипта. Поэтому чем работали последним, помним сами, а рамку
+   после мыши прячет стиль html[data-input="pointer"].
+   Кнопке при нажатии Safari фокус не даёт вовсе: после мыши не работали стрелки по шагам, а закрытой шторке «Ещё»
+   некуда было вернуть фокус. Ставим его сами, раньше обработчика самой кнопки. */
+function rememberInput(kind) {
+  document.documentElement.dataset.input = kind;
+}
+rememberInput("pointer"); // страницу только открыли: с клавиатуры ещё не работали
+document.addEventListener("pointerdown", () => rememberInput("pointer"), true);
+document.addEventListener("keydown", event => {
+  if (!["Shift", "Control", "Alt", "Meta"].includes(event.key)) rememberInput("keys");
+}, true);
+document.addEventListener("click", event => {
+  const pressed = event.target.closest("a, button, summary, label, input, textarea, select");
+  // detail 0 — нажали не мышью; ссылка внутри summary остаётся ссылкой
+  if (event.detail && pressed?.matches("button, summary") && pressed !== document.activeElement) pressed.focus({ preventScroll: true });
+}, true);
+
 /* --- HASH ROUTER (НАВИГАЦИЯ И ПРЯМЫЕ ССЫЛКИ) --- */
 // План и практикум ставят заголовок вкладки и фокус сами (plan-view.js, practice-view.js),
 // диаграммы и база знаний — содержимое, фокус и прокрутку (sim-view.js, wiki-view.js).

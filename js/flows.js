@@ -73,7 +73,15 @@ function flowOnMode(node, fn) {
 
 function flowModes(root) {
   const row = flowNode(root, `<div class="flow-options flow-modes" role="group" aria-label="Подписи шагов">${Object.entries(FLOW_MODES).map(([mode, text]) => `<button type="button" class="btn" data-mode="${mode}">${text}</button>`).join("")}</div>`);
-  row.onclick = event => { const mode = event.target.closest("[data-mode]")?.dataset.mode; if (mode) flowSetMode(mode); };
+  // Язык меняется у всех раскрытых схем сразу, и те, что выше, сдвигают эту. Страница прыгала, а Safari поправлял
+  // прокрутку уже под следующим нажатием, и оно пропадало. Поэтому место на экране держим сами.
+  row.onclick = event => {
+    const mode = event.target.closest("[data-mode]")?.dataset.mode;
+    if (!mode) return;
+    const { top } = row.getBoundingClientRect();
+    flowSetMode(mode);
+    window.scrollBy({ top: row.getBoundingClientRect().top - top, behavior: "instant" });
+  };
   flowOnMode(row, mode => [...row.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode)));
 }
 
