@@ -36,6 +36,7 @@ pre code { font-size: 1em; }
 
 header {
   background: rgba(15, 23, 42, 0.92);
+  -webkit-backdrop-filter: blur(10px); /* Safari до 18 */
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -63,6 +64,8 @@ header {
   color: var(--text);
   text-decoration: none;
 }
+
+.brand h1 { font: inherit; }
 
 .brand-badge {
   background: var(--accent);
@@ -490,7 +493,7 @@ table.cheat-table th {
 }
 
 /* Длинное слово заголовка не должно расширять страницу при крупном тексте на 320 px. */
-.route-view h2 {
+.route-view h2:not(.question-title) {
   overflow-wrap: break-word;
 }
 
@@ -564,6 +567,8 @@ table.cheat-table th {
 /* Reading and review controls */
 button, input, summary { font: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* После мыши и касания рамки нет и в Safari: чем работали последним, помнит js/app.js. У полей ввода она есть всегда. */
+html[data-input="pointer"] :focus-visible:not(input, textarea, select) { outline: none !important; }
 .btn, .chip, .level-chip, .step-pill, summary { min-height: 44px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn:disabled:hover { background: var(--bg); border-color: var(--border); }
@@ -1027,7 +1032,7 @@ pre.practice-code:focus-visible { outline: 2px solid var(--accent); outline-offs
 
 /* --- Разделы: счётчик во вкладке; нижняя панель и шторка «Ещё» на телефоне --- */
 .tab-btn { display: inline-flex; align-items: center; gap: 6px; }
-.tab-count { padding: 0 7px; border-radius: 999px; background: var(--surface-hover); color: var(--muted); font-size: 0.75rem; font-weight: 700; line-height: 1.5; }
+.tab-count { padding: 0 7px; border-radius: 999px; background: var(--surface-hover); color: #cbd5e1; font-size: 0.75rem; font-weight: 700; line-height: 1.5; }
 .tab-count:empty { display: none; }
 .tab-btn.active .tab-count { background: rgba(56, 189, 248, 0.2); color: var(--text); }
 #practice-title:focus:not(:focus-visible) { outline: none; } /* фокус ставится программно для читалки; рамка — только при работе с клавиатуры */
@@ -1041,7 +1046,7 @@ pre.practice-code:focus-visible { outline: 2px solid var(--accent); outline-offs
   header { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
   .header-inner { grid-template-areas: "brand account"; }
   .nav-tabs { display: none; }
-  .bottom-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: rgba(15, 23, 42, 0.97); border-top: 1px solid var(--border); backdrop-filter: blur(10px); }
+  .bottom-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: var(--bg); border-top: 1px solid var(--border); }
   .bottom-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: var(--bottom-nav-h); padding: 6px 2px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.7rem; font-weight: 600; line-height: 1.1; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .bottom-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bottom-tab.active { color: var(--accent); }
@@ -1422,7 +1427,7 @@ p + .tts { margin-top: 6px; }
 .flow-shelf > div { flex: 1; min-width: 0; }
 .flow-shelf .flow-cell { min-width: 0; min-height: 46px; }
 .flow-shelf .flow-chip { font-size: 1.05rem; }
-.flow-shelf small { display: block; min-height: 1.5em; font: 0.72rem/1.5 var(--mono); text-align: center; white-space: pre-line; color: var(--c); }
+.flow-shelf small { display: block; min-height: 1.5em; font: 0.72rem/1.5 var(--mono); text-align: center; white-space: pre-line; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 .flow-queues { display: grid; grid-template-columns: 1fr 1fr; }
 .flow-queues b { font-weight: 400; color: var(--muted); }
 .flow-queues .flow-chip { color: var(--text); }
@@ -1699,4 +1704,4 @@ p + .tts { margin-top: 6px; }
 .dockerfile-rules li.is-bad { border-left-color: var(--amber); }
 .dockerfile-rules li.is-good strong { font-weight: 500; }
 .dockerfile-rules p { max-width: 70ch; margin: 2px 0 0; }
-@media (max-width: 640px) { .dockerfile-input { font-size: 1rem; } } /* мельче 16 px Safari на телефоне приближает страницу */
+@media (max-width: 640px) { .dockerfile-input, .practice-solution-input { font-size: 1rem; } } /* мельче 16 px Safari на телефоне приближает страницу */

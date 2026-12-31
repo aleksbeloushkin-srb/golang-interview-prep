@@ -2,7 +2,6 @@
 // tasks, the way back from a task, a guide and a track; three and five tracks; layout on 320–1440 and with 200% text.
 // usage: node check-v114.js [folder for screenshots]
 const { chromium } = require("playwright");
-const { readFileSync } = require("fs");
 const shots = process.argv[2];
 (async () => {
   const b = await chromium.launch(); const res = []; const ok = (n, c, x = "") => res.push(`${c ? "PASS" : "FAIL"} ${n} ${x}`);

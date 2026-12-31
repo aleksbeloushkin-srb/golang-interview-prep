@@ -842,7 +842,7 @@ const TRACKS = {
             minutes: 5,
             whenRU: "вне дней плана; пригодится к неделе 7, где сервис впервые едет в Compose",
             doneWhen: "`sh check.sh df7` сходится: `/version` отвечает тем, что пришло в `--build-arg VERSION=…`, а без аргумента — `dev`. Объяснено, почему `ARG` объявлен внутри этапа сборки, а не до первого `FROM`, и какие шаги пересоберутся при новой версии",
-            variation: "передай версию из `git describe --tags --always --dirty`: что покажет сервис, собранный с незакоммиченной правкой, и почему новый файл без `git add` версию не изменит",
+            variation: "передай версию из `git describe --tags --always --dirty`: что покажет сервис, собранный с незакоммиченной правкой, и почему новый файл без `git add` версию не изменит?",
             dockerfile: [
               "stages",
               "tags",
@@ -870,7 +870,7 @@ const TRACKS = {
             minutes: 10,
             whenRU: "вне дней плана; пригодится к неделе 7, где сервис впервые едет в Compose",
             doneWhen: "`sh check.sh df9` сходится: `.git`, `bin/` и файлы `.env` на любой глубине в сборку не попадают, а правка README не пересобирает сервис. Сказано, чем `*.env` отличается от `**/*.env`",
-            variation: "запиши тот же список наоборот: сначала `*`, потом `!main.go` и `!go.mod`. Когда так надёжнее и что случится с новым файлом `.go`",
+            variation: "запиши тот же список наоборот: сначала `*`, потом `!main.go` и `!go.mod`. Когда так надёжнее и что случится с новым файлом `.go`?",
             links: [
               "g-docker-df9"
             ],
@@ -930,7 +930,7 @@ const TRACKS = {
             minutes: 10,
             whenRU: "вне дней плана; пригодится к неделе 7, где сервис впервые едет в Compose",
             doneWhen: "дано: `docker stop` ждёт 10 секунд, код выхода 137. После правки `sh check.sh df4` сходится: сервис останавливается сам, код 0. Показано через `docker top`, кто был первым процессом до правки и кто стал после",
-            variation: "убери скрипт и напиши `ENTRYPOINT /svc` строкой, сначала на `debian:13-slim`, потом на `alpine:3.22`. На Debian сигнал теряется, на Alpine нет: там оболочка заменяет себя последней командой. Почему на это нельзя полагаться",
+            variation: "убери скрипт и напиши `ENTRYPOINT /svc` строкой, сначала на `debian:13-slim`, потом на `alpine:3.22`. На Debian сигнал теряется, на Alpine нет: там оболочка заменяет себя последней командой. Почему на это нельзя полагаться?",
             sayEN: "Docker sends SIGTERM to PID 1. If PID 1 is a shell that doesn’t exec the service, the signal stops there: after ten seconds Docker sends SIGKILL, and the exit code is 137. So I use the exec form, or I put exec on the last line of the entrypoint script.",
             links: [
               "g-docker-df4",
@@ -945,7 +945,7 @@ const TRACKS = {
             minutes: 10,
             whenRU: "вне дней плана; пригодится к неделе 7, где сервис впервые едет в Compose",
             doneWhen: "`sh check.sh df5` сходится: контейнер `healthy` за несколько секунд. Сказано, почему проверку делает сам бинарь и кто смотрит на результат: Compose ждёт его в `depends_on` с `condition: service_healthy`, а Kubernetes читает свои пробы, не `HEALTHCHECK`",
-            variation: "убери `--interval`: контейнер станет `healthy` только через полминуты. Почему, и сколько тогда простоит всё, что его ждёт",
+            variation: "убери `--interval`: контейнер станет `healthy` только через полминуты. Почему, и сколько тогда простоит всё, что его ждёт?",
             dockerfile: [
               "stages",
               "tags",
@@ -985,7 +985,7 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; пригодится к неделе 7, где сервис впервые едет в Compose",
             doneWhen: "найдены все пять проблем, у каждой названо последствие; исправленный файл проходит проверку по правилам и `sh check.sh df1`",
-            variation: "запусти файл как есть и останови: сколько ждёт `docker stop` и почему, если `CMD` тоже умеет exec-форму",
+            variation: "запусти файл как есть и останови: сколько ждёт `docker stop` и почему?",
             dockerfile: [
               "stages",
               "tags",
@@ -1015,7 +1015,7 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; пригодится к неделе 7, где сервис впервые едет в Compose",
             doneWhen: "найдены все пять проблем; показано командой, где виден каждый из двух секретов; исправленный файл проходит проверку по правилам и `sh check.sh df5`",
-            variation: "перенеси `ARG` с токеном в этап сборки: из истории финального образа он исчезнет. Где он всё равно останется и чем его передают правильно",
+            variation: "перенеси `ARG` с токеном в этап сборки: из истории финального образа он исчезнет. Где он всё равно останется и чем его передают правильно?",
             dockerfile: [
               "stages",
               "tags",
@@ -1062,8 +1062,8 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
             doneWhen: "`sh check-compose.sh dc1` сходится: `up --wait` возвращает 0, оба сервиса здоровы, app стартует с первого раза. Сказано, чем `depends_on` списком отличается от `condition: service_healthy`",
-            variation: "оставь `depends_on: [postgres]`: app упадёт с `connection refused`. Потом добавь ему `restart: always` — и `up` станет зелёным. Почему это хуже, чем падение",
-            sayEN: "depends_on with a list only orders the start of containers; it doesn’t wait until the database accepts connections. So the database gets a health check, and the service waits for condition: service_healthy. With docker compose up --wait the exit code tells me if the whole stack is ready.",
+            variation: "оставь `depends_on: [postgres]`: app упадёт с `connection refused`. Потом добавь ему `restart: always` — и `up` станет зелёным. Почему это хуже, чем падение?",
+            sayEN: "depends_on with a list only orders the start of containers; it doesn’t wait until the database accepts connections. So the database gets a health check, and the service waits for condition: service_healthy. Both have health checks, so the exit code of docker compose up --wait tells me if the stack is ready.",
             links: [
               "g-compose-dc1",
               "g-docker-df5"
@@ -1076,7 +1076,7 @@ const TRACKS = {
             minutes: 10,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
             doneWhen: "дано: healthcheck базы зелёный, а app всё равно падает с `connection refused`, но только на чистом томе. После правки `sh check-compose.sh dc3` сходится трижды подряд. Объяснено, что делает сервер, пока выполняет скрипты из `/docker-entrypoint-initdb.d`",
-            variation: "запусти стек второй раз без `down -v`: ошибка исчезнет. Почему её обычно находят в CI, а не у себя",
+            variation: "подожди секунд десять и запусти `up` ещё раз, не делая `down`: ошибка исчезнет. Почему её обычно находят в CI, а не у себя?",
             links: [
               "g-compose-dc3"
             ],
@@ -1094,11 +1094,17 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
             doneWhen: "`sh check-compose.sh dc4` сходится: таблица есть до первого запроса, а при упавшей миграции `up` возвращает ошибку и app не стартует. Названо условие, на котором это держится",
-            variation: "поставь `service_started` вместо `service_completed_successfully` и сломай миграцию: app работает и отвечает 500 с `relation \"notes\" does not exist`",
-            sayEN: "Migrations are a one-shot service with the same image and another command. The app depends on it with condition: service_completed_successfully, so a failed migration stops the start: I get an exit code, not a running service without tables.",
+            variation: "замени своё условие для `migrate` на `service_started` и сломай миграцию: app работает, `/notes` отвечает 500, а в логе app — `relation \"notes\" does not exist`. С Compose 5.3 для такой подготовки есть `pre_start`: прочитай, чем он удобнее отдельного сервиса",
+            sayEN: "Migrations are a one-shot service with the same image and another command. The app depends on it with condition: service_completed_successfully, so a failed migration stops the start: I get a non-zero exit code, not a running service without tables.",
             links: [
               "g-compose-dc4",
-              "c54"
+              "c64"
+            ],
+            refs: [
+              {
+                t: "Compose: pre_start — после своего решения",
+                u: "https://docs.docker.com/compose/how-tos/init-containers/"
+              }
             ]
           },
           {
@@ -1108,8 +1114,8 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
             doneWhen: "`sh check-compose.sh dc5` сходится: отчёт на 15 секунд доходит до клиента, app выходит сам с кодом 0. Срок в `stop_grace_period` посчитан, а не угадан: названо, из чего он складывается",
-            variation: "поставь срок меньше, чем таймаут `Shutdown` в коде (20 секунд): какой из двух сработает первым и что увидит клиент",
-            sayEN: "By default Compose waits ten seconds and then sends SIGKILL. A request that takes fifteen seconds is cut, and the client gets an empty reply. So the grace period must be longer than the shutdown timeout in the code, and that one longer than the slowest request.",
+            variation: "поставь 5 секунд — меньше, чем таймаут `Shutdown` в коде (20). Какой из двух сработает первым и что увидит клиент?",
+            sayEN: "By default Compose sends SIGTERM, waits ten seconds and then sends SIGKILL. A request that takes fifteen seconds is cut, and the client gets an empty reply. So the grace period must be longer than the shutdown timeout in the code, and that one longer than the slowest request.",
             links: [
               "g-compose-dc5",
               "c59",
@@ -1123,7 +1129,7 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
             doneWhen: "`sh check-compose.sh dc9` сходится: заметка переживает `down` и `up` и исчезает после `down -v`. Сказано, куда данные девались без именованного тома",
-            variation: "поменяй образ на `postgres:18-alpine`, не трогая том: база не поднимется и сама объяснит почему. Каким стал путь тома",
+            variation: "поменяй образ на `postgres:18-alpine`, не трогая том: база не поднимется и сама объяснит почему. Каким стал путь тома?",
             links: [
               "g-compose-dc9"
             ],
@@ -1141,7 +1147,7 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
             doneWhen: "`sh check-compose.sh dc8` сходится: пароля нет ни в `docker inspect`, ни в `docker compose config`, а сервис и база его знают. Показано, где он лежит внутри контейнера",
-            variation: "сравни с `environment: { PASSWORD: ${PASSWORD} }` и файлом `.env`: в git пароля нет, а где он всё ещё виден",
+            variation: "сравни с `environment: { PASSWORD: \"${PASSWORD}\" }` и файлом `.env`: в git пароля нет. А где он всё ещё виден?",
             links: [
               "g-compose-dc8",
               "c71"
@@ -1160,7 +1166,7 @@ const TRACKS = {
             minutes: 15,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
             doneWhen: "найдены все шесть проблем, у каждой названо последствие; исправленный файл проходит `dc1` и `dc8`",
-            variation: "подними файл как есть и посмотри `docker inspect --format {{.RestartCount}}` у app: сколько падений скрыл `restart: always`",
+            variation: "подними файл как есть и посмотри `docker inspect --format {{.RestartCount}}` у app. Откуда такое число и почему `up` о нём молчит?",
             links: [
               "g-compose-dc1",
               "g-compose-dc8"
@@ -1170,7 +1176,7 @@ const TRACKS = {
                 title: "шесть проблем",
                 question: "`docker compose up -d` проходит, сервис отвечает. Найди шесть проблем и скажи, чем каждая кончится.",
                 code: "services:\n  postgres:\n    image: postgres:latest\n    restart: always\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    ports:\n      - \"5432:5432\"\n\n  app:\n    build: .\n    restart: always\n    environment:\n      DATABASE_URL: postgres://notes:notes@postgres:5432/notes\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - postgres",
-                answer: "1) `depends_on` списком: app стартует раньше базы и падает с `connection refused`. 2) `restart: always` это прячет: в опыте app упал три раза, прежде чем база ответила, а `up` сообщил об успехе. 3) `postgres:latest`: раз в год тег переезжает на новую основную версию, а данные прежней она не откроет — нужен `pg_upgrade`; с 18-й сменился и путь тома. 4) Пароль в `environment`: виден в `docker inspect` и в `docker compose config`. 5) `5432:5432` открывает базу на всех интерфейсах машины; сервису публикация не нужна, для себя хватит `127.0.0.1:5432:5432`. 6) Нет ни одного healthcheck: `up --wait` ждёт запуска контейнеров, а не готовности. Ещё данные лежат в анонимном томе — это ката DC9."
+                answer: "1) `depends_on` списком: app стартует раньше, чем база готова, и падает с `connection refused`. 2) `restart: always` это прячет: в опыте app упал три раза, прежде чем база ответила, а `up` сообщил об успехе. На проде перезапуск нужен, но вдобавок к ожиданию базы, а не вместо него. 3) `postgres:latest`: раз в год тег переезжает на новую основную версию, а данные прежней она не откроет — нужен `pg_upgrade` или дамп; с 18-й сменился и путь тома. 4) Пароль в `environment`: виден в `docker inspect` и в `docker compose config`. 5) `5432:5432` открывает всей сети базу, а `8080:8080` — сам app. Базе публикация не нужна: сервис ходит к ней по внутренней сети. А app для своей машины хватит `127.0.0.1:8080:8080`. 6) Нет ни одного healthcheck: `up --wait` ждёт запуска контейнеров, а не готовности. Ещё здесь нет миграции, срока остановки и тома с именем — это каты DC4, DC5 и DC9."
               }
             ]
           },
@@ -1180,8 +1186,8 @@ const TRACKS = {
             title: "Ревью: healthcheck есть, а стек не встаёт",
             minutes: 15,
             whenRU: "вне дней плана; начни перед четвергом недели 7 — там Compose с PostgreSQL стоит в плане",
-            doneWhen: "найдены все шесть проблем; сказано, какие две не дают стеку подняться сразу, а какие ждут своего часа; исправленный файл проходит `dc4` и `dc5`",
-            variation: "исправь только адрес базы и подними снова: какая проблема станет следующей и как её показывает `docker inspect`",
+            doneWhen: "найдены все шесть проблем; сказано, какие две не дают `up --wait` закончиться успехом, а какие ждут своего часа; исправленный файл проходит `dc4` и `dc5`",
+            variation: "исправь только то, из-за чего app выходит сразу, и подними снова: какая проблема станет следующей и как её показывает `docker inspect`?",
             links: [
               "g-compose-dc3",
               "g-compose-dc4",
@@ -1190,9 +1196,9 @@ const TRACKS = {
             review: [
               {
                 title: "шесть проблем",
-                question: "Автор прочитал про healthcheck и тома, но стек не поднимается. Найди шесть проблем: две видны сразу, четыре — позже.",
-                code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    volumes:\n      - notes-data:/var/lib/postgresql/data\n      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U notes\"]\n      interval: 1s\n\n  app:\n    build: .\n    container_name: notes\n    environment:\n      DATABASE_URL: postgres://notes:notes@localhost:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    healthcheck:\n      test: curl -f http://localhost:8080/readyz\n      interval: 2s\n    depends_on:\n      postgres:\n        condition: service_healthy\n\nvolumes:\n  notes-data:",
-                answer: "Сразу: 1) `localhost` в `DATABASE_URL` — это сам контейнер app, а не база; внутри сети адрес — имя сервиса, `postgres`. 2) Healthcheck через `curl` строкой: в distroless нет ни оболочки, ни `curl`, контейнер навсегда `unhealthy`. Позже: 3) `pg_isready` без `-h` спрашивает сокет и на чистом томе отвечает «готово», пока сервер ещё выполняет `schema.sql`. 4) Схема в `/docker-entrypoint-initdb.d` применяется один раз, на пустом томе: новая таблица в `schema.sql` до живой базы не дойдёт, нужны миграции. 5) `container_name`: `up --scale app=2` откажется запускать вторую копию. 6) Нет `stop_grace_period`: запрос дольше 10 секунд оборвётся при каждой остановке."
+                question: "Автор прочитал про healthcheck и тома, но `docker compose up --wait` возвращает ошибку. Найди шесть проблем: две видны сразу, четыре — позже.",
+                code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    volumes:\n      - notes-data:/var/lib/postgresql/data\n      - ./migrations:/docker-entrypoint-initdb.d:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U notes\"]\n      interval: 1s\n\n  app:\n    build: .\n    container_name: notes\n    environment:\n      DATABASE_URL: postgres://notes:notes@localhost:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    healthcheck:\n      test: curl -f http://localhost:8080/readyz\n      interval: 2s\n    depends_on:\n      postgres:\n        condition: service_healthy\n\nvolumes:\n  notes-data:",
+                answer: "Сразу: 1) `localhost` в `DATABASE_URL` — это сам контейнер app, а не база; внутри сети адрес — имя сервиса, `postgres`. 2) Healthcheck через `curl` строкой: в distroless нет ни оболочки, ни `curl`, контейнер навсегда `unhealthy`. Позже: 3) `pg_isready` без `-h` спрашивает сокет и на чистом томе отвечает «готово», пока сервер ещё выполняет скрипты. С `-h` ждать дольше, поэтому нужен и `retries`: без него база станет `unhealthy` после трёх неудач. 4) Файлы из `/docker-entrypoint-initdb.d` выполняются один раз, на пустом томе. Новая миграция до живой базы не дойдёт, для неё нужен отдельный сервис, как в DC4. 5) `container_name`: `up --scale app=2` откажется запускать вторую копию. Без него помешал бы порт 8080: на машине он один. 6) Нет `stop_grace_period`: запрос дольше 10 секунд оборвётся при каждой остановке. Ещё пароль в `environment` — это ката DC8."
               }
             ]
           }

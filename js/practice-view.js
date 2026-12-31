@@ -83,13 +83,20 @@ function practicePlanLink(taskId) {
   return null;
 }
 
-function practiceDownload(file) {
-  const url = URL.createObjectURL(new Blob([file.code + "\n"], { type: "text/plain" }));
+// Имя файла браузер правит сам. К text/plain без расширения Chrome и Safari дописывают .txt, и вместо Dockerfile
+// выходит Dockerfile.txt — поэтому тип нейтральный. Точку в начале имени убирают все: говорим, как её вернуть.
+function practiceDownloadNote(name) {
+  return name.startsWith(".") ? `Браузер сохранит файл без точки в начале. Верни её: mv ${name.slice(1)} ${name}` : "";
+}
+
+function practiceDownload(file, status) {
+  const url = URL.createObjectURL(new Blob([file.code + "\n"], { type: "application/octet-stream" }));
   const link = practiceEl("a", { href: url, download: file.name });
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+  status.textContent = practiceDownloadNote(file.name);
 }
 
 async function practiceCopy(file, status) {
@@ -97,7 +104,7 @@ async function practiceCopy(file, status) {
     await navigator.clipboard.writeText(file.code + "\n");
     status.textContent = `${file.name}: скопировано`;
   } catch {
-    status.textContent = "Не удалось скопировать: выделите код и скопируйте вручную или скачайте файл";
+    status.textContent = "Не удалось скопировать: выдели код и скопируй вручную или скачай файл";
   }
 }
 
@@ -106,7 +113,7 @@ function practiceFileActions(file, label) {
   const copy = practiceEl("button", { type: "button", className: "btn btn-sm", text: `Скопировать ${label}` });
   copy.addEventListener("click", () => practiceCopy(file, status));
   const save = practiceEl("button", { type: "button", className: "btn btn-sm", text: `Скачать ${file.name}` });
-  save.addEventListener("click", () => practiceDownload(file));
+  save.addEventListener("click", () => practiceDownload(file, status));
   return practiceEl("div", { className: "practice-file-actions" }, [copy, save, status]);
 }
 
@@ -117,7 +124,7 @@ function practiceCode(code, label) {
 }
 
 function practiceList(items, attrs) {
-  return practiceEl("ul", attrs, items.map(item => practiceEl("li", { text: item })));
+  return practiceEl("ul", attrs, items.map(item => practiceEl("li", {}, practiceInlineCode(item))));
 }
 
 // Текст с `кодом` в обратных кавычках: нечётные куски — элементы <code>, всё через textContent.
@@ -432,7 +439,7 @@ function renderPracticeIndex(view, week, note) {
   find("count").textContent = week === "all" ? `Задач: ${shown}` : `Задач: ${shown} из ${PRACTICE.length}`;
   find("all").classList.toggle("hidden", week === "all" || !shown);
   find("empty").classList.toggle("hidden", shown > 0);
-  find("empty-plan").setAttribute("href", `#/plan/w${week}`);
+  if (week !== "all") find("empty-plan").setAttribute("href", `#/plan/w${week}`);
 }
 
 // Метка трека у задачи в оглавлении: та же задача — ката трека, ссылка на её шаг.
@@ -492,7 +499,7 @@ function renderPracticeTask(view, task) {
     ]),
     accept.length ? practiceSection("Готово, когда", accept.map(entry => {
       const link = practicePlanLink(entry.id);
-      return practiceEl("p", {}, [link ? practiceEl("strong", { text: `${link.where}: ` }) : null, entry.text]);
+      return practiceEl("p", {}, [link ? practiceEl("strong", { text: `${link.where}: ` }) : null, ...practiceInlineCode(entry.text)]);
     })) : null,
     practiceSection("Как запустить", [
       practiceEl("p", {}, ["В своём модуле go-prep — по пакету на задачу. Как его завести и проверить CI — ", practiceEl("a", { href: "#/practice/go-prep", text: "справка «Свой репозиторий go-prep»" }), "."]),
@@ -640,9 +647,9 @@ function trackStepNode(trackId, step, done, solved) {
       practiceEl("p", { lang: "en" }, practiceInlineCode(step.sayEN))
     ]) : null,
     ...(step.review || []).map(item => practiceEl("details", { className: "practice-hint track-review" }, [
-      practiceEl("summary", { text: `Чужой код: ${item.title}` }),
+      practiceEl("summary", {}, ["Чужой код: ", ...practiceInlineCode(item.title)]),
       practiceEl("p", {}, practiceInlineCode(item.question)),
-      practiceCode(item.code, `Код для разбора: ${item.title}`),
+      practiceCode(item.code, `Код для разбора: ${item.title.replace(/`/g, "")}`),
       practiceEl("details", { className: "practice-reference" }, [
         practiceEl("summary", { text: "Ответ — после своего разбора" }),
         practiceEl("p", {}, practiceInlineCode(item.answer))

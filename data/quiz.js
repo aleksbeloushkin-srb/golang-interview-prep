@@ -140,7 +140,7 @@ const QUIZ_QUESTIONS = [
       },
       {
         "title": "Go 1.20: bytes.Clone introduced",
-        "url": "https://go.dev/doc/go1.20#bytes"
+        "url": "https://go.dev/doc/go1.20#bytespkgbytes"
       },
       {
         "title": "GC guide: tracing and physical memory",

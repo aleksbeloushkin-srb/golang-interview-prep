@@ -46,7 +46,15 @@ healthy() {
 }
 
 calm_start() { # сервис поднялся с первого раза, а не после падений
-  if [ "$(state app '{{.RestartCount}}')" = 0 ] && ! dc logs app 2>&1 | grep -q 'connection refused'; then ok "app стартовал с первого раза"; else no "app стартовал раньше базы: в его логе connection refused"; fi
+  if [ "$(state app '{{.RestartCount}}')" = 0 ] && ! dc logs app 2>&1 | grep -q 'connection refused'; then ok "app стартовал с первого раза"; else no "app стартовал раньше, чем база готова: в его логе connection refused"; fi
+}
+
+own_port() { # в задании порт открыт только своей машине: «8080:8080» открывает его всей сети
+  case "$(dc port app 8080 2>/dev/null)" in
+    127.0.0.1:*) ok "порт 8080 открыт только своей машине" ;;
+    "" | :0) ;; # не опубликован вовсе: об этом уже сказал /readyz
+    *) no "порт 8080 открыт всей сети: в задании он на 127.0.0.1" ;;
+  esac
 }
 
 ready() { if get /readyz >/dev/null; then ok "/readyz отвечает"; else no "/readyz не отвечает: порт 8080 сервиса app опубликован?"; fi; }
@@ -59,7 +67,7 @@ dc down -v --remove-orphans >/dev/null 2>&1
 
 case "$kata" in
   dc1)
-    must_up; healthy; calm_start; ready ;;
+    must_up; healthy; calm_start; ready; own_port ;;
   dc3)
     for try in 1 2 3; do
       out=$(up) || { dc logs --tail 2 app 2>/dev/null; stop_here "попытка $try на чистом томе: app не дождался базы"; }
@@ -93,7 +101,10 @@ case "$kata" in
   dc8)
     secret=secrets/db_password.txt
     if [ ! -s "$secret" ]; then stop_here "нет файла $secret: положи в него пароль базы"; fi
-    word=$(tr -d '\n' <"$secret"); must_up; ready
+    word=$(tr -d '\n' <"$secret")
+    # короткое слово вроде notes или password есть в файле и само по себе: проверка приняла бы его за пароль
+    if [ "${#word}" -lt 12 ]; then stop_here "пароль короче 12 знаков, проверка спутает его с другими словами. Придумай новый: openssl rand -hex 16 >$secret"; fi
+    must_up; ready
     for service in postgres app; do
       if docker inspect "$(container "$service")" | grep -q -F -- "$word"; then no "пароль виден в docker inspect у $service"; else ok "в docker inspect у $service пароля нет"; fi
     done

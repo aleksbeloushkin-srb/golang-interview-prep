@@ -4332,7 +4332,7 @@ const CARDS = [
       },
       {
         "title": "Apache Kafka: producer config enable.idempotence",
-        "url": "https://kafka.apache.org/documentation/#producerconfigs_enable.idempotence"
+        "url": "https://kafka.apache.org/44/configuration/producer-configs/#producerconfigs_enable.idempotence"
       },
       {
         "title": "segmentio/kafka-go: Explicit Commits",

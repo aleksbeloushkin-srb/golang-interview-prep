@@ -500,7 +500,7 @@ function authRender() {
     authEl("span", { className: "visually-hidden", role: "status" })
   ]);
   if (authIsSignedIn()) {
-    const email = authState.email || "Вы вошли";
+    const email = authState.email || "Вход выполнен";
     const out = authEl("button", { type: "button", className: "account-signout", text: "Выйти" });
     out.addEventListener("click", authSignOut);
     const retry = authEl("button", { type: "button", id: "account-retry", className: "account-retry", "aria-label": "Повторить сверку прогресса" }, [

@@ -10178,7 +10178,7 @@ const SIMULATORS = [
         "check": {
           "promptEN": "What does b & (b − 1) do?",
           "promptRU": "Что делает b & (b − 1)?",
-          "answerEN": "It clears the lowest set bit; a loop `for b != 0 { …; b &= b − 1 }` visits every set bit.",
+          "answerEN": "It clears the lowest set bit. A loop that repeats it, for b != 0 { …; b &= b − 1 }, visits every set bit.",
           "answerRU": "Сбрасывает младший единичный бит; цикл «пока b != 0: …; b &= b − 1» обходит все установленные биты."
         },
         "predict": {

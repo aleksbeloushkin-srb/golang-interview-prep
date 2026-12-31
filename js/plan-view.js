@@ -303,7 +303,7 @@ function planTaskItem(task, week) {
       planEl("label", { for: inputId, text: task.text }),
       ...extras
     ]),
-    links.length ? planEl("nav", { className: "related-links plan-links", "aria-label": "Материалы к задаче" }, links) : null,
+    links.length ? planEl("div", { className: "related-links plan-links", role: "group", "aria-label": "Материалы к задаче" }, links) : null,
     planAcceptBlock(task),
     planModelBlock(task),
     lcNode,
