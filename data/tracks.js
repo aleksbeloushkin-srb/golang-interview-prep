@@ -723,12 +723,14 @@ const TRACKS = {
       "docs/verification/fixtures/docker/review/df12-1.Dockerfile",
       "docs/verification/fixtures/docker/review/df12-3.Dockerfile",
       "docs/verification/fixtures/compose/review/dc11.compose.yaml",
-      "docs/verification/fixtures/compose/review/dc12.compose.yaml"
+      "docs/verification/fixtures/compose/review/dc12.compose.yaml",
+      "docs/verification/fixtures/build/review/df12-2.Dockerfile"
     ],
     intro: [
       "Набить руку на Dockerfile для Go: написать его с чистого листа за пять минут и за столько же найти ошибки в чужом. В каждой кате один и тот же маленький сервис и одно новое требование к образу.",
       "Проверка двойная. На странице — по тексту: что не так, в какой строке и чем это кончится. У себя — `check.sh`: он собирает образ, запускает контейнер и останавливает его. Сервис, проверка и эталоны — в справке «Каты на Docker».",
-      "Блок 4 — про Compose: тот же подход, но сервису нужна база. Там своя проверка, `check-compose.sh`, и своя справка — «Каты на Compose»."
+      "Блок 4 — про Compose: тот же подход, но сервису нужна база. Там своя проверка, `check-compose.sh`, и своя справка — «Каты на Compose».",
+      "Блоки 5 и 6 — про сборку настоящего проекта: зависимости, приватный модуль, cgo, два сервиса из одного файла. Проверка — `check-build.sh`, справка — «Каты на сборку»."
     ],
     rules: [
       [
@@ -741,7 +743,7 @@ const TRACKS = {
       ],
       [
         "Готово, когда",
-        "`sh check.sh <ката>` или `sh check-compose.sh <ката>` пишет «Готово: всё сошлось», а на вопрос каты есть ответ одним предложением"
+        "скрипт блока — `check.sh`, `check-compose.sh` или `check-build.sh` — пишет «Готово: всё сошлось», а на вопрос каты есть ответ одним предложением"
       ],
       [
         "Правила и сборка",
@@ -756,7 +758,7 @@ const TRACKS = {
     versions: [
       [
         "Сборщик",
-        "без плагина `buildx` команда `docker build` работает старым сборщиком и пишет `DEPRECATED`. Каты этой части собирает и он, и BuildKit; `COPY --chmod` и `RUN --mount` умеет только BuildKit"
+        "без плагина `buildx` команда `docker build` работает старым сборщиком и пишет `DEPRECATED`. Каты первых четырёх блоков собирает и он; `RUN --mount`, `COPY --chmod` и `<Dockerfile>.dockerignore` умеет только BuildKit"
       ],
       [
         "`golang:1.27-alpine` и `golang:1.27`",
@@ -785,10 +787,11 @@ const TRACKS = {
             label: "D0",
             title: "Docker отвечает, сервис для кат запускается",
             whenRU: "один раз, перед первой катой",
-            doneWhen: "`docker version` показывает и клиента, и сервер; `main.go`, `go.mod` и `check.sh` лежат в папке `docker` твоего go-prep; `go run .` отвечает на `curl localhost:8080/version` словом `dev`, а `Ctrl+C` останавливает его строкой `stopped cleanly`",
+            doneWhen: "`docker version` показывает и клиента, и сервер; `main.go`, `go.mod` и `check.sh` лежат в папке `docker` твоего go-prep; `go run .` отвечает на `curl localhost:8080/version` словом `dev`, а `Ctrl+C` останавливает его строкой `stopped cleanly`. С блока 5 нужен ещё плагин: `docker buildx version` печатает его версию",
             links: [
               "g-docker-run",
-              "g-docker-svc"
+              "g-docker-svc",
+              "g-build-run"
             ],
             refs: [
               {
@@ -1200,6 +1203,187 @@ const TRACKS = {
                 code: "services:\n  postgres:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: notes\n      POSTGRES_PASSWORD: notes\n      POSTGRES_DB: notes\n    volumes:\n      - notes-data:/var/lib/postgresql/data\n      - ./migrations:/docker-entrypoint-initdb.d:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U notes\"]\n      interval: 1s\n\n  app:\n    build: .\n    container_name: notes\n    environment:\n      DATABASE_URL: postgres://notes:notes@localhost:5432/notes\n    ports:\n      - \"127.0.0.1:8080:8080\"\n    healthcheck:\n      test: curl -f http://localhost:8080/readyz\n      interval: 2s\n    depends_on:\n      postgres:\n        condition: service_healthy\n\nvolumes:\n  notes-data:",
                 answer: "Сразу: 1) `localhost` в `DATABASE_URL` — это сам контейнер app, а не база; внутри сети адрес — имя сервиса, `postgres`. 2) Healthcheck через `curl` строкой: в distroless нет ни оболочки, ни `curl`, контейнер навсегда `unhealthy`. Позже: 3) `pg_isready` без `-h` спрашивает сокет и на чистом томе отвечает «готово», пока сервер ещё выполняет скрипты. С `-h` ждать дольше, поэтому нужен и `retries`: без него база станет `unhealthy` после трёх неудач. 4) Файлы из `/docker-entrypoint-initdb.d` выполняются один раз, на пустом томе. Новая миграция до живой базы не дойдёт, для неё нужен отдельный сервис, как в DC4. 5) `container_name`: `up --scale app=2` откажется запускать вторую копию. Без него помешал бы порт 8080: на машине он один. 6) Нет `stop_grace_period`: запрос дольше 10 секунд оборвётся при каждой остановке. Ещё пароль в `environment` — это ката DC8."
               }
+            ]
+          }
+        ]
+      },
+      {
+        id: "f2",
+        title: "Блок 5. Кэш и зависимости",
+        refs: [
+          {
+            t: "Docker: Optimize cache usage in builds",
+            u: "https://docs.docker.com/build/cache/optimize/"
+          },
+          {
+            t: "Dockerfile reference: RUN --mount",
+            u: "https://docs.docker.com/reference/dockerfile/#run---mount"
+          }
+        ],
+        steps: [
+          {
+            id: "f2-1",
+            label: "DF2",
+            title: "Правка за секунду, а не за двадцать",
+            minutes: 20,
+            whenRU: "вне дней плана; после блока Compose — сервис заметок оттуда",
+            doneWhen: "`sh check-build.sh df2` сходится: после правки `main.go` ничего не скачивается, `go build` берёт готовые пакеты из кэша, новая зависимость скачивается одна. Сказано, чем слой с `go mod download` хуже и где он всё-таки нужен",
+            variation: "подключи кэш только к `go mod download`, а `go build` не трогай: он скачает все модули ещё раз. Куда делись те, что уже скачаны?",
+            sayEN: "A separate layer with go mod download is all or nothing: add one dependency and every module is fetched again, and the compiler still starts cold. A cache mount keeps modules and compiled packages between builds on one machine, so a one-line change rebuilds in about a second. On a clean CI runner the mount is empty, and there I still want the layer.",
+            dockerfile: [
+              "stages",
+              "modules",
+              "buildcache"
+            ],
+            links: [
+              "g-build-df2"
+            ]
+          },
+          {
+            id: "f2-2",
+            label: "DF13",
+            title: "Сборка без сети",
+            minutes: 10,
+            whenRU: "вне дней плана; после блока Compose — сервис заметок оттуда",
+            doneWhen: "`sh check-build.sh df13` сходится: образ собирается с `--network=none`. Названа цена: зависимости лежат в репозитории, у этого сервиса — 8 МБ, и обновляются отдельной командой",
+            variation: "сделай `go get golang.org/x/time` и больше ничего: сборка остановится с `inconsistent vendoring`. Почему это лучше, чем молча собрать старый код?",
+            links: [
+              "g-build-df13"
+            ],
+            refs: [
+              {
+                t: "Go Modules Reference: Vendoring",
+                u: "https://go.dev/ref/mod#vendoring"
+              }
+            ]
+          },
+          {
+            id: "f2-3",
+            label: "DF8",
+            title: "Приватный модуль, а токена нигде нет",
+            minutes: 15,
+            whenRU: "вне дней плана; после блока Compose — сервис заметок оттуда",
+            doneWhen: "`sh check-build.sh df8` сходится: модуль скачан из закрытого прокси, а токена нет ни в `docker history` этапа сборки, ни в его файлах. Сказано, почему искать надо в этапе сборки, а не в финальном образе",
+            variation: "смени токен и собери ещё раз: шаг с секретом останется `CACHED`. Почему сборщик не заметил замены?",
+            sayEN: "The token goes in as a build secret: RUN --mount=type=secret gives one step a file that exists only while the step runs. A build argument would stay in the history of the build stage, and so would any file I wrote from the secret. The final image looks clean in both cases, so I check the build stage.",
+            dockerfile: [
+              "secretmount",
+              "secrets"
+            ],
+            links: [
+              "g-build-df8",
+              "c71"
+            ],
+            refs: [
+              {
+                t: "Docker: Build secrets",
+                u: "https://docs.docker.com/build/building/secrets/"
+              },
+              {
+                t: "Go Modules Reference: Private modules",
+                u: "https://go.dev/ref/mod#private-modules"
+              }
+            ]
+          },
+          {
+            id: "f2-4",
+            label: "DF14",
+            title: "cgo: кому нужна C-библиотека",
+            minutes: 15,
+            whenRU: "вне дней плана; после блока Compose — сервис заметок оттуда",
+            doneWhen: "`sh check-build.sh df14` сходится: контейнер печатает версию zlib, образ меньше 30 МБ. Сказано, из какого образа берётся библиотека при статической сборке и из какого — при динамической",
+            variation: "собери динамически и запусти в `alpine:3.22`: версия zlib станет другой, хотя код и этап сборки прежние. Кто её теперь выбирает?",
+            dockerfile: [
+              "stages",
+              "linked"
+            ],
+            links: [
+              "g-build-df14"
+            ],
+            refs: [
+              {
+                t: "Command cgo",
+                u: "https://pkg.go.dev/cmd/cgo"
+              }
+            ]
+          },
+          {
+            id: "f2-5",
+            label: "DF12.2",
+            title: "Ревью: сборка, которая каждый раз начинается с нуля",
+            minutes: 15,
+            whenRU: "вне дней плана; после блока Compose — сервис заметок оттуда",
+            doneWhen: "найдены все шесть проблем, у каждой названа цена; исправленный файл проходит `sh check-build.sh df2`",
+            variation: "собери файл как есть, поправь `main.go` и собери ещё раз с `--progress=plain`: сколько шагов осталось `CACHED`?",
+            dockerfile: [
+              "modules",
+              "buildcache",
+              "packages",
+              "static",
+              "user",
+              "exec"
+            ],
+            links: [
+              "g-build-df2",
+              "g-docker-df9"
+            ],
+            refs: [
+              {
+                t: "Docker: Best practices, apt-get",
+                u: "https://docs.docker.com/build/building/best-practices/#apt-get"
+              }
+            ],
+            review: [
+              {
+                title: "шесть проблем",
+                question: "Dockerfile сервиса заметок. Сборка проходит, но правка одной строки стоит полминуты. Найди шесть проблем; `.dockerignore` в проекте нет.",
+                code: "FROM golang:1.27 AS build\nWORKDIR /src\nCOPY . .\nRUN apt-get update\nRUN apt-get install -y zip\nRUN go mod download\nRUN --mount=type=cache,target=/go/pkg/mod go vet ./...\nRUN CGO_ENABLED=0 go build -o /out/notes .\nRUN rm -rf /go/pkg/mod /var/lib/apt/lists/*\n\nFROM debian:13-slim\nRUN apt-get update && apt-get install -y ca-certificates\nCOPY --from=build /out/notes /notes\nUSER nobody\nENTRYPOINT [\"/notes\"]",
+                answer: "1) `COPY . .` стоит раньше всего: любая правка сбрасывает каждый шаг ниже. В опыте после правки `main.go` заново прошли `apt-get update`, установка и `go mod download`. 2) `apt-get update` отдельным `RUN`: добавишь пакет — `update` останется из кэша, и искать его будут по старому списку. 3) Нет `.dockerignore`: в сборку едет `.git`, и каждый коммит сбрасывает `COPY`, даже если код не менялся. 4) Кэш у `go vet` закрывает папку, в которую модули только что скачал слой: на пустом кэше `go vet` качает их второй раз. 5) `rm -rf` отдельным `RUN` ничего не убирает: его слой — 0 байт, прежние на месте. 6) Финальный образ — целый Debian со списками apt: 142 МБ, а с distroless было бы 13. Пользователь там не root, но обновлять придётся весь Debian."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "f6",
+        title: "Блок 6. Dockerfile в проекте",
+        refs: [
+          {
+            t: "Docker: Build context, .dockerignore",
+            u: "https://docs.docker.com/build/concepts/context/#dockerignore-files"
+          },
+          {
+            t: "Docker: остановиться на нужном этапе, --target",
+            u: "https://docs.docker.com/build/building/multi-stage/#stop-at-a-specific-build-stage"
+          }
+        ],
+        steps: [
+          {
+            id: "f6-1",
+            label: "DF18",
+            title: "Где лежит Dockerfile и что видит сборка",
+            minutes: 10,
+            whenRU: "вне дней плана; после блока Compose — сервис заметок оттуда",
+            doneWhen: "`sh check-build.sh df18` сходится: образ собирается из корня проекта, а `.git`, `.env` и `deploy/prod.env` в сборку не попадают. Сказано, что такое контекст и почему `COPY ../go.mod` не поможет",
+            variation: "положи тот же список исключений в `deploy/.dockerignore`: сборка пройдёт без единого предупреждения. Что теперь лежит в образе этапа сборки?",
+            links: [
+              "g-build-df18",
+              "g-docker-df9"
+            ]
+          },
+          {
+            id: "f6-2",
+            label: "DF6",
+            title: "Два сервиса из одного файла",
+            minutes: 15,
+            whenRU: "вне дней плана; после блока Compose — сервис заметок оттуда",
+            doneWhen: "`sh check-build.sh df6` сходится: `--target api` и `--target worker` дают по образу с одним бинарём, и второй берёт готовую сборку первого. Сказано, что соберёт `docker build` без `--target`",
+            variation: "сделай иначе: один этап и `ARG SERVICE` с `go build ./cmd/$SERVICE`. Сколько раз теперь компилируется общий код и что меняет кэш из DF2?",
+            dockerfile: [
+              "targets"
+            ],
+            links: [
+              "g-build-df6"
             ]
           }
         ]

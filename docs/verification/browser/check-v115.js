@@ -29,9 +29,9 @@ const shots = process.argv[2];
     const p = await open(w, h);
     const page = await p.evaluate(() => ({ title: document.getElementById("practice-title").textContent, steps: [...document.querySelectorAll(".track-step h4 .track-label")].map(n => n.textContent).join(), same: document.querySelectorAll(".track-step").length === TRACKS["track-docker"].blocks.flatMap(b => b.steps).length,
       sum: document.querySelector(".practice-track .accent-text").textContent, versions: document.querySelector(".track-versions > summary").textContent, checks: [...document.querySelectorAll(".dockerfile-check")].map(n => n.closest(".track-step").id.slice(6)).join(), closed: [...document.querySelectorAll(".practice-track details")].every(d => !d.open), when: [...document.querySelectorAll(".track-when")].every(n => n.textContent.trim().length > 10) }));
-    ok(`${w}: the track with its steps, everything folded`, page.title === "Трек: Docker для Go-сервиса" && page.same && page.steps === "D0,DF1,DF7,DF9,DF3,DF4,DF5,DF12.1,DF12.3,DC1,DC3,DC4,DC5,DC9,DC8,DC11,DC12" && page.closed && page.when, JSON.stringify(page));
-    ok(`${w}: the summary does not speak about plan days it does not have`, page.sum === "Шагов: 17. В дни плана они не входят: проходи, когда удобно." && page.versions === "Образы и сборщик: что проговорить", page.sum);
-    ok(`${w}: the check by text stands where a Dockerfile is written`, page.checks === "f1-1,f1-2,f1-4,f3-2,f7-1,f7-2", page.checks);
+    ok(`${w}: the track with its steps, everything folded`, page.title === "Трек: Docker для Go-сервиса" && page.same && page.steps === "D0,DF1,DF7,DF9,DF3,DF4,DF5,DF12.1,DF12.3,DC1,DC3,DC4,DC5,DC9,DC8,DC11,DC12,DF2,DF13,DF8,DF14,DF12.2,DF18,DF6" && page.closed && page.when, JSON.stringify(page));
+    ok(`${w}: the summary does not speak about plan days it does not have`, page.sum === "Шагов: 24. В дни плана они не входят: проходи, когда удобно." && page.versions === "Образы и сборщик: что проговорить", page.sum);
+    ok(`${w}: the check by text stands where a Dockerfile is written`, page.checks === "f1-1,f1-2,f1-4,f3-2,f7-1,f7-2,f2-1,f2-3,f2-4,f2-5,f6-2", page.checks);
     // Проверка по тексту
     let r = await check(p, "f1-1", "");
     ok(`${w}: an empty field asks for a file`, r.summary === "Вставь свой Dockerfile: пока поле пустое." && !r.good && !r.bad.length, r.summary);

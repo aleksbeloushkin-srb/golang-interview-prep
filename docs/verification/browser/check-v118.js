@@ -11,7 +11,8 @@ const shots = process.argv[2];
   const open = async (w, hash, h = w <= 640 ? 844 : 900) => {
     const touch = w <= 640, p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch })).newPage();
     p.on("pageerror", e => errors.push(`${w} ${hash}: ${e.message}`)); p.on("console", m => { if (m.type() === "error") errors.push(`${w} ${hash}: ${m.text()}`); });
-    await p.goto(base + hash); await p.waitForTimeout(400); return p;
+    await p.goto(base + hash); await p.waitForFunction(() => ["practice-title", "plan-week-title"].some(id => document.getElementById(id)?.offsetParent), null, { timeout: 15000 }); // the live site comes over the network
+    await p.waitForTimeout(300); return p;
   };
   const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(120); };
   const overflow = p => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

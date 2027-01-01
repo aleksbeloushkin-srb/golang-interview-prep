@@ -1925,6 +1925,158 @@ const GUIDES = {
         ]
       }
     ]
+  },
+  "build-katas": {
+    title: "Каты на сборку: кэш, зависимости, проект",
+    intro: [
+      "Файлы для блоков 5 и 6 трека «Docker для Go-сервиса». У каждой каты своя папка, Dockerfile пишешь сам. Эталоны свёрнуты: открой их после своей попытки.",
+      "Все файлы проверены настоящей сборкой: каждый эталон проходит `check-build.sh`, а каждое неправильное решение из шагов он отвергает."
+    ],
+    sections: [
+      {
+        id: "run",
+        title: "Как запустить",
+        paragraphs: [
+          "Проверка собирает в копии папки и твои файлы не меняет. Для DF8 она поднимает контейнер с прокси модулей и потом убирает его.",
+          "Нужен плагин `buildx`. Docker Desktop и пакеты Docker для Linux ставят его сами; для colima на Mac — первые три команды."
+        ],
+        code: {
+          label: "Команды из корня go-prep",
+          text: "brew install docker-buildx\nmkdir -p ~/.docker/cli-plugins\nln -sfn \"$(brew --prefix)/opt/docker-buildx/bin/docker-buildx\" ~/.docker/cli-plugins/docker-buildx\ndocker buildx version\n\nmkdir -p build && cd build\ncp -R ../compose notes      # сервис заметок из блока Compose\nmkdir -p private/proxy zlib project/cmd/api project/cmd/worker project/deploy\n# положи сюда check-build.sh, остальные файлы — из разделов кат\nsh check-build.sh df2"
+        },
+        files: [
+          {
+            name: "check-build.sh",
+            code: "#!/bin/sh\n# Проверка кат Docker про сборку: sh check-build.sh <ката>\n#   ката и её папка: df2 и df13 — notes, df8 — private, df14 — zlib, df18 и df6 — project\n#   твой Dockerfile лежит в папке каты, у df18 и df6 — в project/deploy\n# Собирает в копии папки, твои файлы не меняет. Контейнеры и копию убирает за собой, образ katabuild-check:<ката> остаётся.\nset -u\nexport BUILDX_NO_DEFAULT_ATTESTATIONS=1\n\nkata=${1:-}\nimage=katabuild-check:$kata\nmark=$(date +%s)-$$ # попадает в копии файлов, чтобы слои прошлого запуска не помогали\nproxy=katabuild-proxy\nfailed=0\ntmp=\n\nok() { printf '  ✓ %s\\n' \"$1\"; }\nno() { printf '  ✗ %s\\n' \"$1\"; failed=$((failed + 1)); }\nstop_here() { printf '  ✗ %s\\n' \"$1\"; exit 1; }\n\ncleanup() {\n  docker rm -f \"$proxy\" >/dev/null 2>&1\n  if [ -n \"$tmp\" ]; then rm -r \"$tmp\"; fi\n}\ntrap cleanup EXIT\n\nwork_in() { # work_in <папка каты> <путь Dockerfile в ней>\n  if [ ! -f \"$1/$2\" ]; then stop_here \"нет файла $1/$2\"; fi\n  tmp=$(mktemp -d); cp -R \"$1/.\" \"$tmp/\"; file=$2\n}\n\nrun_build() { # run_build [аргументы docker build]: журнал сборки — в $log\n  log=$(cd \"$tmp\" && docker build --progress=plain -f \"$file\" \"$@\" . 2>&1)\n}\n\nbuild() {\n  run_build -t \"$image\" \"$@\" || { printf '%s\\n' \"$log\" | grep -v '^#[0-9]* \\(DONE\\|CACHED\\)' | tail -12; stop_here \"образ не собрался\"; }\n}\n\nstep() { # step <что ищем>: строка шага с такой командой\n  printf '%s\\n' \"$log\" | grep -E '^#[0-9]+ \\[' | grep -E \"$1\" | head -1\n}\n\ncached() { # cached <что ищем>: шаг взят из кэша\n  printf '%s\\n' \"$log\" | grep -qx \"$(step \"$1\" | cut -d' ' -f1) CACHED\"\n}\n\ndownloads() { printf '%s\\n' \"$log\" | grep -c 'go: downloading'; }\n\nfolder() { # folder <переменная Go> <папка по умолчанию>: другая, если её задаёт Dockerfile\n  found=$(sed -n \"s/.*[[:space:]]$1[= ]\\\"\\{0,1\\}\\([^ \\\"]*\\).*/\\1/p\" \"$tmp/$file\" | tail -1); printf '%s' \"${found:-$2}\"\n}\n\nmounted() { # mounted <что ищем> <папка>: к шагу подключён кэш сборщика на эту папку\n  for mount in $(step \"$1\" | grep -oE -- '--mount=[^ ]+'); do\n    case \",${mount#--mount=},\" in *,type=cache,*) case \",${mount#--mount=},\" in *,target=\"$2\",* | *,target=\"$2\"/,* | *,dst=\"$2\",* | *,destination=\"$2\",*) return 0 ;; esac ;; esac\n  done\n  return 1\n}\n\nbuild_stages() { # имена этапов: первый — тот, в котором собирает Go\n  stages=$(sed -n 's/^[Ff][Rr][Oo][Mm] .* [Aa][Ss] \\([^ ]*\\) *$/\\1/p' \"$tmp/$file\")\n  stage=$(sed -n 's/^[Ff][Rr][Oo][Mm] .*golang.* [Aa][Ss] \\([^ ]*\\) *$/\\1/p' \"$tmp/$file\" | head -1)\n  if [ -z \"$stage\" ]; then stop_here \"дай этапу сборки имя: FROM golang:… AS build\"; fi\n}\n\nsmall() { # small <МБ>\n  size=$(($(docker image inspect \"$image\" --format '{{.Size}}') / 1000000))\n  if [ \"$size\" -lt \"$1\" ]; then ok \"образ $size МБ\"; else no \"образ $size МБ: в нём остался компилятор или кэш модулей\"; fi\n}\n\nsays() { # says <образ> <что должен напечатать>\n  got=$(docker run --rm \"$1\" 2>&1 | head -1)\n  case \"$got\" in\n    \"$2\"*) ok \"контейнер запускается: ${got}\" ;;\n    *) no \"контейнер должен напечатать «$2…», а говорит: ${got}\" ;;\n  esac\n}\n\nfresh_modules() { # что скачала последняя сборка: пусто — ничего лишнего\n  if [ \"$(downloads)\" -gt \"$1\" ]; then echo \"go build качает модули: $(downloads)\"; return; fi\n  if [ -z \"$(step 'go mod download')\" ] || mounted 'go mod download' \"$modules\"; then return; fi\n  if ! cached 'go mod download'; then echo \"go mod download выполняется заново и качает все модули\"; fi\n}\n\nif ! docker buildx version >/dev/null 2>&1; then stop_here \"нет плагина buildx, а RUN --mount умеет только он: установка — шаг D0 трека\"; fi\n\necho \"Ката $kata\"\ncase \"$kata\" in\n  df2)\n    work_in notes Dockerfile; modules=$(folder GOMODCACHE /go/pkg/mod); packages=$(folder GOCACHE /root/.cache/go-build)\n    if [ -d \"$tmp/vendor\" ]; then rm -r \"$tmp/vendor\"; fi # осталась от DF13, здесь она ни при чём\n    build; ok \"образ собрался\"; small 20\n    printf '\\n// %s\\n' \"$mark\" >>\"$tmp/main.go\"; build\n    extra=$(fresh_modules 0); if [ -z \"$extra\" ]; then ok \"после правки main.go ничего не скачивается\"; else no \"после правки main.go $extra\"; fi\n    if mounted 'go build' \"$packages\"; then ok \"go build берёт готовые пакеты из кэша\"; else no \"go build каждый раз компилирует с нуля и зависимости, и стандартную библиотеку\"; fi\n    printf '\\n// %s\\nrequire golang.org/x/time v0.13.0\\n' \"$mark\" >>\"$tmp/go.mod\"\n    printf '%s\\n' 'golang.org/x/time v0.13.0 h1:eUlYslOIt32DgYD6utsuUeHs4d7AsEYLuIAdg7FlYgI=' 'golang.org/x/time v0.13.0/go.mod h1:eL/Oa2bBBK0TkX57Fyni+NgnyQQN4LitPmob2Hjnqw4=' >>\"$tmp/go.sum\"\n    printf 'package main\\n\\nimport \"golang.org/x/time/rate\"\\n\\nvar limit = rate.Inf\\n' >\"$tmp/limit.go\"; build\n    extra=$(fresh_modules 1); if [ -z \"$extra\" ]; then ok \"новая зависимость скачивается одна\"; else no \"после новой зависимости $extra\"; fi ;;\n  df13)\n    work_in notes Dockerfile\n    if [ ! -f \"$tmp/vendor/modules.txt\" ]; then stop_here \"нет папки notes/vendor: go mod vendor\"; fi\n    sed 's/--mount=type=cache[^ ]*//g' \"$tmp/$file\" >\"$tmp/katabuild.Dockerfile\"; file=katabuild.Dockerfile # кэш не должен помогать\n    if run_build -t \"$image\" --network=none --no-cache; then ok \"собирается без сети\"; small 20\n    else no \"без сети не собирается: $(printf '%s\\n' \"$log\" | grep -E 'dial tcp|inconsistent vendoring|cannot find' | head -1 | sed 's/^#[0-9]* [0-9.]* //' | cut -c1-150)\"; fi ;;\n  df8)\n    work_in private Dockerfile; build_stages\n    token=kata-$mark\n    docker rm -f \"$proxy\" >/dev/null 2>&1\n    docker create --name \"$proxy\" -e TOKEN=\"$token\" -w /proxy golang:1.27-alpine go run proxy.go >/dev/null || stop_here \"прокси модулей не создался\"\n    docker cp -q \"$tmp/proxy/proxy.go\" \"$proxy:/proxy/proxy.go\" && docker start \"$proxy\" >/dev/null || stop_here \"прокси модулей не запустился\"\n    tries=0\n    until docker exec \"$proxy\" wget -q -O /dev/null \"http://127.0.0.1:8081/$token/corp.example/greeting/@v/list\" 2>/dev/null; do\n      tries=$((tries + 1)); if [ \"$tries\" -gt 60 ]; then docker logs \"$proxy\" 2>&1 | tail -3; stop_here \"прокси модулей не отвечает\"; fi; sleep 0.5\n    done\n    address=http://$(docker inspect \"$proxy\" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'):8081/$token\n    secret=$tmp/../$(basename \"$tmp\").goproxy; printf '%s' \"$address\" >\"$secret\"\n    run_build -t \"$image\" --no-cache --secret id=goproxy,src=\"$secret\" --build-arg GOPROXY=\"$address\"; built=$? # смену секрета кэш не замечает\n    for stage in $stages; do (cd \"$tmp\" && docker build -q -f \"$file\" --target \"$stage\" -t \"$image-$stage\" --secret id=goproxy,src=\"$secret\" --build-arg GOPROXY=\"$address\" .) >/dev/null 2>&1; done\n    rm \"$secret\"\n    if [ \"$built\" -ne 0 ]; then printf '%s\\n' \"$log\" | sed \"s/$token/<токен>/g\" | grep -v '^#[0-9]* \\(DONE\\|CACHED\\)' | tail -8; stop_here \"образ не собрался\"; fi\n    says \"$image\" \"hello, docker\"\n    for stage in $stages; do\n      if docker history --no-trunc --format '{{.CreatedBy}}' \"$image-$stage\" | grep -q \"$token\"; then no \"токен виден в docker history этапа $stage\"; else ok \"в docker history этапа $stage токена нет\"; fi\n      if docker save \"$image-$stage\" | grep -q \"$token\"; then no \"токен остался в образе этапа $stage: в файле или в переменной\"; else ok \"в файлах и настройках этапа $stage токена нет\"; fi\n    done ;;\n  df14)\n    work_in zlib Dockerfile; build; ok \"образ собрался\"; small 30; says \"$image\" \"zlib \" ;;\n  df18)\n    work_in project deploy/Dockerfile; build_stages\n    git init -q \"$tmp\"; mkdir -p \"$tmp/bin\"; echo PASSWORD=x >\"$tmp/.env\"; echo PASSWORD=x >\"$tmp/deploy/prod.env\"; echo old >\"$tmp/bin/old-build\"\n    build; ok \"образ собирается из корня проекта\"; says \"$image\" api\n    (cd \"$tmp\" && docker build -q -f \"$file\" --target \"$stage\" -t \"$image-$stage\" .) >/dev/null 2>&1\n    found=$(docker run --rm --entrypoint find \"$image-$stage\" / -xdev \\( -name .env -o -name prod.env -o -name old-build -o -path '*/.git/HEAD' \\) 2>/dev/null)\n    for part in .git/HEAD /.env deploy/prod.env bin/old-build; do\n      case \"$found\" in *\"$part\"*) no \"в сборку попадает ${part#/}\" ;; *) ok \"${part#/} в сборку не попадает\" ;; esac\n    done ;;\n  df6)\n    work_in project deploy/Dockerfile\n    for code in \"$tmp\"/cmd/*/*.go; do printf '\\n// %s\\n' \"$mark\" >>\"$code\"; done\n    for service in api worker; do\n      if ! run_build --target \"$service\" -t \"$image-$service\"; then printf '%s\\n' \"$log\" | tail -2; stop_here \"цель $service не собралась\"; fi\n      if [ \"$service\" = worker ]; then\n        if cached 'go build'; then ok \"второй сервис берёт готовую сборку первого\"; else no \"для второго сервиса go build выполняется заново\"; fi\n      fi\n      says \"$image-$service\" \"$service\"\n      box=$(docker create \"$image-$service\"); inside=$(docker export \"$box\" | tar -t | grep -E '(^|/)(api|worker)$' | tr '\\n' ' '); docker rm \"$box\" >/dev/null\n      case \"$inside\" in *' '*' '*) no \"в образе $service лежат оба бинаря: $inside\" ;; *) ok \"в образе $service только свой бинарь\" ;; esac\n    done ;;\n  *)\n    echo \"какая ката? df2 df13 df8 df14 df18 df6\"; exit 2 ;;\nesac\n\nif [ \"$failed\" -eq 0 ]; then echo \"Готово: всё сошлось\"; else echo \"Не сошлось: $failed\"; exit 1; fi"
+          }
+        ]
+      },
+      {
+        id: "df2",
+        title: "DF2. Кэш зависимостей",
+        paragraphs: [
+          "Папка `notes`, Dockerfile там уже есть: модули скачивает отдельный слой. Но правка `main.go` всё равно компилирует всё с нуля, а новая зависимость заново скачивает все остальные. Сделай так, чтобы правка собиралась около секунды, а новая зависимость скачивалась одна. Проверка — `sh check-build.sh df2`."
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN --mount=type=cache,target=/go/pkg/mod \\\n    --mount=type=cache,target=/root/.cache/go-build \\\n    CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/notes .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/notes /notes\nUSER nonroot:nonroot\nEXPOSE 8080\nENTRYPOINT [\"/notes\"]"
+          }
+        ]
+      },
+      {
+        id: "df13",
+        title: "DF13. Без сети",
+        paragraphs: [
+          "Та же папка `notes`. Сделай так, чтобы образ собирался с `docker build --network=none`: так бывает там, где у сборки нет выхода наружу. Зависимости придётся положить в проект, командой `go` у себя на машине. Проверка — `sh check-build.sh df13`; кэш из DF2 она отключает."
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/notes .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/notes /notes\nUSER nonroot:nonroot\nEXPOSE 8080\nENTRYPOINT [\"/notes\"]"
+          }
+        ]
+      },
+      {
+        id: "df8",
+        title: "DF8. Приватный модуль",
+        paragraphs: [
+          "Папка `private`. Сервис берёт модуль `corp.example/greeting` из закрытого прокси. Токен — часть адреса, как у облачных реестров: `http://…/<токен>`. Проверка поднимает этот прокси из `private/proxy/proxy.go` и передаёт адрес секретом `goproxy`. Отдай его Go как `GOPROXY`, и только на один шаг.",
+          "Почему не логин и пароль: по `http` Go их не отправит — `refusing to pass credentials to insecure URL`. Проверка — `sh check-build.sh df8`."
+        ],
+        files: [
+          {
+            name: "main.go",
+            code: "// The service of the kata about a private module.\npackage main\n\nimport (\n\t\"fmt\"\n\n\t\"corp.example/greeting\"\n)\n\nfunc main() { fmt.Println(greeting.Hello(\"docker\")) }"
+          },
+          {
+            name: "go.mod",
+            code: "module example.com/katagreet\n\ngo 1.24\n\nrequire corp.example/greeting v1.0.0"
+          },
+          {
+            name: "go.sum",
+            code: "corp.example/greeting v1.0.0 h1:OTi9UgtOZVbC+El9vX2E+gKPWRsTImyRf6HYf8Ygb/Q=\ncorp.example/greeting v1.0.0/go.mod h1:6kAZRqs6Prs0ufrGWSChyutbYKB48R6AIfV0lK1XCLI="
+          },
+          {
+            name: "proxy.go",
+            code: "// A private module proxy for the kata: one module, corp.example/greeting. The token is a part of the address, as in\n// hosted registries: GOPROXY=http://<host>:8081/<token>.\npackage main\n\nimport (\n\t\"archive/zip\"\n\t\"fmt\"\n\t\"log\"\n\t\"net/http\"\n\t\"os\"\n)\n\nconst (\n\tmodule  = \"corp.example/greeting\"\n\tversion = \"v1.0.0\"\n)\n\nvar files = map[string]string{\n\t\"go.mod\":      \"module corp.example/greeting\\n\\ngo 1.24\\n\",\n\t\"greeting.go\": \"// Package greeting is a private module of the company.\\npackage greeting\\n\\n// Hello greets name.\\nfunc Hello(name string) string { return \\\"hello, \\\" + name }\\n\",\n}\n\nfunc main() {\n\tprefix := \"/\" + os.Getenv(\"TOKEN\") + \"/\" + module + \"/@v/\"\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET \"+prefix+\"list\", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, version) })\n\tmux.HandleFunc(\"GET \"+prefix+version+\".info\", func(w http.ResponseWriter, _ *http.Request) {\n\t\tfmt.Fprintf(w, `{\"Version\":%q,\"Time\":\"2026-12-01T00:00:00Z\"}`, version)\n\t})\n\tmux.HandleFunc(\"GET \"+prefix+version+\".mod\", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, files[\"go.mod\"]) })\n\tmux.HandleFunc(\"GET \"+prefix+version+\".zip\", func(w http.ResponseWriter, _ *http.Request) {\n\t\tarchive := zip.NewWriter(w)\n\t\tfor _, name := range []string{\"go.mod\", \"greeting.go\"} {\n\t\t\tfile, err := archive.Create(module + \"@\" + version + \"/\" + name)\n\t\t\tif err == nil {\n\t\t\t\t_, err = file.Write([]byte(files[name]))\n\t\t\t}\n\t\t\tif err != nil {\n\t\t\t\tlog.Print(err)\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t\tif err := archive.Close(); err != nil {\n\t\t\tlog.Print(err)\n\t\t}\n\t})\n\tmux.HandleFunc(\"/\", func(w http.ResponseWriter, _ *http.Request) {\n\t\thttp.Error(w, \"this module needs a token\", http.StatusUnauthorized)\n\t})\n\tlog.Fatal(http.ListenAndServe(\":8081\", mux))\n}"
+          }
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN --mount=type=secret,id=goproxy \\\n    GOPROXY=\"$(cat /run/secrets/goproxy)\" go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/svc .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/svc /svc\nUSER nonroot:nonroot\nENTRYPOINT [\"/svc\"]"
+          }
+        ]
+      },
+      {
+        id: "df14",
+        title: "DF14. cgo",
+        paragraphs: [
+          "Папка `zlib`. Программа спрашивает версию у C-библиотеки. Собери её на `golang:1.27-alpine`: компилятор, заголовки и библиотеку ставит `apk add`. Финальный образ выбери сам, но компилятору в нём не место. Проверка — `sh check-build.sh df14`."
+        ],
+        files: [
+          {
+            name: "main.go",
+            code: "// The service of the kata about cgo: it asks the C library zlib for its version.\npackage main\n\n/*\n#cgo LDFLAGS: -lz\n#include <zlib.h>\n*/\nimport \"C\"\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"zlib\", C.GoString(C.zlibVersion())) }"
+          },
+          {
+            name: "go.mod",
+            code: "module example.com/katazlib\n\ngo 1.24"
+          }
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nRUN apk add --no-cache gcc musl-dev zlib-dev zlib-static\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=1 go build -trimpath \\\n    -ldflags=\"-s -w -linkmode external -extldflags '-static'\" -o /out/svc .\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/svc /svc\nUSER nonroot:nonroot\nENTRYPOINT [\"/svc\"]"
+          }
+        ]
+      },
+      {
+        id: "df18",
+        title: "DF18. Где лежит Dockerfile",
+        paragraphs: [
+          "Папка `project`, в ней два сервиса: `cmd/api/api.go` и `cmd/worker/worker.go`. Напиши `deploy/Dockerfile` для `api` и сделай так, чтобы `.git`, `bin/` и файлы `.env` на любой глубине до сборки не доехали. Мест для списка исключений два, подойдёт любое. Проверка — `sh check-build.sh df18`."
+        ],
+        files: [
+          {
+            name: "go.mod",
+            code: "module example.com/katabank\n\ngo 1.24"
+          },
+          {
+            name: "api.go",
+            code: "// Command api is one of the two services of the kata.\npackage main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"api\") }"
+          },
+          {
+            name: "worker.go",
+            code: "// Command worker is the other service of the kata.\npackage main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"worker\") }"
+          }
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/api ./cmd/api\n\nFROM gcr.io/distroless/static-debian13:nonroot\nCOPY --from=build /out/api /api\nUSER nonroot:nonroot\nENTRYPOINT [\"/api\"]"
+          },
+          {
+            name: "Dockerfile.dockerignore",
+            code: ".git\nbin\n**/*.env\n**/.env"
+          }
+        ]
+      },
+      {
+        id: "df6",
+        title: "DF6. Два сервиса",
+        paragraphs: [
+          "Дополни `deploy/Dockerfile` из DF18: этап `api`, этап `worker` и общая сборка для обоих. В каждом образе — только свой бинарь. Проверка — `sh check-build.sh df6`: второй сервис должен взять готовую сборку первого."
+        ],
+        solution: [
+          {
+            name: "Dockerfile",
+            code: "FROM golang:1.27-alpine AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/ ./cmd/...\n\nFROM gcr.io/distroless/static-debian13:nonroot AS base\nUSER nonroot:nonroot\n\nFROM base AS api\nCOPY --from=build /out/api /api\nENTRYPOINT [\"/api\"]\n\nFROM base AS worker\nCOPY --from=build /out/worker /worker\nENTRYPOINT [\"/worker\"]"
+          }
+        ]
+      }
+    ]
   }
 };
 
@@ -2004,5 +2156,13 @@ const GUIDE_LINKS = {
   "g-compose-dc4": { guide: "compose-katas", section: "dc4", label: "DC4: задание и эталон" },
   "g-compose-dc5": { guide: "compose-katas", section: "dc5", label: "DC5: задание и эталон" },
   "g-compose-dc9": { guide: "compose-katas", section: "dc9", label: "DC9: задание и эталон" },
-  "g-compose-dc8": { guide: "compose-katas", section: "dc8", label: "DC8: задание и эталон" }
+  "g-compose-dc8": { guide: "compose-katas", section: "dc8", label: "DC8: задание и эталон" },
+  "g-build": { guide: "build-katas", section: null, label: "Каты на сборку: кэш, зависимости, проект" },
+  "g-build-run": { guide: "build-katas", section: "run", label: "Сборка: установка buildx и как запустить каты" },
+  "g-build-df2": { guide: "build-katas", section: "df2", label: "DF2: задание и эталон" },
+  "g-build-df13": { guide: "build-katas", section: "df13", label: "DF13: задание и эталон" },
+  "g-build-df8": { guide: "build-katas", section: "df8", label: "DF8: файлы и эталон" },
+  "g-build-df14": { guide: "build-katas", section: "df14", label: "DF14: файлы и эталон" },
+  "g-build-df18": { guide: "build-katas", section: "df18", label: "DF18: файлы и эталон" },
+  "g-build-df6": { guide: "build-katas", section: "df6", label: "DF6: задание и эталон" }
 };

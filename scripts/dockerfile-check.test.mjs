@@ -21,6 +21,9 @@ test('every reference passes the rules of its kata', () => {
   for (const [label, file] of [['DF1', 'df1'], ['DF7', 'df7'], ['DF5', 'df5'], ['DF3', 'df3'], ['DF12.1', 'review/df12-1.fixed'], ['DF12.3', 'review/df12-3.fixed']]) {
     assert.deepEqual(caught(fixture(`${file}.Dockerfile`), rulesOf(label)), [], label);
   }
+  for (const [label, file] of [['DF2', 'df2'], ['DF8', 'df8'], ['DF14', 'df14'], ['DF6', 'df6'], ['DF12.2', 'review/df12-2.fixed']]) {
+    assert.deepEqual(caught(fixture(`${file}.Dockerfile`, 'build'), rulesOf(label)), [], label);
+  }
 });
 
 test('a wrong file is caught for its own reasons and nothing else', () => {
@@ -31,12 +34,83 @@ test('a wrong file is caught for its own reasons and nothing else', () => {
   assert.deepEqual(caught(fixture('wrong/df4-shell.Dockerfile'), rules).sort(), ['exec', 'static', 'user']);
   assert.deepEqual(caught(fixture('df1.Dockerfile'), rulesOf('DF7')), ['version']);
   assert.deepEqual(caught(fixture('df1.Dockerfile'), rulesOf('DF5')), ['health']);
+  for (const [label, file, want] of [
+    ['DF2', 'df2-naive', ['modules', 'buildcache']], ['DF2', 'df2-half', ['modules', 'buildcache']], ['DF2', 'df2-download', ['modules', 'buildcache']], ['DF2', 'df2-layer', ['buildcache']],
+    ['DF8', 'df8-arg', ['secretmount']], ['DF8', 'df8-env-file', ['secretmount']], ['DF14', 'df14-dynamic', ['linked']], ['DF14', 'df14-off', ['linked']], ['DF6', 'df6-arg', ['targets']], ['DF6', 'df6-both', ['targets']]
+  ]) assert.deepEqual(caught(fixture(`wrong/${file}.Dockerfile`, 'build'), rulesOf(label)), want, file);
 });
 
 test('both review files are caught by the rules their answers name', () => {
   assert.deepEqual(caught(fixture('review/df12-1.Dockerfile'), rulesOf('DF12.1')).sort(), [...rulesOf('DF12.1')].sort());
   assert.deepEqual(caught(fixture('review/df12-3.Dockerfile'), rulesOf('DF12.3')).sort(), ['exec', 'health', 'secrets', 'static']);
   assert.deepEqual(lines(fixture('review/df12-3.Dockerfile'), 'secrets'), [7, 8]);
+  const slow = fixture('review/df12-2.Dockerfile', 'build');
+  assert.deepEqual(caught(slow, rulesOf('DF12.2')).sort(), ['buildcache', 'modules', 'packages', 'static']);
+  assert.deepEqual(lines(slow, 'modules'), [6]);
+  assert.deepEqual(lines(slow, 'packages'), [4, 5, 9, 12]);
+});
+
+test('modules: a layer before the sources, a mount on the build itself; a mount only on the download does not help', () => {
+  const said = body => Array.from(checkDockerfile(`FROM golang:1.27 AS build\nWORKDIR /src\n${body}\nFROM scratch\n`, ['modules']).results[0].found, f => f.text).join();
+  for (const good of [
+    'COPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN go build .',
+    'COPY ["go.mod", "go.sum", "./"]\nRUN go mod download && go mod verify\nCOPY . ./\nRUN go vet ./... && go build .',
+    'COPY . .\nRUN --mount=type=cache,target=/go/pkg/mod go build .',
+    'COPY . .\nRUN --mount=target=/go/pkg/mod/,type=cache,id=gomod --mount=type=cache,target=/root/.cache/go-build go build .',
+    'COPY --chown=1 go.* ./\nRUN --mount=type=bind,source=.,target=/x go mod download\nCOPY . .\nRUN go build .'
+  ]) assert.equal(said(good), '', good);
+  assert.match(said('COPY . .\nRUN go build .'), /качает модули сам/);
+  assert.match(said('COPY --link . .\nRUN go mod download\nRUN go build .'), /стоит после `COPY` всего проекта, строка 3/);
+  assert.match(said('COPY go.mod ./\nRUN --mount=type=cache,target=/go/pkg/mod go mod download\nCOPY . .\nRUN go build .'), /этот кэш не подключает/);
+  assert.match(said('COPY . .\nRUN --mount=type=cache,target=/root/.cache/go-build go build .'), /качает модули сам/);
+  assert.match(said('COPY . .\nRUN --mount=type=tmpfs,target=/go/pkg/mod go build .'), /качает модули сам/);
+  assert.match(said('COPY . .\nRUN --mount=type=cache,target=/cache/go/pkg/mod go build .'), /качает модули сам/, 'a cache Go does not look into');
+});
+
+test('caches in folders of one\'s own: GOMODCACHE and GOCACHE decide where the mounts must be', () => {
+  const said = (env, mounts) => Array.from(checkDockerfile(`FROM golang:1.27 AS build\n${env}\nCOPY . .\nRUN ${mounts} go build .\nFROM scratch\n`, ['modules', 'buildcache']).results, r => r.found.map(f => f.text).join()).join(' | ');
+  const own = '--mount=type=cache,target=/gomod --mount=type=cache,target=/gocache/';
+  assert.equal(said('ENV GOCACHE=/gocache GOMODCACHE=/gomod', own), ' | ');
+  assert.equal(said('ENV GOMODCACHE /gomod\nARG GOCACHE=/gocache', own), ' | ');
+  assert.match(said('ENV GOCACHE=/gocache GOMODCACHE=/gomod', '--mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build'), /качает модули сам.*не подключён кэш `\/gocache`/);
+  assert.match(said('ENV GOOS=linux', own), /качает модули сам.*не подключён кэш `\/root\/\.cache\/go-build`/);
+});
+
+test('packages: update, install and the clean-up live in one RUN; apk needs none of this', () => {
+  const said = body => Array.from(checkDockerfile(`FROM debian:13-slim\n${body}\n`, ['packages']).results[0].found, f => f.text).join(' | ');
+  for (const good of ['RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*', 'RUN apt-get update \\\n && apt-get -y install curl \\\n && rm -rf /var/lib/apt/lists/*', 'RUN apk add --no-cache git', 'RUN tar -x < a.tar && rm -rf /tmp/a', 'COPY a b']) assert.equal(said(good), '', good);
+  assert.match(said('RUN apt update'), /отдельно от `install`/);
+  assert.match(said('RUN apt-get update && apt-get install -y curl'), /остались списки пакетов/);
+  assert.match(said('RUN rm -rf /go/pkg/mod'), /`rm` отдельным `RUN`/);
+});
+
+test('a secret: mounted for one step, not passed as an argument and not written down', () => {
+  const said = body => Array.from(checkDockerfile(`FROM golang:1.27 AS build\n${body}\nFROM scratch\n`, ['secretmount']).results[0].found, f => f.text).join(' | ');
+  for (const good of ['RUN --mount=type=secret,id=goproxy GOPROXY="$(cat /run/secrets/goproxy)" go mod download', 'RUN --mount=type=secret,id=goproxy,env=GOPROXY go mod download', 'RUN --mount=type=secret,id=netrc,target=/root/.netrc go mod download 2>&1', 'ENV GOPROXY=https://proxy.golang.org,direct\nRUN --mount=type=secret,id=x go mod download']) assert.equal(said(good), '', good);
+  assert.match(said('RUN go mod download'), /нет `RUN --mount=type=secret`/);
+  assert.match(said('ARG GOPROXY\nRUN go mod download'), /`ARG GOPROXY`: адрес с токеном останется/);
+  assert.match(said('ARG P\nENV GOPROXY=$P\nRUN go mod download'), /`ENV GOPROXY`/);
+  for (const kept of ['go env -w GOPROXY="$(cat /run/secrets/goproxy)"', 'cp /run/secrets/netrc /root/.netrc', 'cat /run/secrets/netrc > /root/.netrc', 'cat /run/secrets/netrc >> ~/.netrc']) assert.match(said(`RUN --mount=type=secret,id=goproxy ${kept}`), /записан в файл/, kept);
+});
+
+test('cgo on purpose: a static link for an empty image, any image with libc for a dynamic one', () => {
+  const said = (flags, image) => Array.from(checkDockerfile(`FROM golang:1.27-alpine AS build\nRUN ${flags} -o /svc .\nFROM ${image}\n`, ['linked']).results[0].found, f => f.text).join();
+  assert.equal(said(`CGO_ENABLED=1 go build -ldflags="-linkmode external -extldflags '-static'"`, 'scratch'), '');
+  assert.equal(said(`go build -ldflags '-extldflags "-lz -static"'`, 'gcr.io/distroless/static-debian13'), '');
+  for (const image of ['alpine:3.22', 'gcr.io/distroless/base-debian13', 'debian:13-slim']) assert.equal(said('go build', image), '', image);
+  for (const image of ['scratch', 'gcr.io/distroless/static-debian13:nonroot']) assert.match(said('CGO_ENABLED=1 go build', image), /нет загрузчика/, image);
+  assert.match(said('CGO_ENABLED=0 go build', 'alpine:3.22'), /cgo выключен/);
+});
+
+test('targets: one build, a named stage for every service, one binary in each', () => {
+  const said = body => Array.from(checkDockerfile(`FROM golang:1.27 AS build\nRUN go build -o /out/ ./cmd/...\n${body}\n`, ['targets']).results[0].found, f => f.text).join(' | ');
+  const api = 'FROM scratch AS api\nCOPY --from=build /out/api /api\nENTRYPOINT ["/api"]\n', worker = api.replaceAll('api', 'worker');
+  assert.equal(said(api + worker), '');
+  assert.equal(said(`${api}${worker.replace('ENTRYPOINT', 'CMD')}`), '');
+  assert.match(said(api), /второй сервис собрать нечем/);
+  assert.match(said(api + worker.replace(' AS worker', '')), /нет имени/);
+  assert.match(said(api + worker.replace('/out/worker /worker', '/out/ /')), /копируется папка целиком/);
+  assert.match(said(`FROM golang:1.27 AS build2\nRUN go build ./cmd/worker\n${api}${worker}`), /ещё один этап с `go build`/);
 });
 
 test('every kata names only known rules, every rule explains itself and is used', () => {
@@ -193,6 +267,11 @@ test('the track and the guide on the site are built from the verified files', ()
       const source = { Dockerfile: `${section.id}.Dockerfile`, '.dockerignore': `${section.id}.dockerignore` }[file.name] || file.name;
       assert.equal(`${file.code}\n`, fixture(source), `${section.id}: the reference ${file.name}`);
     }
+  }
+  const build = { df8: 'private', df14: 'zlib', df18: 'project' }, place = { 'proxy.go': 'proxy/proxy.go', 'api.go': 'cmd/api/api.go', 'worker.go': 'cmd/worker/worker.go' };
+  for (const section of guides.GUIDES['build-katas'].sections) {
+    for (const file of section.files || []) assert.equal(`${file.code}\n`, fixture(file.name === 'check-build.sh' ? file.name : `${build[section.id]}/${place[file.name] || file.name}`, 'build'), `${section.id}: ${file.name}`);
+    for (const file of section.solution || []) assert.equal(`${file.code}\n`, fixture(file.name === 'Dockerfile' ? `${section.id}.Dockerfile` : `${section.id}.dockerignore`, 'build'), `${section.id}: the reference ${file.name}`);
   }
   const compose = { 'check-compose.sh': 'check-compose.sh', '001_notes.sql': 'app/migrations/001_notes.sql', 'init.sql': 'app/init.sql' };
   for (const section of guides.GUIDES['compose-katas'].sections) {
