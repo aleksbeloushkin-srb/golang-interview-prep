@@ -140,7 +140,13 @@ export function validateGuides(guides) {
       for (const row of section?.rows || []) require(text(row?.cmd) && text(row?.what), `guide ${id}/${section?.id}: row needs cmd and what`);
       for (const item of section?.qa || []) require(['q', 'ru', 'en'].every(k => text(item?.[k])), `guide ${id}/${section?.id}: qa needs q, ru and en`);
       for (const link of section?.links || []) require(text(link?.t) && /^https:\/\//.test(link?.u || ''), `guide ${id}/${section?.id}: link needs title and https URL`);
+      // A kata done in another repository: a criterion, a list and hints that open one by one.
+      const inline = value => text(value) && value.split('`').length % 2 === 1;
+      if (section?.list !== undefined) require(Array.isArray(section.list) && section.list.length && section.list.every(inline), `guide ${id}/${section?.id}: list needs texts with paired backticks`);
+      if (section?.doneWhen !== undefined) require(inline(section.doneWhen), `guide ${id}/${section?.id}: doneWhen must be text with paired backticks`);
+      for (const hint of section?.hints || []) require(text(hint?.title) && inline(hint?.text), `guide ${id}/${section?.id}: hint needs a title and text with paired backticks`);
     }
+    if (guide?.week !== undefined) require(Number.isInteger(guide.week) && guide.week > 0, `guide ${id}: week must be a week number`);
   }
   for (const [id, link] of Object.entries(guides.links || {})) {
     const guide = guides.guides?.[link?.guide];

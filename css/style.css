@@ -17,6 +17,12 @@
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
 }
 
+/* Раздел, открытый ссылкой, встаёт ниже закреплённой шапки: она высотой 115px, а пока разделы сайта стоят
+   в два ряда — 163px. На телефоне шапка не закреплена. */
+:root { --under-header: 130px; }
+@media (max-width: 874px) { :root { --under-header: 178px; } }
+@media (max-width: 640px) { :root { --under-header: 12px; } }
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -587,8 +593,8 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select) { outline
   .update-banner { top: max(8px, env(safe-area-inset-top, 0px)); bottom: auto; left: 8px; right: 8px; max-width: none; flex-wrap: nowrap; }
   .update-banner span { flex: 1; min-width: 0; }
 }
-.flashcard-stage { scroll-margin-top: 140px; }
-.answer-box { scroll-margin-top: 140px; }
+.flashcard-stage { scroll-margin-top: var(--under-header); }
+.answer-box { scroll-margin-top: var(--under-header); }
 .flashcard-stage > div, .sim-grid > * { min-width: 0; }
 .question-title, .question-ru, .answer-box, .wiki-topic, .sim-card { overflow-wrap: anywhere; }
 pre.code-block { max-width: 100%; overflow-wrap: normal; }
@@ -609,8 +615,7 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
   .progress-bar-wrap { min-width: 80px; }
   .progress-row > div:first-child { width: 100%; }
   .search-input { width: 100%; min-width: 0; }
-  .flashcard-stage { padding: 16px; min-height: 0; scroll-margin-top: 12px; }
-  .answer-box { scroll-margin-top: 12px; }
+  .flashcard-stage { padding: 16px; min-height: 0; }
   .card-meta { gap: 6px; margin-bottom: 12px; }
   .question-title { font-size: 1.15rem; }
   .card-controls { position: sticky; bottom: 0; background: var(--surface); margin: 16px -4px -4px; padding: 12px 4px max(12px, env(safe-area-inset-bottom, 0px)); gap: 8px; }
@@ -664,7 +669,7 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 .step-recall p, .step-recall details { margin-top: 10px; }
 .related-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
 .related-links a { color: var(--accent); text-underline-offset: 3px; padding: 10px 0; min-width: 0; overflow-wrap: anywhere; }
-#quiz-container > .sim-card { scroll-margin-top: 140px; }
+#quiz-container > .sim-card { scroll-margin-top: var(--under-header); }
 @media (max-width: 600px) {
   .channel-scene { grid-template-columns: minmax(0, 1fr); }
 }
@@ -725,8 +730,7 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 .plan-week > p { margin-bottom: 8px; }
 .plan-day { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); }
 /* Ссылка на день: его заголовок не уходит под закреплённую шапку (на телефоне шапка не закреплена). */
-.plan-day { scroll-margin-top: 130px; }
-@media (max-width: 640px) { .plan-day { scroll-margin-top: 12px; } }
+.plan-day { scroll-margin-top: var(--under-header); }
 .plan-day.is-today h3 { color: var(--amber); }
 .plan-day h3, .plan-block h3 { font-size: 1.05rem; margin-bottom: 8px; }
 .plan-tasks { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -952,9 +956,10 @@ pre.practice-code:focus-visible { outline: 2px solid var(--accent); outline-offs
 .track-variation { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 6px; min-width: 0; }
 .track-variation p { margin: 4px 0; }
 .track-rules, .track-versions { margin-top: 12px; }
-/* Переход на блок или кату: заголовок не уходит под закреплённую шапку (на телефоне шапка не закреплена). */
-.practice-track .practice-guide-section h3, .track-step h4 { scroll-margin-top: 130px; }
-@media (max-width: 640px) { .practice-track .practice-guide-section h3, .track-step h4 { scroll-margin-top: 12px; } }
+/* Переход на раздел справки, блок или кату: заголовок не уходит под закреплённую шапку. */
+.practice-guide-section h3, .track-step h4 { scroll-margin-top: var(--under-header); }
+/* Абзацы справки и трека, «Готово, когда» после команды: с отступом друг от друга. */
+.practice-guide > p + p, .practice-guide-section > p + p, .practice-guide-section > .practice-code + p { margin-top: 10px; }
 .practice-hint > summary, .practice-talk > summary, .practice-reference > summary, .practice-tests > summary { cursor: pointer; color: var(--accent); padding: 8px 0; }
 .practice-hint p, .practice-talk p { margin: 6px 0 4px; overflow-wrap: anywhere; }
 .practice-pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
@@ -1561,7 +1566,7 @@ p + .tts { margin-top: 6px; }
 
 .wiki-group > h3 { margin: 20px 0 4px; font-size: 1.05rem; }
 .wiki-group:first-child > h3 { margin-top: 8px; }
-.wiki-topic { border-bottom: 1px solid var(--line-soft); scroll-margin-top: 130px; }
+.wiki-topic { border-bottom: 1px solid var(--line-soft); scroll-margin-top: var(--under-header); }
 .wiki-topic > summary { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 2px 8px; padding: 12px 0; cursor: pointer; list-style: none; }
 .wiki-topic > summary::before { margin-top: 7px; }
 .wiki-topic > summary:focus-visible { outline-width: 2px; border-radius: 10px; }
@@ -1602,7 +1607,6 @@ p + .tts { margin-top: 6px; }
   .wiki-bar-actions span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 640px) {
-  .wiki-topic { scroll-margin-top: 12px; }
   .wiki-topic[open] { padding: 0 12px; }
   .wiki-body { padding-left: 0; }
   .wiki-bar-actions { margin-left: 0; }
@@ -1632,7 +1636,7 @@ p + .tts { margin-top: 6px; }
 
 .sim-steps { margin: 8px 0 12px; }
 .sim-step-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
-.sim-step-start { flex: 1 1 20rem; min-width: 0; margin: 0; font-size: 1.05rem; line-height: 1.4; scroll-margin-top: 140px; }
+.sim-step-start { flex: 1 1 20rem; min-width: 0; margin: 0; font-size: 1.05rem; line-height: 1.4; scroll-margin-top: var(--under-header); }
 .sim-navigation { display: flex; gap: 8px; }
 .sim-navigation .btn { min-height: 44px; padding: 9px 16px; border-radius: 10px; font-size: 0.92rem; justify-content: center; text-align: center; white-space: normal; }
 .sim-navigation .btn-primary { color: #082032; }
