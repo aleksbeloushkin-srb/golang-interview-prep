@@ -10,7 +10,7 @@
 
 «Готово, когда» — самостоятельная попытка до ответа и перенос на изменённое условие; у каты — критерий из трека; «На сайте пока нет» — упражнение, которое ещё предстоит добавить. Задачи LeetCode без своего критерия: Решено самостоятельно за 30 минут вслух по 4 шагам; названа сложность; подсказка открыта только после попытки; follow-up или изменённое условие объяснено словами.
 
-Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2026-12-19.
+Этот файл сгенерирован `node scripts/program-md.mjs` из `data/plan.js` — источника данных раздела [«План 17 недель»](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/plan) на сайте. Правки вносить в `data/plan.js`, затем пересобрать файл. Ревизия программы: 2027-01-01.
 
 ## Фазы
 
@@ -1099,7 +1099,7 @@
 
 ### Чт · 90 мин
 
-- [ ] Интеграционные тесты: testcontainers-go для PostgreSQL и Kafka — [testcontainers-go](https://golang.testcontainers.org/)
+- [ ] Интеграционные тесты: testcontainers-go для PostgreSQL и Kafka — [Справка: Тесты в Docker: если не запускается](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/trouble), [testcontainers-go](https://golang.testcontainers.org/)
 - [ ] golangci-lint и go test -race в CI
 
 ### Пт · 45 мин
@@ -1140,6 +1140,7 @@
 - [C61 When do you choose gRPC over REST, and what does a production gRPC server in Go need?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c61)
 - [C60 How do you build a REST API in Go: hand-written routes or OpenAPI-first code generation, and what goes into middleware?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c60)
 - [C38 What do container-aware GOMAXPROCS, synctest and FlightRecorder actually guarantee?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c38)
+- [Справка: Тесты в Docker: если не запускается](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/trouble)
 - [C24 How does escape analysis choose storage, and how do you verify a particular allocation?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c24)
 - [Ката К3.5 · Ограничение работы в полёте: пул, семафор, SetLimit](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/track-channels/k3-5)
 - [Практикум W5-1 Worker pool с отменой](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/p-workerpool)
@@ -1164,37 +1165,55 @@
 
 ### Пн · 90 мин
 
-- [ ] Чтение банка (≈90 мин): README.md, docs/ARCHITECTURE.md, docs/EXTENDING.md; в ledger — app/holds.go, journal.go, postgres/store.go. Письменный план изменений обоих пилотов на полстраницы. make test-integration на main до правок: первый прогон скачивает образы PostgreSQL и Redpanda — [Pinkponies Bank: банк из трёх сервисов (GitHub)](https://github.com/aleksbeloushkin-srb/pinkponies-bank)
-  - Готово, когда: План изменений обоих пилотов на полстраницы: какие файлы, какие миграции, где решения банка повторяются; make test-integration на main зелёный до первой правки.
+- [ ] Своя ветка от pilot/start и первый прогон до правок (≈20 мин): make test, make test-integration, make lint — [Справка: Пилот · Как начать](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/start), [Pinkponies Bank: банк из трёх сервисов (GitHub)](https://github.com/aleksbeloushkin-srb/pinkponies-bank)
+  - Готово, когда: `make test`, `make test-integration` и `make lint` зелёные на ветке `pilot/start` до первой правки.
+- [ ] Ката П1.1 (60 мин): прочитать банк — README.md, docs/ARCHITECTURE.md, docs/EXTENDING.md и код ledger — и набросать план первого пилота на полстраницы — [Справка: Пилот · П1.1. Прочитать и спланировать](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-1)
+  - Готово, когда: В плане у каждого шага названа функция-образец из кода банка; видно, какие файлы тронешь и в каком порядке.
 
 ### Вт · 90 мин
 
-- [ ] Пилот 1 — мгновенный перевод между счетами в ledger: миграция (вид операции internal, request_hash допускает NULL — старый бинарь работает во время выкатки), use case — блокировка обоих счетов по id, поиск ключа после блокировки, одна проводка через ledger.Post; метод хранилища; юнит-тесты use case на фейках — [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50), [C51](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51)
-  - Готово, когда: Миграция применяется поверх main, и старый бинарь с ней работает: request_hash допускает NULL. Свои тесты use case на фейках зелёные: перевод, нехватка средств, повтор с тем же ключом.
+- [ ] Ката П1.2 (20 мин): миграция — новый вид операции в таблице transactions — [Справка: Пилот · П1.2. Миграция](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-2)
+  - Готово, когда: Группа `TestPilot1Step2` зелёная; сказано, почему прежняя версия сервиса работает с новой схемой.
+- [ ] Ката П1.3 (40 мин): сквозной путь — один перевод от обработчика до проводки — [Справка: Пилот · П1.3. Сквозной путь](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-3)
+  - Готово, когда: Группа `TestPilot1Step3` зелёная: деньги перешли, вид операции — `INTERNAL`, холда нет, книги сходятся.
+- [ ] Ката П1.4 (25 мин): отказы — верный код и причина, после отказа ничего не остаётся — [Справка: Пилот · П1.4. Отказы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-4)
+  - Готово, когда: Группа `TestPilot1Step4` зелёная: у каждого отказа верные код и причина, после него не остаётся ни операции, ни изменения баланса.
 
 ### Ср · 90 мин
 
-- [ ] Пилот 1: gRPC-обработчик и строка в таблице ошибок, новая операция в случайном инварианте; данные тесты зелёные под -race, make lint чистый; сравнение с эталоном pilot/solution и проговор — проговор: «Пилот 1: перевод в чужом ledger»
-  - Готово, когда: Пилот 1: данные тесты и свои зелёные под -race, make lint чистый; сказано, почему request_hash допускает NULL; запись 2 минуты по-английски — порядок блокировок, где ищется ключ и почему, кто проверяет баланс.
+- [ ] Ката П1.5 (30 мин): идемпотентность — повтор и тот же ключ с другим запросом — [Справка: Пилот · П1.5. Идемпотентность](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-5), [C51](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51)
+  - Готово, когда: Группа `TestPilot1Step5` зелёная: повтор возвращает исходную операцию, даже если баланс изменился; тот же ключ с другим запросом отклонён.
+- [ ] Ката П1.6 (30 мин): конкурентность — встречные переводы и одновременные повторы — [Справка: Пилот · П1.6. Конкурентность](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-6), [C50](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50)
+  - Готово, когда: Оба теста группы `TestPilot1Step6` зелёные три раза подряд (`-count=3`).
+- [ ] Ката П1.7 (30 мин): свои тесты, make lint и рассказ о пилоте 1 по-английски — [Справка: Пилот · П1.7. Свои тесты, линтер и рассказ](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-7), проговор: «Пилот 1: перевод в чужом ledger»
+  - Готово, когда: `make test`, `make test-integration`, вся группа `TestPilot1` и `make lint` зелёные; запись 2 минуты по-английски: порядок блокировок, где ищется ключ и почему, кто проверяет баланс.
 
 ### Чт · 90 мин
 
-- [ ] Пилот 2 — клиент и счёт с событием через outbox: миграции ledger (customers, ссылка счёта на клиента, outbox по образцу transfers); контракт события customer.created в api/events (Validate, Encode, Decode); CreateCustomer — клиент, счёт и событие в одной транзакции через txctx, тесты use case на фейках — [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [C67](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67)
-  - Готово, когда: Контракт события проходит свои тесты: известный и неизвестный тип, версия схемы. Тест use case на фейках: клиент, счёт и событие пишутся вместе, а при сбое внутри транзакции — например, неизвестной валюте счёта — нет ни клиента, ни счёта, ни события.
+- [ ] Сверка пилота 1 с эталоном (15 мин): где пошёл другим путём и почему — [Справка: Пилот · Сверка с эталоном и рассказ](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/compare)
+  - Готово, когда: Записано, где пошёл другим путём и почему, и что из эталона взял бы себе.
+- [ ] Ката П2.1 (45 мин): миграции ledger и контракт события customer.created — [Справка: Пилот · П2.1. Миграции и контракт события](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-1)
+  - Готово, когда: Группа `TestPilot2Step1` и свои тесты контракта зелёные, эталонное тело события закреплено; одной фразой сказано, почему `customer_id` допускает `NULL`.
+- [ ] Ката П2.2, начало (30 мин из 90): сценарий CreateCustomer и юнит-тесты на фейках — [Справка: Пилот · П2.2. Клиент, счёт и событие в одной транзакции](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-2), [C52](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52), [C67](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67)
+  - Готово, когда: Юнит-тесты сценария на фейках зелёные: клиент, счёт и событие появляются вместе, повтор ничего не добавляет.
 
-### Пт · 45 мин
+### Пт · 60 мин
 
-- [ ] Пилот 2: хранилище outbox ledger (Record, Claim, MarkPublished) по образцу transfers и роль relay в cmd/ledger с конфигурацией — [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
-  - Готово, когда: Данные интеграционные тесты ledger зелёные: повтор CreateCustomer с тем же ключом — тот же клиент и одно событие; relay публикует customer.created в customers.events с ключом — id клиента; событие, не отмеченное опубликованным, публикуется снова.
+- [ ] Ката П2.2, окончание (60 мин): обработчик, повторы и «всё или ничего» — группа тестов зелёная — [Справка: Пилот · П2.2. Клиент, счёт и событие в одной транзакции](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-2)
+  - Готово, когда: Группа `TestPilot2Step2` и `make test` зелёные; сказано, почему событие пишется в той же транзакции, а не после коммита.
 
 ### Сб · 240 мин
 
-- [ ] Пилот 2: потребитель в notifications со своей группой и дедупликацией по id события в одной транзакции с уведомлением; решение про processed_events — в PILOT.md; данные тесты зелёные, сценарий make e2e «создать клиента → одно приветствие» — [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53)
-  - Готово, когда: Пилот 2: данные тесты и свои зелёные под -race, make lint и make e2e чистые; в PILOT.md записано решение про дедупликацию в notifications с обоснованием.
-- [ ] Сравнение пилота 2 с эталоном pilot/solution и проговор «Walk me through a change you made in an unfamiliar codebase» — проговор: «Изменение в чужом коде»
+- [ ] Ката П2.3 (120 мин): хранилище outbox, relay и потребитель в notifications; решение про transfer_id — в PILOT.md — [Справка: Пилот · П2.3. Хранилище outbox, relay и потребитель](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-3), [C53](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53), [C66](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
+  - Готово, когда: Группа `TestPilot2Step3`, `make test-integration` и `make lint` зелёные; решение про `transfer_id` записано в `PILOT.md`; сказано, в каком порядке выкатывать сервисы и почему.
+- [ ] Ката П2.4 (45 мин): сценарий в make e2e — новый клиент получает одно приветствие — [Справка: Пилот · П2.4. Сценарий make e2e](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-4)
+  - Готово, когда: `make e2e` зелёный вместе с твоим сценарием.
+- [ ] Сверка пилота 2 с эталоном и проговор «Walk me through a change you made in an unfamiliar codebase» (30 мин) — [Справка: Пилот · Сверка с эталоном и рассказ](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/compare), проговор: «Изменение в чужом коде»
   - Готово, когда: Запись 3 минуты по-английски: что нашёл в чужом коде, что повторил, где отступил от образца и почему.
-- [ ] Три отличия банковского ledger от своего — письменно: что выбрано в банке, что у тебя и почему
+- [ ] Три отличия банковского ledger от своего — письменно (20 мин): что выбрано в банке, что у тебя и почему
   - Готово, когда: Три отличия записаны: по каждому — как в банке, как у тебя и что выбрал бы сейчас.
+- [ ] Последний шаг (30–45 мин): перевод только между счетами одного клиента — одним заходом, без кат *(по желанию)* — [Справка: Пилот · Последний шаг: одним заходом](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/last)
+  - Готово, когда: Свои тесты зелёные: перевод между счетами одного клиента проходит, между счетами разных — отказ; решение про счёт без клиента записано.
 
 **Проговорить по-английски:**
 
@@ -1204,22 +1223,35 @@
 
 **Самопроверка:**
 
-- Почему ключ идемпотентности ищется после блокировки счетов?
+- Где ищется ключ идемпотентности: до блокировки счетов или после — и почему?
 - Что произойдёт, если сервис упадёт между записью клиента и публикацией события?
 - Почему потребитель дедуплицирует по id события в одной транзакции с уведомлением?
 
 **Материал сайта:**
 
-- [C50 How do you transfer money between two accounts safely under concurrency, without deadlocks?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50)
+- [Справка: Пилот · Как начать](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/start)
+- [Справка: Пилот · П1.1. Прочитать и спланировать](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-1)
+- [Справка: Пилот · П1.2. Миграция](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-2)
+- [Справка: Пилот · П1.3. Сквозной путь](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-3)
+- [Справка: Пилот · П1.4. Отказы](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-4)
+- [Справка: Пилот · П1.5. Идемпотентность](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-5)
 - [C51 How do you make a payment API idempotent?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c51)
+- [Справка: Пилот · П1.6. Конкурентность](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-6)
+- [C50 How do you transfer money between two accounts safely under concurrency, without deadlocks?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c50)
+- [Справка: Пилот · П1.7. Свои тесты, линтер и рассказ](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p1-7)
+- [Справка: Пилот · Сверка с эталоном и рассказ](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/compare)
+- [Справка: Пилот · П2.1. Миграции и контракт события](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-1)
+- [Справка: Пилот · П2.2. Клиент, счёт и событие в одной транзакции](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-2)
 - [C52 What is a transactional outbox, and why not publish to Kafka right after commit?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c52)
 - [C67 How do you run one transaction across several repositories in Go, and what breaks with a connection pooler and advisory locks?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c67)
-- [C66 How do you build a task queue on PostgreSQL for a Go service, and when do you move to Kafka?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
+- [Справка: Пилот · П2.3. Хранилище outbox, relay и потребитель](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-3)
 - [C53 What delivery guarantee does a Kafka consumer give, and how do you handle duplicates and ordering?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c53)
+- [C66 How do you build a task queue on PostgreSQL for a Go service, and when do you move to Kafka?](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/cards/c66)
+- [Справка: Пилот · П2.4. Сценарий make e2e](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/p2-4)
+- [Справка: Пилот · Последний шаг: одним заходом](https://aleksbeloushkin-srb.github.io/golang-interview-prep/#/practice/pilot/last)
 
 **Чего пока нет на сайте:**
 
-- Справки пилота на сайте пока нет: условия, ветки pilot/start и pilot/solution и PILOT.md в репозитории банка появятся до начала недели.
 - Проверки на сервере у пилота нет: данные тесты — интеграционные (testcontainers, PostgreSQL и Redpanda) и make e2e в Docker Compose, только локально.
 
 ## Неделя 12. Проект IV: production-readiness, CV (22.02–28.02)

@@ -43,7 +43,7 @@ const base = "http://127.0.0.1:8765/";
     await p.goto(base + "#/plan/w11"); await p.waitForSelector("#plan-task-w11-mon-3");
     x = await week(p);
     ok(`${w}: week 11 — the bank pilot, 15.02–21.02`, x.title === "Неделя 11. Пилот в банке: изменение в чужом коде" && x.days[0][0].includes("15.02"), x.title);
-    ok(`${w}: week 11 by days, 645 minutes`, layout(x) === "Пн 90 мин: w11-mon-3 | Вт 90 мин: w11-tue-2 | Ср 90 мин: w11-wed-3 | Чт 90 мин: w11-thu-4 | Пт 45 мин: w11-fri-1 | Сб 240 мин: w11-sat-6,w11-sat-7,w11-sat-8", layout(x));
+    ok(`${w}: week 11 by days, 660 minutes`, layout(x) === "Пн 90 мин: w11-mon-4,w11-mon-3 | Вт 90 мин: w11-tue-2,w11-tue-3,w11-tue-4 | Ср 90 мин: w11-wed-4,w11-wed-5,w11-wed-3 | Чт 90 мин: w11-thu-5,w11-thu-4,w11-thu-6 | Пт 60 мин: w11-fri-1 | Сб 240 мин: w11-sat-6,w11-sat-9,w11-sat-7,w11-sat-8,w11-sat-10", layout(x));
     ok(`${w}: week 11 — the bank repository, two talks, no server check`, x.links.includes("https://github.com/aleksbeloushkin-srb/pinkponies-bank") && !x.links.some(h => h.startsWith("#/practice/p-")) && x.talks === 2 && /только локально/.test(x.text), JSON.stringify(x.links));
     ok(`${w}: week 11 — every task has «Готово, когда»`, x.noAccept.length === 0, x.noAccept.join());
 

@@ -408,7 +408,8 @@ function practiceIndexNode() {
       }))
     ])),
     practiceEl("div", { id: "practice-empty", className: "practice-empty" }, [
-      practiceEl("p", { text: "На этой неделе нет задач практикума." }),
+      practiceEl("p", { id: "practice-empty-text" }),
+      practiceEl("a", { id: "practice-empty-guide", className: "btn" }),
       practiceEl("a", { id: "practice-empty-plan", className: "btn", text: "Открыть план недели" }),
       practiceEl("a", { className: "btn", href: "#/practice/week/all", text: "Все недели" })
     ])
@@ -439,7 +440,14 @@ function renderPracticeIndex(view, week, note) {
   find("count").textContent = week === "all" ? `Задач: ${shown}` : `Задач: ${shown} из ${PRACTICE.length}`;
   find("all").classList.toggle("hidden", week === "all" || !shown);
   find("empty").classList.toggle("hidden", shown > 0);
-  if (week !== "all") find("empty-plan").setAttribute("href", `#/plan/w${week}`);
+  if (week === "all") return;
+  // Пилот в банке (неделя 11): задач практикума нет, вся практика недели — в справке.
+  const own = Object.entries(typeof GUIDES !== "undefined" ? GUIDES : {}).find(([, guide]) => guide.week === week);
+  find("empty-text").textContent = own ? "Практика этой недели — в справке." : "На этой неделе нет задач практикума.";
+  find("empty-guide").classList.toggle("hidden", !own);
+  find("empty-guide").textContent = own ? own[1].title : "";
+  find("empty-guide").setAttribute("href", own ? `#/practice/${own[0]}` : "#/practice");
+  find("empty-plan").setAttribute("href", `#/plan/w${week}`);
 }
 
 // Метка трека у задачи в оглавлении: та же задача — ката трека, ссылка на её шаг.
@@ -729,6 +737,10 @@ function practiceGuideSection(section) {
   // Наглядные схемы (js/flows.js): первая в разделе раскрыта.
   (section.flows || []).forEach((id, i) => children.push(flowBlock(id, i === 0)));
   if (section.tree) children.push(practiceCode(practiceGuideTree(), "Раскладка go-prep"));
+  if (section.list) {
+    if (section.listTitle) children.push(practiceEl("h4", { text: section.listTitle }));
+    children.push(practiceList(section.list, { className: "practice-guide-list" }));
+  }
   if (section.code) children.push(practiceCode(section.code.text, section.code.label));
   const fileNode = file => practiceEl("div", { className: "practice-guide-file" }, [
     practiceEl("h4", { text: file.name }),
@@ -742,6 +754,12 @@ function practiceGuideSection(section) {
       ...section.solution.map(fileNode)
     ]));
   }
+  // Ката в чужом репозитории (пилот в банке): критерий и подсказки по уровням, каждая открывается отдельно.
+  if (section.doneWhen) children.push(practiceEl("p", {}, [practiceEl("strong", { text: "Готово, когда: " }), ...practiceInlineCode(section.doneWhen)]));
+  (section.hints || []).forEach(hint => children.push(practiceEl("details", { className: "practice-hint" }, [
+    practiceEl("summary", { text: hint.title }),
+    practiceEl("p", {}, practiceInlineCode(hint.text))
+  ])));
   if (section.steps) {
     children.push(practiceEl("ol", { className: "practice-guide-steps" }, section.steps.map(step => practiceEl("li", {}, [
       practiceCode(step.cmd, "Команда"),

@@ -132,6 +132,11 @@ const guideFailures = [
   ['duplicate section id', g => { const s = g.guides['go-prep'].sections; s[1].id = s[0].id; }, /unique lowercase id/],
   ['reference without https', g => { g.guides['go-prep'].sections.find(s => s.links).links[0].u = 'http://go.dev'; }, /https URL/],
   ['interview question without an answer', g => { g.guides['kafka-interview'].sections.find(s => s.qa).qa[0].en = ''; }, /qa needs q, ru and en/],
+  ['list item with an open backtick', g => { g.guides.pilot.sections.find(s => s.list).list[0] = 'сумма `больше нуля'; }, /list needs texts with paired backticks/],
+  ['empty criterion', g => { g.guides.pilot.sections.find(s => s.doneWhen).doneWhen = ' '; }, /doneWhen must be text/],
+  ['hint without a title', g => { g.guides.pilot.sections.find(s => s.hints).hints[0].title = ''; }, /hint needs a title and text/],
+  ['hint with an open backtick', g => { g.guides.pilot.sections.find(s => s.hints).hints[0].text += '`'; }, /hint needs a title and text/],
+  ['week that is not a number', g => { g.guides.pilot.week = '11'; }, /week must be a week number/],
 ];
 for (const [name, mutate, expected] of guideFailures) {
   test('guides: rejects ' + name, () => {
