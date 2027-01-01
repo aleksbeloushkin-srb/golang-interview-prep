@@ -914,7 +914,7 @@ pre.code-block { max-width: 100%; overflow-wrap: normal; }
 .practice-goal { margin-top: 12px; overflow-wrap: anywhere; }
 .practice-section { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); min-width: 0; }
 .practice-section h3 { font-size: 1.05rem; margin-bottom: 8px; overflow-wrap: anywhere; }
-.practice-section h4 { font-size: 0.95rem; margin: 16px 0 6px; }
+.practice-section h4 { font-size: 0.95rem; margin: 16px 0 6px; overflow-wrap: anywhere; }
 .practice-section ul { padding-left: 20px; }
 .practice-section li { margin: 4px 0; overflow-wrap: anywhere; }
 .practice-section p { overflow-wrap: anywhere; }
